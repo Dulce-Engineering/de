@@ -766,5 +766,11 @@
     "datetime": 1794484112851,
     "id": "308ab2a2-c906-4495-ac8a-6e0c9170c302",
     "query_id": "-javascript"
+  },
+  {
+    "count": 600,
+    "datetime": 1795518046948,
+    "id": "be4b608c-fdd7-4d04-b798-937bbf2e3b68",
+    "query_id": "-javascript"
   }
 ]
