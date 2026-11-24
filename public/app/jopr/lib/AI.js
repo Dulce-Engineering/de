@@ -27,18 +27,34 @@ class AI
    * Creates and initializes a new instance of the AI class.
    * @param {any} fb_app - The Firebase app module/SDK instance.
    * @param {any} fb_ai - The Firebase AI module/SDK instance.
+   * @param {any} [existing_app=null] - Pre-initialized Firebase App instance.
    * @returns {Promise<AI | null>} A promise that resolves to the initialized AI instance, or null if initialization fails.
    */
-  static async New(fb_app, fb_ai)
+  static async New(fb_app, fb_ai, existing_app = null)
   {
     let res = null;
-    const response = await fetch("/__/firebase/init.json");
-    if (response.ok)
-    {
-      const fb_config = await response.json();
-      //console.info("AI.New(): fb_config =", fb_config);
-      const app = fb_app.initializeApp(fb_config);
+    let app = existing_app;
 
+    if (!app && fb_app)
+    {
+      const apps = fb_app.getApps ? fb_app.getApps() : [];
+      if (apps.length > 0 && fb_app.getApp)
+      {
+        app = fb_app.getApp();
+      }
+      else
+      {
+        const response = await fetch("/__/firebase/init.json");
+        if (response.ok)
+        {
+          const fb_config = await response.json();
+          app = fb_app.initializeApp(fb_config);
+        }
+      }
+    }
+
+    if (app && fb_ai?.getAI)
+    {
       res = new AI();
       res.fb_ai = fb_ai;
       res.fb_app = app;
@@ -1110,18 +1126,27 @@ class AI
     if (model)
     {
       let result = null;
-      if (file)
+      try
       {
-        const inlineData = { mimeType: file.mime_type, data: file.data };
-        result = await model.generateContent([prompt, { inlineData }]);
+        if (file)
+        {
+          const inlineData = { mimeType: file.mime_type, data: file.data };
+          result = await model.generateContent([prompt, { inlineData }]);
+        }
+        else
+        {
+          result = await model.generateContent(prompt);
+        }
       }
-      else
+      catch (error)
       {
-        result = await model.generateContent(prompt);
+        console.warn(error);
+        result = null;
       }
 
       if (result)
       {
+        console.log("AI.Prompt(): usageMetadata =", result.response.usageMetadata);
         const text_res = result.response.text();
         prompt_res = text_res;
 
@@ -1131,7 +1156,7 @@ class AI
           catch (error)
           {
             console.warn(error);
-            console.warn("Prompt(): text_res =", text_res);
+            console.warn("AI.Prompt(): text_res =", text_res);
             prompt_res = null;
           }
         }

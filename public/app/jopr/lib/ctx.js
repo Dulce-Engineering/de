@@ -7,6 +7,7 @@ import Contact from "./Contact.js?v=2";
 import Agency from "./Agency.js?v=2";
 import Project from "./Project.js?v=2";
 import * as fb_app from "firebase/app";
+import * as fb_app_check from "firebase/app-check";
 import * as fb_ai from "firebase/ai";
 import * as fb_analytics from "firebase/analytics";
 import DB_SCHEMA from "../db/schema.js?v=2";
@@ -60,6 +61,47 @@ async function Init_Firebase_App(app_module = fb_app)
   catch (err)
   {
     console.warn("Init_Firebase_App() warning:", err);
+  }
+
+  return null;
+}
+
+/**
+ * Initializes Firebase App Check (with local debug token support on localhost / 127.0.0.1).
+ *
+ * @param {Object|null} app - The initialized Firebase App instance.
+ * @param {Object} [app_check_module=fb_app_check] - The Firebase App Check module.
+ * @returns {Promise<Object|null>} The initialized AppCheck instance, or null.
+ */
+async function Init_Firebase_App_Check(app, app_check_module = fb_app_check)
+{
+  if (!app || !app_check_module?.initializeAppCheck) return null;
+
+  try
+  {
+    const is_local = typeof window !== "undefined" &&
+      (window.location?.hostname === "localhost" || window.location?.hostname === "127.0.0.1");
+
+    if (is_local && typeof self !== "undefined")
+    {
+      self.FIREBASE_APPCHECK_DEBUG_TOKEN = config?.appCheckDebugToken ?? true;
+    }
+
+    const site_key = config?.recaptchaSiteKey || "6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI";
+    const Provider_Class = config?.useRecaptchaEnterprise && app_check_module.ReCaptchaEnterpriseProvider
+      ? app_check_module.ReCaptchaEnterpriseProvider
+      : app_check_module.ReCaptchaV3Provider;
+
+    if (!Provider_Class) return null;
+
+    return app_check_module.initializeAppCheck(app, {
+      provider: new Provider_Class(site_key),
+      isTokenAutoRefreshEnabled: true
+    });
+  }
+  catch (err)
+  {
+    console.warn("Init_Firebase_App_Check() warning:", err);
   }
 
   return null;
@@ -147,17 +189,21 @@ async function New_Ctx(options = {})
   if (db_id) DB_SCHEMA.name = db_id;
 
   const app_module = options.fb_app || fb_app;
+  const app_check_module = options.fb_app_check || fb_app_check;
   const ai_module = options.fb_ai || fb_ai;
   const analytics_module = options.fb_analytics || fb_analytics;
 
   const app = options.app || await Init_Firebase_App(app_module);
+  const app_check = options.app_check !== undefined
+    ? options.app_check
+    : await Init_Firebase_App_Check(app, app_check_module);
   const analytics = options.analytics !== undefined
     ? options.analytics
     : await Init_Firebase_Analytics(app, analytics_module);
 
   const ai_instance = options.ai !== undefined
     ? options.ai
-    : await AI.New(app_module, ai_module);
+    : await AI.New(app_module, ai_module, app);
 
   const db_instance = options.db || await Db.New(DB_SCHEMA);
 
@@ -165,6 +211,7 @@ async function New_Ctx(options = {})
   {
     ai: ai_instance,
     db: db_instance,
+    app_check,
     analytics,
     fb_analytics: analytics_module,
     Agency,
