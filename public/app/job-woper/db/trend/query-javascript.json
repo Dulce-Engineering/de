@@ -772,5 +772,11 @@
     "datetime": 1795518046948,
     "id": "be4b608c-fdd7-4d04-b798-937bbf2e3b68",
     "query_id": "-javascript"
+  },
+  {
+    "count": 600,
+    "datetime": 1795693335737,
+    "id": "f4b0616c-36d4-4f27-97bb-52be8da90c6b",
+    "query_id": "-javascript"
   }
 ]
