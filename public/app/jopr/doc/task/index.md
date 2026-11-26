@@ -15,6 +15,7 @@ Central dashboard and status tracker for JOPR application features, bug fixes, a
 | [4](4-refactor-contact-list.md) | Refactor de-contact-list to use de-search-multi-select | Feature | Done | Medium | 2026-10-27 | `node --test test/jopr/component/de-contact-list.js` |
 | [5](5-edit-profile-page.md) | New page to edit a profile | Feature | Done | High | 2026-11-11 | `node --test test/jopr/logic/ctx.js` |
 | [6](6-refactor-profiles.md) | Transfer functionality from Profiles page to Profile page | Feature | Done | Medium | 2026-11-12 | `tba` |
+| [7](7-ai-stats-page.md) | New AI usage statistics page | Feature | Done | Low | 2026-11-26 | `node --test test/jopr/logic/AI.js` |
 
 ---
 
@@ -38,6 +39,7 @@ Central dashboard and status tracker for JOPR application features, bug fixes, a
 - [x] **[#4: Refactor de-contact-list to use de-search-multi-select](4-refactor-contact-list.md)** (2026-10-27) — Replaced de-input-list with de-search-multi-select in sublist view, added items property, and integrated with job dialog.
 - [x] **[#5: New page to edit a profile](5-edit-profile-page.md)** (2026-11-11) — Created standalone `profile.html` and `profile.js` page for editing a profile and its education, career, and project histories by `profile_id`, along with the `profile` route in `ctx.js`.
 - [x] **[#6: Transfer functionality from Profiles page to Profile page](6-refactor-profiles.md)** (2026-11-12) — Linked profile edit button to `profile.html` in a new tab, removed standalone education, career, and project lists from `profiles.html`/`profiles.js`, and added read-only summary lists inside each profile's details template.
+- [x] **[#7: New AI usage statistics page](7-ai-stats-page.md)** (2026-11-26) — Added `AI.Select_Stat` and `AI.Select_Tags` in `AI.js`, unit tests in `test/jopr/logic/AI.js`, and the standalone `ai-stats.html` / `ai-stats.js` statistics page with date and metric filters and reactive bar charts.
 
 ---
 

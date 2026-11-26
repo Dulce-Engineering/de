@@ -20,6 +20,198 @@ class AI
   }
 
   /**
+   * Returns a sorted list of unique usage tags recorded in the 'ai_usage' table.
+   * @param {import("./ctx.js").Context} ctx - Application context containing db.
+   * @returns {Promise<string[]>} Sorted array of unique tag strings.
+   */
+  static async Select_Tags(ctx)
+  {
+    const db = ctx?.db || ctx;
+    if (!db?.Select) return [];
+
+    const records = await db.Select(AI.usage_table_name);
+    if (!Array.isArray(records) || records.length === 0) return [];
+
+    const tag_set = new Set();
+    for (const record of records)
+    {
+      if (record && !Utils.Is_Empty(record.tag))
+      {
+        tag_set.add(record.tag);
+      }
+    }
+
+    return Array.from(tag_set).sort();
+  }
+
+  /**
+   * Normalizes a date boundary (timestamp in ms, Date instance, or YYYY-MM-DD / ISO date string)
+   * into a millisecond timestamp, or null if unspecified/invalid.
+   *
+   * @param {number|string|Date|null|undefined} date_val - Input date boundary.
+   * @param {boolean} [is_end=false] - Whether to use end-of-day (23:59:59.999) for YYYY-MM-DD strings.
+   * @returns {number|null} Millisecond timestamp or null.
+   */
+  static Parse_Date_Bound(date_val, is_end = false)
+  {
+    if (date_val === null || date_val === undefined || date_val === "") return null;
+
+    if (typeof date_val === "number")
+    {
+      return Number.isNaN(date_val) ? null : date_val;
+    }
+
+    if (date_val instanceof Date)
+    {
+      const ms = date_val.getTime();
+      return Number.isNaN(ms) ? null : ms;
+    }
+
+    if (typeof date_val === "string")
+    {
+      const trimmed = date_val.trim();
+      if (!trimmed) return null;
+
+      if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed))
+      {
+        const date_only = Utils.toDateOnly(trimmed);
+        const ms = date_only.getTime();
+        if (Number.isNaN(ms)) return null;
+        return is_end ? (ms + Utils.MILLIS_DAY - 1) : ms;
+      }
+
+      const parsed = Date.parse(trimmed);
+      return Number.isNaN(parsed) ? null : parsed;
+    }
+
+    return null;
+  }
+
+  /**
+   * Maps a stat value_type alias or property name to the canonical property name on an ai_usage record.
+   *
+   * @param {string|null|undefined} value_type - Requested metric type.
+   * @returns {string|null} Canonical field name or null.
+   */
+  static Resolve_Stat_Field(value_type)
+  {
+    if (!value_type || typeof value_type !== "string") return null;
+
+    const normalized = value_type.trim().toLowerCase().replace(/[\s-]+/g, "_");
+    switch (normalized)
+    {
+      case "totaltokencount":
+      case "total_token_count":
+      case "total_tokens":
+      case "tokens":
+        return "totalTokenCount";
+
+      case "execution_time":
+      case "time":
+        return "execution_time";
+
+      case "response_size":
+      case "size":
+        return "response_size";
+
+      case "prompttokencount":
+      case "prompt_token_count":
+      case "prompt_tokens":
+        return "promptTokenCount";
+
+      case "candidatestokencount":
+      case "candidates_token_count":
+      case "candidates_tokens":
+        return "candidatesTokenCount";
+
+      case "thoughtstokencount":
+      case "thoughts_token_count":
+      case "thoughts_tokens":
+        return "thoughtsTokenCount";
+
+      default:
+        return value_type.trim();
+    }
+  }
+
+  /**
+   * Calculates a single cumulative usage statistic from the 'ai_usage' table filtered by
+   * start date, end date, tag, and value type.
+   *
+   * @param {import("./ctx.js").Context} ctx - Application context containing db.
+   * @param {number|string|Date|null} start_date - Optional lower timestamp/date boundary (inclusive).
+   * @param {number|string|Date|null} end_date - Optional upper timestamp/date boundary (inclusive).
+   * @param {string|null} tag - Usage tag to match (or null/empty to match all tags).
+   * @param {"totalTokenCount"|"total_tokens"|"total tokens"|"execution_time"|"execution time"|"response_size"|"response size"|string} value_type - The metric field to sum.
+   * @returns {Promise<number>} Cumulative sum for the matching usage records.
+   */
+  static async Select_Stat(ctx, start_date, end_date, tag, value_type)
+  {
+    if (
+      typeof start_date === "object" &&
+      start_date !== null &&
+      !(start_date instanceof Date)
+    )
+    {
+      ({ start_date, end_date, tag, value_type } = start_date);
+    }
+
+    const db = ctx?.db || ctx;
+    if (!db?.Select) return 0;
+
+    const start_ms = AI.Parse_Date_Bound(start_date, false);
+    const end_ms = AI.Parse_Date_Bound(end_date, true);
+    const field_name = AI.Resolve_Stat_Field(value_type);
+    if (!field_name) return 0;
+
+    const where_fn = (item) =>
+    {
+      if (!item) return false;
+      if (!Utils.Is_Empty(tag) && item.tag !== tag) return false;
+      if (start_ms !== null)
+      {
+        if (typeof item.timestamp !== "number" || item.timestamp < start_ms) return false;
+      }
+      if (end_ms !== null)
+      {
+        if (typeof item.timestamp !== "number" || item.timestamp > end_ms) return false;
+      }
+      return true;
+    };
+
+    const records = await db.Select(AI.usage_table_name, where_fn);
+    if (!Array.isArray(records) || records.length === 0) return 0;
+
+    let total = 0;
+    for (const record of records)
+    {
+      const raw_val = record[field_name] ?? (field_name === "totalTokenCount" ? record.total_tokens : undefined);
+      const num_val = Number(raw_val);
+      if (!Number.isNaN(num_val))
+      {
+        total += num_val;
+      }
+    }
+
+    return total;
+  }
+
+  /**
+   * Instance method forwarding to AI.Select_Stat.
+   *
+   * @param {import("./ctx.js").Context} ctx - Application context containing db.
+   * @param {number|string|Date|null} start_date - Optional lower timestamp/date boundary (inclusive).
+   * @param {number|string|Date|null} end_date - Optional upper timestamp/date boundary (inclusive).
+   * @param {string|null} tag - Usage tag to match.
+   * @param {string} value_type - The metric field to sum.
+   * @returns {Promise<number>} Cumulative sum for the matching usage records.
+   */
+  Select_Stat(ctx, start_date, end_date, tag, value_type)
+  {
+    return AI.Select_Stat(ctx, start_date, end_date, tag, value_type);
+  }
+
+  /**
    * Firebase AI module reference.
    * @type {any}
    */
