@@ -5,6 +5,20 @@ import Utils from "../../../lib/Utils.js?v=2";
  */
 class AI
 {
+  /** @type {string} Table name for AI usage metadata in IndexedDB ('ai_usage') */
+  static usage_table_name = "ai_usage";
+
+  /**
+   * Saves a usage metadata record to the 'ai_usage' IndexedDB table.
+   * @param {import("./ctx.js").Context} ctx - Application context containing db.
+   * @param {Object} usage - Usage metadata object from Prompt().
+   * @returns {Promise<number|string|null>} Saved record ID.
+   */
+  static Save_Usage(ctx, usage)
+  {
+    return ctx.db.Save(AI.usage_table_name, usage);
+  }
+
   /**
    * Firebase AI module reference.
    * @type {any}
@@ -22,6 +36,12 @@ class AI
    * @type {any}
    */
   ai = null;
+
+  /**
+   * Optional callback invoked with usageMetadata after each Prompt call.
+   * @type {((usage: Object) => (void | Promise<void>)) | null}
+   */
+  On_Usage = null;
 
   /**
    * Creates and initializes a new instance of the AI class.
@@ -108,7 +128,7 @@ class AI
       ${text}
     `;
     if (notify_fn) await notify_fn("Extracting contact details...");
-    const contact = await this.Prompt(prompt, contact_schema);
+    const contact = await this.Prompt(prompt, contact_schema, null, null, "AI.Extract_Job(): extract-contact-details");
 
     const agency_schema =
     {
@@ -158,7 +178,7 @@ class AI
       ${text}
     `;
     if (notify_fn) await notify_fn("Extracting agency details...");
-    const agency = await this.Prompt(prompt, agency_schema);
+    const agency = await this.Prompt(prompt, agency_schema, null, null, "AI.Extract_Job(): extract-agency-details");
 
     const job_schema =
     {
@@ -213,7 +233,7 @@ class AI
       ${text}
     `;
     if (notify_fn) await notify_fn("Extracting job details...");
-    const job = await this.Prompt(prompt, job_schema);
+    const job = await this.Prompt(prompt, job_schema, null, null, "AI.Extract_Job(): extract-job-details");
 
     const details_schema =
     {
@@ -244,7 +264,7 @@ class AI
       "### MESSY INPUT TEXT TO PARSE:/n" + text + "/n/n" +
       "### MAIN BODY JOB DESCRIPTION OUTPUT:";
     if (notify_fn) await notify_fn("Extracting job description...");
-    const details = await this.Prompt(prompt, details_schema);
+    const details = await this.Prompt(prompt, details_schema, null, null, "AI.Extract_Job(): extract-job-description");
     job.description = details.description;
 
     return { agency, contact, job };
@@ -325,7 +345,7 @@ class AI
       " at company " + job.company + ". Return a single job object with start_date, " +
       "end_date, work_type, location, company description, tech, responsibilities, " +
       "projects, and any role summary details.";
-    const job_details = await this.Prompt(prompt, job_schema, file);
+    const job_details = await this.Prompt(prompt, job_schema, file, null, "AI.Extract_Career_Job(): extract-career-job");
     AI.Clean_Empty_Fields(job_details);
 
     return job_details || null;
@@ -425,7 +445,7 @@ class AI
     const profile_prompt =
       "Extract the candidate's personal profile information from the following CV document. " +
       "Return an object with name, email, phone, address, url, residency_status, seek_url, linkedin_url, personal_summary, skills, and interests.";
-    const profile = await this.Prompt(profile_prompt, profile_schema, file);
+    const profile = await this.Prompt(profile_prompt, profile_schema, file, null, "AI.Extract_CV(): extract-profile-details");
     AI.Clean_Empty_Fields(profile);
 
     notify_fn("Processing education...");
@@ -459,7 +479,7 @@ class AI
     let prompt =
       "Extract the education history from the following CV document. " +
       "Return a list of education objects, each with title, institution, and year.";
-    const educations = await this.Prompt(prompt, education_schema, file);
+    const educations = await this.Prompt(prompt, education_schema, file, null, "AI.Extract_CV(): extract-education-history");
 
     notify_fn("Processing career...");
     const career_schema =
@@ -488,7 +508,7 @@ class AI
       "Extract the career history from the following CV document. " +
       //"Return a list of job objects, each with role_titles, company_name, start_date, end_date, work_type, location, tech, responsibilities, and projects.";
       "Return a list of job objects, each with role_titles and company_name.";
-    const career = await this.Prompt(prompt, career_schema, file);
+    const career = await this.Prompt(prompt, career_schema, file, null, "AI.Extract_CV(): extract-career-history");
 
     for (const job of career)
     {
@@ -581,7 +601,7 @@ class AI
         Return a structured JSON object matching the requested schema containing the selected IDs.
       `;
 
-      const ai_res = await this.Prompt(prompt, schema, null, sys_instruction);
+      const ai_res = await this.Prompt(prompt, schema, null, sys_instruction, "AI.Select_Best_Jobs(): select-best-jobs");
       res = ai_res?.selected_job_ids;
     }
     else if (career_jobs)
@@ -761,7 +781,7 @@ class AI
         4. Do not include any opening salutation or greeting (e.g., "Dear Hiring Manager,", "Dear Manager,", "Dear [Name],") and do not include closing sign-offs (e.g., "Sincerely,", signature), as these are added by the page template layout.
         5. Only use facts and roles present in the provided CV work history and applicant profile. Do not invent metrics or roles.
       `;
-      res = await this.Prompt(prompt, null, null, sys_instruction);
+      res = await this.Prompt(prompt, null, null, sys_instruction, "AI.Generate_Cover_Letter(): generate-cover-letter");
       if (res)
       {
         // Strip any leading salutation/greeting if generated
@@ -810,7 +830,7 @@ class AI
         - Do not invent any historical achievements or technologies not explicitly listed in the profile JSON data.
         - Output only the final paragraph text.
       `;
-      res = await this.Prompt(prompt, null, null, sys_instruction);
+      res = await this.Prompt(prompt, null, null, sys_instruction, "AI.Generate_Summary(): generate-summary");
     }
     else if (profile)
     {
@@ -895,7 +915,7 @@ class AI
             - Return a JSON object matching the requested schema containing only the matching skills.
             - Return up to ${SKILL_COUNT} sorted skills.
           `;
-      const ai_res = await this.Prompt(prompt, schema, null, sys_instruction);
+      const ai_res = await this.Prompt(prompt, schema, null, sys_instruction, "AI.Generate_Skills(): generate-skills");
       res = ai_res?.matched_skills;
     }
     else if (profile.skills)
@@ -990,7 +1010,7 @@ class AI
             - STRICT RULE: Do NOT include, mention, or reference the role title anywhere in the summary 
               or bullet points.
           `;
-      res = await this.Prompt(prompt, schema, null, sys_instruction);
+      res = await this.Prompt(prompt, schema, null, sys_instruction, "AI.Generate_Job_Description(): generate-job-description");
     }
     else if (career_job)
     {
@@ -1062,20 +1082,10 @@ class AI
             ${JSON.stringify(job_summary, null, 2)}
             \`\`\`
           `;
-      res = await this.Prompt(prompt, schema);
+      res = await this.Prompt(prompt, schema, null, null, "AI.Generate_Job_Title(): generate-job-title");
     }
 
     return res;
-  }
-
-  /**
-   * Converts a millisecond timestamp to a standard YYYY-MM-DD date string.
-   * @param {number} ms - Millisecond timestamp.
-   * @returns {string} The formatted date string.
-   */
-  static To_AI_Date(ms)
-  {
-    return new Date(ms).toISOString().split('T')[0];
   }
 
   /**
@@ -1084,9 +1094,10 @@ class AI
    * @param {Object | null} [schema] - Optional response schema for structured JSON output.
    * @param {{ mime_type: string, data: string } | null} [file] - Optional inline file attachments.
    * @param {string | null} [sys_instruction] - Optional system instructions.
+   * @param {string | null} [usage_tag] - Optional tag to record the prompt's intention on the usageMetadata object.
    * @returns {Promise<any>} The parsed JSON object response (if schema is specified) or raw text response.
    */
-  async Prompt(prompt, schema, file, sys_instruction)
+  async Prompt(prompt, schema, file, sys_instruction, usage_tag)
   {
     //console.log("AI.Prompt(): entry");
 
@@ -1126,6 +1137,7 @@ class AI
     if (model)
     {
       let result = null;
+      const start_time = Date.now();
       try
       {
         if (file)
@@ -1146,9 +1158,19 @@ class AI
 
       if (result)
       {
-        console.log("AI.Prompt(): usageMetadata =", result.response.usageMetadata);
+        const end_time = Date.now();
         const text_res = result.response.text();
         prompt_res = text_res;
+
+        if (typeof this.On_Usage === "function" && result.response.usageMetadata)
+        {
+          const usage = result.response.usageMetadata;
+          usage.tag = usage_tag;
+          usage.execution_time = end_time - start_time;
+          usage.response_size = text_res ? text_res.length : 0;
+          usage.timestamp = end_time;
+          await this.On_Usage(usage);
+        }
 
         if (schema)
         {
@@ -1164,6 +1186,16 @@ class AI
     }
 
     return prompt_res;
+  }
+
+  /**
+   * Converts a millisecond timestamp to a standard YYYY-MM-DD date string.
+   * @param {number} ms - Millisecond timestamp.
+   * @returns {string} The formatted date string.
+   */
+  static To_AI_Date(ms)
+  {
+    return new Date(ms).toISOString().split('T')[0];
   }
 
   static Clean_Empty_Fields(obj)

@@ -183,6 +183,9 @@ class Db
 
       case 8:
         Db.Create_Table(db, schema, "filters");
+
+      case 9:
+        Db.Create_Table(db, schema, "ai_usage");
         break;
     }
   }

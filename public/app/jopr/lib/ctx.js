@@ -353,6 +353,11 @@ async function New_Ctx(options = {})
 
   ctx.db2 = ctx.db;
 
+  if (ctx.ai)
+  {
+    ctx.ai.On_Usage = (usage) => AI.Save_Usage(ctx, usage);
+  }
+
   const db_read_only = url_params.get("db_read_only");
   ctx.db.read_only = db_read_only == "true";
 

@@ -2,7 +2,7 @@
 const DB_SCHEMA = 
 {
   name: 'JobTrakDB',
-  version: 9,
+  version: 10,
   stores: 
   {
     action_logs: 
@@ -168,6 +168,27 @@ const DB_SCHEMA =
         is_active: "bool",
         match_str: "string",
         contact_name: "string"
+      }
+    },
+    ai_usage:
+    {
+      keyPath: 'id',
+      autoIncrement: false,
+      fields:
+      {
+        id: "int",
+        tag: "string",
+        promptTokenCount: "int",
+        candidatesTokenCount: "int",
+        thoughtsTokenCount: "int",
+        totalTokenCount: "int",
+        cachedContentTokenCount: "int",
+        toolUsePromptTokenCount: "int",
+        promptTokensDetails: "Object[]",
+        candidatesTokensDetails: "Object[]",
+        execution_time: "int",
+        response_size: "int",
+        timestamp: "int"
       }
     }
   }
