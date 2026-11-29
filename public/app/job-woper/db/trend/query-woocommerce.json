@@ -778,5 +778,11 @@
     "datetime": 1795693726169,
     "id": "2b7be5bd-a02a-438b-8b0f-85c147a1e8a6",
     "query_id": "-woocommerce"
+  },
+  {
+    "count": 2,
+    "datetime": 1795952763016,
+    "id": "34b43a4a-bf99-4e14-91ea-747966f37426",
+    "query_id": "-woocommerce"
   }
 ]
