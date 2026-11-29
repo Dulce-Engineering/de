@@ -8,6 +8,34 @@ class AI
   /** @type {string} Table name for AI usage metadata in IndexedDB ('ai_usage') */
   static usage_table_name = "ai_usage";
 
+  /** @type {number} Gemini 2.5 Flash input cost in USD per 1M tokens */
+  static INPUT_COST_PER_1M = 0.30;
+
+  /** @type {number} Gemini 2.5 Flash output (and thinking) cost in USD per 1M tokens */
+  static OUTPUT_COST_PER_1M = 2.50;
+
+  /**
+   * Calculates the expected USD cost for a single AI usage record.
+   *
+   * @param {Object} record - Usage metadata record from 'ai_usage'.
+   * @returns {number} Expected cost in USD.
+   */
+  static Calc_Record_Cost(record)
+  {
+    if (!record) return 0;
+
+    const input_tokens = Number(record.promptTokenCount) || 0;
+    const output_tokens = (Number(record.candidatesTokenCount) || 0) + (Number(record.thoughtsTokenCount) || 0);
+    if (input_tokens === 0 && output_tokens === 0 && record.totalTokenCount)
+    {
+      return ((Number(record.totalTokenCount) || 0) / 1000000) * AI.INPUT_COST_PER_1M;
+    }
+
+    const input_cost = (input_tokens / 1000000) * AI.INPUT_COST_PER_1M;
+    const output_cost = (output_tokens / 1000000) * AI.OUTPUT_COST_PER_1M;
+    return input_cost + output_cost;
+  }
+
   /**
    * Saves a usage metadata record to the 'ai_usage' IndexedDB table.
    * @param {import("./ctx.js").Context} ctx - Application context containing db.
@@ -129,6 +157,15 @@ class AI
       case "thoughts_tokens":
         return "thoughtsTokenCount";
 
+      case "cost":
+      case "expected_cost":
+        return "cost";
+
+      case "call_count":
+      case "calls":
+      case "count":
+        return "call_count";
+
       default:
         return value_type.trim();
     }
@@ -142,7 +179,7 @@ class AI
    * @param {number|string|Date|null} start_date - Optional lower timestamp/date boundary (inclusive).
    * @param {number|string|Date|null} end_date - Optional upper timestamp/date boundary (inclusive).
    * @param {string|null} tag - Usage tag to match (or null/empty to match all tags).
-   * @param {"totalTokenCount"|"total_tokens"|"total tokens"|"execution_time"|"execution time"|"response_size"|"response size"|string} value_type - The metric field to sum.
+   * @param {"totalTokenCount"|"total_tokens"|"total tokens"|"execution_time"|"execution time"|"response_size"|"response size"|"cost"|"expected_cost"|"call_count"|"calls"|"count"|string} value_type - The metric field to sum.
    * @returns {Promise<number>} Cumulative sum for the matching usage records.
    */
   static async Select_Stat(ctx, start_date, end_date, tag, value_type)
@@ -182,14 +219,26 @@ class AI
     const records = await db.Select(AI.usage_table_name, where_fn);
     if (!Array.isArray(records) || records.length === 0) return 0;
 
+    if (field_name === "call_count")
+    {
+      return records.length;
+    }
+
     let total = 0;
     for (const record of records)
     {
-      const raw_val = record[field_name] ?? (field_name === "totalTokenCount" ? record.total_tokens : undefined);
-      const num_val = Number(raw_val);
-      if (!Number.isNaN(num_val))
+      if (field_name === "cost")
       {
-        total += num_val;
+        total += AI.Calc_Record_Cost(record);
+      }
+      else
+      {
+        const raw_val = record[field_name] ?? (field_name === "totalTokenCount" ? record.total_tokens : undefined);
+        const num_val = Number(raw_val);
+        if (!Number.isNaN(num_val))
+        {
+          total += num_val;
+        }
       }
     }
 

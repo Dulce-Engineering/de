@@ -19,6 +19,12 @@ const STAT_METRICS =
     label: "Response Size",
     unit: "chars",
     checkbox_id: "response_size_chk"
+  },
+  {
+    key: "call_count",
+    label: "Call Count",
+    unit: "calls",
+    checkbox_id: "call_count_chk"
   }
 ];
 
@@ -41,7 +47,8 @@ async function Main()
     end_date_input,
     total_tokens_chk,
     execution_time_chk,
-    response_size_chk
+    response_size_chk,
+    call_count_chk
   ];
 
   for (const input_elem of filter_inputs)
@@ -82,6 +89,7 @@ async function Render_Stats(ctx)
   if (!tags || tags.length === 0)
   {
     stats_tbody.replaceChildren();
+    stats_tfoot.replaceChildren();
     stats_table.classList.add("hidden");
     no_stats_elem.classList.remove("hidden");
     return;
@@ -92,7 +100,16 @@ async function Render_Stats(ctx)
   {
     total_tokens: 0,
     execution_time: 0,
-    response_size: 0
+    response_size: 0,
+    call_count: 0
+  };
+  const combined_totals =
+  {
+    total_tokens: 0,
+    execution_time: 0,
+    response_size: 0,
+    call_count: 0,
+    expected_cost: 0
   };
 
   for (const tag of tags)
@@ -102,9 +119,17 @@ async function Render_Stats(ctx)
     {
       const stat_val = await ctx.AI.Select_Stat(ctx, start_date, end_date, tag, metric.key);
       values[metric.key] = stat_val;
+      combined_totals[metric.key] += stat_val;
       if (stat_val > max_by_metric[metric.key])
       {
         max_by_metric[metric.key] = stat_val;
+      }
+
+      if (metric.key === "total_tokens")
+      {
+        const cost_val = await ctx.AI.Select_Stat(ctx, start_date, end_date, tag, "cost");
+        values.expected_cost = cost_val;
+        combined_totals.expected_cost += cost_val;
       }
     }
     tag_stats.push({ tag, values });
@@ -113,6 +138,7 @@ async function Render_Stats(ctx)
   if (curr_seq !== render_seq) return;
 
   stats_tbody.replaceChildren();
+  stats_tfoot.replaceChildren();
   stats_table.classList.remove("hidden");
   no_stats_elem.classList.add("hidden");
 
@@ -121,10 +147,13 @@ async function Render_Stats(ctx)
     const row_elem = Render_Tag_Row(item, selected_metrics, max_by_metric);
     stats_tbody.appendChild(row_elem);
   }
+
+  const footer_row = Render_Footer_Row(combined_totals, selected_metrics);
+  stats_tfoot.appendChild(footer_row);
 }
 
 /**
- * Creates a table row element for a single usage tag with left-aligned bar charts for selected metrics.
+ * Creates a table row element for a single usage tag with left-aligned bar charts and a separate labels column.
  *
  * @param {{ tag: string, values: Object.<string, number> }} item - Tag and calculated metric values.
  * @param {Array<{ key: string, label: string, unit: string }>} selected_metrics - Active metric definitions.
@@ -143,8 +172,14 @@ function Render_Tag_Row(item, selected_metrics, max_by_metric)
   const charts_td = document.createElement("td");
   charts_td.className = "charts-cell";
 
+  const labels_td = document.createElement("td");
+  labels_td.className = "labels-cell";
+
   const chart_list = document.createElement("div");
   chart_list.className = "bar-chart-list";
+
+  const label_list = document.createElement("div");
+  label_list.className = "bar-label-list";
 
   for (const metric of selected_metrics)
   {
@@ -161,20 +196,98 @@ function Render_Tag_Row(item, selected_metrics, max_by_metric)
     const bar_fill = document.createElement("div");
     bar_fill.className = `bar-fill ${metric.key}`;
     bar_fill.style.width = `${width_pct}%`;
-    bar_fill.title = `${metric.label}: ${val.toLocaleString()} ${metric.unit}`;
+
+    const label_text = Format_Metric_Label(metric, val, item.values.expected_cost);
+    bar_fill.title = label_text;
     bar_track.appendChild(bar_fill);
+
+    bar_row.appendChild(bar_track);
+    chart_list.appendChild(bar_row);
 
     const bar_label = document.createElement("span");
     bar_label.className = "bar-label";
-    bar_label.textContent = `${metric.label}: ${val.toLocaleString()} ${metric.unit}`;
-
-    bar_row.appendChild(bar_track);
-    bar_row.appendChild(bar_label);
-    chart_list.appendChild(bar_row);
+    bar_label.textContent = label_text;
+    label_list.appendChild(bar_label);
   }
 
   charts_td.appendChild(chart_list);
+  labels_td.appendChild(label_list);
   tr.appendChild(charts_td);
+  tr.appendChild(labels_td);
 
   return tr;
+}
+
+/**
+ * Creates the footer table row displaying combined totals for all currently selected metrics.
+ *
+ * @param {Object.<string, number>} combined_totals - Combined sum per metric key across all tags.
+ * @param {Array<{ key: string, label: string, unit: string }>} selected_metrics - Active metric definitions.
+ * @returns {HTMLTableRowElement}
+ */
+function Render_Footer_Row(combined_totals, selected_metrics)
+{
+  const tr = document.createElement("tr");
+  tr.className = "totals-row";
+
+  const title_td = document.createElement("td");
+  title_td.className = "tag-cell";
+  title_td.textContent = "Totals";
+  tr.appendChild(title_td);
+
+  const empty_charts_td = document.createElement("td");
+  empty_charts_td.className = "charts-cell";
+  tr.appendChild(empty_charts_td);
+
+  const totals_td = document.createElement("td");
+  totals_td.className = "labels-cell";
+
+  const label_list = document.createElement("div");
+  label_list.className = "bar-label-list";
+
+  for (const metric of selected_metrics)
+  {
+    const val = combined_totals[metric.key] || 0;
+    const label_text = Format_Metric_Label(metric, val, combined_totals.expected_cost);
+
+    const bar_label = document.createElement("span");
+    bar_label.className = "bar-label";
+    bar_label.textContent = label_text;
+    label_list.appendChild(bar_label);
+  }
+
+  totals_td.appendChild(label_list);
+  tr.appendChild(totals_td);
+
+  return tr;
+}
+
+/**
+ * Formats a metric's display label string (including expected cost when the metric is total_tokens).
+ *
+ * @param {{ key: string, label: string, unit: string }} metric - Metric definition.
+ * @param {number} val - Numeric value for the metric.
+ * @param {number} [expected_cost=0] - Expected USD cost (used for total_tokens).
+ * @returns {string} Formatted metric label string.
+ */
+function Format_Metric_Label(metric, val, expected_cost = 0)
+{
+  let label_text = `${metric.label}: ${val.toLocaleString()} ${metric.unit}`;
+  if (metric.key === "total_tokens")
+  {
+    const cost_str = Format_Cost(expected_cost || 0);
+    label_text += ` (${cost_str})`;
+  }
+  return label_text;
+}
+
+/**
+ * Formats an expected USD cost value for display next to token totals.
+ *
+ * @param {number} cost_usd - Cost in USD.
+ * @returns {string} Formatted USD currency string.
+ */
+function Format_Cost(cost_usd)
+{
+  return "$" + Number(cost_usd || 0).toFixed(4);
 }

@@ -86,10 +86,24 @@
     .stats-table td.charts-cell
     {
       text-align: left;
-      width: 99%;
+      width: 100%;
     }
 
-    .bar-chart-list
+    .stats-table td.labels-cell
+    {
+      white-space: nowrap;
+      width: 1%;
+    }
+
+    .stats-table tfoot td
+    {
+      border-top: 2px solid var(--border, #fff5);
+      border-bottom: none;
+      font-weight: bold;
+    }
+
+    .bar-chart-list,
+    .bar-label-list
     {
       display: flex;
       flex-direction: column;
@@ -103,7 +117,7 @@
       display: flex;
       align-items: center;
       justify-content: flex-start;
-      gap: 12px;
+      height: 18px;
       width: 100%;
     }
 
@@ -113,7 +127,7 @@
       align-items: center;
       justify-content: flex-start;
       flex: 1;
-      max-width: 500px;
+      width: 100%;
       min-width: 120px;
     }
 
@@ -142,8 +156,17 @@
       box-shadow: 0 0 8px var(--c6, #ff0);
     }
 
+    .bar-fill.call_count
+    {
+      background-color: var(--c5, #f0f);
+      box-shadow: 0 0 8px var(--c5, #f0f);
+    }
+
     .bar-label
     {
+      display: flex;
+      align-items: center;
+      height: 18px;
       font-size: 0.9rem;
       white-space: nowrap;
     }
@@ -209,6 +232,10 @@
         <input id="response_size_chk" type="checkbox" name="response_size" value="response_size" checked>
         <label for="response_size_chk">Response Size</label>
       </div>
+      <div class="filter-group">
+        <input id="call_count_chk" type="checkbox" name="call_count" value="call_count" checked>
+        <label for="call_count_chk">Call Count</label>
+      </div>
     </section>
 
     <section id="stats_section" class="fancy-border">
@@ -220,10 +247,13 @@
           <tr>
             <th>Usage Tag</th>
             <th>Statistics</th>
+            <th>Totals</th>
           </tr>
         </thead>
         <tbody id="stats_tbody">
         </tbody>
+        <tfoot id="stats_tfoot">
+        </tfoot>
       </table>
       <div id="no_stats_elem" class="details hidden">
         <h2>No AI usage statistics recorded for the selected filters.</h2>
