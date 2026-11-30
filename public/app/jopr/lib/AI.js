@@ -15,252 +15,6 @@ class AI
   static OUTPUT_COST_PER_1M = 2.50;
 
   /**
-   * Calculates the expected USD cost for a single AI usage record.
-   *
-   * @param {Object} record - Usage metadata record from 'ai_usage'.
-   * @returns {number} Expected cost in USD.
-   */
-  static Calc_Record_Cost(record)
-  {
-    if (!record) return 0;
-
-    const input_tokens = Number(record.promptTokenCount) || 0;
-    const output_tokens = (Number(record.candidatesTokenCount) || 0) + (Number(record.thoughtsTokenCount) || 0);
-    if (input_tokens === 0 && output_tokens === 0 && record.totalTokenCount)
-    {
-      return ((Number(record.totalTokenCount) || 0) / 1000000) * AI.INPUT_COST_PER_1M;
-    }
-
-    const input_cost = (input_tokens / 1000000) * AI.INPUT_COST_PER_1M;
-    const output_cost = (output_tokens / 1000000) * AI.OUTPUT_COST_PER_1M;
-    return input_cost + output_cost;
-  }
-
-  /**
-   * Saves a usage metadata record to the 'ai_usage' IndexedDB table.
-   * @param {import("./ctx.js").Context} ctx - Application context containing db.
-   * @param {Object} usage - Usage metadata object from Prompt().
-   * @returns {Promise<number|string|null>} Saved record ID.
-   */
-  static Save_Usage(ctx, usage)
-  {
-    return ctx.db.Save(AI.usage_table_name, usage);
-  }
-
-  /**
-   * Returns a sorted list of unique usage tags recorded in the 'ai_usage' table.
-   * @param {import("./ctx.js").Context} ctx - Application context containing db.
-   * @returns {Promise<string[]>} Sorted array of unique tag strings.
-   */
-  static async Select_Tags(ctx)
-  {
-    const db = ctx?.db || ctx;
-    if (!db?.Select) return [];
-
-    const records = await db.Select(AI.usage_table_name);
-    if (!Array.isArray(records) || records.length === 0) return [];
-
-    const tag_set = new Set();
-    for (const record of records)
-    {
-      if (record && !Utils.Is_Empty(record.tag))
-      {
-        tag_set.add(record.tag);
-      }
-    }
-
-    return Array.from(tag_set).sort();
-  }
-
-  /**
-   * Normalizes a date boundary (timestamp in ms, Date instance, or YYYY-MM-DD / ISO date string)
-   * into a millisecond timestamp, or null if unspecified/invalid.
-   *
-   * @param {number|string|Date|null|undefined} date_val - Input date boundary.
-   * @param {boolean} [is_end=false] - Whether to use end-of-day (23:59:59.999) for YYYY-MM-DD strings.
-   * @returns {number|null} Millisecond timestamp or null.
-   */
-  static Parse_Date_Bound(date_val, is_end = false)
-  {
-    if (date_val === null || date_val === undefined || date_val === "") return null;
-
-    if (typeof date_val === "number")
-    {
-      return Number.isNaN(date_val) ? null : date_val;
-    }
-
-    if (date_val instanceof Date)
-    {
-      const ms = date_val.getTime();
-      return Number.isNaN(ms) ? null : ms;
-    }
-
-    if (typeof date_val === "string")
-    {
-      const trimmed = date_val.trim();
-      if (!trimmed) return null;
-
-      if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed))
-      {
-        const date_only = Utils.toDateOnly(trimmed);
-        const ms = date_only.getTime();
-        if (Number.isNaN(ms)) return null;
-        return is_end ? (ms + Utils.MILLIS_DAY - 1) : ms;
-      }
-
-      const parsed = Date.parse(trimmed);
-      return Number.isNaN(parsed) ? null : parsed;
-    }
-
-    return null;
-  }
-
-  /**
-   * Maps a stat value_type alias or property name to the canonical property name on an ai_usage record.
-   *
-   * @param {string|null|undefined} value_type - Requested metric type.
-   * @returns {string|null} Canonical field name or null.
-   */
-  static Resolve_Stat_Field(value_type)
-  {
-    if (!value_type || typeof value_type !== "string") return null;
-
-    const normalized = value_type.trim().toLowerCase().replace(/[\s-]+/g, "_");
-    switch (normalized)
-    {
-      case "totaltokencount":
-      case "total_token_count":
-      case "total_tokens":
-      case "tokens":
-        return "totalTokenCount";
-
-      case "execution_time":
-      case "time":
-        return "execution_time";
-
-      case "response_size":
-      case "size":
-        return "response_size";
-
-      case "prompttokencount":
-      case "prompt_token_count":
-      case "prompt_tokens":
-        return "promptTokenCount";
-
-      case "candidatestokencount":
-      case "candidates_token_count":
-      case "candidates_tokens":
-        return "candidatesTokenCount";
-
-      case "thoughtstokencount":
-      case "thoughts_token_count":
-      case "thoughts_tokens":
-        return "thoughtsTokenCount";
-
-      case "cost":
-      case "expected_cost":
-        return "cost";
-
-      case "call_count":
-      case "calls":
-      case "count":
-        return "call_count";
-
-      default:
-        return value_type.trim();
-    }
-  }
-
-  /**
-   * Calculates a single cumulative usage statistic from the 'ai_usage' table filtered by
-   * start date, end date, tag, and value type.
-   *
-   * @param {import("./ctx.js").Context} ctx - Application context containing db.
-   * @param {number|string|Date|null} start_date - Optional lower timestamp/date boundary (inclusive).
-   * @param {number|string|Date|null} end_date - Optional upper timestamp/date boundary (inclusive).
-   * @param {string|null} tag - Usage tag to match (or null/empty to match all tags).
-   * @param {"totalTokenCount"|"total_tokens"|"total tokens"|"execution_time"|"execution time"|"response_size"|"response size"|"cost"|"expected_cost"|"call_count"|"calls"|"count"|string} value_type - The metric field to sum.
-   * @returns {Promise<number>} Cumulative sum for the matching usage records.
-   */
-  static async Select_Stat(ctx, start_date, end_date, tag, value_type)
-  {
-    if (
-      typeof start_date === "object" &&
-      start_date !== null &&
-      !(start_date instanceof Date)
-    )
-    {
-      ({ start_date, end_date, tag, value_type } = start_date);
-    }
-
-    const db = ctx?.db || ctx;
-    if (!db?.Select) return 0;
-
-    const start_ms = AI.Parse_Date_Bound(start_date, false);
-    const end_ms = AI.Parse_Date_Bound(end_date, true);
-    const field_name = AI.Resolve_Stat_Field(value_type);
-    if (!field_name) return 0;
-
-    const where_fn = (item) =>
-    {
-      if (!item) return false;
-      if (!Utils.Is_Empty(tag) && item.tag !== tag) return false;
-      if (start_ms !== null)
-      {
-        if (typeof item.timestamp !== "number" || item.timestamp < start_ms) return false;
-      }
-      if (end_ms !== null)
-      {
-        if (typeof item.timestamp !== "number" || item.timestamp > end_ms) return false;
-      }
-      return true;
-    };
-
-    const records = await db.Select(AI.usage_table_name, where_fn);
-    if (!Array.isArray(records) || records.length === 0) return 0;
-
-    if (field_name === "call_count")
-    {
-      return records.length;
-    }
-
-    let total = 0;
-    for (const record of records)
-    {
-      if (field_name === "cost")
-      {
-        total += AI.Calc_Record_Cost(record);
-      }
-      else
-      {
-        const raw_val = record[field_name] ?? (field_name === "totalTokenCount" ? record.total_tokens : undefined);
-        const num_val = Number(raw_val);
-        if (!Number.isNaN(num_val))
-        {
-          total += num_val;
-        }
-      }
-    }
-
-    return total;
-  }
-
-  /**
-   * Instance method forwarding to AI.Select_Stat.
-   *
-   * @param {import("./ctx.js").Context} ctx - Application context containing db.
-   * @param {number|string|Date|null} start_date - Optional lower timestamp/date boundary (inclusive).
-   * @param {number|string|Date|null} end_date - Optional upper timestamp/date boundary (inclusive).
-   * @param {string|null} tag - Usage tag to match.
-   * @param {string} value_type - The metric field to sum.
-   * @returns {Promise<number>} Cumulative sum for the matching usage records.
-   */
-  Select_Stat(ctx, start_date, end_date, tag, value_type)
-  {
-    return AI.Select_Stat(ctx, start_date, end_date, tag, value_type);
-  }
-
-  /**
    * Firebase AI module reference.
    * @type {any}
    */
@@ -284,46 +38,7 @@ class AI
    */
   On_Usage = null;
 
-  /**
-   * Creates and initializes a new instance of the AI class.
-   * @param {any} fb_app - The Firebase app module/SDK instance.
-   * @param {any} fb_ai - The Firebase AI module/SDK instance.
-   * @param {any} [existing_app=null] - Pre-initialized Firebase App instance.
-   * @returns {Promise<AI | null>} A promise that resolves to the initialized AI instance, or null if initialization fails.
-   */
-  static async New(fb_app, fb_ai, existing_app = null)
-  {
-    let res = null;
-    let app = existing_app;
-
-    if (!app && fb_app)
-    {
-      const apps = fb_app.getApps ? fb_app.getApps() : [];
-      if (apps.length > 0 && fb_app.getApp)
-      {
-        app = fb_app.getApp();
-      }
-      else
-      {
-        const response = await fetch("/__/firebase/init.json");
-        if (response.ok)
-        {
-          const fb_config = await response.json();
-          app = fb_app.initializeApp(fb_config);
-        }
-      }
-    }
-
-    if (app && fb_ai?.getAI)
-    {
-      res = new AI();
-      res.fb_ai = fb_ai;
-      res.fb_app = app;
-      res.ai = fb_ai.getAI(app, { backend: new fb_ai.GoogleAIBackend() });
-    }
-
-    return res;
-  }
+  // prompts ======================================================================================
 
   /**
    * Extracts contact, agency, and job details from raw text (e.g. email or job ad).
@@ -854,115 +569,6 @@ class AI
   }
 
   /**
-   * @param {Context} ctx
-   * @param {object} prospective_job
-   * @param {object} profile
-   * @param {function} [notify_fn]
-   * @param {object} [options]
-   */
-  async Generate_CV(ctx, prospective_job, profile, notify_fn = console.info, options = {})
-  {
-    let cv = {};
-
-    if (profile)
-    {
-      cv.profile = profile;
-
-      notify_fn("Generating CV...");
-      await Utils.sleep(1500);
-
-      notify_fn("Generating profile...");
-      cv.summ_text = await this.Generate_Summary(prospective_job, cv.profile);
-
-      notify_fn("Generating skills list...");
-      const where = i => i.profile_id == cv.profile.id;
-      // career_jobs represents the applicants full work history at the time of cv gen
-      cv.career_jobs = await ctx.Profile.Job_Select(ctx, where);
-      cv.skills = await this.Generate_Skills(prospective_job, cv.career_jobs, cv.profile);
-
-      notify_fn("Selecting jobs...");
-      const best_job_ids = await this.Select_Best_Jobs(cv.career_jobs, prospective_job);
-      if (best_job_ids)
-      {
-        // best_jobs are previous jobs tailored to the target job
-        cv.best_jobs = cv.career_jobs.filter(j => best_job_ids.includes(j.id));
-        for (const job of cv.best_jobs)
-        {
-          if (!options?.ignore_titles)
-          {
-            notify_fn("Generating " + job.company_name + " job title...");
-            job.role_title = await this.Generate_Job_Title(job, prospective_job);
-          }
-          else
-          {
-            job.role_title = { suggested_title: job.role_titles, reasoning: "" };
-          }
-
-          notify_fn("Generating " + job.company_name + " job description...");
-          job.tailored_job = await this.Generate_Job_Description(job, prospective_job);
-        }
-      }
-
-      notify_fn("Adding other jobs...");
-      cv.legacy_jobs = await ctx.Profile.Job_Select_Recent(ctx, where);
-      if (cv.legacy_jobs)
-      {
-        for (const cv_job of cv.legacy_jobs)
-        {
-          AI.Render_Date_Strs(cv_job, cv.legacy_jobs);
-        }
-      }
-
-      notify_fn("Adding education...");
-      cv.edu_items = await ctx.Profile.Edu_Select(ctx, where);
-
-      notify_fn("Adding projects...");
-      cv.projects = await ctx.Project.Select(ctx);
-
-      notify_fn();
-    }
-
-    return cv;
-  }
-
-  /**
-   * Extracts formatted work history records from the job's generated CV or profile.
-   * @param {import("./Job.js").default} job - The target job record containing any generated CV.
-   * @returns {Array<Object>} Array of formatted work history objects.
-   */
-  Get_Work_History(job)
-  {
-    let work_history = null;
-
-    if (job?.cv?.best_jobs)
-    {
-      work_history = job.cv.best_jobs
-        .filter(j => j.is_visible !== false)
-        .map(j => ({
-          role_title: j.role_title?.suggested_title || j.role_title || j.role_titles,
-          company_name: j.company_name,
-          dates: j.tailored_date_str || j.date_info?.range_str || undefined,
-          summary: j.tailored_job?.summary || j.summary || j.responsibilities,
-          accomplishments: j.tailored_job?.bullet_points || j.projects,
-          tech: j.tech
-        }));
-    }
-    else if (job?.cv?.career_jobs)
-    {
-      work_history = job.cv.career_jobs.map(j => ({
-        role_title: j.role_titles,
-        company_name: j.company_name,
-        dates: j.date_info?.range_str || undefined,
-        summary: j.responsibilities || j.summary,
-        accomplishments: j.projects,
-        tech: j.tech
-      }));
-    }
-
-    return work_history;
-  }
-
-  /**
    * Generates a tailored cover letter using the applicant's profile and target job details.
    * @param {FullProfile} profile - The applicant's profile.
    * @param {import("./Job.js").default} job - The target job description (including generated CV if present).
@@ -1267,7 +873,12 @@ class AI
 
   /**
    * Suggests an alternate, tailored title for a historical job based on the target job requirements.
-   * @param {Object} career_job - The historical job entry.
+   * @param {import("./Profile.js").CareerJobRecord} career_job - The historical job entry.
+   * @param {string|null} career_job.role_titles - Original job role title or designations.
+   * @param {string|null} [career_job.company_name] - Name of the employer or company.
+   * @param {string|null} [career_job.tech] - Technologies, software, tools, and methodologies used.
+   * @param {string|null} [career_job.responsibilities] - Duties, responsibilities, and accomplishments.
+   * @param {string|null} [career_job.projects] - Projects worked on, deliverables, and outcomes.
    * @param {import("./Job.js").default} target_job - The target job.
    * @returns {Promise<{ suggested_title: string, reasoning: string } | null>} The suggested title and reasoning.
    */
@@ -1287,46 +898,444 @@ class AI
       };
       const Schema = this.fb_ai.Schema;
       const schema = Schema.object(
+      {
+        properties:
         {
-          properties:
+          suggested_title: Schema.string(
           {
-            suggested_title: Schema.string(
-              {
-                description: 'The contextually adjusted title for the past job node.'
-              }),
-            reasoning: Schema.string(
-              {
-                description: 'A 1-sentence explanation of why this title is an accurate structural match.'
-              }),
-          },
-          required: ['suggested_title', 'reasoning']
-        });
+            description: 'The contextually adjusted title for the past job node.'
+          }),
+          reasoning: Schema.string(
+          {
+            description: 'A 1-sentence explanation of why this title is an accurate structural match.'
+          }),
+        },
+        required: ['suggested_title', 'reasoning']
+      });
       const prompt = `
-            You are the core Resume Optimization Engine for jopr, a privacy-focused job tracker.
-            Analyze this historical job against the target job requirements to suggest a tailored alternate title.
+        You are the core Resume Optimization Engine for jopr, a privacy-focused job tracker.
+        Analyze this historical job against the target job requirements to suggest a tailored alternate title.
 
-            ### Title Tailoring Directives:
-            1. **Maintain Integrity:** Never inflate a title beyond the user's historical scope (e.g., do not turn a Mid-level developer into a Principal/Lead).
-            2. **The Seniority Cap:** If the target role is an Individual Contributor (e.g., "Senior React Engineer") and the past title is a leadership or management tier (e.g., "Team Lead", "Manager"), down-level the suggested title to the appropriate technical tier (e.g., "Senior React Developer"). A lead encompasses senior execution capabilities.
-            3. **Tech Stack Injection:** If the target job specifically names a technology stack (e.g., "React", "TypeScript") and the past role's accomplishments verify active usage of that stack, inject the keyword directly into the suggested title.
-            4. **Vocabulary Alignment:** Match designator styles if appropriate (e.g., shifting "Frontend Developer" to "UI Engineer" if the target role consistently favors engineering language).
+        ### Title Tailoring Directives:
+        1. **Maintain Integrity:** Never inflate a title beyond the user's historical scope (e.g., do not turn a Mid-level developer into a Principal/Lead).
+        2. **The Seniority Cap:** If the target role is an Individual Contributor (e.g., "Senior React Engineer") and the past title is a leadership or management tier (e.g., "Team Lead", "Manager"), down-level the suggested title to the appropriate technical tier (e.g., "Senior React Developer"). A lead encompasses senior execution capabilities.
+        3. **Tech Stack Injection:** If the target job specifically names a technology stack (e.g., "React", "TypeScript") and the past role's accomplishments verify active usage of that stack, inject the keyword directly into the suggested title.
+        4. **Vocabulary Alignment:** Match designator styles if appropriate (e.g., shifting "Frontend Developer" to "UI Engineer" if the target role consistently favors engineering language).
 
-            ### TARGET PROSPECTIVE JOB DETAILS:
-            - Title: ${target_job.role_title}
-            - Description Text:
-            \`\`\`text
-            ${target_job.description}
-            \`\`\`
+        ### TARGET PROSPECTIVE JOB DETAILS:
+        - Title: ${target_job.role_title}
+        - Description Text:
+        \`\`\`text
+        ${target_job.description}
+        \`\`\`
 
-            ### SOURCE HISTORICAL JOB TO TAILOR (JSON):
-            \`\`\`json
-            ${JSON.stringify(job_summary, null, 2)}
-            \`\`\`
-          `;
+        ### SOURCE HISTORICAL JOB TO TAILOR (JSON):
+        \`\`\`json
+        ${JSON.stringify(job_summary, null, 2)}
+        \`\`\`
+      `;
       res = await this.Prompt(prompt, schema, null, null, "AI.Generate_Job_Title(): generate-job-title");
     }
 
     return res;
+  }
+
+  // Misc =========================================================================================
+
+  /**
+   * Calculates the expected USD cost for a single AI usage record.
+   *
+   * @param {Object} record - Usage metadata record from 'ai_usage'.
+   * @returns {number} Expected cost in USD.
+   */
+  static Calc_Record_Cost(record)
+  {
+    if (!record) return 0;
+
+    const input_tokens = Number(record.promptTokenCount) || 0;
+    const output_tokens = (Number(record.candidatesTokenCount) || 0) + (Number(record.thoughtsTokenCount) || 0);
+    if (input_tokens === 0 && output_tokens === 0 && record.totalTokenCount)
+    {
+      return ((Number(record.totalTokenCount) || 0) / 1000000) * AI.INPUT_COST_PER_1M;
+    }
+
+    const input_cost = (input_tokens / 1000000) * AI.INPUT_COST_PER_1M;
+    const output_cost = (output_tokens / 1000000) * AI.OUTPUT_COST_PER_1M;
+    return input_cost + output_cost;
+  }
+
+  /**
+   * Saves a usage metadata record to the 'ai_usage' IndexedDB table.
+   * @param {import("./ctx.js").Context} ctx - Application context containing db.
+   * @param {Object} usage - Usage metadata object from Prompt().
+   * @returns {Promise<number|string|null>} Saved record ID.
+   */
+  static Save_Usage(ctx, usage)
+  {
+    return ctx.db.Save(AI.usage_table_name, usage);
+  }
+
+  /**
+   * Returns a sorted list of unique usage tags recorded in the 'ai_usage' table.
+   * @param {import("./ctx.js").Context} ctx - Application context containing db.
+   * @returns {Promise<string[]>} Sorted array of unique tag strings.
+   */
+  static async Select_Tags(ctx)
+  {
+    const db = ctx?.db || ctx;
+    if (!db?.Select) return [];
+
+    const records = await db.Select(AI.usage_table_name);
+    if (!Array.isArray(records) || records.length === 0) return [];
+
+    const tag_set = new Set();
+    for (const record of records)
+    {
+      if (record && !Utils.Is_Empty(record.tag))
+      {
+        tag_set.add(record.tag);
+      }
+    }
+
+    return Array.from(tag_set).sort();
+  }
+
+  /**
+   * Normalizes a date boundary (timestamp in ms, Date instance, or YYYY-MM-DD / ISO date string)
+   * into a millisecond timestamp, or null if unspecified/invalid.
+   *
+   * @param {number|string|Date|null|undefined} date_val - Input date boundary.
+   * @param {boolean} [is_end=false] - Whether to use end-of-day (23:59:59.999) for YYYY-MM-DD strings.
+   * @returns {number|null} Millisecond timestamp or null.
+   */
+  static Parse_Date_Bound(date_val, is_end = false)
+  {
+    if (date_val === null || date_val === undefined || date_val === "") return null;
+
+    if (typeof date_val === "number")
+    {
+      return Number.isNaN(date_val) ? null : date_val;
+    }
+
+    if (date_val instanceof Date)
+    {
+      const ms = date_val.getTime();
+      return Number.isNaN(ms) ? null : ms;
+    }
+
+    if (typeof date_val === "string")
+    {
+      const trimmed = date_val.trim();
+      if (!trimmed) return null;
+
+      if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed))
+      {
+        const date_only = Utils.toDateOnly(trimmed);
+        const ms = date_only.getTime();
+        if (Number.isNaN(ms)) return null;
+        return is_end ? (ms + Utils.MILLIS_DAY - 1) : ms;
+      }
+
+      const parsed = Date.parse(trimmed);
+      return Number.isNaN(parsed) ? null : parsed;
+    }
+
+    return null;
+  }
+
+  /**
+   * Maps a stat value_type alias or property name to the canonical property name on an ai_usage record.
+   *
+   * @param {string|null|undefined} value_type - Requested metric type.
+   * @returns {string|null} Canonical field name or null.
+   */
+  static Resolve_Stat_Field(value_type)
+  {
+    if (!value_type || typeof value_type !== "string") return null;
+
+    const normalized = value_type.trim().toLowerCase().replace(/[\s-]+/g, "_");
+    switch (normalized)
+    {
+      case "totaltokencount":
+      case "total_token_count":
+      case "total_tokens":
+      case "tokens":
+        return "totalTokenCount";
+
+      case "execution_time":
+      case "time":
+        return "execution_time";
+
+      case "response_size":
+      case "size":
+        return "response_size";
+
+      case "prompttokencount":
+      case "prompt_token_count":
+      case "prompt_tokens":
+        return "promptTokenCount";
+
+      case "candidatestokencount":
+      case "candidates_token_count":
+      case "candidates_tokens":
+        return "candidatesTokenCount";
+
+      case "thoughtstokencount":
+      case "thoughts_token_count":
+      case "thoughts_tokens":
+        return "thoughtsTokenCount";
+
+      case "cost":
+      case "expected_cost":
+        return "cost";
+
+      case "call_count":
+      case "calls":
+      case "count":
+        return "call_count";
+
+      default:
+        return value_type.trim();
+    }
+  }
+
+  /**
+   * Calculates a single cumulative usage statistic from the 'ai_usage' table filtered by
+   * start date, end date, tag, and value type.
+   *
+   * @param {import("./ctx.js").Context} ctx - Application context containing db.
+   * @param {number|string|Date|null} start_date - Optional lower timestamp/date boundary (inclusive).
+   * @param {number|string|Date|null} end_date - Optional upper timestamp/date boundary (inclusive).
+   * @param {string|null} tag - Usage tag to match (or null/empty to match all tags).
+   * @param {"totalTokenCount"|"total_tokens"|"total tokens"|"execution_time"|"execution time"|"response_size"|"response size"|"cost"|"expected_cost"|"call_count"|"calls"|"count"|string} value_type - The metric field to sum.
+   * @returns {Promise<number>} Cumulative sum for the matching usage records.
+   */
+  static async Select_Stat(ctx, start_date, end_date, tag, value_type)
+  {
+    if (
+      typeof start_date === "object" &&
+      start_date !== null &&
+      !(start_date instanceof Date)
+    )
+    {
+      ({ start_date, end_date, tag, value_type } = start_date);
+    }
+
+    const db = ctx?.db || ctx;
+    if (!db?.Select) return 0;
+
+    const start_ms = AI.Parse_Date_Bound(start_date, false);
+    const end_ms = AI.Parse_Date_Bound(end_date, true);
+    const field_name = AI.Resolve_Stat_Field(value_type);
+    if (!field_name) return 0;
+
+    const where_fn = (item) =>
+    {
+      if (!item) return false;
+      if (!Utils.Is_Empty(tag) && item.tag !== tag) return false;
+      if (start_ms !== null)
+      {
+        if (typeof item.timestamp !== "number" || item.timestamp < start_ms) return false;
+      }
+      if (end_ms !== null)
+      {
+        if (typeof item.timestamp !== "number" || item.timestamp > end_ms) return false;
+      }
+      return true;
+    };
+
+    const records = await db.Select(AI.usage_table_name, where_fn);
+    if (!Array.isArray(records) || records.length === 0) return 0;
+
+    if (field_name === "call_count")
+    {
+      return records.length;
+    }
+
+    let total = 0;
+    for (const record of records)
+    {
+      if (field_name === "cost")
+      {
+        total += AI.Calc_Record_Cost(record);
+      }
+      else
+      {
+        const raw_val = record[field_name] ?? (field_name === "totalTokenCount" ? record.total_tokens : undefined);
+        const num_val = Number(raw_val);
+        if (!Number.isNaN(num_val))
+        {
+          total += num_val;
+        }
+      }
+    }
+
+    return total;
+  }
+
+  /**
+   * Instance method forwarding to AI.Select_Stat.
+   *
+   * @param {import("./ctx.js").Context} ctx - Application context containing db.
+   * @param {number|string|Date|null} start_date - Optional lower timestamp/date boundary (inclusive).
+   * @param {number|string|Date|null} end_date - Optional upper timestamp/date boundary (inclusive).
+   * @param {string|null} tag - Usage tag to match.
+   * @param {string} value_type - The metric field to sum.
+   * @returns {Promise<number>} Cumulative sum for the matching usage records.
+   */
+  Select_Stat(ctx, start_date, end_date, tag, value_type)
+  {
+    return AI.Select_Stat(ctx, start_date, end_date, tag, value_type);
+  }
+
+  /**
+   * Creates and initializes a new instance of the AI class.
+   * @param {any} fb_app - The Firebase app module/SDK instance.
+   * @param {any} fb_ai - The Firebase AI module/SDK instance.
+   * @param {any} [existing_app=null] - Pre-initialized Firebase App instance.
+   * @returns {Promise<AI | null>} A promise that resolves to the initialized AI instance, or null if initialization fails.
+   */
+  static async New(fb_app, fb_ai, existing_app = null)
+  {
+    let res = null;
+    let app = existing_app;
+
+    if (!app && fb_app)
+    {
+      const apps = fb_app.getApps ? fb_app.getApps() : [];
+      if (apps.length > 0 && fb_app.getApp)
+      {
+        app = fb_app.getApp();
+      }
+      else
+      {
+        const response = await fetch("/__/firebase/init.json");
+        if (response.ok)
+        {
+          const fb_config = await response.json();
+          app = fb_app.initializeApp(fb_config);
+        }
+      }
+    }
+
+    if (app && fb_ai?.getAI)
+    {
+      res = new AI();
+      res.fb_ai = fb_ai;
+      res.fb_app = app;
+      res.ai = fb_ai.getAI(app, { backend: new fb_ai.GoogleAIBackend() });
+    }
+
+    return res;
+  }
+
+  /**
+   * @param {Context} ctx
+   * @param {object} prospective_job
+   * @param {object} profile
+   * @param {function} [notify_fn]
+   * @param {object} [options]
+   */
+  async Generate_CV(ctx, prospective_job, profile, notify_fn = console.info, options = {})
+  {
+    let cv = {};
+
+    if (profile)
+    {
+      cv.profile = profile;
+
+      notify_fn("Generating CV...");
+      await Utils.sleep(1500);
+
+      notify_fn("Generating profile...");
+      cv.summ_text = await this.Generate_Summary(prospective_job, cv.profile);
+
+      notify_fn("Generating skills list...");
+      const where = i => i.profile_id == cv.profile.id;
+      // career_jobs represents the applicants full work history at the time of cv gen
+      cv.career_jobs = await ctx.Profile.Job_Select(ctx, where);
+      cv.skills = await this.Generate_Skills(prospective_job, cv.career_jobs, cv.profile);
+
+      notify_fn("Selecting jobs...");
+      const best_job_ids = await this.Select_Best_Jobs(cv.career_jobs, prospective_job);
+      if (best_job_ids)
+      {
+        // best_jobs are previous jobs tailored to the target job
+        cv.best_jobs = cv.career_jobs.filter(j => best_job_ids.includes(j.id));
+        for (const job of cv.best_jobs)
+        {
+          if (!options?.ignore_titles)
+          {
+            notify_fn("Generating " + job.company_name + " job title...");
+            job.role_title = await this.Generate_Job_Title(job, prospective_job);
+          }
+          else
+          {
+            job.role_title = { suggested_title: job.role_titles, reasoning: "" };
+          }
+
+          notify_fn("Generating " + job.company_name + " job description...");
+          job.tailored_job = await this.Generate_Job_Description(job, prospective_job);
+        }
+      }
+
+      notify_fn("Adding other jobs...");
+      cv.legacy_jobs = await ctx.Profile.Job_Select_Recent(ctx, where);
+      if (cv.legacy_jobs)
+      {
+        for (const cv_job of cv.legacy_jobs)
+        {
+          AI.Render_Date_Strs(cv_job, cv.legacy_jobs);
+        }
+      }
+
+      notify_fn("Adding education...");
+      cv.edu_items = await ctx.Profile.Edu_Select(ctx, where);
+
+      notify_fn("Adding projects...");
+      cv.projects = await ctx.Project.Select(ctx);
+
+      notify_fn();
+    }
+
+    return cv;
+  }
+
+  /**
+   * Extracts formatted work history records from the job's generated CV or profile.
+   * @param {import("./Job.js").default} job - The target job record containing any generated CV.
+   * @returns {Array<Object>} Array of formatted work history objects.
+   */
+  Get_Work_History(job)
+  {
+    let work_history = null;
+
+    if (job?.cv?.best_jobs)
+    {
+      work_history = job.cv.best_jobs
+        .filter(j => j.is_visible !== false)
+        .map(j => ({
+          role_title: j.role_title?.suggested_title || j.role_title || j.role_titles,
+          company_name: j.company_name,
+          dates: j.tailored_date_str || j.date_info?.range_str || undefined,
+          summary: j.tailored_job?.summary || j.summary || j.responsibilities,
+          accomplishments: j.tailored_job?.bullet_points || j.projects,
+          tech: j.tech
+        }));
+    }
+    else if (job?.cv?.career_jobs)
+    {
+      work_history = job.cv.career_jobs.map(j => ({
+        role_title: j.role_titles,
+        company_name: j.company_name,
+        dates: j.date_info?.range_str || undefined,
+        summary: j.responsibilities || j.summary,
+        accomplishments: j.projects,
+        tech: j.tech
+      }));
+    }
+
+    return work_history;
   }
 
   /**
