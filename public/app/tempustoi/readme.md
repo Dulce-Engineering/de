@@ -40,10 +40,11 @@ TempusToi is a simple and efficient task scheduling tool that helps you stay on 
 ## To Do
 ### Features
 - add tasks
-- cloud persistence
+- add timers
+- cloud persistence or bring-your-own-storage
 ### UI/UX
 - group events by day
-- render event details /n as <br>
+- render event details /n as html br element
 - when loading events, show a dialog with details before saving
 ### Bugs
 - tba

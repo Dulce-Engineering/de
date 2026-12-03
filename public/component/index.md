@@ -11,7 +11,8 @@ It includes general-purpose components residing directly in `public/component/`,
 | Component | Class Name | Tag Name | Documentation | Description |
 |---|---|---|---|---|
 | [DeCarousel](./DeCarousel) | `DeCarousel` | `<de-carousel>` | *None* | Modal dialog carousel that cycles through slotted elements with Next and Close navigation controls. |
-| [de-component](./de-component) | `DeComponent` | `<de-component>` | [readme.md](./de-component/readme.md) | Component scaffold and template implementing standard lifecycle hooks, property caching, and event binding patterns. |
+| [de-component](./de-component) | `DeComponent` | `<de-component>` | [readme.md](./de-component/readme.md) | Component scaffold and template implementing standard lifecycle hooks, property caching, and event binding patterns with an external `layout.html`. |
+| [de-component-inline](./de-component-inline) | `DeComponent` | `<de-component>` | [readme.md](./de-component-inline/readme.md) | Component scaffold and template implementing standard lifecycle hooks, property caching, and event binding patterns with an inline `Layout_HTML()` method. |
 | [DeDial](./DeDial) | `DeDial`, `DeClock`, `DeTimer`, `DeTimerCompact`, `DeGauge`, `DeCounter`, `DeDialMarks`, `DeClockDial`, `DeActionBtn` | `<de-dial>`, `<de-clock>`, `<de-timer>`, `<de-timer-compact>`, `<de-gauge>`, `<de-counter>`, `<de-dialmarks>`, `<de-clock-dial>`, `<de-action-btn>` | *None* | Radial gauges, analog/digital clocks, timers, and counter dials with customizable tick marks, animations, and controls. |
 | [DeDialogAlert](./DeDialogAlert) | `DeDialogAlert` | `<de-dialog-alert>` | *None* | Modal alert dialog with customizable header, body content, and OK confirmation button. |
 | [DeDialogConfirm](./DeDialogConfirm) | `DeDialogConfirm` | `<de-dialog-confirm>` | *None* | Asynchronous confirmation modal dialog with OK/Cancel actions, returning a Promise resolving to a boolean result. |
@@ -69,7 +70,14 @@ It includes general-purpose components residing directly in `public/component/`,
 - **Tag Name**: `<de-component>`
 - **Directory**: `public/component/de-component`
 - **Documentation**: [readme.md](./de-component/readme.md)
-- **Description**: Starter template and scaffold for creating Dulce Engineering custom Web Components. Implements standard lifecycle hooks (`connectedCallback`, `attributeChangedCallback`), pending value caching prior to rendering, and event binding conventions.
+- **Description**: Starter template and scaffold for creating Dulce Engineering custom Web Components with an external `layout.html`. Implements standard lifecycle hooks (`connectedCallback`, `attributeChangedCallback`), pending value caching prior to rendering, and event binding conventions.
+
+### de-component-inline
+- **Class Name**: `DeComponent`
+- **Tag Name**: `<de-component>`
+- **Directory**: `public/component/de-component-inline`
+- **Documentation**: [readme.md](./de-component-inline/readme.md)
+- **Description**: Starter template and scaffold for creating Dulce Engineering custom Web Components with an inline `Layout_HTML()` method instead of a separate `layout.html` file. Implements standard lifecycle hooks (`connectedCallback`, `attributeChangedCallback`), pending value caching prior to rendering, and event binding conventions.
 
 ### DeDial
 - **Class Name**: `DeDial` (with `DeClock`, `DeTimer`, `DeTimerCompact`, `DeGauge`, `DeCounter`, `DeDialMarks`, `DeClockDial`, `DeActionBtn`)
