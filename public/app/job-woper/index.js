@@ -1,5 +1,6 @@
 import Utils from "../../lib/Utils.mjs";
 import fs from 'node:fs';
+import path from 'node:path';
 import crypto from 'node:crypto';
 import pw from "playwright";
 
@@ -210,7 +211,10 @@ async function Log_Scrape_Error(query, url, page, info = {})
   }
 
   Write_File(error_path, report);
-  console.error(`Saved scrape diagnostics to ${base_path}.{json,html,png}`);
+  if (report.artifacts.screenshot)
+  {
+    console.error("Screenshot:", path.resolve(screenshot_path));
+  }
 
   return base_path;
 }
