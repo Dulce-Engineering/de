@@ -1,4 +1,5 @@
 import Utils from "../../../../lib/Utils.js";
+import Recurrence from "../../lib/Recurrence.js";
 
 const html_local_url = "./layout.html";
 const html_url = new URL(html_local_url, import.meta.url).href;
@@ -121,63 +122,7 @@ class DeEvent extends HTMLElement
    */
   static Format_Recurrence(recurrence)
   {
-    if (!recurrence || !recurrence.rate || recurrence.rate <= 0)
-    {
-      return null;
-    }
-
-    const rate = recurrence.rate;
-    const scale = recurrence.scale;
-    let scale_str = "";
-
-    switch (scale)
-    {
-      case "SCALE_DAY":
-        scale_str = rate === 1 ? "day" : "days";
-        break;
-      case "SCALE_WEEK":
-        scale_str = rate === 1 ? "week" : "weeks";
-        break;
-      case "SCALE_MONTH":
-        scale_str = rate === 1 ? "month" : "months";
-        break;
-      case "SCALE_YEAR":
-        scale_str = rate === 1 ? "year" : "years";
-        break;
-      default:
-        return null;
-    }
-
-    let text = rate === 1 ? "Every " + scale_str : "Every " + rate + " " + scale_str;
-
-    if (scale === "SCALE_WEEK" && recurrence.weekdays && recurrence.weekdays.length > 0)
-    {
-      const day_map = {
-        "WEEKDAYS_MONDAY": "Monday",
-        "WEEKDAYS_TUESDAY": "Tuesday",
-        "WEEKDAYS_WEDNESDAY": "Wednesday",
-        "WEEKDAYS_THURSDAY": "Thursday",
-        "WEEKDAYS_FRIDAY": "Friday",
-        "WEEKDAYS_SATURDAY": "Saturday",
-        "WEEKDAYS_SUNDAY": "Sunday"
-      };
-      const days = recurrence.weekdays.map(d => day_map[d] || d);
-      text += " on " + days.join(", ");
-    }
-
-    if (scale === "SCALE_MONTH" && recurrence.month)
-    {
-      if (recurrence.month === "MONTH_DAY")
-      {
-        text += " on the same day of the month";
-      }
-      else if (recurrence.month === "MONTH_WEEK")
-      {
-        text += " on the same day and week of the month";
-      }
-    }
-
-    return text;
+    return Recurrence.Format(recurrence);
   }
 
   /**

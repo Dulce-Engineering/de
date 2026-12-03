@@ -1,4 +1,35 @@
 import ICAL from "./ical.min.js";
+import Recurrence from "./Recurrence.js";
+
+const FREQ_TO_SCALE =
+{
+  "DAILY": "SCALE_DAY",
+  "WEEKLY": "SCALE_WEEK",
+  "MONTHLY": "SCALE_MONTH",
+  "YEARLY": "SCALE_YEAR"
+};
+
+const WEEKDAY_TO_ICS =
+{
+  "WEEKDAYS_MONDAY": "MO",
+  "WEEKDAYS_TUESDAY": "TU",
+  "WEEKDAYS_WEDNESDAY": "WE",
+  "WEEKDAYS_THURSDAY": "TH",
+  "WEEKDAYS_FRIDAY": "FR",
+  "WEEKDAYS_SATURDAY": "SA",
+  "WEEKDAYS_SUNDAY": "SU"
+};
+
+const ICS_TO_WEEKDAY =
+{
+  "MO": "WEEKDAYS_MONDAY",
+  "TU": "WEEKDAYS_TUESDAY",
+  "WE": "WEEKDAYS_WEDNESDAY",
+  "TH": "WEEKDAYS_THURSDAY",
+  "FR": "WEEKDAYS_FRIDAY",
+  "SA": "WEEKDAYS_SATURDAY",
+  "SU": "WEEKDAYS_SUNDAY"
+};
 
 /**
  * @typedef {import('./index.js').Timer} Timer
@@ -66,16 +97,25 @@ class ICS
           }
         }
 
+        // 5. Extract Recurrence Rule (RRULE)
+        const rrule_prop = veventComp.getFirstPropertyValue("rrule");
+        const recurrence = ICS.Parse_Rrule(rrule_prop);
+
         if (time)
         {
-          events.push({
+          const parsed_event = {
             calendar_id,
             sequence,
             updated_at,
             title,
             time,
             description
-          });
+          };
+          if (recurrence)
+          {
+            parsed_event.recurrence = recurrence;
+          }
+          events.push(parsed_event);
         }
       }
     }
@@ -166,6 +206,14 @@ class ICS
             .replace(/\\[nN]/g, "\n");
           currentEvent.description = desc.trim();
         }
+        else if (key.startsWith("RRULE"))
+        {
+          const recurrence = ICS.Parse_Rrule(value.trim());
+          if (recurrence)
+          {
+            currentEvent.recurrence = recurrence;
+          }
+        }
       }
     }
 
@@ -241,6 +289,92 @@ class ICS
   }
 
   /**
+   * Parses an RFC 5545 RRULE string or ICAL.Recur instance into a TempusToi recurrence object.
+   *
+   * @param {string|object|null|undefined} rrule_val - Raw RRULE string or ICAL.Recur object.
+   * @returns {Repeat|null} Parsed recurrence object or null if unsupported/invalid.
+   */
+  static Parse_Rrule(rrule_val)
+  {
+    if (!rrule_val) return null;
+
+    let freq = null;
+    let rate = 1;
+    let byday_codes = [];
+
+    if (typeof rrule_val === "string")
+    {
+      const segments = rrule_val.split(";");
+      for (const segment of segments)
+      {
+        const eq_idx = segment.indexOf("=");
+        if (eq_idx === -1) continue;
+        const part_key = segment.slice(0, eq_idx).trim().toUpperCase();
+        const part_val = segment.slice(eq_idx + 1).trim();
+
+        if (part_key === "FREQ")
+        {
+          freq = part_val.toUpperCase();
+        }
+        else if (part_key === "INTERVAL")
+        {
+          const parsed_rate = parseInt(part_val, 10);
+          if (parsed_rate > 0) rate = parsed_rate;
+        }
+        else if (part_key === "BYDAY")
+        {
+          byday_codes = part_val
+            .split(",")
+            .map(code => code.trim().toUpperCase())
+            .filter(Boolean);
+        }
+      }
+    }
+    else if (typeof rrule_val === "object")
+    {
+      if (rrule_val.freq)
+      {
+        freq = String(rrule_val.freq).toUpperCase();
+      }
+      if (rrule_val.interval)
+      {
+        const parsed_rate = parseInt(rrule_val.interval, 10);
+        if (parsed_rate > 0) rate = parsed_rate;
+      }
+      const raw_byday = rrule_val.parts?.BYDAY ??
+        (typeof rrule_val.getComponent === "function" ? rrule_val.getComponent("byday") : null);
+      if (Array.isArray(raw_byday))
+      {
+        byday_codes = raw_byday.map(code => String(code).trim().toUpperCase()).filter(Boolean);
+      }
+      else if (raw_byday)
+      {
+        byday_codes = [String(raw_byday).trim().toUpperCase()];
+      }
+    }
+
+    const scale = FREQ_TO_SCALE[freq];
+    if (!scale) return null;
+
+    let weekdays = null;
+    if (scale === "SCALE_WEEK" && byday_codes.length > 0)
+    {
+      const mapped = byday_codes
+        .map(code => ICS_TO_WEEKDAY[code])
+        .filter(Boolean);
+      const normalized = Recurrence.Normalize_Weekdays(mapped);
+      weekdays = normalized.length > 0 ? normalized : null;
+    }
+
+    return {
+      rate,
+      scale,
+      weekdays,
+      month: null
+    };
+  }
+
+  /**
    * Generates an RFC 5545 RRULE string from a recurrence configuration object.
    * 
    * @param {Repeat} recurrence - Timer recurrence configuration.
@@ -272,18 +406,10 @@ class ICS
 
     let rrule = `FREQ=${freq};INTERVAL=${rate}`;
 
-    if (recurrence.scale === "SCALE_WEEK" && recurrence.weekdays && recurrence.weekdays.length > 0)
+    if (recurrence.scale === "SCALE_WEEK")
     {
-      const dayMap = {
-        "WEEKDAYS_MONDAY": "MO",
-        "WEEKDAYS_TUESDAY": "TU",
-        "WEEKDAYS_WEDNESDAY": "WE",
-        "WEEKDAYS_THURSDAY": "TH",
-        "WEEKDAYS_FRIDAY": "FR",
-        "WEEKDAYS_SATURDAY": "SA",
-        "WEEKDAYS_SUNDAY": "SU"
-      };
-      const days = recurrence.weekdays.map(d => dayMap[d] || d).filter(Boolean);
+      const weekdays = Recurrence.Normalize_Weekdays(recurrence.weekdays);
+      const days = weekdays.map(d => WEEKDAY_TO_ICS[d]).filter(Boolean);
       if (days.length > 0)
       {
         rrule += `;BYDAY=${days.join(",")}`;

@@ -21,6 +21,35 @@ describe('TempusToi ICS Class (lib/ICS.js)', () => {
       weekdays: ['WEEKDAYS_MONDAY', 'WEEKDAYS_WEDNESDAY']
     };
     assert.strictEqual(ICS.Generate_Rrule(weeklyRecur), 'FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,WE');
+
+    const legacyWeeklyRecur = {
+      rate: 1,
+      scale: 'SCALE_WEEK',
+      weekdays: 'WEEKDAYS_FRIDAY,WEEKDAYS_MONDAY'
+    };
+    assert.strictEqual(ICS.Generate_Rrule(legacyWeeklyRecur), 'FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,FR');
+  });
+
+  it('parses RRULE strings and objects into recurrence structures', () => {
+    assert.deepStrictEqual(
+      ICS.Parse_Rrule('FREQ=WEEKLY;INTERVAL=2;BYDAY=WE,MO'),
+      {
+        rate: 2,
+        scale: 'SCALE_WEEK',
+        weekdays: ['WEEKDAYS_MONDAY', 'WEEKDAYS_WEDNESDAY'],
+        month: null
+      }
+    );
+
+    assert.deepStrictEqual(
+      ICS.Parse_Rrule('FREQ=DAILY'),
+      {
+        rate: 1,
+        scale: 'SCALE_DAY',
+        weekdays: null,
+        month: null
+      }
+    );
   });
 
   it('generates valid multi-event ICS file with unique UID, SEQUENCE, and timestamps', () => {
@@ -79,5 +108,45 @@ describe('TempusToi ICS Class (lib/ICS.js)', () => {
     assert.strictEqual(parsed[0].title, 'Review Code');
     assert.strictEqual(parsed[0].description, 'Pair programming session');
     assert.strictEqual(parsed[0].time, new Date('2026-10-05T14:00:00Z').getTime());
+  });
+
+  it('round-trips weekly weekday RRULE through Generate, Parse, and Parse_Fallback', () => {
+    const timers = [
+      {
+        id: 'timer-weekly',
+        calendar_id: 'weekly-uid@tempustoi',
+        sequence: 1,
+        updated_at: Date.UTC(2026, 9, 1, 10, 0, 0),
+        title: 'Team Sync',
+        time: Date.UTC(2026, 9, 5, 9, 0, 0),
+        recurrence: {
+          rate: 2,
+          scale: 'SCALE_WEEK',
+          weekdays: ['WEEKDAYS_MONDAY', 'WEEKDAYS_THURSDAY', 'WEEKDAYS_SUNDAY'],
+          month: null
+        }
+      }
+    ];
+
+    const ics = ICS.Generate(timers);
+    assert.ok(ics.includes('RRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,TH,SU\r\n'));
+
+    const parsed = ICS.Parse(ics);
+    assert.strictEqual(parsed.length, 1);
+    assert.deepStrictEqual(parsed[0].recurrence, {
+      rate: 2,
+      scale: 'SCALE_WEEK',
+      weekdays: ['WEEKDAYS_MONDAY', 'WEEKDAYS_THURSDAY', 'WEEKDAYS_SUNDAY'],
+      month: null
+    });
+
+    const fallbackParsed = ICS.Parse_Fallback(ics);
+    assert.strictEqual(fallbackParsed.length, 1);
+    assert.deepStrictEqual(fallbackParsed[0].recurrence, {
+      rate: 2,
+      scale: 'SCALE_WEEK',
+      weekdays: ['WEEKDAYS_MONDAY', 'WEEKDAYS_THURSDAY', 'WEEKDAYS_SUNDAY'],
+      month: null
+    });
   });
 });

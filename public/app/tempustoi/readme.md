@@ -52,4 +52,5 @@ TempusToi is a simple and efficient task scheduling tool that helps you stay on 
 - edit events
 - bug: expired events sorted incorrectly
 - close button on info popovers
+- weekly weekday recurrence selection & ICS RRULE import/export
 

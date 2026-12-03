@@ -32,6 +32,7 @@
       "@context": "https://schema.org",
       "@type": "WebApplication",
       "name": "TempusToi",
+      "softwareVersion": "5",
       "url": "https://dulceengineering.com.au/tempustoi",
       "description": "A privacy-first, local-first countdown timer and task scheduling PWA with vintage mechanical dials and recurring alarms.",
       "applicationCategory": "ProductivityApplication",
@@ -44,7 +45,7 @@
       },
       "featureList": [
         "Rotary dial countdown timers (Days, Hours, Minutes, Seconds)",
-        "Recurring alarms and interval scheduling",
+        "Recurring alarms with interval and weekly weekday scheduling",
         "RFC 5545 iCalendar (.ics) export and import",
         "100% offline-ready Progressive Web App (PWA)",
         "Zero account creation, local-first privacy"
@@ -167,6 +168,7 @@
           box-sizing: border-box;
           scrollbar-width: thin;
           scrollbar-color: var(--orange) transparent;
+          padding: 0 0 20px 0;
         }
         .msg
         {
@@ -178,6 +180,22 @@
           flex-direction: column;
           gap: 0px;
           width: 100%;
+        }
+        .field-row
+        {
+          display: flex;
+          flex-direction: row;
+          flex-wrap: nowrap;
+          gap: 20px;
+          width: 100%;
+          align-items: flex-end;
+
+          .field
+          {
+            width: auto;
+            flex: 0 1 auto;
+            min-width: 0;
+          }
         }
         label
         {
@@ -476,13 +494,63 @@
       {
         width: 5ch;
       }
+      de-input-repeat
+      {
+        display: block;
+
+        [cid="repeat_weekdays"]
+        {
+          margin-top: 12px;
+
+          &[hidden]
+          {
+            display: none;
+          }
+
+          > label
+          {
+            xfont-size: 1.2rem;
+            margin-bottom: 6px;
+          }
+
+          .weekdays
+          {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 6px 12px;
+          }
+
+          .day
+          {
+            color: var(--white);
+            xfont-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+          }
+
+          input[type="checkbox"]
+          {
+            width: 1rem;
+            height: 1rem;
+            margin: 0;
+            padding: 0;
+            border: initial;
+            accent-color: var(--orange);
+            cursor: pointer;
+          }
+        }
+      }
       #timer_date
       {
         width: 15ch;
+        max-width: 100%;
       }
       #timer_time
       {
         width: 12ch;
+        max-width: 100%;
       }
       #timer_view_dlg
       {
@@ -1185,7 +1253,7 @@
     </script>
   
     <!-- page code -->
-    <script id="main" type="module" src="./lib/index.js?v=4"></script>
+    <script id="main" type="module" src="./lib/index.js?v=5"></script>
 
     <!--script src="https://vemtoutcheeg.com/400/8903613" defer></script-->
 
@@ -1464,33 +1532,36 @@
             </label>
             <textarea id="timer_description"></textarea>
           </div>
-          <!-- date -->
-          <div class="field">
-            <label>
-              <button class="info" popovertarget="date_info" type="button">i</button>
-              <div popover id="date_info">
-                <button class="img close" popovertarget="date_info" popovertargetaction="hide" type="button">
-                  <img src="/images/close.svg" alt="Close">
-                </button>
-                Dates are optional. If not provided, will default to today's date.
-              </div>
-              Date
-            </label>
-            <input id="timer_date" type="date">
-          </div>
-          <!-- time -->
-          <div class="field">
-            <label>
-              <button class="info" popovertarget="time_info" type="button">i</button>
-              <div popover id="time_info">
-                <button class="img close" popovertarget="time_info" popovertargetaction="hide" type="button">
-                  <img src="/images/close.svg" alt="Close">
-                </button>
-                Times are optional. If not provided, will default to the start of the day.
-              </div>
-              Time
-            </label>
-            <input id="timer_time" type="time">
+          <!-- date & time -->
+          <div class="field-row">
+            <!-- date -->
+            <div class="field">
+              <label>
+                <button class="info" popovertarget="date_info" type="button">i</button>
+                <div popover id="date_info">
+                  <button class="img close" popovertarget="date_info" popovertargetaction="hide" type="button">
+                    <img src="/images/close.svg" alt="Close">
+                  </button>
+                  Dates are optional. If not provided, will default to today's date.
+                </div>
+                Date
+              </label>
+              <input id="timer_date" type="date">
+            </div>
+            <!-- time -->
+            <div class="field">
+              <label>
+                <button class="info" popovertarget="time_info" type="button">i</button>
+                <div popover id="time_info">
+                  <button class="img close" popovertarget="time_info" popovertargetaction="hide" type="button">
+                    <img src="/images/close.svg" alt="Close">
+                  </button>
+                  Times are optional. If not provided, will default to the start of the day.
+                </div>
+                Time
+              </label>
+              <input id="timer_time" type="time">
+            </div>
           </div>
           <!-- period -->
           <div class="field">
@@ -1515,7 +1586,8 @@
                 <button class="img close" popovertarget="repeaat_info" popovertargetaction="hide" type="button">
                   <img src="/images/close.svg" alt="Close">
                 </button>
-                to do
+                Set how often this timer repeats (leave at 0 for a one-time timer).
+                When repeating weekly, select one or more days of the week under "Repeat on".
               </div>
             </de-input-repeat>
           </div>
@@ -1554,7 +1626,7 @@
     </audio>
   
     <footer>
-      © Copyright Dulce Engineering 2025. All rights reserved. v=4
+      © Copyright Dulce Engineering 2025. All rights reserved. v=5
     </footer>
   </body>
 

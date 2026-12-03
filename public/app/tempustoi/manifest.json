@@ -3,7 +3,7 @@
   "name": "TempusToi — Countdown Timers",
   "short_name": "TempusToi",
   "description": "Visual countdown timers and deadline manager with mechanical dials. 100% offline & private.",
-  "version": "4",
+  "version": "5",
   "start_url": "/app/tempustoi/index.html",
   "scope": "/app/tempustoi/",
   "display": "standalone",

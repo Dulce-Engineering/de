@@ -1,18 +1,19 @@
-import DE from "/dedial/dedial.js?v=4";
-import "../component/de-sun-moon/index.js?v=4";
-import "/component/DeInputPeriod/index.js?v=4";
-import "/component/DeInputRepeat/index.js?v=4";
-import "/component/DeDialogForm/index.js?v=4";
-import "/app/jopr/component/de-field/index.js?v=4";
-import ICS from "./ICS.js";
-import Utils from "/lib/Utils.js";
+import DE from "/dedial/dedial.js?v=5";
+import "../component/de-sun-moon/index.js?v=5";
+import "/component/DeInputPeriod/index.js?v=5";
+import "/component/DeInputRepeat/index.js?v=5";
+import "/component/DeDialogForm/index.js?v=5";
+import "/app/jopr/component/de-field/index.js?v=5";
+import ICS from "./ICS.js?v=5";
+import Recurrence from "./Recurrence.js?v=5";
+import Utils from "/lib/Utils.js?v=5";
 
 /**
  * @typedef {object} Repeat
  * @property {number} rate - The frequency of the recurrence (e.g., 1 for every, 2 for every other).
  * @property {'SCALE_DAY'|'SCALE_WEEK'|'SCALE_MONTH'|'SCALE_YEAR'} scale - The time unit for the recurrence.
- * @property {string} [weekdays] - A comma-separated list of weekdays for weekly recurrence (e.g., 'WEEKDAYS_MONDAY,WEEKDAYS_TUESDAY').
- * @property {'MONTH_DAY'|'MONTH_WEEK'} month - MONTH_DAY indicates that the event should recur on the same day of the month. MONTH_WEEK indicates that the event should recur on the same day and week of the month.
+ * @property {Array<string>|null} [weekdays] - List of weekdays for weekly recurrence (e.g., ['WEEKDAYS_MONDAY', 'WEEKDAYS_FRIDAY']).
+ * @property {'MONTH_DAY'|'MONTH_WEEK'|null} [month] - MONTH_DAY indicates that the event should recur on the same day of the month. MONTH_WEEK indicates that the event should recur on the same day and week of the month.
  */
 
 /**
@@ -345,7 +346,7 @@ function Generate_Sample_Timers()
       title: "Weekly Planning & Review",
       time: now + (2 * 24 + 1) * 3600 * 1000,
       description: "Review sprint goals and upcoming deadlines.",
-      recurrence: { rate: 1, scale: "SCALE_WEEK", weekdays: "WEEKDAYS_MONDAY,WEEKDAYS_FRIDAY" }
+      recurrence: { rate: 1, scale: "SCALE_WEEK", weekdays: ["WEEKDAYS_MONDAY", "WEEKDAYS_FRIDAY"] }
     }
   ];
 }
@@ -730,6 +731,12 @@ function Select_Timers()
             timer.updated_at = timer.time || Date.now();
             modified = true;
           }
+          if (timer.recurrence && typeof timer.recurrence.weekdays === "string")
+          {
+            const normalized = Recurrence.Normalize_Weekdays(timer.recurrence.weekdays);
+            timer.recurrence.weekdays = normalized.length > 0 ? normalized : null;
+            modified = true;
+          }
         }
         if (modified)
         {
@@ -844,35 +851,12 @@ function Increment_Timer(timer)
 
   if (timer?.recurrence?.rate > 0)
   {
-    let next_time = new Date(timer.time);
-
-    // Always increment to a future time
-    while (next_time.getTime() <= Date.now()) 
+    const next_time = Recurrence.Next_Time(timer.time, timer.recurrence);
+    if (next_time !== null && next_time !== timer.time)
     {
-      switch (timer.recurrence.scale) 
-      {
-        case 'SCALE_DAY':
-          next_time.setDate(next_time.getDate() + timer.recurrence.rate);
-          res = true;
-          break;
-        case 'SCALE_WEEK':
-          next_time.setDate(next_time.getDate() + (timer.recurrence.rate * 7));
-          // todo: include days of week
-          res = true;
-          break;
-        case 'SCALE_MONTH':
-          next_time.setMonth(next_time.getMonth() + timer.recurrence.rate);
-          // todo: include day of week eg fourth thursday of month
-          res = true;
-          break;
-        case 'SCALE_YEAR':
-          next_time.setFullYear(next_time.getFullYear() + timer.recurrence.rate);
-          res = true;
-          break;
-      }
+      timer.time = next_time;
+      res = true;
     }
-
-    timer.time = next_time.getTime();
   }
 
   return res;
@@ -882,63 +866,7 @@ function Increment_Timer(timer)
 
 function Format_Recurrence(recurrence)
 {
-  if (!recurrence || !recurrence.rate || recurrence.rate <= 0)
-  {
-    return null;
-  }
-
-  const rate = recurrence.rate;
-  const scale = recurrence.scale;
-  let scaleStr = "";
-
-  switch (scale)
-  {
-    case "SCALE_DAY":
-      scaleStr = rate === 1 ? "day" : "days";
-      break;
-    case "SCALE_WEEK":
-      scaleStr = rate === 1 ? "week" : "weeks";
-      break;
-    case "SCALE_MONTH":
-      scaleStr = rate === 1 ? "month" : "months";
-      break;
-    case "SCALE_YEAR":
-      scaleStr = rate === 1 ? "year" : "years";
-      break;
-    default:
-      return null;
-  }
-
-  let text = rate === 1 ? "Every " + scaleStr : "Every " + rate + " " + scaleStr;
-
-  if (scale === "SCALE_WEEK" && recurrence.weekdays && recurrence.weekdays.length > 0)
-  {
-    const dayMap = {
-      "WEEKDAYS_MONDAY": "Monday",
-      "WEEKDAYS_TUESDAY": "Tuesday",
-      "WEEKDAYS_WEDNESDAY": "Wednesday",
-      "WEEKDAYS_THURSDAY": "Thursday",
-      "WEEKDAYS_FRIDAY": "Friday",
-      "WEEKDAYS_SATURDAY": "Saturday",
-      "WEEKDAYS_SUNDAY": "Sunday"
-    };
-    const days = recurrence.weekdays.map(d => dayMap[d] || d);
-    text += " on " + days.join(", ");
-  }
-
-  if (scale === "SCALE_MONTH" && recurrence.month)
-  {
-    if (recurrence.month === "MONTH_DAY")
-    {
-      text += " on the same day of the month";
-    }
-    else if (recurrence.month === "MONTH_WEEK")
-    {
-      text += " on the same day and week of the month";
-    }
-  }
-
-  return text;
+  return Recurrence.Format(recurrence);
 }
 
 function Dlg_Set_Value(timer)
@@ -963,14 +891,7 @@ function Dlg_Set_Value(timer)
       timer_repeat.date = timer.time;
     }
 
-    if (timer.recurrence)
-    {
-      timer_repeat.repeat_every.value = timer.recurrence.rate || 0;
-      if (timer.recurrence.scale)
-      {
-        timer_repeat.repeat_scale.value = timer.recurrence.scale;
-      }
-    }
+    timer_repeat.value = timer.recurrence || null;
   }
 }
 
@@ -983,12 +904,15 @@ function Dlg_Get_Value()
     time = Date.now();
   }
 
+  const recurrence = timer_repeat.value;
+  time = Recurrence.Align_Start_Time(time, recurrence);
+
   const res =
   {
     title: timer_title.value,
     description: timer_description.value || null,
     time,
-    recurrence: timer_repeat.value
+    recurrence
   };
 
   return res;
