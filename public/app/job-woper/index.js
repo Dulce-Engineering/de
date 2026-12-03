@@ -4,12 +4,14 @@ import crypto from 'node:crypto';
 import pw from "playwright";
 
 const WAIT_PERIOD = Utils.MILLIS_SECOND * 3;
+const LOG_DIR = "log";
 
 main();
 
 async function main()
 {
   console.log("Import started...");
+  Clear_Log_Dir();
   const queries = Select_All("query");
   const seek_queries = queries.filter
     (q => q.src == "seek" && Query_Needs_Update(q, Utils.MILLIS_DAY));
@@ -37,10 +39,18 @@ async function main()
   console.log("Completed.");
 }
 
-// uses playwright
+/**
+ * Navigates to the Seek search URL for a query using Playwright and extracts the job count.
+ * Logs full error details, page HTML, and a screenshot to `log/` on any failure.
+ *
+ * @param {Object} query - Query record containing `id`, `title`, and `terms`.
+ * @param {import("playwright").Page} page - Playwright page instance.
+ * @returns {Promise<number>} Detected job count, or 0 on failure.
+ */
 async function Query_Get_Trend_Count2(query, page)
 {
   let count = 0;
+  let response = null;
   const base_url = "https://www.seek.com.au";
   const search_str = query.terms.replace(" ", "-");
   const classification = "information-communication-technology";
@@ -51,13 +61,17 @@ async function Query_Get_Trend_Count2(query, page)
 
   try 
   {
-    await page.goto(url); 
+    response = await page.goto(url);
 
     const detected_counts = await Find_Job_Counts(page);
 
     if (detected_counts.length === 0)
     {
       console.log('element not found.');
+      await Log_Scrape_Error(query, url, page, {
+        reason: "element_not_found",
+        http_status: response ? response.status() : null
+      });
       return 0;
     }
 
@@ -70,6 +84,11 @@ async function Query_Get_Trend_Count2(query, page)
         `Inconsistent job count values found for query: ${query.title || query.terms}`,
         detected_counts
       );
+      await Log_Scrape_Error(query, url, page, {
+        reason: "inconsistent_counts",
+        http_status: response ? response.status() : null,
+        detected_counts
+      });
       return 0;
     }
 
@@ -78,9 +97,150 @@ async function Query_Get_Trend_Count2(query, page)
   catch (error) 
   {
     console.error(error);
+    await Log_Scrape_Error(query, url, page, {
+      reason: "exception",
+      http_status: response ? response.status() : null,
+      error
+    });
   } 
 
   return count;
+}
+
+/**
+ * Clears all files in the log directory, creating it if it does not exist.
+ */
+function Clear_Log_Dir()
+{
+  fs.mkdirSync(LOG_DIR, { recursive: true });
+  for (const entry of fs.readdirSync(LOG_DIR))
+  {
+    fs.rmSync(`${LOG_DIR}/${entry}`, { recursive: true, force: true });
+  }
+}
+
+/**
+ * Captures diagnostic artifacts (error JSON report, page HTML, and PNG screenshot)
+ * into the `log/` directory whenever a scrape attempt fails.
+ *
+ * @param {Object} query - Query record being scraped.
+ * @param {string} url - Requested target URL.
+ * @param {import("playwright").Page} page - Playwright page instance.
+ * @param {Object} info - Failure context (`reason`, `http_status`, `error`, `detected_counts`).
+ * @returns {Promise<string>} Base file path of the saved diagnostic artifacts.
+ */
+async function Log_Scrape_Error(query, url, page, info = {})
+{
+  fs.mkdirSync(LOG_DIR, { recursive: true });
+
+  const timestamp = Date.now();
+  const safe_id = String(query?.id ?? "unknown").replace(/[<>:"/\\|?*]/g, "_");
+  const base_path = `${LOG_DIR}/query_${safe_id}_${timestamp}`;
+
+  const error_path = `${base_path}.json`;
+  const html_path = `${base_path}.html`;
+  const screenshot_path = `${base_path}.png`;
+
+  const report =
+  {
+    timestamp,
+    timestamp_iso: new Date(timestamp).toISOString(),
+    reason: info.reason || "unknown",
+    query:
+    {
+      id: query?.id ?? null,
+      title: query?.title ?? null,
+      terms: query?.terms ?? null
+    },
+    requested_url: url,
+    final_url: null,
+    page_title: null,
+    http_status: info.http_status ?? null,
+    detected_counts: info.detected_counts ?? null,
+    error: info.error ? Serialize_Error(info.error) : null,
+    artifacts:
+    {
+      error_json: error_path,
+      html: null,
+      screenshot: null
+    },
+    capture_errors: {}
+  };
+
+  if (page)
+  {
+    try
+    {
+      report.final_url = page.url();
+    }
+    catch (err)
+    {
+      report.capture_errors.final_url = err.message;
+    }
+
+    try
+    {
+      report.page_title = await page.title();
+    }
+    catch (err)
+    {
+      report.capture_errors.page_title = err.message;
+    }
+
+    try
+    {
+      const html = await page.content();
+      fs.writeFileSync(html_path, html, "utf8");
+      report.artifacts.html = html_path;
+    }
+    catch (err)
+    {
+      report.capture_errors.html = err.message;
+    }
+
+    try
+    {
+      await page.screenshot({ path: screenshot_path, timeout: 5000 });
+      report.artifacts.screenshot = screenshot_path;
+    }
+    catch (err)
+    {
+      report.capture_errors.screenshot = err.message;
+    }
+  }
+
+  Write_File(error_path, report);
+  console.error(`Saved scrape diagnostics to ${base_path}.{json,html,png}`);
+
+  return base_path;
+}
+
+/**
+ * Serializes an Error object into a plain JSON-friendly object with ANSI escape codes stripped.
+ *
+ * @param {Error|any} error - Caught error value.
+ * @returns {Object} Plain serialized error object.
+ */
+function Serialize_Error(error)
+{
+  const Strip_Ansi = (str) => typeof str === "string" ? str.replace(/\x1b\[[0-9;]*m/g, "") : str;
+
+  if (error instanceof Error)
+  {
+    return {
+      name: error.name,
+      message: Strip_Ansi(error.message),
+      stack: Strip_Ansi(error.stack),
+      code: error.code ?? null
+    };
+  }
+
+  return {
+    name: typeof error,
+    message: Strip_Ansi(String(error)),
+    stack: null,
+    code: null
+  };
 }
 
 async function Find_Job_Counts(page)
