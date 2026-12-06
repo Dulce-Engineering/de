@@ -724,5 +724,11 @@
     "datetime": 1796291831057,
     "id": "71e495d5-260d-4249-9d55-eb2512eb0ee1",
     "query_id": "-frontend"
+  },
+  {
+    "count": 374,
+    "datetime": 1796556778272,
+    "id": "a3778c4c-253b-4086-a181-e79e4c1b2c4a",
+    "query_id": "-frontend"
   }
 ]
