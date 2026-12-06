@@ -299,11 +299,12 @@ function On_Click_Download_Ics()
 
 function On_Click_Add()
 {
-  timer_edit_dlg.timer = null;
+  const dlg = timer_edit_dlg;
+  dlg.timer = null;
   timer_form.reset();
-  const header_elem = timer_edit_dlg.querySelector("header");
+  const header_elem = dlg.querySelector("header");
   if (header_elem) header_elem.innerText = "Create Timer";
-  timer_edit_dlg.showModal();
+  dlg.showModal();
 }
 
 function On_Click_Demo()
@@ -384,12 +385,13 @@ function On_Click_Delete_Ok(e)
 
 function On_Click_Ok()
 {
+  const dlg = timer_edit_dlg;
   const timer = Dlg_Get_Value();
-  if (timer_edit_dlg.timer)
+  if (dlg.timer)
   {
-    timer.id = timer_edit_dlg.timer.id;
-    timer.calendar_id = timer_edit_dlg.timer.calendar_id || `${timer.id}@tempustoi`;
-    timer.sequence = (typeof timer_edit_dlg.timer.sequence === "number" ? timer_edit_dlg.timer.sequence : 0) + 1;
+    timer.id = dlg.timer.id;
+    timer.calendar_id = dlg.timer.calendar_id || `${timer.id}@tempustoi`;
+    timer.sequence = (typeof dlg.timer.sequence === "number" ? dlg.timer.sequence : 0) + 1;
     timer.updated_at = Date.now();
     if (timer.time > Date.now())
     {
@@ -920,18 +922,19 @@ function Dlg_Get_Value()
 
 function On_Click_Edit_Btn(e)
 {
+  const dlg = timer_edit_dlg;
   const btn_elem = e.currentTarget || e.target.closest("button");
   const timer = btn_elem.timer;
 
   timer_form.reset();
-  timer_edit_dlg.timer = timer;
+  dlg.timer = timer;
 
-  const header_elem = timer_edit_dlg.querySelector("header");
+  const header_elem = dlg.querySelector("header");
   if (header_elem) header_elem.innerText = "Edit Timer";
 
   Dlg_Set_Value(timer);
 
-  timer_edit_dlg.showModal();
+  dlg.showModal();
 }
 
 function On_Click_View_Btn(e)
