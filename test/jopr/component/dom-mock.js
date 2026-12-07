@@ -316,6 +316,20 @@ class MockElement {
 
             this._cachedChildren = [list, add_btn, sel_btn];
           }
+        } else if (tname === 'jopr-attachment-list') {
+          const list = new MockElement('de-input-list');
+          list.setAttribute('cid', 'list_elem');
+          list.value = [];
+          list.Add = (obj) => {
+            if (!list.value) list.value = [];
+            list.value.push(obj);
+          };
+          list.Remove = (id) => {
+            if (list.value) {
+              list.value = list.value.filter(item => item.id !== id);
+            }
+          };
+          this._cachedChildren = [list];
         } else {
           const list = new MockElement('de-input-list');
           list.setAttribute('cid', 'project_list');

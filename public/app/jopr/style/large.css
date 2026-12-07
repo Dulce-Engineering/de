@@ -402,29 +402,6 @@
       }
     }  
   }
-  de-input-list[cid="attachment_list"].attachment-list
-  {
-    h3
-    {
-      margin: 0;
-    }
-    main[cid=items_elem]
-    {
-      gap: 0 !important;
-
-      &>div
-      {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-
-        span[cid=link2_btn]
-        {
-          flex: stretch;
-        }
-      }
-    }
-  }
 
   .header
   {

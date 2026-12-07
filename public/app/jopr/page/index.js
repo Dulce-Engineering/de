@@ -443,15 +443,10 @@ function Render_Job_Item(event, ctx)
     item_elem.cl_link_elem.classList.remove("hidden");
   }
 
-  if (ctx.Utils.Is_Empty(job.attachments))
-  {
-    item_elem.attachment_list.remove();
-  }
-  else
-  {
-    item_elem.attachment_list.addEventListener("render", e => Render_Attachment_Item(e, ctx));
-    item_elem.attachment_list.value = job.attachments;
-  }
+  item_elem.attachment_list.addEventListener("open", e => On_Click_Attachment(ctx, e.detail.attachment));
+  item_elem.attachment_list.addEventListener("download", e => On_Click_Download_Attachment(ctx, e.detail.attachment));
+  item_elem.attachment_list.addEventListener("delete", e => On_Click_Delete_Attachment(ctx, e.detail.attachment));
+  item_elem.attachment_list.value = job.attachments;
 
   const note_html = job.latest_note ?
     "Latest Note (" + job.latest_note_time_formatted + "):<br> " + job.latest_note : null;
@@ -474,22 +469,6 @@ function Render_Job_Item(event, ctx)
     item_elem.classList.add("failed");
   else if (ctx.Job.Is_Old(job))
     item_elem.classList.add("old");
-}
-
-function Render_Attachment_Item(event, ctx)
-{
-  const item_elem = event.detail.item_elem;
-  const attachment = item_elem.item_obj;
-
-  const name = attachment.filename || attachment.file?.name || 'Unnamed file';
-  const size = attachment.size || attachment.file?.size || 0;
-  const size_text = size ? ` (${Math.round(size / 1024)} KB)` : '';
-  item_elem.link2_btn.textContent = name + size_text;
-
-  //item_elem.link2_btn.addEventListener("click", () => On_Click_Attachment(attachment));
-  item_elem.open_btn.addEventListener("click", () => On_Click_Attachment(ctx, attachment));
-  item_elem.del2_btn.addEventListener("click", () => On_Click_Delete_Attachment(ctx, attachment));
-  item_elem.download_btn.addEventListener("click", () => On_Click_Download_Attachment(ctx, attachment));
 }
 
 async function On_Click_AI_Add_Job(ctx)

@@ -17,6 +17,7 @@ Central dashboard and status tracker for JOPR application features, bug fixes, a
 | [6](6-refactor-profiles.md) | Transfer functionality from Profiles page to Profile page | Feature | Done | Medium | 2026-11-12 | `tba` |
 | [7](7-ai-stats-page.md) | New AI usage statistics page | Feature | Done | Low | 2026-11-26 | `node --test test/jopr/logic/AI.js` |
 | [8](8-link-projects-to-profiles.md) | Link project entries to profiles | Feature | Done | Medium | 2026-12-08 | `node --test test/jopr/logic/Project.js test/jopr/logic/Profile.js` |
+| [9](9-jopr-attachment-list.md) | Extract jopr-attachment-list component | Feature | Done | Medium | 2026-12-08 | `node --test test/jopr/component/jopr-attachment-list.js` |
 
 ---
 
@@ -42,6 +43,7 @@ Central dashboard and status tracker for JOPR application features, bug fixes, a
 - [x] **[#6: Transfer functionality from Profiles page to Profile page](6-refactor-profiles.md)** (2026-11-12) — Linked profile edit button to `profile.html` in a new tab, removed standalone education, career, and project lists from `profiles.html`/`profiles.js`, and added read-only summary lists inside each profile's details template.
 - [x] **[#7: New AI usage statistics page](7-ai-stats-page.md)** (2026-11-26) — Added `AI.Select_Stat` and `AI.Select_Tags` in `AI.js`, unit tests in `test/jopr/logic/AI.js`, and the standalone `ai-stats.html` / `ai-stats.js` statistics page with date and metric filters and reactive bar charts.
 - [x] **[#8: Link project entries to profiles](8-link-projects-to-profiles.md)** (2026-12-08) — Added `profile_id` to `projects` store (DB v11 migration), updated `Project`/`Profile` logic (including copy and cascade delete of projects/career/education), filtered CV and profile pages by profile, included profile-scoped records in JSON export, and added unit tests.
+- [x] **[#9: Extract jopr-attachment-list component](9-jopr-attachment-list.md)** (2026-12-08) — Extracted `#jobs_list` attachment list into the standalone event-driven `<jopr-attachment-list>` Web Component (`open`, `download`, `delete` events), migrated responsive CSS, updated `index.html`/`page/index.js`, and added 13 unit tests.
 
 ---
 
