@@ -2,7 +2,7 @@
 const DB_SCHEMA = 
 {
   name: 'JobTrakDB',
-  version: 10,
+  version: 11,
   stores: 
   {
     action_logs: 
@@ -152,6 +152,7 @@ const DB_SCHEMA =
       fields:
       {
         id: "int",
+        profile_id: "int",
         title: "string",
         url: "string",
         description: "string",

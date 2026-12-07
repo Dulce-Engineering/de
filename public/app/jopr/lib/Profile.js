@@ -77,6 +77,8 @@ class Profile
   static edu_table_name = "education";
   /** @type {string} Table name for career/work history in IndexedDB ('career') */
   static job_table_name = "career";
+  /** @type {string} Table name for project records in IndexedDB ('projects') */
+  static project_table_name = "projects";
 
   /**
    * Selects the first profile record from the 'profiles' table.
@@ -237,18 +239,43 @@ class Profile
   }
 
   /**
-   * Deletes a profile record by ID from the 'profiles' table.
+   * Deletes a profile record by ID from the 'profiles' table along with all
+   * associated career, education, and project records.
    * @param {Context} ctx - Application context containing db.
    * @param {number|string} id - The ID of the profile record to delete.
    * @returns {Promise<boolean>} Whether the record was deleted.
    */
-  static Delete(ctx, id)
+  static async Delete(ctx, id)
   {
-    return ctx.db.Delete(Profile.table_name, [id]);
+    const is_deleted = await ctx.db.Delete(Profile.table_name, [id]);
+    if (is_deleted)
+    {
+      const jobs = await Profile.Job_Select(ctx, j => j.profile_id == id);
+      if (jobs && jobs.length > 0)
+      {
+        await ctx.db.Delete(Profile.job_table_name, jobs.map(j => j.id));
+      }
+
+      const edus = await Profile.Edu_Select(ctx, e => e.profile_id == id);
+      if (edus && edus.length > 0)
+      {
+        await ctx.db.Delete(Profile.edu_table_name, edus.map(e => e.id));
+      }
+
+      const projects = ctx.Project
+        ? await ctx.Project.Select(ctx, p => p.profile_id == id)
+        : await ctx.db.Select(Profile.project_table_name, p => p.profile_id == id);
+      if (projects && projects.length > 0)
+      {
+        await ctx.db.Delete(Profile.project_table_name, projects.map(p => p.id));
+      }
+    }
+
+    return is_deleted;
   }
 
   /**
-   * Creates a duplicate of an existing profile along with its career and education records.
+   * Creates a duplicate of an existing profile along with its career, education, and project records.
    * @param {Context} ctx - Application context containing db.
    * @param {number|string} profile_id - ID of the profile to copy.
    * @returns {Promise<number|string|null>} ID of the newly created profile, or null.
@@ -303,6 +330,27 @@ class Profile
             delete copy_edu.id;
             copy_edu.profile_id = new_profile_id;
             await Profile.Edu_Save(ctx, copy_edu);
+          }
+        }
+
+        const projects = ctx.Project
+          ? await ctx.Project.Select(ctx, p => p.profile_id == profile_id)
+          : await ctx.db.Select(Profile.project_table_name, p => p.profile_id == profile_id);
+        if (projects && projects.length > 0)
+        {
+          for (const project of projects)
+          {
+            const copy_project = { ...project };
+            delete copy_project.id;
+            copy_project.profile_id = new_profile_id;
+            if (ctx.Project)
+            {
+              await ctx.Project.Save(ctx, copy_project);
+            }
+            else
+            {
+              await ctx.db.Save(Profile.project_table_name, copy_project);
+            }
           }
         }
       }

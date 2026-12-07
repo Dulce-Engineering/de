@@ -316,7 +316,7 @@ async function Render_Profile_Item(event, ctx)
   item_elem.career_list.value = jobs;
 
   item_elem.project_list.addEventListener("render", Render_Project_Item);
-  const projects = await ctx.Project.Select(ctx);
+  const projects = await ctx.Project.Select(ctx, p => p.profile_id == profile_id);
   item_elem.project_list.value = projects;
 }
 
@@ -443,7 +443,7 @@ async function On_Click_AI_Add_Profile(ctx)
 }
 
 /**
- * Downloads the selected profile along with education and career history as a JSON file.
+ * Downloads the selected profile along with its associated education, career history, and projects as a JSON file.
  *
  * @param {import("../lib/ctx.js").Context} ctx - Application context.
  * @param {number|string} [id] - Profile ID to export.
@@ -452,8 +452,16 @@ async function On_Click_AI_Add_Profile(ctx)
 async function On_Click_Download_Profile(ctx, id)
 {
   const employee_profile = id ? await ctx.Profile.Select_By_Id(ctx, id) : await ctx.Profile.Select_First(ctx);
-  const education = await ctx.Profile.Edu_Select(ctx);
-  const career = await ctx.Profile.Job_Select(ctx);
+  const target_profile_id = employee_profile?.id;
+  const education = target_profile_id
+    ? await ctx.Profile.Edu_Select(ctx, e => e.profile_id == target_profile_id)
+    : [];
+  const career = target_profile_id
+    ? await ctx.Profile.Job_Select(ctx, j => j.profile_id == target_profile_id)
+    : [];
+  const projects = target_profile_id
+    ? await ctx.Project.Select(ctx, p => p.profile_id == target_profile_id)
+    : [];
   for (const job of career)
   {
     job.start_date = job.start_date ? new Date(job.start_date).toISOString().split('T')[0] : null;
@@ -463,7 +471,8 @@ async function On_Click_Download_Profile(ctx, id)
   {
     employee_profile,
     education,
-    job_history: career
+    job_history: career,
+    projects
   };
 
   const filename = `jopr-profile-${employee_profile?.title || employee_profile?.name || 'profile'}-${new Date().toISOString().split('T')[0]}.json`;

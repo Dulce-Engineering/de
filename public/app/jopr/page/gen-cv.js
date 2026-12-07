@@ -279,7 +279,7 @@ async function Render_CV(job, ctx)
     job_elems[0].style.padding = "0";
   }
 
-  if (cv.projects)
+  if (cv.projects?.length > 0)
   {
     projects_article.style.display = null;
     projects_list.addEventListener("render", Render_Project_Item);

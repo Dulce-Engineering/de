@@ -186,11 +186,14 @@ class Db
 
       case 9:
         Db.Create_Table(db, schema, "ai_usage");
+
+      case 10:
+        Db.Set_Default_Profile_Id(db, tx, ["projects"]);
         break;
     }
   }
 
-  static Set_Default_Profile_Id(db, tx)
+  static Set_Default_Profile_Id(db, tx, tables = ["career", "education"])
   {
     if (!db.objectStoreNames.contains("profiles")) return;
 
@@ -201,8 +204,8 @@ class Db
       const profiles = get_profiles_req.result;
       if (profiles && profiles.length > 0)
       {
-        const first_profile_id = profiles[0].id;
-        const tables = ["career", "education"];
+        const default_profile = profiles.find(p => p.active) || profiles[0];
+        const default_profile_id = default_profile.id;
         for (const table_name of tables)
         {
           if (db.objectStoreNames.contains(table_name))
@@ -216,7 +219,7 @@ class Db
               {
                 if (item && (item.profile_id === undefined || item.profile_id === null))
                 {
-                  item.profile_id = first_profile_id;
+                  item.profile_id = default_profile_id;
                   store.put(item);
                 }
               }

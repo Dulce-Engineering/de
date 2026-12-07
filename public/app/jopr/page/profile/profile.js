@@ -41,12 +41,7 @@ async function Main()
   await Render_Profile(ctx, profile_id);
   await Render_Education(ctx, profile_id);
   await Render_Career(ctx, profile_id);
-
-  project_list.save_fn = project => ctx.Project.Save(ctx, project);
-  project_list.delete_fn = project_id => ctx.Project.Delete(ctx, project_id);
-  project_list.addEventListener("alert", e => Alert(e.detail));
-  const projects = await ctx.Project.Select(ctx);
-  project_list.value = projects;
+  await Render_Projects(ctx, profile_id);
 
   Update_Chart(ctx);
 }
@@ -89,8 +84,7 @@ async function On_Click_Import_Btn(ctx, profile_id)
     await Update_Profile(ctx, profile_id);
     await Update_Education(ctx, profile_id);
     await Update_Career(ctx, profile_id);
-    const projects = await ctx.Project.Select(ctx);
-    project_list.value = projects;
+    await Update_Projects(ctx, profile_id);
     Alert("Data imported from " + file.name + " to IndexedDB instance.");
   };
 
@@ -392,6 +386,7 @@ async function On_Click_Edit_Profile(ctx, id)
       await Update_Profile(ctx, id);
       await Update_Education(ctx, id);
       await Update_Career(ctx, id);
+      await Update_Projects(ctx, id);
       Alert("Profile saved successfully.");
     }
     else
@@ -402,7 +397,7 @@ async function On_Click_Edit_Profile(ctx, id)
 }
 
 /**
- * Exports the profile, education, and career history as a JSON download.
+ * Exports the profile along with its associated education, career history, and projects as a JSON download.
  *
  * @param {import("../lib/ctx.js").Context} ctx - Application context.
  * @param {number|string|null} id - Profile ID to download.
@@ -411,8 +406,16 @@ async function On_Click_Edit_Profile(ctx, id)
 async function On_Click_Download_Profile(ctx, id)
 {
   const employee_profile = id ? await ctx.Profile.Select_By_Id(ctx, id) : await ctx.Profile.Select_First(ctx);
-  const education = await ctx.Profile.Edu_Select(ctx);
-  const career = await ctx.Profile.Job_Select(ctx);
+  const target_profile_id = employee_profile?.id;
+  const education = target_profile_id
+    ? await ctx.Profile.Edu_Select(ctx, e => e.profile_id == target_profile_id)
+    : [];
+  const career = target_profile_id
+    ? await ctx.Profile.Job_Select(ctx, j => j.profile_id == target_profile_id)
+    : [];
+  const projects = target_profile_id
+    ? await ctx.Project.Select(ctx, p => p.profile_id == target_profile_id)
+    : [];
   for (const job of career)
   {
     job.start_date = job.start_date ? new Date(job.start_date).toISOString().split('T')[0] : null;
@@ -422,7 +425,8 @@ async function On_Click_Download_Profile(ctx, id)
   {
     employee_profile,
     education,
-    job_history: career
+    job_history: career,
+    projects
   };
 
   const filename = `jopr-profile-${employee_profile?.title || employee_profile?.name || 'profile'}-${new Date().toISOString().split('T')[0]}.json`;
@@ -667,5 +671,44 @@ async function On_Click_Delete_Career(e, id, ctx, profile_id)
       Alert("Failed to delete job.");
     }
   }
+}
+
+// projects =======================================================================
+
+/**
+ * Initializes the project list component and loads projects for the current profile.
+ *
+ * @param {import("../lib/ctx.js").Context} ctx - Application context.
+ * @param {number|string|null} profile_id - Target profile ID.
+ * @returns {Promise<void>}
+ */
+async function Render_Projects(ctx, profile_id)
+{
+  project_list.save_fn = project =>
+  {
+    if (profile_id)
+    {
+      project.profile_id = profile_id;
+    }
+    return ctx.Project.Save(ctx, project);
+  };
+  project_list.delete_fn = project_id => ctx.Project.Delete(ctx, project_id);
+  project_list.addEventListener("alert", e => Alert(e.detail));
+  await Update_Projects(ctx, profile_id);
+}
+
+/**
+ * Refreshes the project list for the current profile.
+ *
+ * @param {import("../lib/ctx.js").Context} ctx - Application context.
+ * @param {number|string|null} profile_id - Target profile ID.
+ * @returns {Promise<void>}
+ */
+async function Update_Projects(ctx, profile_id)
+{
+  const projects = profile_id
+    ? await ctx.Project.Select(ctx, p => p.profile_id == profile_id)
+    : await ctx.Project.Select_Active(ctx);
+  project_list.value = projects;
 }
 

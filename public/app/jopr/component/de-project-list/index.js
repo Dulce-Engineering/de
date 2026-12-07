@@ -224,11 +224,11 @@ class DeProjectList extends HTMLElement
       if (is_deleted)
       {
         this.project_list.Remove(project_id);
-        this.Alert("Contact deleted successfully.");
+        this.Alert("Project deleted successfully.");
       }
       else
       {
-        this.Alert("Failed to delete contact.");
+        this.Alert("Failed to delete project.");
       }
     }
   }

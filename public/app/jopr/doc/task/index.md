@@ -16,7 +16,7 @@ Central dashboard and status tracker for JOPR application features, bug fixes, a
 | [5](5-edit-profile-page.md) | New page to edit a profile | Feature | Done | High | 2026-11-11 | `node --test test/jopr/logic/ctx.js` |
 | [6](6-refactor-profiles.md) | Transfer functionality from Profiles page to Profile page | Feature | Done | Medium | 2026-11-12 | `tba` |
 | [7](7-ai-stats-page.md) | New AI usage statistics page | Feature | Done | Low | 2026-11-26 | `node --test test/jopr/logic/AI.js` |
-| [8](8-link-projects-to-profiles.md) | Link project entries to profiles | Feature | Todo | Medium | 2026-12-08 | `node --test test/jopr/logic/Project.js test/jopr/logic/Profile.js` |
+| [8](8-link-projects-to-profiles.md) | Link project entries to profiles | Feature | Done | Medium | 2026-12-08 | `node --test test/jopr/logic/Project.js test/jopr/logic/Profile.js` |
 
 ---
 
@@ -27,7 +27,7 @@ Central dashboard and status tracker for JOPR application features, bug fixes, a
 
 ### To Do / Backlog
 <!-- Add new tasks here as they are drafted -->
-- [ ] **[#8: Link project entries to profiles](8-link-projects-to-profiles.md)** (2026-12-08) — Add `profile_id` to `projects` store with migration, profile copy/delete/export support, CV filtering, and profile UI updates.
+*No open tasks. Create a new task by copying `x-template.md`.*
 
 ---
 
@@ -41,6 +41,7 @@ Central dashboard and status tracker for JOPR application features, bug fixes, a
 - [x] **[#5: New page to edit a profile](5-edit-profile-page.md)** (2026-11-11) — Created standalone `profile.html` and `profile.js` page for editing a profile and its education, career, and project histories by `profile_id`, along with the `profile` route in `ctx.js`.
 - [x] **[#6: Transfer functionality from Profiles page to Profile page](6-refactor-profiles.md)** (2026-11-12) — Linked profile edit button to `profile.html` in a new tab, removed standalone education, career, and project lists from `profiles.html`/`profiles.js`, and added read-only summary lists inside each profile's details template.
 - [x] **[#7: New AI usage statistics page](7-ai-stats-page.md)** (2026-11-26) — Added `AI.Select_Stat` and `AI.Select_Tags` in `AI.js`, unit tests in `test/jopr/logic/AI.js`, and the standalone `ai-stats.html` / `ai-stats.js` statistics page with date and metric filters and reactive bar charts.
+- [x] **[#8: Link project entries to profiles](8-link-projects-to-profiles.md)** (2026-12-08) — Added `profile_id` to `projects` store (DB v11 migration), updated `Project`/`Profile` logic (including copy and cascade delete of projects/career/education), filtered CV and profile pages by profile, included profile-scoped records in JSON export, and added unit tests.
 
 ---
 

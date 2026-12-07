@@ -1293,7 +1293,7 @@ class AI
       cv.edu_items = await ctx.Profile.Edu_Select(ctx, where);
 
       notify_fn("Adding projects...");
-      cv.projects = await ctx.Project.Select(ctx);
+      cv.projects = await ctx.Project.Select(ctx, where);
 
       notify_fn();
     }

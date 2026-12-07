@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import Profile from '../../../public/app/jopr/lib/Profile.js';
+import Project from '../../../public/app/jopr/lib/Project.js';
 
 test('Profile.Copy()', Test_Copy);
+test('Profile.Delete()', Test_Delete);
 
 async function Test_Copy()
 {
@@ -54,11 +56,19 @@ async function Test_Copy()
     assert.strictEqual(copied_edus[0].title, 'BSc Computer Science');
     assert.strictEqual(copied_edus[0].institution, 'University of Sydney');
 
+    // Verify project records duplication
+    const copied_projects = await Project.Select(ctx, p => p.profile_id == new_profile_id);
+    assert.strictEqual(copied_projects.length, 2, 'Should copy exactly 2 projects belonging to profile 1');
+    assert.ok(copied_projects.every(p => p.profile_id == new_profile_id && p.id != 301 && p.id != 302), 'Copied projects must have new IDs and point to new profile');
+    assert.ok(copied_projects.some(p => p.title === 'TempusToi'), 'TempusToi project should be copied');
+
     // Verify unrelated profile data is untouched
     const other_profile_jobs = await Profile.Job_Select(ctx, j => j.profile_id == 2);
     assert.strictEqual(other_profile_jobs.length, 1, 'Profile 2 jobs should remain unaffected');
     const other_profile_edus = await Profile.Edu_Select(ctx, e => e.profile_id == 2);
     assert.strictEqual(other_profile_edus.length, 1, 'Profile 2 education should remain unaffected');
+    const other_profile_projects = await Project.Select(ctx, p => p.profile_id == 2);
+    assert.strictEqual(other_profile_projects.length, 1, 'Profile 2 projects should remain unaffected');
   }
 
   // Scenario 2: Fallback title when original profile title is null/empty
@@ -121,6 +131,40 @@ async function Test_Copy()
 
     const result = await Profile.Copy(ctx, 1);
     assert.strictEqual(result, null, 'Should return null if saving the cloned profile fails');
+  }
+}
+
+async function Test_Delete()
+{
+  // Scenario 1: Deleting a profile cascades to its career, education, and project records
+  {
+    const ctx = Create_Mock_Ctx(Get_Test_Fixture_Data());
+
+    const is_deleted = await Profile.Delete(ctx, 1);
+    assert.strictEqual(is_deleted, true, 'Should return true when profile is deleted');
+
+    assert.strictEqual(await Profile.Select_By_Id(ctx, 1), null, 'Deleted profile should be removed');
+    assert.strictEqual((await Profile.Job_Select(ctx, j => j.profile_id == 1)).length, 0, 'Associated career records should be deleted');
+    assert.strictEqual((await Profile.Edu_Select(ctx, e => e.profile_id == 1)).length, 0, 'Associated education records should be deleted');
+    assert.strictEqual((await Project.Select(ctx, p => p.profile_id == 1)).length, 0, 'Associated project records should be deleted');
+
+    // Verify other profile and its associated records remain intact
+    assert.ok(await Profile.Select_By_Id(ctx, 2), 'Other profile should remain intact');
+    assert.strictEqual((await Profile.Job_Select(ctx, j => j.profile_id == 2)).length, 1, 'Other profile career should remain intact');
+    assert.strictEqual((await Profile.Edu_Select(ctx, e => e.profile_id == 2)).length, 1, 'Other profile education should remain intact');
+    assert.strictEqual((await Project.Select(ctx, p => p.profile_id == 2)).length, 1, 'Other profile projects should remain intact');
+  }
+
+  // Scenario 2: Deleting a non-existent profile returns false and leaves data untouched
+  {
+    const ctx = Create_Mock_Ctx(Get_Test_Fixture_Data());
+
+    const is_deleted = await Profile.Delete(ctx, 99999);
+    assert.strictEqual(is_deleted, false, 'Deleting non-existent profile should return false');
+    assert.strictEqual(ctx.db.store.profiles.length, 2);
+    assert.strictEqual(ctx.db.store.career.length, 3);
+    assert.strictEqual(ctx.db.store.education.length, 2);
+    assert.strictEqual(ctx.db.store.projects.length, 3);
   }
 }
 
@@ -208,6 +252,32 @@ function Get_Test_Fixture_Data()
         institution: 'University of Melbourne',
         year: 2018
       }
+    ],
+    projects: [
+      {
+        id: 301,
+        profile_id: 1,
+        title: 'TempusToi',
+        url: 'https://example.com/tempustoi',
+        description: 'Visual countdown PWA',
+        tech: 'JavaScript, HTML5, CSS3'
+      },
+      {
+        id: 302,
+        profile_id: 1,
+        title: 'JOPR',
+        url: 'https://example.com/jopr',
+        description: 'Local-first job tracker',
+        tech: 'Web Components, IndexedDB'
+      },
+      {
+        id: 303,
+        profile_id: 2,
+        title: 'ML Pipeline',
+        url: 'https://example.com/ml',
+        description: 'Data forecasting toolkit',
+        tech: 'Python, Pandas'
+      }
     ]
   };
 }
@@ -218,7 +288,8 @@ function Create_Mock_Db(initial_records = {})
   const store = {
     profiles: JSON.parse(JSON.stringify(initial_records.profiles || [])),
     career: JSON.parse(JSON.stringify(initial_records.career || [])),
-    education: JSON.parse(JSON.stringify(initial_records.education || []))
+    education: JSON.parse(JSON.stringify(initial_records.education || [])),
+    projects: JSON.parse(JSON.stringify(initial_records.projects || []))
   };
 
   return {
@@ -281,7 +352,8 @@ function Create_Mock_Ctx(initial_records = {})
   const db = Create_Mock_Db(initial_records);
   const ctx = {
     db,
-    Profile
+    Profile,
+    Project
   };
   return ctx;
 }
