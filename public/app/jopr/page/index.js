@@ -431,6 +431,18 @@ function Render_Job_Item(event, ctx)
 
   item_elem.job_details_elem.value = job;
 
+  if (!ctx.Utils.Is_Empty(job.cv))
+  {
+    item_elem.cv_link_elem.href = ctx.routes["gen-cv-2"](job_id);
+    item_elem.cv_link_elem.classList.remove("hidden");
+  }
+
+  if (!ctx.Utils.Is_Empty(job.cl))
+  {
+    item_elem.cl_link_elem.href = ctx.routes["gen-cl"](job_id);
+    item_elem.cl_link_elem.classList.remove("hidden");
+  }
+
   if (ctx.Utils.Is_Empty(job.attachments))
   {
     item_elem.attachment_list.remove();
@@ -568,14 +580,24 @@ async function On_Click_Generate_CV(e, job_id, ctx)
   if (form_data)
   {
     const gen_cv_url = 
-      ctx.routes["gen-cv-2"](job_id, form_data.profile_id, form_data.do_regen, form_data.ignore_titles);
+      ctx.routes["gen-cv-2"](job_id, form_data.profile_id, true, form_data.ignore_titles);
     window.open(gen_cv_url, "_blank");
   }
 }
 
-function On_Click_Generate_Cover_Letter(e, job_id, ctx)
+async function On_Click_Generate_Cover_Letter(e, job_id, ctx)
 {
-  window.open(ctx.routes["gen-cl"](job_id), "_blank");
+  const profiles = await ctx.Profile.Select_All(ctx);
+  const select_elem = gencl_dialog.profiles_select;
+  Set_Options(select_elem, profiles, p => p.id, p => p.title);
+  const profile = await ctx.Profile.Select_Active(ctx);
+
+  const form_data = await gencl_dialog.Show_Async({profile_id: profile?.id});
+  if (form_data)
+  {
+    const gen_cl_url = ctx.routes["gen-cl"](job_id, form_data.profile_id, true);
+    window.open(gen_cl_url, "_blank");
+  }
 }
 
 async function On_Click_View_Job(event, job_id, ctx)

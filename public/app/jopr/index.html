@@ -154,6 +154,8 @@
           <de-job-details cid="job_details_elem"></de-job-details>
           <de-contact-list cid="contacts_elem" view-type="compact"></de-contact-list>
           <de-field cid="note_elem" field-type="html"></de-field>
+          <a cid="cv_link_elem" class="hidden" target="_blank" rel="noopener">CV</a>
+          <a cid="cl_link_elem" class="hidden" target="_blank" rel="noopener">Cover Letter</a>
           <de-input-list cid="attachment_list" class="attachment-list">
             <h3 slot="header">Attachments</h3>
             <div slot="item">
@@ -392,9 +394,13 @@
 
     <label slot="fields">Ignore role titles</label>
     <input slot="fields" name="ignore_titles" type="checkbox">
+  </de-dialog-form>
 
-    <label slot="fields">Force regenerate</label>
-    <input slot="fields" name="do_regen" type="checkbox">
+  <de-dialog-form id="gencl_dialog">
+    <h2 slot="header">Generate Cover Letter</h2>
+
+    <label slot="fields">Profile</label>
+    <select slot="fields" cid="profiles_select" name="profile_id"></select>
   </de-dialog-form>
 
   <de-dialog-alert id="job_det_dialog">

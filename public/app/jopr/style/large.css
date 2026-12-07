@@ -1031,7 +1031,8 @@
       padding: 0;
     }
   }
-  #gencv_dialog main
+  #gencv_dialog main,
+  #gencl_dialog main
   {
     grid-template-columns: auto auto;
   }
