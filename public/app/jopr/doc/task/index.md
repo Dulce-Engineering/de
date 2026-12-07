@@ -16,6 +16,7 @@ Central dashboard and status tracker for JOPR application features, bug fixes, a
 | [5](5-edit-profile-page.md) | New page to edit a profile | Feature | Done | High | 2026-11-11 | `node --test test/jopr/logic/ctx.js` |
 | [6](6-refactor-profiles.md) | Transfer functionality from Profiles page to Profile page | Feature | Done | Medium | 2026-11-12 | `tba` |
 | [7](7-ai-stats-page.md) | New AI usage statistics page | Feature | Done | Low | 2026-11-26 | `node --test test/jopr/logic/AI.js` |
+| [8](8-link-projects-to-profiles.md) | Link project entries to profiles | Feature | Todo | Medium | 2026-12-08 | `node --test test/jopr/logic/Project.js test/jopr/logic/Profile.js` |
 
 ---
 
@@ -26,7 +27,7 @@ Central dashboard and status tracker for JOPR application features, bug fixes, a
 
 ### To Do / Backlog
 <!-- Add new tasks here as they are drafted -->
-*No open tasks. Create a new task by copying `x-template.md`.*
+- [ ] **[#8: Link project entries to profiles](8-link-projects-to-profiles.md)** (2026-12-08) — Add `profile_id` to `projects` store with migration, profile copy/delete/export support, CV filtering, and profile UI updates.
 
 ---
 
