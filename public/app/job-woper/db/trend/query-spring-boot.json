@@ -796,5 +796,11 @@
     "datetime": 1796556611299,
     "id": "5dfd937e-f876-4c8f-8f17-3f7515462b5e",
     "query_id": "-spring-boot"
+  },
+  {
+    "count": 73,
+    "datetime": 1796817110680,
+    "id": "8531cf66-d17f-4edb-acb2-53695785393d",
+    "query_id": "-spring-boot"
   }
 ]
