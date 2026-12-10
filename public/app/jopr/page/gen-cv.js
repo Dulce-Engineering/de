@@ -279,11 +279,15 @@ async function Render_CV(job, ctx)
     job_elems[0].style.padding = "0";
   }
 
-  if (cv.projects?.length > 0)
+  if (!Utils.Is_Empty(cv.projects))
   {
-    projects_article.style.display = null;
+    projects_article.hidden = false;
     projects_list.addEventListener("render", Render_Project_Item);
     projects_list.value = cv.projects;
+  }
+  else
+  {
+    projects_article.hidden = true;
   }
 
   education_list.addEventListener("render", Render_Education_Item);

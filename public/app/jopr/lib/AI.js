@@ -478,15 +478,21 @@ class AI
 
   /**
    * Compares the applicant's complete employment timeline against a target job and selects the most relevant roles.
+   * Returns all available job IDs when 4 or fewer jobs exist; otherwise selects a minimum of 4 jobs.
    * @param {Array<Object>} career_jobs - The applicant's career history records.
    * @param {import("./Job.js").default} target_job - The target job description.
    * @returns {Promise<number[] | null>} A promise that resolves to an array of selected career job IDs, or null.
    */
   async Select_Best_Jobs(career_jobs, target_job)
   {
+    const MIN_SELECTED_JOBS = 4;
     let res = null;
 
-    if (this.ai && career_jobs && target_job)
+    if (Array.isArray(career_jobs) && career_jobs.length <= MIN_SELECTED_JOBS)
+    {
+      res = career_jobs.map(j => j.id);
+    }
+    else if (this.ai && career_jobs && target_job)
     {
       const job_summaries = career_jobs.map(j => (
         {
@@ -508,8 +514,9 @@ class AI
             selected_job_ids: Schema.array(
               {
                 items: Schema.integer(),
+                minItems: MIN_SELECTED_JOBS,
                 description:
-                  "The unique IDs of the selected career job records, sorted in " +
+                  "The unique IDs of the selected career job records (at least 4), sorted in " +
                   "recommended order of appearance."
               }),
             justification: Schema.string(
@@ -532,7 +539,7 @@ class AI
           in the last 15 years.
         2. RELEVANCE CRITERIA: Select remaining roles based on technical overlap, 
           architectural alignment, and scope of responsibility demanded by the job description.
-        3. EFFICIENCY: Select only the most meaningful positions (typically a maximum of 6 roles) 
+        3. EFFICIENCY: Select a minimum of ${MIN_SELECTED_JOBS} roles (typically between ${MIN_SELECTED_JOBS} and 6 roles) 
           that build a compelling narrative for this specific target position.
         
         Do not output conversational markdown text or text block wrappers outside the schema.
@@ -554,11 +561,42 @@ class AI
         \`\`\`
 
         OUTPUT REQUIREMENT:
-        Return a structured JSON object matching the requested schema containing the selected IDs.
+        Return a structured JSON object matching the requested schema containing at least ${MIN_SELECTED_JOBS} selected IDs.
       `;
 
       const ai_res = await this.Prompt(prompt, schema, null, sys_instruction, "AI.Select_Best_Jobs(): select-best-jobs");
-      res = ai_res?.selected_job_ids;
+
+      // Build a lookup of valid career job IDs to filter out any hallucinated or duplicate IDs from the AI response
+      const valid_ids = new Set(career_jobs.map(j => j.id));
+      const selected_ids = [];
+
+      // Keep only valid, unique IDs returned by the AI while preserving its recommended order
+      if (Array.isArray(ai_res?.selected_job_ids))
+      {
+        for (const id of ai_res.selected_job_ids)
+        {
+          if (valid_ids.has(id) && !selected_ids.includes(id))
+          {
+            selected_ids.push(id);
+          }
+        }
+      }
+
+      // If the AI returned fewer than the minimum required jobs (or failed), top up using the most recent unselected jobs
+      if (selected_ids.length < MIN_SELECTED_JOBS)
+      {
+        const remaining = career_jobs
+          .filter(j => !selected_ids.includes(j.id))
+          .sort((a, b) => (b.start_date || 0) - (a.start_date || 0));
+
+        for (const job of remaining)
+        {
+          if (selected_ids.length >= MIN_SELECTED_JOBS) break;
+          selected_ids.push(job.id);
+        }
+      }
+
+      res = selected_ids;
     }
     else if (career_jobs)
     {

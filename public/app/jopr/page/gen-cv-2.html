@@ -56,7 +56,7 @@
     import "../component/de-info/index.js?v=2";
     import "../component/de-edit-text/index.js?v=2";
   </script>
-  <script src="./gen-cv.js?v=2" type="module"></script>
+  <script src="./gen-cv.js?v=3" type="module"></script>
 
   <style>
     @font-face 
@@ -124,6 +124,12 @@
       transition: opacity 0.5s ease-in-out;
       opacity: 0;
     }
+    body:has(#projects_article[hidden])
+    {
+      grid-template-areas:
+        "personal skills"
+        "experience experience";
+    }
     @media screen
     {
       body
@@ -183,6 +189,11 @@
     #projects_article
     {
       grid-area: projects;
+
+      &[hidden]
+      {
+        display: none;
+      }
 
       main[cid="items_elem"]
       {
@@ -554,7 +565,7 @@
   </article>
 
   <!-- projects -->
-  <article id="projects_article" style="display:none;">
+  <article id="projects_article" hidden>
     <h2>Personal Projects</h2>
     <de-input-list id="projects_list">
       <div slot="item" class="no-break">

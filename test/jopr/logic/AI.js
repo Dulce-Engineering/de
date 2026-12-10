@@ -4,6 +4,7 @@ import AI from '../../../public/app/jopr/lib/AI.js';
 import Utils from '../../../public/lib/Utils.js';
 
 test('AI.Select_Stat()', Test_Select_Stat);
+test('AI.Select_Best_Jobs()', Test_Select_Best_Jobs);
 
 async function Test_Select_Stat()
 {
@@ -124,6 +125,77 @@ async function Test_Select_Stat()
       value_type: 'execution_time'
     });
     assert.strictEqual(obj_param_res, 2600, 'Should support options object parameter signature');
+  }
+}
+
+function Create_Mock_AI(prompt_result)
+{
+  const ai_instance = new AI();
+  ai_instance.ai = {};
+  ai_instance.fb_ai =
+  {
+    Schema:
+    {
+      object: (cfg) => ({ type: 'object', ...cfg }),
+      array: (cfg) => ({ type: 'array', ...cfg }),
+      integer: (cfg) => ({ type: 'integer', ...cfg }),
+      string: (cfg) => ({ type: 'string', ...cfg })
+    }
+  };
+  ai_instance.prompt_calls = 0;
+  ai_instance.last_schema = null;
+  ai_instance.Prompt = async (prompt, schema) =>
+  {
+    ai_instance.prompt_calls += 1;
+    ai_instance.last_schema = schema;
+    return prompt_result;
+  };
+  return ai_instance;
+}
+
+async function Test_Select_Best_Jobs()
+{
+  const target_job = { role_title: 'Senior Engineer', description: 'Build web apps' };
+  const make_jobs = (count) => Array.from({ length: count }, (_, idx) => (
+    {
+      id: idx + 1,
+      role_titles: `Role ${idx + 1}`,
+      company_name: `Company ${idx + 1}`,
+      start_date: 1700000000000 - idx * 1000000000,
+      end_date: null
+    }));
+
+  // Scenario 1: 4 or fewer jobs returns all available without calling AI
+  {
+    const ai_instance = Create_Mock_AI({ selected_job_ids: [1] });
+    assert.deepStrictEqual(await ai_instance.Select_Best_Jobs([], target_job), []);
+    assert.deepStrictEqual(await ai_instance.Select_Best_Jobs(make_jobs(2), target_job), [1, 2]);
+    assert.deepStrictEqual(await ai_instance.Select_Best_Jobs(make_jobs(4), target_job), [1, 2, 3, 4]);
+    assert.strictEqual(ai_instance.prompt_calls, 0, 'Should not invoke AI when 4 or fewer jobs exist');
+  }
+
+  // Scenario 2: More than 4 jobs and AI returns >= 4 valid IDs
+  {
+    const ai_instance = Create_Mock_AI({ selected_job_ids: [1, 3, 4, 5, 6] });
+    const res = await ai_instance.Select_Best_Jobs(make_jobs(6), target_job);
+    assert.strictEqual(ai_instance.prompt_calls, 1);
+    assert.strictEqual(ai_instance.last_schema.properties.selected_job_ids.minItems, 4);
+    assert.deepStrictEqual(res, [1, 3, 4, 5, 6]);
+  }
+
+  // Scenario 3: More than 4 jobs and AI returns fewer than 4 (or duplicates/invalid IDs) -> topped up to 4
+  {
+    const ai_instance = Create_Mock_AI({ selected_job_ids: [5, 5, 999, 3] });
+    const res = await ai_instance.Select_Best_Jobs(make_jobs(6), target_job);
+    assert.strictEqual(res.length, 4, 'Should guarantee a minimum of 4 selected jobs');
+    assert.deepStrictEqual(res, [5, 3, 1, 2], 'Should keep valid AI selections first and top up with most recent remaining jobs');
+  }
+
+  // Scenario 4: More than 4 jobs and AI returns null -> falls back to 4 most recent jobs
+  {
+    const ai_instance = Create_Mock_AI(null);
+    const res = await ai_instance.Select_Best_Jobs(make_jobs(6), target_job);
+    assert.deepStrictEqual(res, [1, 2, 3, 4]);
   }
 }
 
