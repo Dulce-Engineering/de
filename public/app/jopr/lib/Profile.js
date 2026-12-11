@@ -418,6 +418,136 @@ class Profile
     return { profiles: exported_profiles };
   }
 
+  /**
+   * Normalizes single-profile, multi-profile (`{ profiles: [...] }`), or array import payloads
+   * into an array of profile export bundles.
+   *
+   * @param {Object|Array} import_data - Parsed JSON data from a profile export file.
+   * @returns {Array<{employee_profile: UserProfile, education: EducationRecord[], job_history: CareerJobRecord[], projects: Object[]}>}
+   */
+  static Normalize_Import_Bundles(import_data)
+  {
+    if (!import_data || typeof import_data !== "object")
+    {
+      return [];
+    }
+
+    let raw_bundles = [];
+    if (Array.isArray(import_data))
+    {
+      raw_bundles = import_data;
+    }
+    else if (Array.isArray(import_data.profiles))
+    {
+      raw_bundles = import_data.profiles;
+    }
+    else if (import_data.employee_profile || import_data.profile)
+    {
+      raw_bundles = [import_data];
+    }
+
+    return raw_bundles
+      .map(entry =>
+      {
+        if (!entry || typeof entry !== "object") return null;
+        const profile = entry.employee_profile || entry.profile || (entry.title || entry.name || entry.email ? entry : null);
+        if (!profile || typeof profile !== "object") return null;
+
+        return {
+          employee_profile: profile,
+          education: Array.isArray(entry.education) ? entry.education : [],
+          job_history: Array.isArray(entry.job_history)
+            ? entry.job_history
+            : (Array.isArray(entry.career)
+              ? entry.career
+              : (Array.isArray(entry.work_history) ? entry.work_history : [])),
+          projects: Array.isArray(entry.projects) ? entry.projects : []
+        };
+      })
+      .filter(Boolean);
+  }
+
+  /**
+   * Imports one or more profiles along with their associated education, career history,
+   * and project records. Always inserts new records (strips existing IDs) so existing
+   * profiles are never overwritten.
+   *
+   * @param {Context} ctx - Application context containing db and Project.
+   * @param {Object|Array} import_data - Single profile bundle, `{ profiles: [...] }` bundle, or array of bundles.
+   * @returns {Promise<Array<number|string>>} IDs of the newly added profiles.
+   */
+  static async Import(ctx, import_data)
+  {
+    const bundles = Profile.Normalize_Import_Bundles(import_data);
+    const created_ids = [];
+    if (bundles.length === 0)
+    {
+      return created_ids;
+    }
+
+    const existing_active = await Profile.Select_Active(ctx);
+    let has_active = Boolean(existing_active);
+
+    for (const bundle of bundles)
+    {
+      const new_profile = { ...bundle.employee_profile };
+      delete new_profile.id;
+      new_profile.active = !has_active && new_profile.active === true;
+
+      if (Array.isArray(bundle.employee_profile.personal_summary))
+      {
+        new_profile.personal_summary = [...bundle.employee_profile.personal_summary];
+      }
+      if (Array.isArray(bundle.employee_profile.skills))
+      {
+        new_profile.skills = [...bundle.employee_profile.skills];
+      }
+      if (Array.isArray(bundle.employee_profile.interests))
+      {
+        new_profile.interests = [...bundle.employee_profile.interests];
+      }
+
+      const new_profile_id = await Profile.Save(ctx, new_profile);
+      if (!new_profile_id) continue;
+
+      has_active = true;
+      created_ids.push(new_profile_id);
+
+      for (const edu of bundle.education)
+      {
+        const new_edu = { ...edu };
+        delete new_edu.id;
+        new_edu.profile_id = new_profile_id;
+        await Profile.Edu_Save(ctx, new_edu);
+      }
+
+      for (const job of bundle.job_history)
+      {
+        const new_job = { ...job };
+        delete new_job.id;
+        new_job.profile_id = new_profile_id;
+        await Profile.Job_Save(ctx, new_job);
+      }
+
+      for (const project of bundle.projects)
+      {
+        const new_project = { ...project };
+        delete new_project.id;
+        new_project.profile_id = new_profile_id;
+        if (ctx.Project)
+        {
+          await ctx.Project.Save(ctx, new_project);
+        }
+        else
+        {
+          await ctx.db.Save(Profile.project_table_name, new_project);
+        }
+      }
+    }
+
+    return created_ids;
+  }
+
   // jobs =====================================================================
 
   /**

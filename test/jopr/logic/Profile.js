@@ -7,6 +7,7 @@ test('Profile.Copy()', Test_Copy);
 test('Profile.Delete()', Test_Delete);
 test('Profile.Export()', Test_Export);
 test('Profile.Export_All()', Test_Export_All);
+test('Profile.Import()', Test_Import);
 
 async function Test_Copy()
 {
@@ -231,6 +232,72 @@ async function Test_Export_All()
   {
     const ctx = Create_Mock_Ctx({ profiles: [], career: [], education: [], projects: [] });
     assert.strictEqual(await Profile.Export_All(ctx), null);
+  }
+}
+
+async function Test_Import()
+{
+  // Scenario 1: Uploading a single exported profile always adds a new profile and preserves existing ones
+  {
+    const ctx = Create_Mock_Ctx(Get_Test_Fixture_Data());
+    const exported_single = await Profile.Export(ctx, 1);
+
+    const added_ids = await Profile.Import(ctx, exported_single);
+    assert.strictEqual(added_ids.length, 1);
+    const new_id = added_ids[0];
+    assert.notStrictEqual(new_id, 1, 'Imported profile must get a new ID and not overwrite original');
+
+    const all_profiles = await Profile.Select_All(ctx);
+    assert.strictEqual(all_profiles.length, 3, 'Existing 2 profiles plus 1 uploaded profile');
+
+    // Existing active profile remains active; imported profile does not hijack active status
+    const orig_profile = await Profile.Select_By_Id(ctx, 1);
+    const new_profile = await Profile.Select_By_Id(ctx, new_id);
+    assert.strictEqual(orig_profile.active, true);
+    assert.strictEqual(new_profile.active, false);
+    assert.strictEqual(new_profile.title, 'Full Stack Developer');
+
+    // Child records are added with new IDs pointing to the newly created profile
+    const new_edus = await Profile.Edu_Select(ctx, e => e.profile_id == new_id);
+    const new_jobs = await Profile.Job_Select(ctx, j => j.profile_id == new_id);
+    const new_projects = await Project.Select(ctx, p => p.profile_id == new_id);
+    assert.strictEqual(new_edus.length, 1);
+    assert.notStrictEqual(new_edus[0].id, 201);
+    assert.strictEqual(new_jobs.length, 2);
+    assert.ok(new_jobs.every(j => j.id != 101 && j.id != 102 && j.start_date > 0));
+    assert.strictEqual(new_projects.length, 2);
+    assert.ok(new_projects.every(p => p.id != 301 && p.id != 302));
+  }
+
+  // Scenario 2: Uploading a multi-profile Export_All bundle adds all profiles into a fresh DB
+  {
+    const source_ctx = Create_Mock_Ctx(Get_Test_Fixture_Data());
+    const exported_all = await Profile.Export_All(source_ctx);
+
+    const target_ctx = Create_Mock_Ctx({ profiles: [], career: [], education: [], projects: [] });
+    const added_ids = await Profile.Import(target_ctx, exported_all);
+    assert.strictEqual(added_ids.length, 2);
+
+    const imported_profiles = await Profile.Select_All(target_ctx);
+    assert.strictEqual(imported_profiles.length, 2);
+    assert.strictEqual(imported_profiles.filter(p => p.active).length, 1, 'Exactly one profile should be active');
+
+    const p1_id = added_ids[0];
+    const p2_id = added_ids[1];
+    assert.strictEqual((await Profile.Job_Select(target_ctx, j => j.profile_id == p1_id)).length, 2);
+    assert.strictEqual((await Profile.Edu_Select(target_ctx, e => e.profile_id == p1_id)).length, 1);
+    assert.strictEqual((await Project.Select(target_ctx, p => p.profile_id == p1_id)).length, 2);
+    assert.strictEqual((await Profile.Job_Select(target_ctx, j => j.profile_id == p2_id)).length, 1);
+    assert.strictEqual((await Profile.Edu_Select(target_ctx, e => e.profile_id == p2_id)).length, 1);
+    assert.strictEqual((await Project.Select(target_ctx, p => p.profile_id == p2_id)).length, 1);
+  }
+
+  // Scenario 3: Invalid / empty payload returns empty array without modifying DB
+  {
+    const ctx = Create_Mock_Ctx(Get_Test_Fixture_Data());
+    assert.deepStrictEqual(await Profile.Import(ctx, null), []);
+    assert.deepStrictEqual(await Profile.Import(ctx, {}), []);
+    assert.strictEqual((await Profile.Select_All(ctx)).length, 2);
   }
 }
 

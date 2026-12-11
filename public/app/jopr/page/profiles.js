@@ -245,6 +245,7 @@ async function Render_Profile(ctx)
 {
   profile_menu.addEventListener("add", () => On_Click_Add_Profile(ctx));
   profile_menu.addEventListener("ai", () => On_Click_AI_Add_Profile(ctx));
+  profile_menu.addEventListener("upload", () => On_Click_Upload_Profiles(ctx));
   profile_menu.addEventListener("download", () => On_Click_Download_All_Profiles(ctx));
   profile_list.addEventListener("render", (e) => Render_Profile_Item(e, ctx));
   await Update_Profile(ctx);
@@ -440,6 +441,56 @@ async function On_Click_AI_Add_Profile(ctx)
     Alert("CV extracted successfully!");
     await Update_Profile(ctx);
   }
+}
+
+/**
+ * Prompts the user to upload one or more JSON profile files (single or multi-profile exports)
+ * and appends them as new profiles without overwriting existing records.
+ *
+ * @param {import("../lib/ctx.js").Context} ctx - Application context.
+ */
+function On_Click_Upload_Profiles(ctx)
+{
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json,application/json';
+  input.multiple = true;
+
+  input.onchange = async (e) =>
+  {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+
+    let total_added = 0;
+    for (const file of files)
+    {
+      try
+      {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        const added_ids = await ctx.Profile.Import(ctx, data);
+        total_added += added_ids.length;
+      }
+      catch (err)
+      {
+        console.error("Failed to import profile file:", file.name, err);
+        Alert(`Failed to parse ${file.name} as JSON.`);
+        return;
+      }
+    }
+
+    if (total_added > 0)
+    {
+      await Update_Profile(ctx);
+      Alert(`${total_added} profile${total_added === 1 ? '' : 's'} uploaded successfully!`);
+    }
+    else
+    {
+      Alert("No valid profile data found in the selected file(s).");
+    }
+  };
+
+  input.click();
 }
 
 /**
