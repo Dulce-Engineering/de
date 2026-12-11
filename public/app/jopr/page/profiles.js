@@ -1,4 +1,4 @@
-import New_Ctx from "../lib/ctx.js?v=2";
+import New_Ctx from "../lib/ctx.js?v=3";
 import * as Stats from "../../job-woper/lib/index.js?v=2";
 import DB_SCHEMA from "../db/schema.js?v=2";
 
@@ -245,7 +245,7 @@ async function Render_Profile(ctx)
 {
   profile_menu.addEventListener("add", () => On_Click_Add_Profile(ctx));
   profile_menu.addEventListener("ai", () => On_Click_AI_Add_Profile(ctx));
-  profile_menu.addEventListener("download", () => On_Click_Download_Profile(ctx));
+  profile_menu.addEventListener("download", () => On_Click_Download_All_Profiles(ctx));
   profile_list.addEventListener("render", (e) => Render_Profile_Item(e, ctx));
   await Update_Profile(ctx);
 }
@@ -443,6 +443,29 @@ async function On_Click_AI_Add_Profile(ctx)
 }
 
 /**
+ * Downloads all profiles along with their associated education, career history, and projects as a JSON file.
+ *
+ * @param {import("../lib/ctx.js").Context} ctx - Application context.
+ * @returns {Promise<void>}
+ */
+async function On_Click_Download_All_Profiles(ctx)
+{
+  const export_data = await ctx.Profile.Export_All(ctx);
+  if (!export_data)
+  {
+    Alert("No profile data available to export.");
+    return;
+  }
+
+  const filename = `jopr-profiles-${new Date().toISOString().split('T')[0]}.json`;
+  const json_string = JSON.stringify(export_data, null, 2);
+  const blob = new Blob([json_string], { type: 'application/json' });
+  ctx.Utils.Download_File(blob, filename);
+
+  Alert("Profiles exported successfully!");
+}
+
+/**
  * Downloads the selected profile along with its associated education, career history, and projects as a JSON file.
  *
  * @param {import("../lib/ctx.js").Context} ctx - Application context.
@@ -451,30 +474,14 @@ async function On_Click_AI_Add_Profile(ctx)
  */
 async function On_Click_Download_Profile(ctx, id)
 {
-  const employee_profile = id ? await ctx.Profile.Select_By_Id(ctx, id) : await ctx.Profile.Select_First(ctx);
-  const target_profile_id = employee_profile?.id;
-  const education = target_profile_id
-    ? await ctx.Profile.Edu_Select(ctx, e => e.profile_id == target_profile_id)
-    : [];
-  const career = target_profile_id
-    ? await ctx.Profile.Job_Select(ctx, j => j.profile_id == target_profile_id)
-    : [];
-  const projects = target_profile_id
-    ? await ctx.Project.Select(ctx, p => p.profile_id == target_profile_id)
-    : [];
-  for (const job of career)
+  const employee = await ctx.Profile.Export(ctx, id);
+  if (!employee)
   {
-    job.start_date = job.start_date ? new Date(job.start_date).toISOString().split('T')[0] : null;
-    job.end_date = job.end_date ? new Date(job.end_date).toISOString().split('T')[0] : null;
+    Alert("No profile data available to export.");
+    return;
   }
-  const employee =
-  {
-    employee_profile,
-    education,
-    job_history: career,
-    projects
-  };
 
+  const employee_profile = employee.employee_profile;
   const filename = `jopr-profile-${employee_profile?.title || employee_profile?.name || 'profile'}-${new Date().toISOString().split('T')[0]}.json`;
   const json_string = JSON.stringify(employee, null, 2);
   const blob = new Blob([json_string], { type: 'application/json' });

@@ -42,8 +42,8 @@
  * @property {string|null} [tech] Technologies, software, tools, and methodologies utilized.
  * @property {string|null} [responsibilities] Duties, responsibilities, and accomplishments.
  * @property {string|null} [projects] Projects worked on, deliverables, and outcomes.
- * @property {number|string|null} [start_date] Starting date (timestamp in ms or ISO YYYY-MM-DD string).
- * @property {number|string|null} [end_date] Ending date (timestamp in ms or ISO YYYY-MM-DD string), or null if current.
+ * @property {number|null} [start_date] Starting date as a Unix timestamp in milliseconds.
+ * @property {number|null} [end_date] Ending date as a Unix timestamp in milliseconds, or null if current.
  */
 
 /**
@@ -357,6 +357,65 @@ class Profile
     }
 
     return new_profile_id;
+  }
+
+  /**
+   * Builds a complete export bundle for a single profile including all associated
+   * education, career history, and project records.
+   *
+   * @param {Context} ctx - Application context containing db and Project.
+   * @param {number|string|null} [id] - Profile ID to export (defaults to active/first profile).
+   * @returns {Promise<{employee_profile: UserProfile, education: EducationRecord[], job_history: CareerJobRecord[], projects: Object[]}|null>}
+   */
+  static async Export(ctx, id)
+  {
+    const employee_profile = id ? await Profile.Select_By_Id(ctx, id) : await Profile.Select_First(ctx);
+    if (!employee_profile)
+    {
+      return null;
+    }
+
+    const target_profile_id = employee_profile.id;
+    const education = (await Profile.Edu_Select(ctx, e => e.profile_id == target_profile_id)) || [];
+    const job_history = (await Profile.Job_Select(ctx, j => j.profile_id == target_profile_id)) || [];
+    const projects = (ctx.Project
+      ? await ctx.Project.Select(ctx, p => p.profile_id == target_profile_id)
+      : await ctx.db.Select(Profile.project_table_name, p => p.profile_id == target_profile_id)) || [];
+
+    return {
+      employee_profile,
+      education,
+      job_history,
+      projects
+    };
+  }
+
+  /**
+   * Builds a complete export bundle for all profiles, each paired with its associated
+   * education, career history, and project records.
+   *
+   * @param {Context} ctx - Application context containing db and Project.
+   * @returns {Promise<{profiles: Array<{employee_profile: UserProfile, education: EducationRecord[], job_history: CareerJobRecord[], projects: Object[]}>}|null>}
+   */
+  static async Export_All(ctx)
+  {
+    const profiles = await Profile.Select_All(ctx);
+    if (!profiles || profiles.length === 0)
+    {
+      return null;
+    }
+
+    const exported_profiles = [];
+    for (const profile of profiles)
+    {
+      const exported = await Profile.Export(ctx, profile.id);
+      if (exported)
+      {
+        exported_profiles.push(exported);
+      }
+    }
+
+    return { profiles: exported_profiles };
   }
 
   // jobs =====================================================================

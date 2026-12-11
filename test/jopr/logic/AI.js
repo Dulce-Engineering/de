@@ -5,6 +5,8 @@ import Utils from '../../../public/lib/Utils.js';
 
 test('AI.Select_Stat()', Test_Select_Stat);
 test('AI.Select_Best_Jobs()', Test_Select_Best_Jobs);
+test('AI.To_AI_Date()', Test_To_AI_Date);
+test('AI.From_AI_Date()', Test_From_AI_Date);
 
 async function Test_Select_Stat()
 {
@@ -197,6 +199,28 @@ async function Test_Select_Best_Jobs()
     const res = await ai_instance.Select_Best_Jobs(make_jobs(6), target_job);
     assert.deepStrictEqual(res, [1, 2, 3, 4]);
   }
+}
+
+function Test_To_AI_Date()
+{
+  assert.strictEqual(AI.To_AI_Date(Date.UTC(2025, 5, 15)), '2025-06-15');
+  assert.strictEqual(AI.To_AI_Date(null), null);
+  assert.strictEqual(AI.To_AI_Date(undefined), null);
+  assert.strictEqual(AI.To_AI_Date(''), null);
+  assert.strictEqual(AI.To_AI_Date('invalid'), null);
+}
+
+function Test_From_AI_Date()
+{
+  assert.strictEqual(AI.From_AI_Date('2025-06-15'), Date.UTC(2025, 5, 15));
+  assert.strictEqual(AI.From_AI_Date('2025-06'), Date.UTC(2025, 5, 1));
+  assert.strictEqual(AI.From_AI_Date('2025'), Date.UTC(2025, 0, 1));
+  assert.strictEqual(AI.From_AI_Date(1700000000000), 1700000000000);
+  assert.strictEqual(AI.From_AI_Date('Present'), null);
+  assert.strictEqual(AI.From_AI_Date('current'), null);
+  assert.strictEqual(AI.From_AI_Date(null), null);
+  assert.strictEqual(AI.From_AI_Date(undefined), null);
+  assert.strictEqual(AI.From_AI_Date('not-a-date'), null);
 }
 
 function Create_Mock_Ctx(initial_data)

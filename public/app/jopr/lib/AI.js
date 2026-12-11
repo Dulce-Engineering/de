@@ -303,6 +303,11 @@ class AI
       "projects, and any role summary details.";
     const job_details = await this.Prompt(prompt, job_schema, file, null, "AI.Extract_Career_Job(): extract-career-job");
     AI.Clean_Empty_Fields(job_details);
+    if (job_details)
+    {
+      job_details.start_date = AI.From_AI_Date(job_details.start_date);
+      job_details.end_date = AI.From_AI_Date(job_details.end_date);
+    }
 
     return job_details || null;
   }
@@ -500,7 +505,7 @@ class AI
           role_titles: j.role_titles,
           company_name: j.company_name,
           start_date: AI.To_AI_Date(j.start_date),
-          end_date: AI.To_AI_Date(j.end_date),
+          end_date: AI.To_AI_Date(j.end_date) || "Present",
           work_type: j.work_type,
           tech: j.tech,
           responsibilities: j.responsibilities,
@@ -1478,12 +1483,71 @@ class AI
 
   /**
    * Converts a millisecond timestamp to a standard YYYY-MM-DD date string.
-   * @param {number} ms - Millisecond timestamp.
-   * @returns {string} The formatted date string.
+   * Returns null when `ms` is null, undefined, or not a valid timestamp.
+   * @param {number|null|undefined} ms - Millisecond timestamp.
+   * @returns {string|null} The formatted date string, or null.
    */
   static To_AI_Date(ms)
   {
-    return new Date(ms).toISOString().split('T')[0];
+    if (ms === null || ms === undefined || ms === "")
+    {
+      return null;
+    }
+
+    const date = new Date(ms);
+    return Number.isNaN(date.getTime()) ? null : date.toISOString().split('T')[0];
+  }
+
+  /**
+   * Parses an AI-extracted date string (YYYY-MM-DD, YYYY-MM, YYYY, or parseable date)
+   * or numeric timestamp into Unix milliseconds, returning null for empty/current/invalid values.
+   * @param {number|string|null|undefined} date_val - Raw date returned by the AI model.
+   * @returns {number|null} Timestamp in Unix milliseconds, or null.
+   */
+  static From_AI_Date(date_val)
+  {
+    if (date_val === null || date_val === undefined || date_val === "")
+    {
+      return null;
+    }
+
+    if (typeof date_val === "number")
+    {
+      return Number.isFinite(date_val) ? date_val : null;
+    }
+
+    if (typeof date_val === "string")
+    {
+      const trimmed = date_val.trim();
+      const lower = trimmed.toLowerCase();
+      if (!trimmed || lower === "present" || lower === "current" || lower === "now")
+      {
+        return null;
+      }
+
+      const year_only = /^(\d{4})$/.exec(trimmed);
+      if (year_only)
+      {
+        return Date.UTC(parseInt(year_only[1], 10), 0, 1);
+      }
+
+      const year_month = /^(\d{4})-(\d{2})$/.exec(trimmed);
+      if (year_month)
+      {
+        return Date.UTC(parseInt(year_month[1], 10), parseInt(year_month[2], 10) - 1, 1);
+      }
+
+      const iso_date = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
+      if (iso_date)
+      {
+        return Date.UTC(parseInt(iso_date[1], 10), parseInt(iso_date[2], 10) - 1, parseInt(iso_date[3], 10));
+      }
+
+      const parsed = Date.parse(trimmed);
+      return Number.isNaN(parsed) ? null : parsed;
+    }
+
+    return null;
   }
 
   static Clean_Empty_Fields(obj)

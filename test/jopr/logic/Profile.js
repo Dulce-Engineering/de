@@ -5,6 +5,8 @@ import Project from '../../../public/app/jopr/lib/Project.js';
 
 test('Profile.Copy()', Test_Copy);
 test('Profile.Delete()', Test_Delete);
+test('Profile.Export()', Test_Export);
+test('Profile.Export_All()', Test_Export_All);
 
 async function Test_Copy()
 {
@@ -165,6 +167,70 @@ async function Test_Delete()
     assert.strictEqual(ctx.db.store.career.length, 3);
     assert.strictEqual(ctx.db.store.education.length, 2);
     assert.strictEqual(ctx.db.store.projects.length, 3);
+  }
+}
+
+async function Test_Export()
+{
+  // Scenario 1: Exports a single profile with all associated education, career (raw Unix ms dates), and projects
+  {
+    const ctx = Create_Mock_Ctx(Get_Test_Fixture_Data());
+
+    const exported = await Profile.Export(ctx, 1);
+    assert.ok(exported, 'Should return export bundle for existing profile');
+    assert.strictEqual(exported.employee_profile.id, 1);
+    assert.strictEqual(exported.employee_profile.title, 'Full Stack Developer');
+    assert.strictEqual(exported.education.length, 1);
+    assert.strictEqual(exported.education[0].id, 201);
+    assert.strictEqual(exported.job_history.length, 2);
+    assert.ok(exported.job_history.every(j => j.profile_id == 1));
+    assert.strictEqual(exported.job_history[0].start_date, 1600000000000);
+    assert.strictEqual(exported.job_history[0].end_date, 1700000000000);
+    assert.strictEqual(exported.projects.length, 2);
+    assert.ok(exported.projects.every(p => p.profile_id == 1));
+  }
+
+  // Scenario 2: Exporting without ID defaults to active/first profile
+  {
+    const ctx = Create_Mock_Ctx(Get_Test_Fixture_Data());
+
+    const exported = await Profile.Export(ctx);
+    assert.strictEqual(exported.employee_profile.id, 1);
+    assert.strictEqual(exported.projects.length, 2);
+  }
+
+  // Scenario 3: Exporting non-existent profile returns null
+  {
+    const ctx = Create_Mock_Ctx(Get_Test_Fixture_Data());
+    assert.strictEqual(await Profile.Export(ctx, 99999), null);
+  }
+}
+
+async function Test_Export_All()
+{
+  // Scenario 1: Exports all profiles with each profile's scoped education, job_history, and projects
+  {
+    const ctx = Create_Mock_Ctx(Get_Test_Fixture_Data());
+
+    const exported = await Profile.Export_All(ctx);
+    assert.ok(exported);
+    assert.strictEqual(exported.profiles.length, 2);
+
+    const p1 = exported.profiles.find(p => p.employee_profile.id === 1);
+    const p2 = exported.profiles.find(p => p.employee_profile.id === 2);
+    assert.strictEqual(p1.education.length, 1);
+    assert.strictEqual(p1.job_history.length, 2);
+    assert.strictEqual(p1.projects.length, 2);
+    assert.strictEqual(p2.education.length, 1);
+    assert.strictEqual(p2.job_history.length, 1);
+    assert.strictEqual(p2.job_history[0].end_date, null);
+    assert.strictEqual(p2.projects.length, 1);
+  }
+
+  // Scenario 2: Returns null when no profiles exist
+  {
+    const ctx = Create_Mock_Ctx({ profiles: [], career: [], education: [], projects: [] });
+    assert.strictEqual(await Profile.Export_All(ctx), null);
   }
 }
 
