@@ -1,6 +1,6 @@
 import Utils from "../../../lib/Utils.js?v=2";
 import AI from "../lib/AI.js?v=2";
-import New_Ctx from "../lib/ctx.js?v=2";
+import New_Ctx from "../lib/ctx.js?v=4";
 
 Main2();
 async function Main2()

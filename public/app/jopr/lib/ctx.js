@@ -11,7 +11,7 @@ import * as fb_app_check from "firebase/app-check";
 import * as fb_ai from "firebase/ai";
 import * as fb_analytics from "firebase/analytics";
 import DB_SCHEMA from "../db/schema.js?v=3";
-import config from "./config.js?v=2";
+import config from "./config.js?v=4";
 
 /**
  * Truncates a string to a specified maximum length.
