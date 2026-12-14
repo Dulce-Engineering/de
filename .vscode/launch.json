@@ -31,10 +31,13 @@
     },
     {
       "name": "Deploy",
-      "type": "node-terminal",
+      "type": "node",
       "request": "launch",
-      "command": "cmd /c npm run deploy",
-      "cwd": "${workspaceFolder}"
-    },
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "deploy"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "internalConsoleOptions": "neverOpen"
+    }
   ]
 }
