@@ -280,5 +280,11 @@
     "datetime": 1796816795853,
     "id": "e58d8d5f-1cf8-40cf-b89a-606cba4ebb74",
     "query_id": "-rust"
+  },
+  {
+    "count": 8,
+    "datetime": 1797243047687,
+    "id": "d65eee99-866b-428c-bf95-9c6fda03c55f",
+    "query_id": "-rust"
   }
 ]
