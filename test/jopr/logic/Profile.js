@@ -151,11 +151,20 @@ async function Test_Delete()
     assert.strictEqual((await Profile.Edu_Select(ctx, e => e.profile_id == 1)).length, 0, 'Associated education records should be deleted');
     assert.strictEqual((await Project.Select(ctx, p => p.profile_id == 1)).length, 0, 'Associated project records should be deleted');
 
-    // Verify other profile and its associated records remain intact
-    assert.ok(await Profile.Select_By_Id(ctx, 2), 'Other profile should remain intact');
+    // Verify other profile is promoted to active and its associated records remain intact
+    const remaining_profile = await Profile.Select_By_Id(ctx, 2);
+    assert.ok(remaining_profile, 'Other profile should remain intact');
+    assert.strictEqual(remaining_profile.active, true, 'Remaining profile should be promoted to active when active profile is deleted');
+    const active_profile = await Profile.Select_Active(ctx);
+    assert.strictEqual(active_profile?.id, 2, 'Select_Active should return the promoted profile');
     assert.strictEqual((await Profile.Job_Select(ctx, j => j.profile_id == 2)).length, 1, 'Other profile career should remain intact');
     assert.strictEqual((await Profile.Edu_Select(ctx, e => e.profile_id == 2)).length, 1, 'Other profile education should remain intact');
     assert.strictEqual((await Project.Select(ctx, p => p.profile_id == 2)).length, 1, 'Other profile projects should remain intact');
+
+    // Deleting the last remaining profile succeeds cleanly when 0 profiles remain
+    const last_deleted = await Profile.Delete(ctx, 2);
+    assert.strictEqual(last_deleted, true, 'Deleting last profile should succeed without error');
+    assert.strictEqual(await Profile.Select_Active(ctx), null, 'Select_Active should return null when no profiles remain');
   }
 
   // Scenario 2: Deleting a non-existent profile returns false and leaves data untouched

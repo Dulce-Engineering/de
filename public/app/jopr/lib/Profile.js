@@ -232,15 +232,19 @@ class Profile
       if (!active_profile)
       {
         const profile = await ctx.db.Select_First(Profile.table_name, null, null, 1);
-        profile.active = true;
-        await ctx.db.Save(Profile.table_name, profile);
+        if (profile)
+        {
+          profile.active = true;
+          await ctx.db.Save(Profile.table_name, profile);
+        }
       }
     }
   }
 
   /**
    * Deletes a profile record by ID from the 'profiles' table along with all
-   * associated career, education, and project records.
+   * associated career, education, and project records. If the deleted profile
+   * was active, promotes another remaining profile to active.
    * @param {Context} ctx - Application context containing db.
    * @param {number|string} id - The ID of the profile record to delete.
    * @returns {Promise<boolean>} Whether the record was deleted.
@@ -269,6 +273,8 @@ class Profile
       {
         await ctx.db.Delete(Profile.project_table_name, projects.map(p => p.id));
       }
+
+      await Profile.Set_Active_Status(ctx, false, null);
     }
 
     return is_deleted;

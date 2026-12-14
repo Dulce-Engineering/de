@@ -1,6 +1,6 @@
 import AI from "./AI.js?v=3";
 import Db from "./Db.js?v=3";
-import Profile from "./Profile.js?v=3";
+import Profile from "./Profile.js?v=4";
 import Job from "./Job.js?v=2";
 import Utils from "../../../lib/Utils.js?v=2";
 import Contact from "./Contact.js?v=2";
