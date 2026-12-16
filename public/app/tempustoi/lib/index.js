@@ -1,5 +1,5 @@
 import DE from "/dedial/dedial.js?v=5";
-import "../component/de-sun-moon/index.js?v=5";
+import "../component/de-sun-moon/index.js?v=6";
 import "/component/DeInputPeriod/index.js?v=5";
 import "/component/DeInputRepeat/index.js?v=5";
 import "/component/DeDialogForm/index.js?v=5";
@@ -72,8 +72,6 @@ async function Main()
   const timers = Select_Timers();
   Render_Timers(timers);
   Update_Nav();
-  date_elem.innerText = 
-    new Date().toLocaleDateString(undefined, { dateStyle: "full" });
 
   for (const timer of alarmed_timers)
   {

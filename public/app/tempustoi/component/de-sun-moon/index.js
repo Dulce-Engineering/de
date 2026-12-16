@@ -122,12 +122,21 @@ class De_Sun_Moon extends HTMLElement
     this.render();
   }
 
+  disconnectedCallback()
+  {
+    if (this.interval_id)
+    {
+      clearInterval(this.interval_id);
+      this.interval_id = null;
+    }
+  }
+
   start()
   {
     if (!this.interval_id)
     {
       this.On_Update();
-      this.interval_id = setInterval(this.On_Update, Utils.MILLIS_MINUTE);
+      this.interval_id = setInterval(this.On_Update, Utils.MILLIS_SECOND);
     }
   }
 
@@ -142,13 +151,29 @@ class De_Sun_Moon extends HTMLElement
     
     const deg_value = -(today_millis / Utils.MILLIS_DAY) * 360 + 180;
     this.sun_moon_elem.style.transform = `rotate(${deg_value}deg)`;
+
+    if (this.date_elem)
+    {
+      this.date_elem.textContent =
+        now.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+      this.date_elem.title =
+        now.toLocaleDateString(undefined, { dateStyle: "full" });
+    }
+    if (this.time_elem)
+    {
+      this.time_elem.textContent =
+        now.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", hour12: true });
+    }
   }
 
   render()
   {
     const html = `
       ${De_Sun_Moon.sun_moon_str}
-      <div class="mask"></div>
+      <div class="mask">
+        <div cid="date_elem" class="date"></div>
+        <div cid="time_elem" class="time"></div>
+      </div>
     `;
     const html_elements = Utils.toDocument(html, this);
     this.replaceChildren(html_elements);
