@@ -1,22 +1,22 @@
 import { test } from 'node:test';
 import assert from 'node:assert';
-import FluidField from '../../public/app/nauti-cats/FluidField.js';
+import Fluid_OH from '../../public/app/nauti-cats/lib/Fluid_OH.js';
 
-test('FluidField.constructor()', Test_Constructor);
-test('FluidField.setResolution()', Test_Set_Resolution);
-test('FluidField.setIterations()', Test_Set_Iterations);
-test('FluidField.Set_Bnd()', Test_Set_Bnd);
-test('FluidField.Lin_Solve()', Test_Lin_Solve);
-test('FluidField.Lin_Solve2()', Test_Lin_Solve2);
-test('FluidField.Diffuse()', Test_Diffuse);
-test('FluidField.Diffuse2()', Test_Diffuse2);
-test('FluidField.Project()', Test_Project);
-test('FluidField.reset()', Test_Reset);
-test('FluidField.update()', Test_Update);
+test('Fluid_OH.constructor()', Test_Constructor);
+test('Fluid_OH.setResolution()', Test_Set_Resolution);
+test('Fluid_OH.setIterations()', Test_Set_Iterations);
+test('Fluid_OH.Set_Bnd()', Test_Set_Bnd);
+test('Fluid_OH.Lin_Solve()', Test_Lin_Solve);
+test('Fluid_OH.Lin_Solve2()', Test_Lin_Solve2);
+test('Fluid_OH.Diffuse()', Test_Diffuse);
+test('Fluid_OH.Diffuse2()', Test_Diffuse2);
+test('Fluid_OH.Project()', Test_Project);
+test('Fluid_OH.reset()', Test_Reset);
+test('Fluid_OH.update()', Test_Update);
 
 function Test_Constructor()
 {
-  const field = new FluidField();
+  const field = new Fluid_OH();
   assert.strictEqual(field.width, 64);
   assert.strictEqual(field.height, 64);
   assert.strictEqual(field.row_size, 66);
@@ -29,7 +29,7 @@ function Test_Constructor()
   assert.ok(field.u instanceof Float32Array);
   assert.ok(field.v instanceof Float32Array);
 
-  const custom = new FluidField({ width: 16, height: 12, iterations: 20, dt: 0.05, visc: 0.001, diff: 0.002 });
+  const custom = new Fluid_OH({ width: 16, height: 12, iterations: 20, dt: 0.05, visc: 0.001, diff: 0.002 });
   assert.strictEqual(custom.width, 16);
   assert.strictEqual(custom.height, 12);
   assert.strictEqual(custom.iterations(), 20);
@@ -40,7 +40,7 @@ function Test_Constructor()
 
 function Test_Set_Resolution()
 {
-  const field = new FluidField();
+  const field = new Fluid_OH();
 
   // Same dimensions -> false
   assert.strictEqual(field.setResolution(64, 64), false);
@@ -64,7 +64,7 @@ function Test_Set_Resolution()
 
 function Test_Set_Iterations()
 {
-  const field = new FluidField();
+  const field = new Fluid_OH();
   field.setIterations(25);
   assert.strictEqual(field.iterations(), 25);
 
@@ -81,7 +81,7 @@ function Test_Set_Iterations()
 function Test_Set_Bnd()
 {
   // Test b === 1 on square grid (previously broken: loop condition used i <= height)
-  const sq = new FluidField({ width: 4, height: 4 });
+  const sq = new Fluid_OH({ width: 4, height: 4 });
   const x = new Float32Array(sq.size);
   const rs = sq.row_size;
   for (let j = 1; j <= sq.height; j++)
@@ -98,7 +98,7 @@ function Test_Set_Bnd()
   }
 
   // Test b === 1 on tall rectangular grid (height > width)
-  const tall = new FluidField({ width: 3, height: 6 });
+  const tall = new Fluid_OH({ width: 3, height: 6 });
   const tx = new Float32Array(tall.size);
   const trs = tall.row_size;
   for (let j = 1; j <= tall.height; j++)
@@ -138,7 +138,7 @@ function Test_Set_Bnd()
 
 function Test_Lin_Solve()
 {
-  const field = new FluidField({ width: 5, height: 5, iterations: 50 });
+  const field = new Fluid_OH({ width: 5, height: 5, iterations: 50 });
   const rs = field.row_size;
   const x = new Float32Array(field.size);
   const x0 = new Float32Array(field.size);
@@ -165,7 +165,7 @@ function Test_Lin_Solve()
 
 function Test_Lin_Solve2()
 {
-  const field = new FluidField({ width: 7, height: 7, iterations: 30 });
+  const field = new Fluid_OH({ width: 7, height: 7, iterations: 30 });
   const rs = field.row_size;
   const x = new Float32Array(field.size);
   const x0 = new Float32Array(field.size);
@@ -192,7 +192,7 @@ function Test_Lin_Solve2()
 
 function Test_Diffuse()
 {
-  const rs_field = new FluidField({ width: 5, height: 5, diff: 0 });
+  const rs_field = new Fluid_OH({ width: 5, height: 5, diff: 0 });
   const rs = rs_field.row_size;
   const src = new Float32Array(rs_field.size);
   const dst = new Float32Array(rs_field.size);
@@ -214,7 +214,7 @@ function Test_Diffuse()
 
 function Test_Diffuse2()
 {
-  const field = new FluidField({ width: 5, height: 5, visc: 0.05 });
+  const field = new Fluid_OH({ width: 5, height: 5, visc: 0.05 });
   const rs = field.row_size;
   const u0 = new Float32Array(field.size);
   const v0 = new Float32Array(field.size);
@@ -232,7 +232,7 @@ function Test_Diffuse2()
 function Test_Project()
 {
   // Verify divergence reduction on a smooth divergent velocity field on a rectangular grid
-  const field = new FluidField({ width: 16, height: 8, iterations: 60 });
+  const field = new Fluid_OH({ width: 16, height: 8, iterations: 60 });
   const rs = field.row_size;
   const u = new Float32Array(field.size);
   const v = new Float32Array(field.size);
@@ -280,7 +280,7 @@ function Compute_Max_Divergence(field, u, v)
 
 function Test_Reset()
 {
-  const field = new FluidField({ width: 8, height: 8 });
+  const field = new Fluid_OH({ width: 8, height: 8 });
   const original_dens = field.dens;
   field.dens.fill(5);
   field.u.fill(2);
@@ -300,7 +300,7 @@ function Test_Reset()
 
 function Test_Update()
 {
-  const field = new FluidField({ width: 16, height: 16 });
+  const field = new Fluid_OH({ width: 16, height: 16 });
 
   // Calling update without displayFunc or uiCallback must not throw
   field.update();

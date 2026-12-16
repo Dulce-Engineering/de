@@ -187,10 +187,10 @@ class FluidFieldView
  * Uses padded Float32Array buffers of dimensions (width + 2) x (height + 2)
  * where indices [1..width] x [1..height] represent the interior cells.
  */
-class FluidField
+class Fluid_OH
 {
   /**
-   * Creates a new FluidField simulation instance.
+   * Creates a new Fluid_OH simulation instance.
    *
    * @param {Object} [options] - Optional simulation configuration.
    * @param {number} [options.width=64] - Interior grid width.
@@ -814,5 +814,5 @@ class FluidField
   }
 }
 
-export default FluidField;
+export default Fluid_OH;
 export { FluidFieldView };

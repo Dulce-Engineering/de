@@ -1,31 +1,5 @@
-// Based on http://www.dgp.toronto.edu/people/stam/reality/Research/pdf/GDC03.pdf
-/**
- * Copyright (c) 2023 Steven Ramirez <http://ramirezsystems.blogspot.com/>
- * 
- * Permission is hereby granted, free of charge, to any person
- * obtaining a copy of this software and associated documentation
- * files (the "Software"), to deal in the Software without
- * restriction, including without limitation the rights to use,
- * copy, modify, merge, publish, distribute, sublicense, and/or sell
- * copies of the Software, and to permit persons to whom the
- * Software is furnished to do so, subject to the following
- * conditions:
- * 
- * The above copyright notice and this permission notice shall be
- * included in all copies or substantial portions of the Software.
- * 
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
- * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
- * NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
- * HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
- * WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
- * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
- * OTHER DEALINGS IN THE SOFTWARE.
- */
-
-import Utils from "../../lib/Utils.js";
-import FluidField from "./FluidField.js";
+import Utils from "../../../lib/Utils.js";
+import Fluid_MM2 from "../lib/Fluid_MM2.js";
 
 class Fluid_Canvas extends HTMLElement
 {
@@ -203,8 +177,8 @@ class Fluid_Canvas extends HTMLElement
     this.interval = setTimeout(this.Callback_Update_Frame, 10);
     this.intro_dlg.style.display = "none";
     this.finish_dlg.style.display = "none";
-    this.start_btn.innerText = "Pause";
     this.interval_clock = setTimeout(this.Callback_Process_Clock, 1000);
+    this.dispatchEvent(new CustomEvent("start"));
   }
 
   Pause()
@@ -212,7 +186,7 @@ class Fluid_Canvas extends HTMLElement
     this.running = false;
     clearTimeout(this.interval);
     clearTimeout(this.interval_clock);
-    this.start_btn.innerText = "Start";
+    this.dispatchEvent(new CustomEvent("pause"));
   }
 
   Reset()
@@ -221,7 +195,7 @@ class Fluid_Canvas extends HTMLElement
     this.field.reset(); 
     this.clock = this.max_clock;
     this.Start();
-    this.start_btn.hidden = false;
+    this.dispatchEvent(new CustomEvent("reset"));
   }
 
   Finish()
@@ -229,9 +203,9 @@ class Fluid_Canvas extends HTMLElement
     this.running = false;
     clearTimeout(this.interval);
     clearTimeout(this.interval_clock);
-    this.start_btn.hidden = true;
     this.finish_dlg.style.display = "flex";
     this.cat_count.innerText = this.score;
+    this.dispatchEvent(new CustomEvent("finish"));
   }
 
   Get_Event_Pos(event)
@@ -536,7 +510,7 @@ class Fluid_Canvas extends HTMLElement
     this.canvas_ctx = this.canvas.getContext("2d");
     this.clock_ctx = this.clock_canvas.getContext("2d");
 
-    this.field = new FluidField();
+    this.field = new Fluid_MM2();
     this.field.setUICallback(this.Callback_UI);
 
     this.canvas.width = this.fieldRes;
@@ -546,12 +520,7 @@ class Fluid_Canvas extends HTMLElement
     const r = this.Get_Attribute_Int("resolution", 128);
     this.Set_Resolution(r);
 
-    this.start_btn = document.getElementById("start_btn");
-    this.reset_btn = document.getElementById("reset_btn");
-
     this.score_elem.addEventListener("animationend", this.On_Transition_Ends);
-    this.start_btn.addEventListener("click", this.On_Click_Toggle);
-    this.reset_btn.addEventListener("click", this.On_Click_Reset);
     this.canvas.addEventListener("pointerdown", this.On_Mouse_Down);
     this.canvas.addEventListener("pointermove", this.On_Mouse_Move);
     window.addEventListener("pointerup", this.On_Mouse_Up);
@@ -580,23 +549,6 @@ class Fluid_Canvas extends HTMLElement
   On_Mouse_Up() 
   { 
     this.mouseIsDown = false; 
-  }
-
-  On_Click_Toggle()
-  {
-    if (this.running)
-    {
-      this.Pause();
-    }
-    else
-    {
-      this.Start();
-    }
-  }
-
-  On_Click_Reset()
-  {
-    this.Reset();
   }
 }
 

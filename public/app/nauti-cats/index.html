@@ -200,35 +200,62 @@
       }
 
     </style>
-
     <script type="module">
-      Init();
-      async function Init()
-      {
-        const observer = new MutationObserver(On_Mutation);
-        On_Mutation.observer = observer;
-        observer.observe(document.documentElement, { childList: true, subtree: false });
-        
-        function On_Mutation(mutations)
-        {
-          for (const mutation of mutations)
-          {
-            for (const node of mutation.addedNodes)
-            {
-              if (ads_elem && node.nodeType === 1 && node.nodeName == "IFRAME")
-              {
-                node.style.cssText = "width:100%;position:relative;border:none;";
-                ads_elem.appendChild(node);
+      import "./component/fluid-canvas.js";
 
-                console.log("iframe intercepted.");
-              }
-            }
-          }
+      Main();
+
+      function Main()
+      {
+        const start_btn = document.getElementById("start_btn");
+        const reset_btn = document.getElementById("reset_btn");
+        const fc = document.getElementById("fc");
+
+        start_btn.addEventListener("click", () => On_Click_Start(fc));
+        reset_btn.addEventListener("click", () => On_Click_Reset(fc));
+        fc.addEventListener("start", () => On_Game_Start(start_btn));
+        fc.addEventListener("pause", () => On_Game_Pause(start_btn));
+        fc.addEventListener("reset", () => On_Game_Reset(start_btn));
+        fc.addEventListener("finish", () => On_Game_Finish(start_btn));
+      }
+
+      function On_Click_Start(fc)
+      {
+        if (fc.running)
+        {
+          fc.Pause();
+        }
+        else
+        {
+          fc.Start();
         }
       }
-    </script>
 
-    <script src="Fluid_Canvas.js" type="module"></script>
+      function On_Click_Reset(fc)
+      {
+        fc.Reset();
+      }
+
+      function On_Game_Start(start_btn)
+      {
+        start_btn.innerText = "Pause";
+      }
+
+      function On_Game_Pause(start_btn)
+      {
+        start_btn.innerText = "Start";
+      }
+
+      function On_Game_Reset(start_btn)
+      {
+        start_btn.hidden = false;
+      }
+
+      function On_Game_Finish(start_btn)
+      {
+        start_btn.hidden = true;
+      }
+    </script>
   </head>
 
   <body>
