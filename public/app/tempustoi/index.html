@@ -238,6 +238,7 @@
           grid-row: 1 / span 2;
           align-self: center;
           display: flex;
+          align-items: center;
           gap: 10px;
         }
         de-sun-moon
@@ -929,13 +930,17 @@
         .kofi-button
         {
           font-size: 0;
+          display: inline-flex;
+          align-items: center;
           background-color: var(--orange);
-          border-radius: 2vw;
+          border-radius: 10px;
           padding: 4px;
 
           img
           {
-            width: 22vw;
+            height: 36px;
+            width: auto;
+            display: block;
           }
         }
         header.timer .time
@@ -1304,14 +1309,6 @@
 
     <div id="ads_elem"></div>
     <!--div id="ezoic-pub-ad-placeholder-101"></div-->
-    <a 
-      title="Support me on ko-fi.com" 
-      class="kofi-button" 
-      href="https://ko-fi.com/Q8R825A1ZQ" 
-      target="_blank"
-    > 
-      <img src="/images-de/ko-fi/red.webp" alt="Ko-fi support"/>
-    </a>
 
     <header>
       <!-- SEO only: Accessible semantic heading for search engine crawlers -->
@@ -1336,6 +1333,14 @@
           <img src="/images/menu.svg" alt="Menu">
         </button>
         <button id="sound_btn">Sound Off</button>
+        <a 
+          title="Support me on ko-fi.com" 
+          class="kofi-button" 
+          href="https://ko-fi.com/Q8R825A1ZQ" 
+          target="_blank"
+        > 
+          <img src="/images-de/ko-fi/red.webp" alt="Ko-fi support"/>
+        </a>
       </div>
       <de-sun-moon></de-sun-moon>
     </nav>
