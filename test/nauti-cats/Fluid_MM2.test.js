@@ -6,6 +6,7 @@ test('Fluid_MM2.constructor()', Test_Constructor);
 test('Fluid_MM2.setResolution()', Test_Set_Resolution);
 test('Fluid_MM2.setIterations()', Test_Set_Iterations);
 test('Fluid_MM2.reset()', Test_Reset);
+test('Fluid_MM2.setCircleObstacle()', Test_Set_Circle_Obstacle);
 test('Fluid_MM2.Apply_Sources()', Test_Apply_Sources);
 test('Fluid_MM2.solveIncompressibility()', Test_Solve_Incompressibility);
 test('Fluid_MM2.update()', Test_Update);
@@ -101,6 +102,53 @@ function Test_Reset()
       const is_border = (i === 0 || i === field.numX - 1 || j === 0 || j === field.numY - 1);
       assert.strictEqual(field.s[i * n + j], is_border ? 0.0 : 1.0);
     }
+  }
+}
+
+function Test_Set_Circle_Obstacle()
+{
+  const field = new Fluid_MM2({ width: 20, height: 20, iterations: 20 });
+  const n = field.numY;
+
+  // Invalid inputs must be ignored
+  field.setCircleObstacle(10, 10, 0);
+  field.setCircleObstacle(10, 10, -3);
+  field.setCircleObstacle(NaN, 10, 3);
+  assert.strictEqual(field.s[11 * n + 11], 1.0);
+
+  // Stamp circular obstacle at center (10, 10) with radius 3
+  field.setCircleObstacle(10, 10, 3);
+  assert.strictEqual(field.s[11 * n + 11], 0.0);
+  assert.strictEqual(field.s[2 * n + 2], 1.0);
+
+  // Push horizontal flow directly toward the obstacle and verify deflection around it
+  let last_view = null;
+  field.setUICallback((view) => Inject_Horizontal_Jet(view));
+  field.setDisplayFunction((view) => { last_view = view; });
+
+  for (let step = 0; step < 5; step++)
+  {
+    field.update();
+  }
+
+  // Interior of obstacle stays stationary
+  assert.strictEqual(last_view.getXVelocity(10, 10), 0);
+  assert.strictEqual(last_view.getYVelocity(10, 10), 0);
+  assert.strictEqual(last_view.getDensity(10, 10), 0);
+
+  // Fluid just upstream of the obstacle deflects upward above center and downward below it
+  const vy_above = last_view.getYVelocity(6, 8);
+  const vy_below = last_view.getYVelocity(6, 11);
+  assert.ok(vy_above < 0);
+  assert.ok(vy_below > 0);
+}
+
+function Inject_Horizontal_Jet(view)
+{
+  for (let y = 8; y <= 11; y++)
+  {
+    view.setVelocity(4, y, 8, 0);
+    view.setDensity(4, y, 50);
   }
 }
 

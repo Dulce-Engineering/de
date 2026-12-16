@@ -493,6 +493,46 @@ class Fluid_MM2
     }
   }
 
+  /**
+   * Marks cells inside a circular region (in interior grid coordinates) as solid
+   * obstacles so fluid flows around them.
+   *
+   * @param {number} cx - Circle center X in [0, width].
+   * @param {number} cy - Circle center Y in [0, height].
+   * @param {number} radius - Circle radius in grid cells.
+   */
+  setCircleObstacle(cx, cy, radius)
+  {
+    if (!Number.isFinite(cx) || !Number.isFinite(cy) || !Number.isFinite(radius) || radius <= 0)
+    {
+      return;
+    }
+
+    const n = this.numY;
+    const r2 = radius * radius;
+
+    for (let x = 0; x < this.width; x++)
+    {
+      const i = x + 1;
+      const dx = (x + 0.5) - cx;
+      for (let y = 0; y < this.height; y++)
+      {
+        const j = y + 1;
+        const dy = (y + 0.5) - cy;
+        if (dx * dx + dy * dy < r2)
+        {
+          const idx = i * n + j;
+          this.s[idx] = 0.0;
+          this.m[idx] = 0.0;
+          this.u[idx] = 0.0;
+          this.u[idx + n] = 0.0;
+          this.v[idx] = 0.0;
+          this.v[idx + 1] = 0.0;
+        }
+      }
+    }
+  }
+
   // Input Handling ===============================================================================
 
   /**

@@ -1,5 +1,6 @@
 import Utils from "../../../lib/Utils.js";
 import Fluid_MM2 from "../lib/Fluid_MM2.js";
+import Level_1 from "../lib/game/level/Level_1.js";
 
 class Fluid_Canvas extends HTMLElement
 {
@@ -18,6 +19,7 @@ class Fluid_Canvas extends HTMLElement
   score = 0;
   objs_canvas;
   objs;
+  level = new Level_1();
   max_clock = 60;
 
   // Lifecycle ====================================================================================
@@ -116,22 +118,6 @@ class Fluid_Canvas extends HTMLElement
     return Number.parseFloat(px_str.substring(0, px_str.length-2));
   }
 
-  static Limit_To_Range(value, min, max)
-  {
-    let res = value;
-
-    if (res < min)
-    {
-      res = min;
-    }
-    else if (res > max)
-    {
-      res = max;
-    }
-
-    return res;
-  }
-
   Set_Resolution(r)
   {
     this.canvas.width = r;
@@ -191,8 +177,8 @@ class Fluid_Canvas extends HTMLElement
 
   Reset()
   {
+    this.field.reset();
     this.Init_Objs();
-    this.field.reset(); 
     this.clock = this.max_clock;
     this.Start();
     this.dispatchEvent(new CustomEvent("reset"));
@@ -217,87 +203,16 @@ class Fluid_Canvas extends HTMLElement
 
   Init_Objs()
   {
-    this.objs = new Array(100);
-
     this.objs_canvas_sw = this.objs_canvas.width;
     this.objs_canvas_sh = this.objs_canvas.height;
-
     this.objs_ctx.fillStyle = "#f00";
 
-    for (let i = 0; i < this.objs.length; i++)
+    this.objs = this.level.Init_Objs(this);
+
+    for (const obj of this.objs)
     {
-      const obj = 
-      {
-        id: i,
-        class_name: "cat",
-        x: Math.random() * this.objs_canvas_sw,
-        y: Math.random() * this.objs_canvas_sh,
-        r: 8,
-        img: this.cat_img,
-        Render: this.Render_Obj,
-        Update: this.Update_Obj
-      };
-      this.objs[i] = obj;
+      obj?.Init?.(this);
     }
-
-    /*const limit = 1000;
-    const obj1 = 
-    {
-      id: 1,
-      class_name: "cat",
-      x: 0, y: 0,
-      r: 8,
-      img: this.cat_img,
-      Render: this.Render_Obj,
-      Update: this.Update_Obj
-    };
-    this.objs.push(obj1);
-    const obj2 = 
-    {
-      id: 2,
-      class_name: "cat",
-      x: limit, y: 0,
-      r: 8,
-      img: this.cat_img,
-      Render: this.Render_Obj,
-      Update: this.Update_Obj
-    };
-    this.objs.push(obj2);
-    const obj3 = 
-    {
-      id: 3,
-      class_name: "cat",
-      x: limit, y: limit,
-      r: 8,
-      img: this.cat_img,
-      Render: this.Render_Obj,
-      Update: this.Update_Obj
-    };
-    this.objs.push(obj3);
-    const obj4 = 
-    {
-      id: 4,
-      class_name: "cat",
-      x: 0, y: limit,
-      r: 8,
-      img: this.cat_img,
-      Render: this.Render_Obj,
-      Update: this.Update_Obj
-    };
-    this.objs.push(obj4);*/
-
-    const home_obj = 
-    {
-      id: this.objs.length,
-      class_name: "home",
-      x: this.objs_canvas_sw / 2,
-      y: this.objs_canvas_sh / 2,
-      r: 75,
-      img: this.home_img,
-      Render: this.Render_Obj_Home,
-      Update: this.Update_Obj_Home
-    };
-    this.objs.push(home_obj);
   }
 
   Process_Objs(field)
@@ -323,66 +238,10 @@ class Fluid_Canvas extends HTMLElement
     }
   }
 
-  Update_Obj(field)
-  {
-    const src_size = {x: field.canvas.objs_canvas_sw, y: field.canvas.objs_canvas_sh};
-    const dest_size = {x: field.width(), y: field.height()};
-    const field_pos = field.canvas.Scale_Pos(this, src_size, dest_size, true);
-
-    this.vx = field.getXVelocity(field_pos.x, field_pos.y)*100;
-    this.vy = field.getYVelocity(field_pos.x, field_pos.y)*100;
-
-    this.x += this.vx;
-    this.y += this.vy;
-
-    this.x = Fluid_Canvas.Limit_To_Range(this.x, 0, field.canvas.objs_canvas_sw);
-    this.y = Fluid_Canvas.Limit_To_Range(this.y, 0, field.canvas.objs_canvas_sh);
-  }
-  
-  Update_Obj_Home(field)
-  {
-    const objs = field.canvas.objs;
-    const cats = objs.filter(o => o?.class_name == "cat");
-    const home = objs.find(o => o?.class_name == "home");
-
-    for (const cat of cats)
-    {
-      const is_home = Utils.Is_Circle_Circle_Collision(home.x, home.y, home.r, cat.x, cat.y, cat.r);
-      if (is_home)
-      {
-        const idx = objs.indexOf(cat);
-        objs[idx] = null;
-        field.canvas.score++;
-        field.canvas.Render_Score();
-      }
-    }
-  }
-
   Render_Score()
   {
     this.score_elem.innerText = this.score;
     this.score_elem.classList.add("anim-zoom");
-  }
-
-  Render_Obj(ctx)
-  {
-    //ctx.beginPath(); 
-    //ctx.arc (this.x, this.y, this.r, 0, 2 * Math.PI, false); 
-    //ctx.fill(); 
-
-    const dir = Utils.Calc_Direction(this.vx, -this.vy);
-    const frame_dy = dir * 32 + 1;
-    //ctx.drawImage(this.img, 0, frame_dy, 32, 32, this.x - 16, this.y - 22, 32, 32);
-    ctx.drawImage(this.img, 0, frame_dy, 32, 32, this.x - 16, this.y - 22, 64, 64);
-  }
-
-  Render_Obj_Home(ctx)
-  {
-    //ctx.beginPath(); 
-    //ctx.arc (this.x, this.y, this.r, 0, 2 * Math.PI, false); 
-    //ctx.fill(); 
-
-    ctx.drawImage(this.img, this.x - 70, this.y - 94);
   }
 
   Render_Clock(ctx)
