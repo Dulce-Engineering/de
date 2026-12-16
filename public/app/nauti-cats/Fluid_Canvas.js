@@ -25,6 +25,7 @@
  */
 
 import Utils from "../../lib/Utils.js";
+import FluidField from "./FluidField.js";
 
 class Fluid_Canvas extends HTMLElement
 {
