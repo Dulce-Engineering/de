@@ -32,6 +32,8 @@ This repository is built around high-performance, frameworkless web applications
 - **Variables & Properties**:
   - Properties & Variables: `snake_case` (e.g., `value_str`, `label_elem`, `profile_id`, `curr_profile`).
   - DOM Shortcuts / Element references: suffix with `_elem` or `_btn` (e.g., `save_btn`, `list_elem`, `dialog_elem`).
+- **Single Return Statement**: Prefer a single `return` statement at the end of each function (single-entry, single-exit) rather than returning early; use a result variable (e.g., `let res`) and `if / else` control flow.
+- **Direct Named Element Access**: Do not use `document.getElementById(...)` to access page elements in the `window` namespace; reference them directly by their `id` identifier (e.g., `save_btn`, `timer_edit_dlg`).
 - **JSDoc**: Document all custom elements, attributes, properties, and methods with JSDoc annotations.
 
 ### HTML & Web Components

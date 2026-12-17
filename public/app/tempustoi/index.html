@@ -538,12 +538,12 @@
           }
         }
       }
-      #timer_date
+      timer-dlg [cid="date_input"]
       {
         width: 15ch;
         max-width: 100%;
       }
-      #timer_time
+      timer-dlg [cid="time_input"]
       {
         width: 12ch;
         max-width: 100%;
@@ -1527,107 +1527,7 @@
 
     <main id="timers_elem"></main>
 
-    <dialog id="timer_edit_dlg">
-      <form id="timer_form" method="dialog">
-        <header>Create Event</header>
-
-        <main>
-          <!-- title -->
-          <div class="field">
-            <label>
-              <button class="info" popovertarget="title_info" type="button">i</button>
-              <div popover id="title_info">
-                <button class="img close" popovertarget="title_info" popovertargetaction="hide" type="button">
-                  <img src="/images/close.svg" alt="Close">
-                </button>
-                Titles are optional.
-              </div>
-              Title
-            </label>
-            <input id="timer_title" type="text">
-          </div>
-          <!-- description -->
-          <div class="field">
-            <label>
-              <button class="info" popovertarget="desc_info" type="button">i</button>
-              <div popover id="desc_info">
-                <button class="img close" popovertarget="desc_info" popovertargetaction="hide" type="button">
-                  <img src="/images/close.svg" alt="Close">
-                </button>
-                Notes are optional.
-              </div>
-              Notes
-            </label>
-            <textarea id="timer_description"></textarea>
-          </div>
-          <!-- date & time -->
-          <div class="field-row">
-            <!-- date -->
-            <div class="field">
-              <label>
-                <button class="info" popovertarget="date_info" type="button">i</button>
-                <div popover id="date_info">
-                  <button class="img close" popovertarget="date_info" popovertargetaction="hide" type="button">
-                    <img src="/images/close.svg" alt="Close">
-                  </button>
-                  Dates are optional. If not provided, will default to today's date.
-                </div>
-                Date
-              </label>
-              <input id="timer_date" type="date">
-            </div>
-            <!-- time -->
-            <div class="field">
-              <label>
-                <button class="info" popovertarget="time_info" type="button">i</button>
-                <div popover id="time_info">
-                  <button class="img close" popovertarget="time_info" popovertargetaction="hide" type="button">
-                    <img src="/images/close.svg" alt="Close">
-                  </button>
-                  Times are optional. If not provided, will default to the start of the day.
-                </div>
-                Time
-              </label>
-              <input id="timer_time" type="time">
-            </div>
-          </div>
-          <!-- period -->
-          <div class="field">
-            <label>
-              <button class="info" popovertarget="period_info" type="button">i</button>
-              <div popover id="period_info">
-                <button class="img close" popovertarget="period_info" popovertargetaction="hide" type="button">
-                  <img src="/images/close.svg" alt="Close">
-                </button>
-                Periods are optional. If provided, they will override any date or time setting.
-                A period indicates that the timer should count down a specific amount of time, rather than TO a set date or time.
-              </div>
-              Period
-            </label>
-            <de-input-period id="timer_millis"></de-input-period>
-          </div>
-          <!-- repeat -->
-          <div class="field">
-            <de-input-repeat id="timer_repeat">
-              <button slot="header" class="info" popovertarget="repeaat_info" type="button">i</button>
-              <div slot="header" popover id="repeaat_info">
-                <button class="img close" popovertarget="repeaat_info" popovertargetaction="hide" type="button">
-                  <img src="/images/close.svg" alt="Close">
-                </button>
-                Set how often this timer repeats (leave at 0 for a one-time timer).
-                When repeating weekly, select one or more days of the week under "Repeat on".
-              </div>
-            </de-input-repeat>
-          </div>
-        </main>
-
-        <footer>
-          <button id="ok_btn" type="submit">OK</button>
-          <button id="clr_btn" type="reset">Reset</button>
-          <button id="cancel_btn" type="submit">Cancel</button>
-        </footer>
-      </form>
-    </dialog>
+    <timer-dlg id="timer_edit_dlg"></timer-dlg>
 
     <de-dialog-form id="timer_view_dlg" hide-clr hide-cancel>
       <span slot="header">View Timer</span>

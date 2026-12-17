@@ -1,5 +1,6 @@
 import DE from "/dedial/dedial.js?v=5";
 import "../component/de-sun-moon/index.js?v=6";
+import "../component/timer-dlg/index.js?v=6";
 import "/component/DeInputPeriod/index.js?v=5";
 import "/component/DeInputRepeat/index.js?v=5";
 import "/component/DeDialogForm/index.js?v=5";
@@ -47,9 +48,8 @@ async function Main()
   add_timer_btn.addEventListener("click", On_Click_Add);
   add_event_btn.addEventListener("click", On_Click_Add);
   del_all_btn.addEventListener("click", On_Click_Del_All);
-  ok_btn.addEventListener("click", On_Click_Ok);
+  timer_edit_dlg.addEventListener("ok", On_Click_Ok);
   sound_btn.addEventListener("click", On_Click_Sound);
-  timer_date.addEventListener("change", On_Date_Change);
   about_btn.addEventListener("click", On_Click_About);
   save_btn.addEventListener("click", On_Click_Save);
   download_ics_btn.addEventListener("click", On_Click_Download_Ics);
@@ -295,16 +295,6 @@ function On_Click_Download_Ics()
   ICS.Download(timers, "tempustoi.ics");
 }
 
-function On_Click_Add()
-{
-  const dlg = timer_edit_dlg;
-  dlg.timer = null;
-  timer_form.reset();
-  const header_elem = dlg.querySelector("header");
-  if (header_elem) header_elem.innerText = "Create Timer";
-  dlg.showModal();
-}
-
 function On_Click_Demo()
 {
   const sample_timers = Generate_Sample_Timers();
@@ -381,37 +371,6 @@ function On_Click_Delete_Ok(e)
   Delete_Timer(timer_id);
 }
 
-function On_Click_Ok()
-{
-  const dlg = timer_edit_dlg;
-  const timer = Dlg_Get_Value();
-  if (dlg.timer)
-  {
-    timer.id = dlg.timer.id;
-    timer.calendar_id = dlg.timer.calendar_id || `${timer.id}@tempustoi`;
-    timer.sequence = (typeof dlg.timer.sequence === "number" ? dlg.timer.sequence : 0) + 1;
-    timer.updated_at = Date.now();
-    if (timer.time > Date.now())
-    {
-      timer.triggered = false;
-      Alarm_Stop(timer.id);
-    }
-  }
-  else
-  {
-    timer.id = crypto.randomUUID();
-    timer.calendar_id = `${timer.id}@tempustoi`;
-    timer.sequence = 0;
-    timer.updated_at = Date.now();
-  }
-
-  Save_Timer(timer);
-
-  const timers = Select_Timers();
-  Render_Timers(timers);
-  Update_Nav();
-}
-
 // Function referenced by the confirm delete all dialog
 function On_Click_Del_All_Ok()
 {
@@ -426,11 +385,6 @@ function On_Click_Del_All_Ok()
   Update_Nav();
 
   Delete_Timers();
-}
-
-function On_Date_Change(e)
-{
-  timer_repeat.date = timer_date.value;
 }
 
 // rendering ================================================================================
@@ -869,72 +823,6 @@ function Format_Recurrence(recurrence)
   return Recurrence.Format(recurrence);
 }
 
-function Dlg_Set_Value(timer)
-{
-  if (timer)
-  {
-    timer_title.value = timer.title || "";
-    timer_description.value = timer.description || "";
-
-    if (timer.time)
-    {
-      const d = new Date(timer.time);
-      const year = d.getFullYear();
-      const month = String(d.getMonth() + 1).padStart(2, "0");
-      const day = String(d.getDate()).padStart(2, "0");
-      timer_date.value = `${year}-${month}-${day}`;
-
-      const hours = String(d.getHours()).padStart(2, "0");
-      const mins = String(d.getMinutes()).padStart(2, "0");
-      timer_time.value = `${hours}:${mins}`;
-
-      timer_repeat.date = timer.time;
-    }
-
-    timer_repeat.value = timer.recurrence || null;
-  }
-}
-
-function Dlg_Get_Value()
-{
-  let time = DE.Utils.Time_Strs_To_Millis
-    (timer_date.value, timer_time.value, timer_millis.value);
-  if (!time)
-  {
-    time = Date.now();
-  }
-
-  const recurrence = timer_repeat.value;
-  time = Recurrence.Align_Start_Time(time, recurrence);
-
-  const res =
-  {
-    title: timer_title.value,
-    description: timer_description.value || null,
-    time,
-    recurrence
-  };
-
-  return res;
-}
-
-function On_Click_Edit_Btn(e)
-{
-  const dlg = timer_edit_dlg;
-  const btn_elem = e.currentTarget || e.target.closest("button");
-  const timer = btn_elem.timer;
-
-  timer_form.reset();
-  dlg.timer = timer;
-
-  const header_elem = dlg.querySelector("header");
-  if (header_elem) header_elem.innerText = "Edit Timer";
-
-  Dlg_Set_Value(timer);
-
-  dlg.showModal();
-}
-
 function On_Click_View_Btn(e)
 {
   const btn_elem = e.target;
@@ -1078,4 +966,50 @@ function Render_Timer(timer)
   del_btn_elem.addEventListener("click", On_Click_Delete);
   view_btn_elem.addEventListener("click", On_Click_View_Btn);
   edit_btn_elem.addEventListener("click", On_Click_Edit_Btn);
+}
+
+// timer dlg ================================================================================
+
+function On_Click_Add()
+{
+  timer_edit_dlg.Show_Modal(null);
+}
+
+function On_Click_Edit_Btn(e)
+{
+  const btn_elem = e.currentTarget || e.target.closest("button");
+  const timer = btn_elem.timer;
+
+  timer_edit_dlg.Show_Modal(timer);
+}
+
+function On_Click_Ok()
+{
+  const dlg = timer_edit_dlg;
+  const timer = dlg.value;
+  if (dlg.timer)
+  {
+    timer.id = dlg.timer.id;
+    timer.calendar_id = dlg.timer.calendar_id || `${timer.id}@tempustoi`;
+    timer.sequence = (typeof dlg.timer.sequence === "number" ? dlg.timer.sequence : 0) + 1;
+    timer.updated_at = Date.now();
+    if (timer.time > Date.now())
+    {
+      timer.triggered = false;
+      Alarm_Stop(timer.id);
+    }
+  }
+  else
+  {
+    timer.id = crypto.randomUUID();
+    timer.calendar_id = `${timer.id}@tempustoi`;
+    timer.sequence = 0;
+    timer.updated_at = Date.now();
+  }
+
+  Save_Timer(timer);
+
+  const timers = Select_Timers();
+  Render_Timers(timers);
+  Update_Nav();
 }
