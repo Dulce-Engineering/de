@@ -1,15 +1,15 @@
-# `<timer-dlg>`
+# `<de-event-dlg>`
 
 Modal dialog Web Component for creating and editing timers in the TempusToi PWA.
 
 ## Usage
 
 ```html
-<timer-dlg id="timer_edit_dlg"></timer-dlg>
+<de-event-dlg id="timer_edit_dlg"></de-event-dlg>
 ```
 
 ```javascript
-import "../component/timer-dlg/index.js";
+import "../component/de-event-dlg/index.js";
 
 timer_edit_dlg.addEventListener("ok", (e) => {
   const timer_data = timer_edit_dlg.value; // also available as e.detail

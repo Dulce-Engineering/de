@@ -7,13 +7,13 @@ import Utils from "/lib/Utils.js?v=5";
 let instance_counter = 0;
 
 /**
- * TimerDlg is a Web Component that encapsulates the Create/Edit Timer modal dialog
+ * DeEventDlg is a Web Component that encapsulates the Create/Edit Timer modal dialog
  * in the TempusToi PWA.
  *
  * It provides `Show_Modal(timer)` to open the modal dialog and a `value` getter/setter
  * to read and write timer form data (`title`, `description`, `time`, `recurrence`).
  *
- * @customElement timer-dlg
+ * @customElement de-event-dlg
  * @property {Object|null} timer - The original timer object being edited, or null when creating.
  * @property {Object} value - Gets or sets the timer form data (`{ title, description, time, recurrence }`).
  * @property {HTMLDialogElement} dlg - Underlying `<dialog>` element.
@@ -30,12 +30,12 @@ let instance_counter = 0;
  * @property {HTMLButtonElement} cancel_btn - Cancel button.
  * @fires CustomEvent#ok - Dispatched when the user clicks OK; `event.detail` contains the form value.
  */
-class TimerDlg extends HTMLElement
+class DeEventDlg extends HTMLElement
 {
-  static tname = "timer-dlg";
+  static tname = "de-event-dlg";
 
   /**
-   * Initializes the TimerDlg component instance and binds event handlers.
+   * Initializes the DeEventDlg component instance and binds event handlers.
    */
   constructor()
   {
@@ -46,7 +46,7 @@ class TimerDlg extends HTMLElement
     this.timer = null;
     this.has_pending_value = false;
     this.pending_value = null;
-    this.id_prefix = `timer_dlg_${++instance_counter}`;
+    this.id_prefix = `de_event_dlg_${++instance_counter}`;
   }
 
   /**
@@ -67,37 +67,38 @@ class TimerDlg extends HTMLElement
   set value(timer)
   {
     this.timer = timer || null;
-    if (!this.rendered)
+    if (this.rendered)
+    {
+      this.form_elem.reset();
+      this.repeat_input.value = null;
+
+      if (this.timer)
+      {
+        this.title_input.value = this.timer.title || "";
+        this.description_input.value = this.timer.description || "";
+
+        if (this.timer.time)
+        {
+          const d = new Date(this.timer.time);
+          const year = d.getFullYear();
+          const month = String(d.getMonth() + 1).padStart(2, "0");
+          const day = String(d.getDate()).padStart(2, "0");
+          this.date_input.value = `${year}-${month}-${day}`;
+
+          const hours = String(d.getHours()).padStart(2, "0");
+          const mins = String(d.getMinutes()).padStart(2, "0");
+          this.time_input.value = `${hours}:${mins}`;
+
+          this.repeat_input.date = this.timer.time;
+        }
+
+        this.repeat_input.value = this.timer.recurrence || null;
+      }
+    }
+    else
     {
       this.has_pending_value = true;
       this.pending_value = this.timer;
-      return;
-    }
-
-    this.form_elem.reset();
-    this.repeat_input.value = null;
-
-    if (this.timer)
-    {
-      this.title_input.value = this.timer.title || "";
-      this.description_input.value = this.timer.description || "";
-
-      if (this.timer.time)
-      {
-        const d = new Date(this.timer.time);
-        const year = d.getFullYear();
-        const month = String(d.getMonth() + 1).padStart(2, "0");
-        const day = String(d.getDate()).padStart(2, "0");
-        this.date_input.value = `${year}-${month}-${day}`;
-
-        const hours = String(d.getHours()).padStart(2, "0");
-        const mins = String(d.getMinutes()).padStart(2, "0");
-        this.time_input.value = `${hours}:${mins}`;
-
-        this.repeat_input.date = this.timer.time;
-      }
-
-      this.repeat_input.value = this.timer.recurrence || null;
     }
   }
 
@@ -320,5 +321,5 @@ class TimerDlg extends HTMLElement
   }
 }
 
-Utils.Register_Element(TimerDlg);
-export default TimerDlg;
+Utils.Register_Element(DeEventDlg);
+export default DeEventDlg;

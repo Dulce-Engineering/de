@@ -1,6 +1,6 @@
 import DE from "/dedial/dedial.js?v=5";
 import "../component/de-sun-moon/index.js?v=6";
-import "../component/timer-dlg/index.js?v=6";
+import "../component/de-event-dlg/index.js?v=6";
 import "/component/DeInputPeriod/index.js?v=5";
 import "/component/DeInputRepeat/index.js?v=5";
 import "/component/DeDialogForm/index.js?v=5";
