@@ -5,7 +5,20 @@ import crypto from 'node:crypto';
 import pw from "playwright";
 
 const WAIT_PERIOD = Utils.MILLIS_SECOND * 3;
+const PAGE_TIMEOUT = Utils.MILLIS_SECOND * 60;
 const LOG_DIR = "log";
+const JOB_COUNT_SELECTORS =
+[
+  '[data-automation="totalJobsCount"]',
+  '[data-automation="totalJobsCountBcues"]',
+  '[data-automation="jobCounter"]',
+  '[data-automation="totalJobsMessage"]',
+  '[data-automation="totalJobsMessage"]:first-child',
+  '#searchResultSummary[data-sol-meta]',
+  '[data-automation="searchResultSummary"][data-sol-meta]'
+];
+const ZERO_RESULTS_SELECTOR = '[data-automation="search-zero-results"]';
+const RESULT_READY_SELECTOR = [...JOB_COUNT_SELECTORS, ZERO_RESULTS_SELECTOR].join(", ");
 
 main();
 
@@ -18,6 +31,8 @@ async function main()
     (q => q.src == "seek" && Query_Needs_Update(q, Utils.MILLIS_DAY));
   const browser = await pw.chromium.launch({ headless: false }); 
   const page = await browser.newPage();
+  page.setDefaultTimeout(PAGE_TIMEOUT);
+  page.setDefaultNavigationTimeout(PAGE_TIMEOUT);
 
   for (let i = 0; i < seek_queries.length; ++i)
   {
@@ -28,7 +43,7 @@ async function main()
 
     const query = seek_queries[i];
     const count = await Query_Get_Trend_Count2(query, page);
-    if (count>0)
+    if (count !== null)
     {
       Trend_Insert_Count(query, count);
     }
@@ -42,15 +57,15 @@ async function main()
 
 /**
  * Navigates to the Seek search URL for a query using Playwright and extracts the job count.
- * Logs full error details, page HTML, and a screenshot to `log/` on any failure.
+ * Returns 0 when Seek explicitly reports no matching results, or null (with diagnostic logs) on failure.
  *
  * @param {Object} query - Query record containing `id`, `title`, and `terms`.
  * @param {import("playwright").Page} page - Playwright page instance.
- * @returns {Promise<number>} Detected job count, or 0 on failure.
+ * @returns {Promise<number|null>} Detected job count (>= 0), or null on failure.
  */
 async function Query_Get_Trend_Count2(query, page)
 {
-  let count = 0;
+  let count = null;
   let response = null;
   const base_url = "https://www.seek.com.au";
   const search_str = query.terms.replace(" ", "-");
@@ -62,38 +77,51 @@ async function Query_Get_Trend_Count2(query, page)
 
   try 
   {
-    response = await page.goto(url);
+    response = await page.goto(url, { waitUntil: "domcontentloaded", timeout: PAGE_TIMEOUT });
+    await page.locator(RESULT_READY_SELECTOR).first()
+      .waitFor({ state: "attached", timeout: PAGE_TIMEOUT })
+      .catch(() => {});
 
     const detected_counts = await Find_Job_Counts(page);
 
     if (detected_counts.length === 0)
     {
-      console.log('element not found.');
-      await Log_Scrape_Error(query, url, page, {
-        reason: "element_not_found",
-        http_status: response ? response.status() : null
-      });
-      return 0;
+      const is_zero_results = await Has_No_Matching_Results(page);
+      if (is_zero_results)
+      {
+        count = 0;
+      }
+      else
+      {
+        console.log('element not found.');
+        await Log_Scrape_Error(query, url, page, {
+          reason: "element_not_found",
+          http_status: response ? response.status() : null
+        });
+      }
     }
-
-    const first_count = detected_counts[0].count;
-    const is_consistent = detected_counts.every(item => item.count === first_count);
-
-    if (!is_consistent)
+    else
     {
-      console.error(
-        `Inconsistent job count values found for query: ${query.title || query.terms}`,
-        detected_counts
-      );
-      await Log_Scrape_Error(query, url, page, {
-        reason: "inconsistent_counts",
-        http_status: response ? response.status() : null,
-        detected_counts
-      });
-      return 0;
-    }
+      const first_count = detected_counts[0].count;
+      const is_consistent = detected_counts.every(item => item.count === first_count);
 
-    count = first_count;
+      if (!is_consistent)
+      {
+        console.error(
+          `Inconsistent job count values found for query: ${query.title || query.terms}`,
+          detected_counts
+        );
+        await Log_Scrape_Error(query, url, page, {
+          reason: "inconsistent_counts",
+          http_status: response ? response.status() : null,
+          detected_counts
+        });
+      }
+      else
+      {
+        count = first_count;
+      }
+    }
   } 
   catch (error) 
   {
@@ -250,17 +278,8 @@ function Serialize_Error(error)
 async function Find_Job_Counts(page)
 {
   const detected = [];
-  const selectors = [
-    '[data-automation="totalJobsCount"]',
-    '[data-automation="totalJobsCountBcues"]',
-    '[data-automation="jobCounter"]',
-    '[data-automation="totalJobsMessage"]',
-    '[data-automation="totalJobsMessage"]:first-child',
-    '#searchResultSummary[data-sol-meta]',
-    '[data-automation="searchResultSummary"][data-sol-meta]'
-  ];
 
-  for (const selector of selectors)
+  for (const selector of JOB_COUNT_SELECTORS)
   {
     const locator = page.locator(selector);
     const elem_count = await locator.count();
@@ -297,6 +316,32 @@ async function Find_Job_Counts(page)
   }
 
   return detected;
+}
+
+/**
+ * Detects whether the loaded Seek search page explicitly indicates zero matching results.
+ *
+ * @param {import("playwright").Page} page - Playwright page instance.
+ * @returns {Promise<boolean>} True if the page shows a "no matching results" state.
+ */
+async function Has_No_Matching_Results(page)
+{
+  let res = false;
+  const zero_section = page.locator(ZERO_RESULTS_SELECTOR);
+  if (await zero_section.count() > 0)
+  {
+    res = true;
+  }
+  else
+  {
+    const no_match_heading = page.locator('h3:has-text("No matching search results"), :text-is("No matching results")');
+    if (await no_match_heading.count() > 0)
+    {
+      res = true;
+    }
+  }
+
+  return res;
 }
 
 function Wait(milliseconds) 
