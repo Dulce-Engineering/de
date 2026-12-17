@@ -808,5 +808,11 @@
     "datetime": 1797243445254,
     "id": "581aca68-f3a8-4c67-8856-9f52cece4bb0",
     "query_id": "-redis"
+  },
+  {
+    "count": 147,
+    "datetime": 1797511750498,
+    "id": "345353cf-6b03-4afa-833a-9be9efab21b2",
+    "query_id": "-redis"
   }
 ]
