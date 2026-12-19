@@ -1,5 +1,5 @@
 import AI from "./AI.js?v=3";
-import Db from "./Db.js?v=3";
+import Idx_Db from "../../../lib/Idx_Db.js?v=3";
 import Profile from "./Profile.js?v=4";
 import Job from "./Job.js?v=2";
 import Utils from "../../../lib/Utils.js?v=2";
@@ -146,8 +146,8 @@ async function Init_Firebase_Analytics(app, analytics_module = fb_analytics)
 /**
  * @typedef {Object} Context
  * @property {import("./AI.js").default | null} ai - AI service instance.
- * @property {import("./Db.js").default} db - Main database instance.
- * @property {import("./Db.js").default} db2 - Alias database instance.
+ * @property {import("../../../lib/Idx_Db.js").default} db - Main database instance.
+ * @property {import("../../../lib/Idx_Db.js").default} db2 - Alias database instance.
  * @property {Object|null} analytics - Firebase Analytics instance.
  * @property {Object} fb_analytics - Firebase Analytics module reference.
  * @property {typeof import("./Agency.js").default} Agency - Agency entity model.
@@ -174,7 +174,7 @@ async function Init_Firebase_Analytics(app, analytics_module = fb_analytics)
  * @param {Object} [options.fb_analytics] - Firebase Analytics module override.
  * @param {Object} [options.app] - Pre-initialized Firebase App instance override.
  * @param {Object} [options.analytics] - Pre-initialized Analytics instance override.
- * @param {Object} [options.db] - Db instance override.
+ * @param {Object} [options.db] - Idx_Db instance override.
  * @param {Object} [options.ai] - AI instance override.
  * @param {boolean} [options.skip_listeners=false] - Whether to skip automatically attaching window error listeners.
  * @returns {Promise<Context>} Initialized application context.
@@ -205,7 +205,7 @@ async function New_Ctx(options = {})
     ? options.ai
     : await AI.New(app_module, ai_module, app);
 
-  const db_instance = options.db || await Db.New(DB_SCHEMA);
+  const db_instance = options.db || await Idx_Db.New(DB_SCHEMA);
 
   const ctx =
   {

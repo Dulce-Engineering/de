@@ -1,4 +1,4 @@
-class Db
+class Idx_Db
 {
   db = null;
   schema = null;
@@ -6,71 +6,71 @@ class Db
 
   Clear()
   {
-    return Db.Clear(this.db, this.schema);
+    return Idx_Db.Clear(this.db, this.schema);
   }
 
   async Count(table_name)
   {
     let res = null;
-    const table = Db.Get_Table(this.db, table_name);
+    const table = Idx_Db.Get_Table(this.db, table_name);
     if (table)
     {
       const request = table.count();
-      res = await Db.Get_Req_Res(request);
+      res = await Idx_Db.Get_Req_Res(request);
     }
     return res || 0;
   }
 
   Delete(table_name, ids)
   {
-    return Db.Delete(this.db, table_name, ids);
+    return Idx_Db.Delete(this.db, table_name, ids);
   }
 
   Clear_Table(table_name)
   {
-    return Db.Clear_Table(this.db, table_name);
+    return Idx_Db.Clear_Table(this.db, table_name);
   }
 
   Get_All(table_name)
   {
-    return Db.Get_All(this.db, table_name);
+    return Idx_Db.Get_All(this.db, table_name);
   }
 
   Get_Table(table_name, is_readonly)
   {
-    return Db.Get_Table(this.db, table_name, is_readonly);
+    return Idx_Db.Get_Table(this.db, table_name, is_readonly);
   }
 
   Insert(table_name, item)
   {
-    return Db.Insert(this.db, table_name, item);
+    return Idx_Db.Insert(this.db, table_name, item);
   }
 
   Insert_If_New(table_name, data, fn)
   {
-    return Db.Insert_If_New(this.db, table_name, data, fn);
+    return Idx_Db.Insert_If_New(this.db, table_name, data, fn);
   }
 
   Insert_Items(table_name, items)
   {
-    return Db.Insert_Items(this.db, table_name, items);
+    return Idx_Db.Insert_Items(this.db, table_name, items);
   }
 
   Save(table_name, item)
   {
-    return Db.Save(this, table_name, item);
+    return Idx_Db.Save(this, table_name, item);
   }
 
   Save_To_IndexedDB(db_data, schema)
   {
-    return Db.Save_To_IndexedDB(this.db, db_data, schema);
+    return Idx_Db.Save_To_IndexedDB(this.db, db_data, schema);
   }
 
   async Select_First(table_name, where_fn, order_by_fn, limit, pre_fn)
   {
     let res = null;
 
-    const items = await Db.Select(this.db, table_name, where_fn, order_by_fn, limit, pre_fn);
+    const items = await Idx_Db.Select(this.db, table_name, where_fn, order_by_fn, limit, pre_fn);
     if (items?.length > 0)
     {
       res = items[0];
@@ -81,12 +81,12 @@ class Db
 
   Select(table_name, where_fn, order_by_fn, limit, pre_fn)
   {
-    return Db.Select(this.db, table_name, where_fn, order_by_fn, limit, pre_fn);
+    return Idx_Db.Select(this.db, table_name, where_fn, order_by_fn, limit, pre_fn);
   }
 
   Select_By_Id(table_name, id)
   {
-    return Db.Select_By_Id(this.db, table_name, id);
+    return Idx_Db.Select_By_Id(this.db, table_name, id);
   }
 
   Select_By_Ids(table_name, ids)
@@ -101,7 +101,7 @@ class Db
 
   Update(table_name, new_item)
   {
-    return Db.Update(this.db, table_name, new_item);
+    return Idx_Db.Update(this.db, table_name, new_item);
   }
 
   // static ===================================================================
@@ -114,7 +114,7 @@ class Db
     for (const table_name of table_names) 
     {
       //tx.objectStore(table_name).clear();
-      await Db.Clear_Table(db, table_name);
+      await Idx_Db.Clear_Table(db, table_name);
     }
 
     //return new Promise((resolve) => tx.oncomplete = resolve);
@@ -126,12 +126,12 @@ class Db
     function On_Process(resolve, reject)
     {
       const request = indexedDB.open(schema.name, schema.version);
-      request.onupgradeneeded = (e) => Db.On_Upgrade_Needed(e, schema);
+      request.onupgradeneeded = (e) => Idx_Db.On_Upgrade_Needed(e, schema);
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
     }
 
-    const res = new Db();
+    const res = new Idx_Db();
     res.schema = schema;
     res.db = await promise;
 
@@ -144,7 +144,7 @@ class Db
     function On_Process(resolve, reject)
     {
       const request = indexedDB.open(schema.name, schema.version);
-      request.onupgradeneeded = (e) => Db.On_Upgrade_Needed(e, schema);
+      request.onupgradeneeded = (e) => Idx_Db.On_Upgrade_Needed(e, schema);
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
     }
@@ -157,7 +157,7 @@ class Db
   {
     for (const store_name in schema.stores)
     {
-      await Db.Insert_Items(db, store_name, db_data[store_name]);
+      await Idx_Db.Insert_Items(db, store_name, db_data[store_name]);
     }
   }
 
@@ -169,26 +169,26 @@ class Db
     switch (event.oldVersion) 
     {
       case 0:
-        Db.Create_Tables(db, schema);
+        Idx_Db.Create_Tables(db, schema);
         break;
 
       case 5:
-        Db.Create_Table(db, schema, "projects");
+        Idx_Db.Create_Table(db, schema, "projects");
 
       case 6:
-        Db.Set_Default_Profile_Id(db, tx);
+        Idx_Db.Set_Default_Profile_Id(db, tx);
 
       case 7:
-        Db.Remove_Job_Profile_Id(db, tx);
+        Idx_Db.Remove_Job_Profile_Id(db, tx);
 
       case 8:
-        Db.Create_Table(db, schema, "filters");
+        Idx_Db.Create_Table(db, schema, "filters");
 
       case 9:
-        Db.Create_Table(db, schema, "ai_usage");
+        Idx_Db.Create_Table(db, schema, "ai_usage");
 
       case 10:
-        Db.Set_Default_Profile_Id(db, tx, ["projects"]);
+        Idx_Db.Set_Default_Profile_Id(db, tx, ["projects"]);
         break;
     }
   }
@@ -254,7 +254,7 @@ class Db
   {
     for (const table_name in schema.stores)
     {
-      Db.Create_Table(db, schema, table_name);
+      Idx_Db.Create_Table(db, schema, table_name);
     }
   }
 
@@ -263,7 +263,7 @@ class Db
     let next_id = null;
     if (table)
     {
-      const data = await Db.Get_Req_Res(table.getAll());
+      const data = await Idx_Db.Get_Req_Res(table.getAll());
       next_id = (data || []).reduce
         ((max, action) => Math.max(max, action.id || 0), 0) + 1;
     }
@@ -272,7 +272,7 @@ class Db
 
   static async Select(db, table_name, where_fn, order_by_fn, limit, pre_fn)
   {
-    const all_items = await Db.Get_All(db, table_name, limit);
+    const all_items = await Idx_Db.Get_All(db, table_name, limit);
 
     let pre_items = all_items;
     if (pre_fn && all_items?.length > 0)
@@ -294,7 +294,7 @@ class Db
 
   static async Select_Ids(db, table_name, fn)
   {
-    const items = await Db.Select(db, table_name, fn);
+    const items = await Idx_Db.Select(db, table_name, fn);
     const res = items.map(item => item.id);
 
     return res;
@@ -305,9 +305,9 @@ class Db
     let res_promise = null;
     if (id)
     {
-      const table = Db.Get_Table(db, table_name,);
+      const table = Idx_Db.Get_Table(db, table_name,);
       const request = table.get(id);
-      res_promise = Db.Get_Req_Res(request);
+      res_promise = Idx_Db.Get_Req_Res(request);
     }
 
     return res_promise;
@@ -319,11 +319,11 @@ class Db
 
     if (item.id)
     {
-      id = Db.Update(db.db, table_name, item);
+      id = Idx_Db.Update(db.db, table_name, item);
     }
     else
     {
-      id = Db.Insert(db.db, table_name, item);
+      id = Idx_Db.Insert(db.db, table_name, item);
     }
 
     return id;
@@ -331,7 +331,7 @@ class Db
 
   static async Insert(db, table_name, item)
   {
-    const ids = await Db.Insert_Items(db, table_name, [item]);
+    const ids = await Idx_Db.Insert_Items(db, table_name, [item]);
     return ids[0];
   }
 
@@ -342,7 +342,7 @@ class Db
     if (items && items.length > 0)
     {
       ids = [];
-      const table = Db.Get_Table(db, table_name, false);
+      const table = Idx_Db.Get_Table(db, table_name, false);
       if (table)
       {
         for (const item of items)
@@ -350,10 +350,10 @@ class Db
           if (item)
           {
             if (item.id == null || item.id == undefined)
-              item.id = await Db.Next_Id(db, table);
+              item.id = await Idx_Db.Next_Id(db, table);
 
-            //await Db.Get_Req_Res(table.add(item));
-            await Db.Add(db, table, item);
+            //await Idx_Db.Get_Req_Res(table.add(item));
+            await Idx_Db.Add(db, table, item);
             
             ids.push(item.id);
           }
@@ -369,26 +369,26 @@ class Db
   {
     let id = null, item = updated_item;
 
-    const existing_item = await Db.Select_By_Id(db, table_name, updated_item.id);
+    const existing_item = await Idx_Db.Select_By_Id(db, table_name, updated_item.id);
     if (existing_item)
     {
       item = { ...existing_item, ...updated_item };
     }
-    id = Db.Put(db, table_name, item);
+    id = Idx_Db.Put(db, table_name, item);
 
     return id;
   }
 
   static async Exists_By_Id(db, table_name, id)
   {
-    const table = Db.Get_Table(db, table_name);
-    const result = await Db.Get_Req_Res(table.getKey(id));
+    const table = Idx_Db.Get_Table(db, table_name);
+    const result = await Idx_Db.Get_Req_Res(table.getKey(id));
     return result != null;
   }
 
   static async Find_Id(db, table_name, fn)
   {
-    const items = await Db.Get_All(db, table_name);
+    const items = await Idx_Db.Get_All(db, table_name);
     const item = items.find(fn);
 
     return item == null || item == undefined ? null : item.id;
@@ -396,7 +396,7 @@ class Db
 
   static async Exists(db, table_name, fn)
   {
-    const items = await Db.Get_All(db, table_name);
+    const items = await Idx_Db.Get_All(db, table_name);
     const exists = items.some(fn);
 
     return exists;
@@ -406,10 +406,10 @@ class Db
   {
     let res = null;
 
-    const item_id = await Db.Find_Id(db, table_name, fn);
+    const item_id = await Idx_Db.Find_Id(db, table_name, fn);
     if (item_id == null)
     {
-      res = await Db.Insert(db, table_name, data);
+      res = await Idx_Db.Insert(db, table_name, data);
     }
     else
     {
@@ -424,7 +424,7 @@ class Db
     const res_promise = new Promise((resolve, reject) =>
     {
       request.onsuccess = () => resolve(request.result || null);
-      request.onerror = () => Db.On_Db_Error(request, reject);
+      request.onerror = () => Idx_Db.On_Db_Error(request, reject);
     });
 
     return res_promise;
@@ -455,11 +455,11 @@ class Db
   static Get_All(db, table_name, limit)
   {
     let res = null;
-    const table = Db.Get_Table(db, table_name);
+    const table = Idx_Db.Get_Table(db, table_name);
     if (table)
     {
       const request = table.getAll(null, limit);
-      res = Db.Get_Req_Res(request);
+      res = Idx_Db.Get_Req_Res(request);
     }
     return res;
   }
@@ -486,12 +486,12 @@ class Db
 
     if (!idxdb.read_only)
     {
-      const table = Db.Get_Table(idxdb, table_name, false);
-      res = table ? Db.Get_Req_Res(table.clear()) : null;
+      const table = Idx_Db.Get_Table(idxdb, table_name, false);
+      res = table ? Idx_Db.Get_Req_Res(table.clear()) : null;
     }
     else
     {
-      console.log("Db.Clear_Table()");
+      console.log("Idx_Db.Clear_Table()");
     }
 
     return res;
@@ -503,13 +503,13 @@ class Db
 
     if (!idxdb.read_only)
     {
-      //const table = Db.Get_Table(db, table_name, false);
+      //const table = Idx_Db.Get_Table(db, table_name, false);
       const request = table.add(item);
-      res = Db.Get_Req_Res(request);
+      res = Idx_Db.Get_Req_Res(request);
     }
     else
     {
-      console.log("Db.Add(): item =", item);
+      console.log("Idx_Db.Add(): item =", item);
     }
 
     return res;
@@ -521,13 +521,13 @@ class Db
 
     if (!idxdb.read_only)
     {
-      const table = Db.Get_Table(idxdb, table_name, false);
+      const table = Idx_Db.Get_Table(idxdb, table_name, false);
       const request = table.put(item);
-      res = Db.Get_Req_Res(request);
+      res = Idx_Db.Get_Req_Res(request);
     }
     else
     {
-      console.log("Db.Put(): table_name, item =", table_name, item);
+      console.log("Idx_Db.Put(): table_name, item =", table_name, item);
     }
 
     return res;
@@ -539,21 +539,21 @@ class Db
 
     if (!idxdb.read_only && ids?.length > 0)
     {
-      const table = Db.Get_Table(idxdb, table_name, false);
+      const table = Idx_Db.Get_Table(idxdb, table_name, false);
       const req_res = [];
       for (const id of ids) 
       {
-        req_res.push(Db.Get_Req_Res(table.delete(id)));
+        req_res.push(Idx_Db.Get_Req_Res(table.delete(id)));
       }
       res = Promise.all(req_res);
     }
     else if (idxdb.read_only)
     {
-      console.log("Db.Delete(): table_name, ids =", table_name, ids);
+      console.log("Idx_Db.Delete(): table_name, ids =", table_name, ids);
     }
 
     return res;
   }
 }
 
-export default Db;
+export default Idx_Db;

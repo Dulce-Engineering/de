@@ -1,7 +1,7 @@
 interface Context {
   ai: import("./lib/AI.js").default;
-  db: import("./lib/Db.js").default;
-  db2: import("./lib/Db.js").default;
+  db: import("../../lib/Idx_Db.js").default;
+  db2: import("../../lib/Idx_Db.js").default;
   Agency: typeof import("./lib/Agency.js").default;
   Contact: typeof import("./lib/Contact.js").default;
   Job: typeof import("./lib/Job.js").default;
