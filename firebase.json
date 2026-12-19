@@ -52,6 +52,27 @@
           "source": "/porottoz",
           "destination": "/app/porottoz/index.html",
           "type": 301
+        },
+        {
+          "source": "/neck-saver/:path*",
+          "destination": "/app/neck-saver/:path*",
+          "type": 301
+        },
+        {
+          "source": "/neck-saver",
+          "destination": "/app/neck-saver/index.html",
+          "type": 301
+        }
+      ],
+      "rewrites":
+      [
+        {
+          "source": "/api/imax/**",
+          "function":
+          {
+            "functionId": "api",
+            "region": "australia-southeast1"
+          }
         }
       ]
     },

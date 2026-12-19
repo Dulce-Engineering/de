@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090d16"/>
+      <stop offset="65%" stop-color="#0d2344"/>
+      <stop offset="100%" stop-color="#00529b"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#7dd3fc"/>
+      <stop offset="100%" stop-color="#0072ce"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded app tile -->
+  <rect x="0" y="0" width="512" height="512" rx="108" fill="url(#bg)"/>
+
+  <!-- Curved IMAX screen -->
+  <path d="M 76 112 Q 256 76 436 112 L 414 146 Q 256 116 98 146 Z" fill="url(#screen)"/>
+  <text x="256" y="128" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="900" text-anchor="middle" letter-spacing="8">IMAX</text>
+
+  <!-- Front rows (red - neck strain zone!) -->
+  <g fill="#d71920">
+    <rect x="132" y="180" width="40" height="36" rx="8"/>
+    <rect x="184" y="180" width="40" height="36" rx="8"/>
+    <rect x="236" y="180" width="40" height="36" rx="8"/>
+    <rect x="288" y="180" width="40" height="36" rx="8"/>
+    <rect x="340" y="180" width="40" height="36" rx="8"/>
+
+    <rect x="106" y="232" width="40" height="36" rx="8"/>
+    <rect x="158" y="232" width="40" height="36" rx="8"/>
+    <rect x="210" y="232" width="40" height="36" rx="8"/>
+    <rect x="262" y="232" width="40" height="36" rx="8"/>
+    <rect x="314" y="232" width="40" height="36" rx="8"/>
+    <rect x="366" y="232" width="40" height="36" rx="8"/>
+  </g>
+
+  <!-- Sweet-spot back rows (emerald green available seats!) -->
+  <g fill="#4ade80">
+    <rect x="80" y="294" width="40" height="40" rx="8" fill="#334155"/>
+    <rect x="132" y="294" width="40" height="40" rx="8" fill="#334155"/>
+    <rect x="184" y="294" width="40" height="40" rx="8"/>
+    <rect x="236" y="294" width="40" height="40" rx="8"/>
+    <rect x="288" y="294" width="40" height="40" rx="8"/>
+    <rect x="340" y="294" width="40" height="40" rx="8" fill="#334155"/>
+    <rect x="392" y="294" width="40" height="40" rx="8" fill="#334155"/>
+
+    <rect x="80" y="348" width="40" height="40" rx="8" fill="#334155"/>
+    <rect x="132" y="348" width="40" height="40" rx="8"/>
+    <rect x="184" y="348" width="40" height="40" rx="8"/>
+    <rect x="236" y="348" width="40" height="40" rx="8"/>
+    <rect x="288" y="348" width="40" height="40" rx="8"/>
+    <rect x="340" y="348" width="40" height="40" rx="8"/>
+    <rect x="392" y="348" width="40" height="40" rx="8" fill="#334155"/>
+  </g>
+
+  <!-- Subtle check highlight on sweet spot -->
+  <text x="256" y="448" fill="#e2e8f0" font-family="Segoe UI, Arial, sans-serif" font-size="36" font-weight="800" text-anchor="middle" letter-spacing="3">NECK SAVER</text>
+</svg>
