@@ -1,5 +1,7 @@
 # de-event
 
+![de-event preview](./preview.png)
+
 `de-event` is a Web Component (`DeEvent`) that encapsulates the display, countdown control, and user interactions for a single timer event in the Tempustoi PWA.
 
 It renders a header section with the event title, scheduled date and time, overdue indicator badge, and action controls (Silence, View, Edit, Pause/Toggle, Delete), along with the child `<de-timer>` countdown dials.

@@ -1,5 +1,7 @@
 # `<de-event-dlg>`
 
+![de-event-dlg preview](./preview.png)
+
 Modal dialog Web Component for creating and editing timers in the TempusToi PWA.
 
 ## Usage

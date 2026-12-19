@@ -1,5 +1,7 @@
 # `<de-sun-moon>`
 
+![de-sun-moon preview](./preview.png)
+
 A self-updating Web Component for the TempusToi PWA that renders a rotating 24-hour sun/moon celestial dial above a lower semicircular mask displaying the current local date (including year) and live 12-hour time (including seconds).
 
 ## Usage

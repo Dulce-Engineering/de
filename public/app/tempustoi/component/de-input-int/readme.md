@@ -1,5 +1,7 @@
 # DeInputInt
 
+![de-input-int preview](./preview.png)
+
 `de-input-int` (`DeInputInt`) is a narrow, vertically stacked positive-integer input component styled for TempusToi. It displays the current positive integer value (or `—` when `null`) above rounded orange increment buttons (`+1`, `+2`, `+5`, `+10`, `+20`, `+50`) and a `Clear` button, sized as thinly as possible so multiple controls can sit side by side.
 
 ## Usage
