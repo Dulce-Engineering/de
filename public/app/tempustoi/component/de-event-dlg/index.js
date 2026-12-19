@@ -226,7 +226,7 @@ class DeEventDlg extends HTMLElement
                 </div>
                 Notes
               </label>
-              <textarea cid="description_input"></textarea>
+              <textarea cid="description_input" rows="1"></textarea>
             </div>
             <!-- date & time -->
             <div class="field-row">
