@@ -7,6 +7,8 @@ import "/component/DeDialogForm/index.js?v=5";
 import "/app/jopr/component/de-field/index.js?v=5";
 import ICS from "./ICS.js?v=5";
 import Recurrence from "./Recurrence.js?v=5";
+import DB_SCHEMA from "../db/schema.js?v=6";
+import Idx_Db from "/lib/Idx_Db.js?v=6";
 import Utils from "/lib/Utils.js?v=5";
 
 /**
@@ -30,7 +32,10 @@ import Utils from "/lib/Utils.js?v=5";
  * @property {boolean} [triggered] - Whether the timer alarm has fired.
  */
 
+const EVENT_TABLE = "event";
+const LEGACY_STORAGE_KEY = "tempustoi";
 const active_alarms = new Map();
+let db = null;
 
 Main();
 async function Main()
@@ -39,6 +44,10 @@ async function Main()
   {
     await navigator.serviceWorker.register("./lib/tempustoi-service-worker.js");
   }
+
+  db = await Idx_Db.New(DB_SCHEMA);
+  await Migrate_Local_Storage();
+
   if ("launchQueue" in window) 
   {
     window.launchQueue.setConsumer(On_Consume_Launch_Queue);
@@ -68,8 +77,8 @@ async function Main()
     landing_demo_btn.addEventListener("click", On_Click_Demo);
   }
 
-  const alarmed_timers = Check_Startup_Alarms();
-  const timers = Select_Timers();
+  const alarmed_timers = await Check_Startup_Alarms();
+  const timers = await Select_Timers();
   Render_Timers(timers);
   Update_Nav();
 
@@ -86,7 +95,7 @@ async function Main()
   }
   else if (action === "export-ics")
   {
-    On_Click_Download_Ics();
+    await On_Click_Download_Ics();
   }
   
   //Ads();
@@ -154,12 +163,12 @@ async function On_Consume_Launch_Queue(launchParams)
                 description: ev.description || null,
                 recurrence: ev.recurrence || { rate: 0 }
               };
-              Save_Timer(timer);
+              await Save_Timer(timer);
             }
           }
           
           // Refresh UI
-          const timers = Select_Timers();
+          const timers = await Select_Timers();
           Render_Timers(timers);
           Update_Nav();
         }
@@ -203,7 +212,7 @@ function On_Click_Load_Btn()
     }
   }
   
-  function On_Load_File(reader_event, filename)
+  async function On_Load_File(reader_event, filename)
   {
     const text = reader_event.target.result;
     if (filename.toLowerCase().endsWith(".ics"))
@@ -212,38 +221,39 @@ function On_Click_Load_Btn()
       if (events.length === 0)
       {
         alert("No valid events found in the selected ICS file.");
-        return;
-      }
-
-      let importedCount = 0;
-      for (const ev of events)
-      {
-        if (ev.time)
-        {
-          const timer = {
-            id: crypto.randomUUID(),
-            calendar_id: ev.calendar_id || `${crypto.randomUUID()}@tempustoi`,
-            sequence: typeof ev.sequence === "number" ? ev.sequence : 0,
-            updated_at: ev.updated_at || Date.now(),
-            title: ev.title || "Imported Event",
-            time: ev.time,
-            description: ev.description || null,
-            recurrence: ev.recurrence || { rate: 0 }
-          };
-          Save_Timer(timer);
-          importedCount++;
-        }
-      }
-
-      if (importedCount > 0)
-      {
-        const timers = Select_Timers();
-        Render_Timers(timers);
-        Update_Nav();
       }
       else
       {
-        alert("No events with valid start dates were found.");
+        let importedCount = 0;
+        for (const ev of events)
+        {
+          if (ev.time)
+          {
+            const timer = {
+              id: crypto.randomUUID(),
+              calendar_id: ev.calendar_id || `${crypto.randomUUID()}@tempustoi`,
+              sequence: typeof ev.sequence === "number" ? ev.sequence : 0,
+              updated_at: ev.updated_at || Date.now(),
+              title: ev.title || "Imported Event",
+              time: ev.time,
+              description: ev.description || null,
+              recurrence: ev.recurrence || { rate: 0 }
+            };
+            await Save_Timer(timer);
+            importedCount++;
+          }
+        }
+
+        if (importedCount > 0)
+        {
+          const timers = await Select_Timers();
+          Render_Timers(timers);
+          Update_Nav();
+        }
+        else
+        {
+          alert("No events with valid start dates were found.");
+        }
       }
     }
     else
@@ -251,8 +261,9 @@ function On_Click_Load_Btn()
       try
       {
         const timers = JSON.parse(text);
-        Save_Timers(timers);
-        Render_Timers(timers);
+        await Save_Timers(timers);
+        const saved_timers = await Select_Timers();
+        Render_Timers(saved_timers);
         Update_Nav();
       }
       catch (e)
@@ -264,11 +275,12 @@ function On_Click_Load_Btn()
   }
 }
 
-function On_Click_Save()
+async function On_Click_Save()
 {
-  const json_str = Load_Timers();
-  if (json_str)
+  const timers = await Select_Timers();
+  if (timers && timers.length > 0)
   {
+    const json_str = JSON.stringify(timers);
     const blob = new Blob([json_str], { type: "application/json" });
     const url = URL.createObjectURL(blob);
 
@@ -281,24 +293,25 @@ function On_Click_Save()
   }
 }
 
-function On_Click_Download_Ics()
+async function On_Click_Download_Ics()
 {
   menu_panel.hidePopover();
 
-  const timers = Select_Timers();
+  const timers = await Select_Timers();
   if (!timers || timers.length === 0)
   {
     alert("No timer events to export.");
-    return;
   }
-
-  ICS.Download(timers, "tempustoi.ics");
+  else
+  {
+    ICS.Download(timers, "tempustoi.ics");
+  }
 }
 
-function On_Click_Demo()
+async function On_Click_Demo()
 {
   const sample_timers = Generate_Sample_Timers();
-  Save_Timers(sample_timers);
+  await Save_Timers(sample_timers);
   Render_Timers(sample_timers);
   Update_Nav();
 }
@@ -353,7 +366,7 @@ function On_Click_Sound()
   sound_btn.classList.add("on");
 }
 
-function On_Click_Delete_Ok(e)
+async function On_Click_Delete_Ok(e)
 {
   const btn_elem = e.target;
   const timer_id = btn_elem.timer.id;
@@ -368,11 +381,11 @@ function On_Click_Delete_Ok(e)
   
   Update_Nav();
 
-  Delete_Timer(timer_id);
+  await Delete_Timer(timer_id);
 }
 
 // Function referenced by the confirm delete all dialog
-function On_Click_Del_All_Ok()
+async function On_Click_Del_All_Ok()
 {
   Alarm_Stop_All();
 
@@ -384,7 +397,7 @@ function On_Click_Del_All_Ok()
   timers_elem.replaceChildren();
   Update_Nav();
 
-  Delete_Timers();
+  await Delete_Timers();
 }
 
 // rendering ================================================================================
@@ -530,43 +543,44 @@ function Alarm_On(timer)
   }
 }
 
-function Alarm_Off(timer)
+async function Alarm_Off(timer)
 {
-  if (!timer || !timer.id) return;
-
-  if (active_alarms.has(timer.id))
+  if (timer && timer.id)
   {
-    clearTimeout(active_alarms.get(timer.id));
-    active_alarms.delete(timer.id);
-  }
+    if (active_alarms.has(timer.id))
+    {
+      clearTimeout(active_alarms.get(timer.id));
+      active_alarms.delete(timer.id);
+    }
 
-  if (active_alarms.size === 0)
-  {
-    alarm.pause();
-    alarm.currentTime = 0;
-  }
+    if (active_alarms.size === 0)
+    {
+      alarm.pause();
+      alarm.currentTime = 0;
+    }
 
-  const panel_elem = document.getElementById("panel_" + timer.id);
-  if (panel_elem)
-  {
-    panel_elem.classList.remove("alarm");
-  }
+    const panel_elem = document.getElementById("panel_" + timer.id);
+    if (panel_elem)
+    {
+      panel_elem.classList.remove("alarm");
+    }
 
-  const quiet_btn_elem = document.getElementById("quiet_btn_" + timer.id);
-  if (quiet_btn_elem)
-  {
-    quiet_btn_elem.hidden = true;
-  }
+    const quiet_btn_elem = document.getElementById("quiet_btn_" + timer.id);
+    if (quiet_btn_elem)
+    {
+      quiet_btn_elem.hidden = true;
+    }
 
-  const timers = Select_Timers() || [];
-  const current_timer = timers.find(t => t.id == timer.id);
-  if (current_timer && current_timer.recurrence && current_timer.recurrence.rate > 0 && current_timer.time <= Date.now())
-  {
-    Increment_Timer(current_timer);
-    Save_Timers(timers);
-  }
+    const timers = await Select_Timers();
+    const current_timer = timers.find(t => t.id == timer.id);
+    if (current_timer && current_timer.recurrence && current_timer.recurrence.rate > 0 && current_timer.time <= Date.now())
+    {
+      Increment_Timer(current_timer);
+      await Save_Timer(current_timer);
+    }
 
-  Render_Timers(timers);
+    Render_Timers(timers);
+  }
 }
 
 function Alarm_Stop(timer_id)
@@ -623,14 +637,109 @@ function To_Elements(html_str)
 
 // db =======================================================================================
 
-function Load_Timers()
+/**
+ * Normalizes a timer record's metadata fields (id, calendar_id, sequence, updated_at, weekdays).
+ *
+ * @param {Timer} timer - Timer record to normalize in place.
+ * @returns {boolean} True if any field on the timer was modified.
+ */
+function Normalize_Timer(timer)
 {
-  return localStorage.getItem("tempustoi");
+  let modified = false;
+
+  if (typeof timer.id === "string" && timer.id.startsWith("timer_"))
+  {
+    timer.id = parseInt(timer.id.slice(6), 10);
+    modified = true;
+  }
+  if (timer.id === null || timer.id === undefined || timer.id === "")
+  {
+    timer.id = crypto.randomUUID();
+    modified = true;
+  }
+  if (!timer.calendar_id)
+  {
+    timer.calendar_id = `${timer.id}@tempustoi`;
+    modified = true;
+  }
+  if (typeof timer.sequence !== "number")
+  {
+    timer.sequence = 0;
+    modified = true;
+  }
+  if (!timer.updated_at)
+  {
+    timer.updated_at = timer.time || Date.now();
+    modified = true;
+  }
+  if (timer.recurrence && typeof timer.recurrence.weekdays === "string")
+  {
+    const normalized = Recurrence.Normalize_Weekdays(timer.recurrence.weekdays);
+    timer.recurrence.weekdays = normalized.length > 0 ? normalized : null;
+    modified = true;
+  }
+
+  return modified;
 }
 
-function Save_Timers(timers)
+/**
+ * Migrates any legacy timers stored in localStorage ("tempustoi") into the IndexedDB
+ * `event` object store, then removes the legacy localStorage entry.
+ *
+ * @returns {Promise<number>} Number of migrated timers.
+ */
+async function Migrate_Local_Storage()
 {
-  localStorage.setItem("tempustoi", JSON.stringify(timers));
+  let migrated_count = 0;
+  const timers_str = localStorage.getItem(LEGACY_STORAGE_KEY);
+  if (timers_str !== null)
+  {
+    try
+    {
+      const legacy_timers = JSON.parse(timers_str);
+      if (Array.isArray(legacy_timers))
+      {
+        for (const timer of legacy_timers)
+        {
+          if (timer)
+          {
+            Normalize_Timer(timer);
+            await Idx_Db.Put(db.db, EVENT_TABLE, timer);
+            migrated_count++;
+          }
+        }
+      }
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
+    }
+    catch (e)
+    {
+      console.error("Failed to migrate timers from localStorage:", e);
+    }
+  }
+
+  return migrated_count;
+}
+
+/**
+ * Replaces all records in the IndexedDB `event` store with the given array of timers.
+ *
+ * @param {Array<Timer>} timers - Timers to persist.
+ * @returns {Promise<void>}
+ */
+async function Save_Timers(timers)
+{
+  await db.Clear_Table(EVENT_TABLE);
+  if (Array.isArray(timers))
+  {
+    for (const timer of timers)
+    {
+      if (timer)
+      {
+        Normalize_Timer(timer);
+        await Idx_Db.Put(db.db, EVENT_TABLE, timer);
+      }
+    }
+  }
 }
 
 function Sort_Timers(timers)
@@ -641,79 +750,88 @@ function Sort_Timers(timers)
     timers.sort(By_Now);
     function By_Now(t1, t2)
     {
-      if (!t1.time && !t2.time) return 0;
-      if (!t1.time) return 1;
-      if (!t2.time) return -1;
-
-      const t1_overdue = t1.time <= now;
-      const t2_overdue = t2.time <= now;
-
-      if (t1_overdue && !t2_overdue) return -1;
-      if (!t1_overdue && t2_overdue) return 1;
-      //if (t1_overdue && t2_overdue) return t2.time - t1.time;
-      return t1.time - t2.time;
+      let res = 0;
+      if (!t1.time && !t2.time)
+      {
+        res = 0;
+      }
+      else if (!t1.time)
+      {
+        res = 1;
+      }
+      else if (!t2.time)
+      {
+        res = -1;
+      }
+      else
+      {
+        const t1_overdue = t1.time <= now;
+        const t2_overdue = t2.time <= now;
+        if (t1_overdue && !t2_overdue)
+        {
+          res = -1;
+        }
+        else if (!t1_overdue && t2_overdue)
+        {
+          res = 1;
+        }
+        else
+        {
+          res = t1.time - t2.time;
+        }
+      }
+      return res;
     }
   }
 }
 
-function Select_Timers()
+/**
+ * Retrieves all timer records from the IndexedDB `event` store and normalizes any missing fields.
+ *
+ * @returns {Promise<Array<Timer>>} Array of stored timers.
+ */
+async function Select_Timers()
 {
-  let timers = null;
-  const timers_str = Load_Timers();
-  if (timers_str)
+  let timers = [];
+  try
   {
-    try
+    const stored_timers = await db.Get_All(EVENT_TABLE);
+    if (Array.isArray(stored_timers))
     {
-      timers = JSON.parse(timers_str);
-      if (Array.isArray(timers))
+      timers = stored_timers;
+      for (const timer of timers)
       {
-        let modified = false;
-        for (const timer of timers)
+        if (timer && Normalize_Timer(timer))
         {
-          if (!timer.calendar_id)
-          {
-            timer.calendar_id = `${timer.id || crypto.randomUUID()}@tempustoi`;
-            modified = true;
-          }
-          if (typeof timer.sequence !== "number")
-          {
-            timer.sequence = 0;
-            modified = true;
-          }
-          if (!timer.updated_at)
-          {
-            timer.updated_at = timer.time || Date.now();
-            modified = true;
-          }
-          if (timer.recurrence && typeof timer.recurrence.weekdays === "string")
-          {
-            const normalized = Recurrence.Normalize_Weekdays(timer.recurrence.weekdays);
-            timer.recurrence.weekdays = normalized.length > 0 ? normalized : null;
-            modified = true;
-          }
-        }
-        if (modified)
-        {
-          Save_Timers(timers);
+          await Idx_Db.Put(db.db, EVENT_TABLE, timer);
         }
       }
     }
-    catch (e)
-    {
-      console.error("Failed to parse timers from localStorage:", e);
-    }
+  }
+  catch (e)
+  {
+    console.error("Failed to select timers from IndexedDB:", e);
   }
 
   return timers;
 }
 
-function Save_Timer(timer)
+/**
+ * Inserts or updates a single timer record in the IndexedDB `event` store, matching
+ * existing records by `id` or `calendar_id`.
+ *
+ * @param {Timer} timer - Timer record to save.
+ * @returns {Promise<void>}
+ */
+async function Save_Timer(timer)
 {
-  let timers = Select_Timers() || [];
-  const existing_index = timers.findIndex(t => (timer.id && t.id == timer.id) || (timer.calendar_id && t.calendar_id == timer.calendar_id));
-  if (existing_index >= 0)
+  const timers = await Select_Timers();
+  const existing = timers.find(
+    t => (timer.id && t.id == timer.id) || (timer.calendar_id && t.calendar_id == timer.calendar_id)
+  );
+
+  if (existing)
   {
-    const existing = timers[existing_index];
     if (!timer.id) timer.id = existing.id;
     if (!timer.calendar_id) timer.calendar_id = existing.calendar_id || `${timer.id}@tempustoi`;
     if (typeof timer.sequence !== "number")
@@ -724,13 +842,16 @@ function Save_Timer(timer)
     {
       timer.updated_at = Date.now();
     }
-    timers[existing_index] = timer;
   }
   else
   {
+    if (!timer.id)
+    {
+      timer.id = crypto.randomUUID();
+    }
     if (!timer.calendar_id)
     {
-      timer.calendar_id = `${timer.id || crypto.randomUUID()}@tempustoi`;
+      timer.calendar_id = `${timer.id}@tempustoi`;
     }
     if (typeof timer.sequence !== "number")
     {
@@ -740,40 +861,45 @@ function Save_Timer(timer)
     {
       timer.updated_at = Date.now();
     }
-    timers.push(timer);
   }
-  Save_Timers(timers);
+
+  Normalize_Timer(timer);
+  await Idx_Db.Put(db.db, EVENT_TABLE, timer);
 }
 
-function Delete_Timers()
+/**
+ * Stops all active alarms and removes all timers from the IndexedDB `event` store.
+ *
+ * @returns {Promise<void>}
+ */
+async function Delete_Timers()
 {
   Alarm_Stop_All();
-  localStorage.removeItem("tempustoi");
+  await db.Clear_Table(EVENT_TABLE);
 }
 
-function Delete_Timer(id)
+/**
+ * Stops any active alarm for `id` and deletes the timer from the IndexedDB `event` store.
+ *
+ * @param {number|string} id - Timer identifier to delete.
+ * @returns {Promise<void>}
+ */
+async function Delete_Timer(id)
 {
   Alarm_Stop(id);
-  let timers = Select_Timers();
-  if (timers)
-  {
-    timers = timers.filter(t => t.id != id);
-    if (timers.length == 0)
-    {
-      Delete_Timers();
-    }
-    else
-    {
-      Save_Timers(timers);
-    }
-  }
+  await db.Delete(EVENT_TABLE, [id]);
 }
 
-function Check_Startup_Alarms()
+/**
+ * Checks for overdue timers on startup, marks newly triggered one-time timers in IndexedDB,
+ * and returns the list of timers whose alarms should fire.
+ *
+ * @returns {Promise<Array<{ id: number|string }>>} Timers that should trigger alarms.
+ */
+async function Check_Startup_Alarms()
 {
-  let is_changed = false;
-  let alarmed_timers = [];
-  let timers = Select_Timers() || [];
+  const alarmed_timers = [];
+  const timers = await Select_Timers();
   for (const timer of timers)
   {
     if (timer.time && timer.time <= Date.now())
@@ -786,14 +912,9 @@ function Check_Startup_Alarms()
       {
         alarmed_timers.push({ id: timer.id });
         timer.triggered = true;
-        is_changed = true;
+        await Idx_Db.Put(db.db, EVENT_TABLE, timer);
       }
     }
-  }
-
-  if (is_changed)
-  {
-    Save_Timers(timers);
   }
 
   return alarmed_timers;
@@ -874,14 +995,14 @@ function On_Click_Quiet(e)
   Alarm_Off(timer);
 }
 
-function On_Timer_Completed(e)
+async function On_Timer_Completed(e)
 {
   const timer_elem = e.target;
   const timer = timer_elem.timer;
   if (!timer.recurrence || !timer.recurrence.rate || timer.recurrence.rate <= 0)
   {
     timer.triggered = true;
-    Save_Timer(timer);
+    await Save_Timer(timer);
   }
 
   Alarm_On(timer);
@@ -983,7 +1104,7 @@ function On_Click_Edit_Btn(e)
   timer_edit_dlg.Show_Modal(timer);
 }
 
-function On_Click_Ok()
+async function On_Click_Ok()
 {
   const dlg = timer_edit_dlg;
   const timer = dlg.value;
@@ -1007,9 +1128,9 @@ function On_Click_Ok()
     timer.updated_at = Date.now();
   }
 
-  Save_Timer(timer);
+  await Save_Timer(timer);
 
-  const timers = Select_Timers();
+  const timers = await Select_Timers();
   Render_Timers(timers);
   Update_Nav();
 }
