@@ -870,6 +870,72 @@ function Format_Recurrence(recurrence)
   return Recurrence.Format(recurrence);
 }
 
+/**
+ * Converts detected URLs (`http://`, `https://`, `www.`) into clickable HTML links
+ * and newline characters into `<br>` tags for display in the View Timer dialog.
+ *
+ * @param {string|null|undefined} description - Raw timer description text.
+ * @returns {string|null} HTML-formatted description, or null if empty.
+ */
+function Format_Description(description)
+{
+  let res = null;
+  if (description)
+  {
+    const url_pattern = /(<a\b[^>]*>[\s\S]*?<\/a>)|((?:https?:\/\/|www\.)[^\s<>"']+)/gi;
+    const linked = description.replace(url_pattern, Format_Url_Match);
+    res = linked.replace(/\r\n|\r|\n/g, "<br>");
+  }
+
+  return res;
+}
+
+/**
+ * Regex replacer that preserves existing `<a>` tags and wraps bare URLs in anchor tags,
+ * stripping trailing sentence punctuation while keeping balanced URL parentheses.
+ *
+ * @param {string} match - Full regex match.
+ * @param {string|undefined} existing_anchor - Existing `<a>...</a>` match if present.
+ * @param {string|undefined} raw_url - Bare URL match if present.
+ * @returns {string} Formatted HTML fragment.
+ */
+function Format_Url_Match(match, existing_anchor, raw_url)
+{
+  let res = match;
+  if (!existing_anchor && raw_url)
+  {
+    let url = raw_url;
+    let trailing = "";
+    while (url.length > 0)
+    {
+      const last_char = url[url.length - 1];
+      const is_punct = ".,!?;:".includes(last_char);
+      const is_unmatched_paren =
+        last_char === ")" && (url.split("(").length - 1) < (url.split(")").length - 1);
+      const is_unmatched_bracket =
+        last_char === "]" && (url.split("[").length - 1) < (url.split("]").length - 1);
+
+      if (is_punct || is_unmatched_paren || is_unmatched_bracket)
+      {
+        trailing = last_char + trailing;
+        url = url.slice(0, -1);
+      }
+      else
+      {
+        break;
+      }
+    }
+
+    if (url.length > 0)
+    {
+      const href = /^https?:\/\//i.test(url) ? url : `https://${url}`;
+      res = `<a href="${href}" target="_blank" rel="noopener noreferrer">${url}</a>${trailing}`;
+    }
+  }
+
+  return res;
+}
+
 function On_Click_View_Btn(e)
 {
   const timer = e.detail.timer;
@@ -887,6 +953,7 @@ function On_Click_View_Btn(e)
     time:
       timer.time ? new Date(timer.time).toLocaleString(undefined, date_options) : null,
     recurrence: Format_Recurrence(timer.recurrence),
+    description: Format_Description(timer.description),
   };
 
   timer_view_dlg.Show_Modal(view_timer);
