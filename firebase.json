@@ -88,12 +88,28 @@
     }
   ],
 
+  "functions": 
+  {
+    "source": "functions",
+    "ignore": 
+    [
+      "node_modules",
+      ".git",
+      "firebase-debug.log",
+      "firebase-debug.*.log",
+      "*.local"
+    ]
+  },
   "storage": 
   {
     "rules": "storage.rules"
   },
   "emulators": 
   {
+    "functions": 
+    {
+      "port": 5001
+    },
     "hosting": 
     {
       "port": 80

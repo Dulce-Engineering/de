@@ -6,7 +6,7 @@
   "scripts": 
   {
     "deploy": "firebase deploy --only hosting",
-    "startem": "firebase emulators:start --only hosting",
+    "startem": "firebase emulators:start --only hosting,functions",
     "docs": "node script/generate-docs.js",
     "neck-saver": "node script/neck-saver-server.mjs"
   },
