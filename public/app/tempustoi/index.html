@@ -753,6 +753,17 @@
           animation: dedial-spin-y 1s forwards linear;
         } 
       }
+      de-event.paused
+      {
+        .anim-border
+        {
+          animation-play-state: paused;
+        }
+        de-timer
+        {
+          opacity: 0.65;
+        }
+      }
       de-input-period
       {
         display: flex;

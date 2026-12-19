@@ -121,7 +121,8 @@ interface Timer {
 
 | Method | Parameters | Returns | Description |
 |---|---|---|---|
-| `Render()` | None | `Promise<void>` | Asynchronously loads the `layout.html` template, replaces children, establishes `cid` shortcuts, and attaches event listeners. Invoked automatically in `connectedCallback()`. |
+| `Layout_HTML()` | None | `string` | Returns the inline HTML template string for the event header and `<de-timer>`. |
+| `Render()` | None | `void` | Synchronously renders `Layout_HTML()`, establishes `cid` shortcuts, attaches event listeners, and applies any pending value or alarm state. Invoked automatically in `connectedCallback()`. |
 | `Update()` | None | `void` | Updates all title/time displays and synchronizes the countdown state on `<de-timer>`. |
 | `Render_Title()` | None | `void` | Formats and displays the timer timestamp, title text, and overdue indicator. |
 | `Is_Overdue()` | None | `boolean` | Checks whether the timer's target timestamp is in the past. |

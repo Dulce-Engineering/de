@@ -90,3 +90,13 @@ de-event.alarm .counter
   animation: pulsate-red 0.4s infinite alternate ease-in-out;
   border-radius: 100%;
 }
+
+de-event.paused .anim-border
+{
+  animation-play-state: paused;
+}
+
+de-event.paused de-timer
+{
+  opacity: 0.65;
+}

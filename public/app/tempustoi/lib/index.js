@@ -1,5 +1,6 @@
 import DE from "/dedial/dedial.js?v=5";
 import "../component/de-sun-moon/index.js?v=6";
+import "../component/de-event/index.js?v=6";
 import "../component/de-event-dlg/index.js?v=6";
 import "/component/DeInputPeriod/index.js?v=5";
 import "/component/DeInputRepeat/index.js?v=5";
@@ -373,11 +374,12 @@ async function On_Click_Delete_Ok(e)
 
   Alarm_Stop(timer_id);
 
-  const timer_elem = document.getElementById("timer_" + timer_id);
-  if (timer_elem) timer_elem.stop();
-
   const panel_elem = document.getElementById("panel_" + timer_id);
-  if (panel_elem) panel_elem.remove();
+  if (panel_elem)
+  {
+    panel_elem.Stop();
+    panel_elem.remove();
+  }
   
   Update_Nav();
 
@@ -389,9 +391,9 @@ async function On_Click_Del_All_Ok()
 {
   Alarm_Stop_All();
 
-  for (const timer_elem of document.querySelectorAll("de-timer"))
+  for (const event_elem of document.querySelectorAll("de-event"))
   {
-    timer_elem.stop();
+    event_elem.Stop();
   }
 
   timers_elem.replaceChildren();
@@ -402,30 +404,6 @@ async function On_Click_Del_All_Ok()
 
 // rendering ================================================================================
 
-function Set_Animations(panel_elem)
-{
-  let show_animations = true;
-  const show_animations_str = localStorage.getItem("tempustoi-show-anim");
-  if (show_animations_str)
-  {
-    show_animations = JSON.parse(show_animations_str);
-  }
-  if (show_animations)
-  {
-    let dial = panel_elem.querySelector(".seconds");
-    dial.classList.add("anim-seconds");
-
-    dial = panel_elem.querySelector(".minutes");
-    dial.classList.add("anim-minutes");
-
-    dial = panel_elem.querySelector(".hours");
-    dial.classList.add("anim-hours");
-
-    dial = panel_elem.querySelector(".days");
-    dial.classList.add("anim-days");
-  }
-}
-
 function Render_Timers(timers)
 {
   if (timers)
@@ -435,61 +413,21 @@ function Render_Timers(timers)
     Sort_Timers(timers);
     for (const timer of timers)
     {
-      if (typeof timer.id =="string" && timer.id.startsWith("timer_"))
+      if (typeof timer.id == "string" && timer.id.startsWith("timer_"))
       {
-        const id = parseInt(timer.id.slice(6));
+        const id = parseInt(timer.id.slice(6), 10);
         timer.id = id;
       }
 
-      const event_elem = document.createElement("de-event");
-      event_elem.id = "panel_" + timer.id;
-      event_elem.classList.add("timer-panel");
-      timers_elem.append(event_elem);
       Render_Timer(timer);
     }
   }
 }
 
-function Render_Timer_Title(panel_elem, timer)
-{
-  if (timer.time)
-  {
-    const date = new Date(timer.time);
-    const date_format =
-    {
-      weekday: "short", 
-      day: "numeric",
-      month: "numeric",
-      year: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-      second: "2-digit",
-      hour12: true
-    };
-    const date_str = date.toLocaleString(undefined, date_format);
-    panel_elem.time_elem.textContent = date_str;
-
-    if (Timer_Is_Overdue(timer))
-    {
-      panel_elem.overdue_elem.style.display = null;
-    }
-  }
-
-  if (timer.title)
-  {
-    panel_elem.title_text_elem.textContent = timer.title;
-  }
-
-  if (timer.time || timer.title)
-  {
-    panel_elem.title_elem.style.display = null;
-  }
-}
-
 function Update_Nav()
 {
-  const timer_elems = document.querySelectorAll("de-timer");
-  const has_timers = timer_elems.length > 0;
+  const event_elems = document.querySelectorAll("de-event");
+  const has_timers = event_elems.length > 0;
 
   const landing_elem = document.getElementById("landing_elem");
   if (landing_elem)
@@ -511,35 +449,34 @@ function Update_Nav()
 
 function Alarm_On(timer)
 {
-  if (!timer || !timer.id) return;
-
-  if (active_alarms.has(timer.id))
+  if (timer && timer.id)
   {
-    clearTimeout(active_alarms.get(timer.id));
-  }
-
-  try
-  {
-    const playPromise = alarm.play();
-    if (playPromise !== undefined)
+    if (active_alarms.has(timer.id))
     {
-      playPromise.catch((err) => console.warn("Alarm audio play error:", err));
+      clearTimeout(active_alarms.get(timer.id));
     }
-  }
-  catch (e)
-  {
-    console.warn("Alarm audio play error:", e);
-  }
 
-  const timeout_id = setTimeout(() => Alarm_Off(timer), 30000);
-  active_alarms.set(timer.id, timeout_id);
+    try
+    {
+      const playPromise = alarm.play();
+      if (playPromise !== undefined)
+      {
+        playPromise.catch((err) => console.warn("Alarm audio play error:", err));
+      }
+    }
+    catch (e)
+    {
+      console.warn("Alarm audio play error:", e);
+    }
 
-  const quiet_btn_elem = document.getElementById("quiet_btn_" + timer.id);
-  const panel_elem = document.getElementById("panel_" + timer.id);
-  if (quiet_btn_elem && panel_elem)
-  {
-    quiet_btn_elem.hidden = false;
-    panel_elem.classList.add("alarm");
+    const timeout_id = setTimeout(() => Alarm_Off(timer), 30000);
+    active_alarms.set(timer.id, timeout_id);
+
+    const panel_elem = document.getElementById("panel_" + timer.id);
+    if (panel_elem)
+    {
+      panel_elem.Set_Alarm(true);
+    }
   }
 }
 
@@ -562,13 +499,7 @@ async function Alarm_Off(timer)
     const panel_elem = document.getElementById("panel_" + timer.id);
     if (panel_elem)
     {
-      panel_elem.classList.remove("alarm");
-    }
-
-    const quiet_btn_elem = document.getElementById("quiet_btn_" + timer.id);
-    if (quiet_btn_elem)
-    {
-      quiet_btn_elem.hidden = true;
+      panel_elem.Set_Alarm(false);
     }
 
     const timers = await Select_Timers();
@@ -613,11 +544,6 @@ function Alarm_Stop_All()
 }
 
 // misc =====================================================================================
-
-function Timer_Is_Overdue(timer)
-{
-  return timer.time <= Date.now();
-}
 
 function To_Elements(html_str)
 {
@@ -946,8 +872,7 @@ function Format_Recurrence(recurrence)
 
 function On_Click_View_Btn(e)
 {
-  const btn_elem = e.target;
-  const timer = btn_elem.timer;
+  const timer = e.detail.timer;
 
   const date_options = 
   {
@@ -962,43 +887,34 @@ function On_Click_View_Btn(e)
     time:
       timer.time ? new Date(timer.time).toLocaleString(undefined, date_options) : null,
     recurrence: Format_Recurrence(timer.recurrence),
-  }
+  };
 
   timer_view_dlg.Show_Modal(view_timer);
 }
 
 function On_Click_Delete(e)
 {
-  const del_btn = e.target;
+  const timer = e.detail.timer;
 
   confirm_msg.innerText = 
-    del_btn.timer.title ? 
-      " you want to delete the \"" + del_btn.timer.title + "\" timer" :
+    timer.title ? 
+      " you want to delete the \"" + timer.title + "\" timer" :
       " you want to delete this timer";
 
   confirm_ok_btn.onclick = On_Click_Delete_Ok;
-  confirm_ok_btn.timer = del_btn.timer;
+  confirm_ok_btn.timer = timer;
   confirm_dlg.showModal();
-}
-
-function On_Click_Stop(e)
-{
-  const stop_btn_elem = e.target;
-  const timer_elem = document.getElementById("timer_" + stop_btn_elem.timer.id);
-
-  timer_elem.toggle();
 }
 
 function On_Click_Quiet(e) 
 {
-  const timer = e.target.timer;
+  const timer = e.detail.timer;
   Alarm_Off(timer);
 }
 
 async function On_Timer_Completed(e)
 {
-  const timer_elem = e.target;
-  const timer = timer_elem.timer;
+  const timer = e.detail.timer;
   if (!timer.recurrence || !timer.recurrence.rate || timer.recurrence.rate <= 0)
   {
     timer.triggered = true;
@@ -1008,85 +924,24 @@ async function On_Timer_Completed(e)
   Alarm_On(timer);
 }
 
-function On_Timer_Click(event)
-{
-  const timer_elem = event.currentTarget;
-  const elems = event.composedPath();
-  const counter_elem = elems.find(elem => elem.classList.contains("counter"));
-  timer_elem.On_Dial_Completed(counter_elem);
-}
-
 function Render_Timer(timer)
 {
-  const timer_elem_id = "timer_" + timer.id;
-  const del_btn_id = "del_btn_" + timer.id;
-  const view_btn_id = "view_btn_" + timer.id;
-  const edit_btn_id = "edit_btn_" + timer.id;
-  const stop_btn_id = "stop_btn_" + timer.id;
-  const quiet_btn_id = "quiet_btn_" + timer.id;
-  const panel_id = "panel_" + timer.id;
+  const event_elem = document.createElement("de-event");
+  event_elem.id = "panel_" + timer.id;
+  event_elem.classList.add("timer-panel");
+  timers_elem.append(event_elem);
 
-  const html = `
-    <header class="timer">
-      <label cid="title_elem" style="display:none;">
-        <span cid="time_elem" class="time"></span>
-        <span cid="overdue_elem" class="time overdue" style="display:none;">(overdue)</span>
-        <div cid="title_text_elem"></div>
-      </label>
-      <div class="btns">
-        <button id="${quiet_btn_id}" hidden>Silence!</button>
-        <button id="${view_btn_id}" class="view-btn img">
-          <img src="./image/zoom.svg" alt="View">
-        </button>
-        <button id="${edit_btn_id}" class="edit-btn img">
-          <img src="./image/edit.svg" alt="Edit">
-        </button>
-        <button id="${stop_btn_id}" class="stop-btn img">
-          <img src="/images/pause.svg" alt="Pause">
-        </button>
-        <button id="${del_btn_id}" class="del-btn img">
-          <img src="/images/bin.svg" alt="Delete">
-        </button>
-      </div>
-    </header>
-    <de-timer id="${timer_elem_id}" show-labels></de-timer>
-  `;
-  const panel_elem = document.getElementById(panel_id);
-  panel_elem.innerHTML = html;
-  Utils.Set_Id_Shortcuts(panel_elem, panel_elem, "cid");
-  Render_Timer_Title(panel_elem, timer);
-
-  const timer_elem = document.getElementById(timer_elem_id);
-  timer_elem.timer = timer;
-  timer_elem.time = timer.time;
-  if (Timer_Is_Overdue(timer)) timer_elem.classList.add("overdue");
-  
-  timer_elem.start();
-
-  const quiet_btn_elem = document.getElementById(quiet_btn_id);
-  quiet_btn_elem.timer = timer;
+  event_elem.value = timer;
   if (active_alarms.has(timer.id))
   {
-    quiet_btn_elem.hidden = false;
-    panel_elem.classList.add("alarm");
+    event_elem.Set_Alarm(true);
   }
-  const stop_btn_elem = document.getElementById(stop_btn_id);
-  stop_btn_elem.timer = timer;
-  const del_btn_elem = document.getElementById(del_btn_id);
-  del_btn_elem.timer = timer;
-  const view_btn_elem = document.getElementById(view_btn_id);
-  view_btn_elem.timer = timer;
-  const edit_btn_elem = document.getElementById(edit_btn_id);
-  edit_btn_elem.timer = timer;
-  Set_Animations(panel_elem);
 
-  timer_elem.addEventListener("click", On_Timer_Click);
-  timer_elem.addEventListener("completed", On_Timer_Completed);
-  quiet_btn_elem.addEventListener("click", On_Click_Quiet);
-  stop_btn_elem.addEventListener("click", On_Click_Stop);
-  del_btn_elem.addEventListener("click", On_Click_Delete);
-  view_btn_elem.addEventListener("click", On_Click_View_Btn);
-  edit_btn_elem.addEventListener("click", On_Click_Edit_Btn);
+  event_elem.addEventListener("view", On_Click_View_Btn);
+  event_elem.addEventListener("edit", On_Click_Edit_Btn);
+  event_elem.addEventListener("delete", On_Click_Delete);
+  event_elem.addEventListener("quiet", On_Click_Quiet);
+  event_elem.addEventListener("completed", On_Timer_Completed);
 }
 
 // timer dlg ================================================================================
@@ -1098,8 +953,7 @@ function On_Click_Add()
 
 function On_Click_Edit_Btn(e)
 {
-  const btn_elem = e.currentTarget || e.target.closest("button");
-  const timer = btn_elem.timer;
+  const timer = e.detail.timer;
 
   timer_edit_dlg.Show_Modal(timer);
 }

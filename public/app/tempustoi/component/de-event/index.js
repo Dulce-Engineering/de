@@ -1,9 +1,6 @@
 import Utils from "../../../../lib/Utils.js";
 import Recurrence from "../../lib/Recurrence.js";
 
-const html_local_url = "./layout.html";
-const html_url = new URL(html_local_url, import.meta.url).href;
-
 /**
  * Recurrence configuration structure for timers.
  * @typedef {Object} TimerRecurrence
@@ -70,6 +67,8 @@ class DeEvent extends HTMLElement
 
     this.rendered = false;
     this.pending_value = null;
+    this.pending_alarm = false;
+    this.is_paused = false;
     this.timer = null;
   }
 
@@ -80,6 +79,15 @@ class DeEvent extends HTMLElement
   connectedCallback()
   {
     this.Render();
+  }
+
+  /**
+   * Lifecycle callback invoked when the element is removed from the DOM.
+   * Stops the child countdown timer to avoid leaking intervals.
+   */
+  disconnectedCallback()
+  {
+    this.Stop();
   }
 
   // properties ===============================================================
@@ -142,6 +150,7 @@ class DeEvent extends HTMLElement
    */
   Set_Alarm(active = true)
   {
+    this.pending_alarm = Boolean(active);
     if (this.quiet_btn)
     {
       this.quiet_btn.hidden = !active;
@@ -188,56 +197,57 @@ class DeEvent extends HTMLElement
    */
   Render_Title()
   {
-    if (!this.timer) return;
-
-    if (this.timer.time)
+    if (this.timer)
     {
-      const date = new Date(this.timer.time);
-      const date_format =
+      if (this.timer.time)
       {
-        weekday: "short",
-        day: "numeric",
-        month: "numeric",
-        year: "numeric",
-        hour: "numeric",
-        minute: "2-digit",
-        second: "2-digit",
-        hour12: true
-      };
-      const date_str = date.toLocaleString(undefined, date_format);
-      this.time_elem.textContent = date_str;
+        const date = new Date(this.timer.time);
+        const date_format =
+        {
+          weekday: "short",
+          day: "numeric",
+          month: "numeric",
+          year: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: true
+        };
+        const date_str = date.toLocaleString(undefined, date_format);
+        this.time_elem.textContent = date_str;
 
-      if (this.Is_Overdue())
-      {
-        this.overdue_elem.style.display = null;
+        if (this.Is_Overdue())
+        {
+          this.overdue_elem.style.display = null;
+        }
+        else
+        {
+          this.overdue_elem.style.display = "none";
+        }
       }
       else
       {
+        this.time_elem.textContent = "";
         this.overdue_elem.style.display = "none";
       }
-    }
-    else
-    {
-      this.time_elem.textContent = "";
-      this.overdue_elem.style.display = "none";
-    }
 
-    if (this.timer.title)
-    {
-      this.title_text_elem.textContent = this.timer.title;
-    }
-    else
-    {
-      this.title_text_elem.textContent = "";
-    }
+      if (this.timer.title)
+      {
+        this.title_text_elem.textContent = this.timer.title;
+      }
+      else
+      {
+        this.title_text_elem.textContent = "";
+      }
 
-    if (this.timer.time || this.timer.title)
-    {
-      this.title_elem.style.display = null;
-    }
-    else
-    {
-      this.title_elem.style.display = "none";
+      if (this.timer.time || this.timer.title)
+      {
+        this.title_elem.style.display = null;
+      }
+      else
+      {
+        this.title_elem.style.display = "none";
+      }
     }
   }
 
@@ -246,42 +256,70 @@ class DeEvent extends HTMLElement
    */
   Update()
   {
-    if (!this.timer) return;
-
-    this.Render_Title();
-
-    if (this.timer_elem)
+    if (this.timer)
     {
-      this.timer_elem.timer = this.timer;
-      this.timer_elem.time = this.timer.time;
-      if (this.Is_Overdue())
-      {
-        this.timer_elem.classList.add("overdue");
-      }
-      else
-      {
-        this.timer_elem.classList.remove("overdue");
-      }
-      this.timer_elem.start?.();
-    }
+      this.Render_Title();
 
-    this.Set_Animations();
+      if (this.timer_elem)
+      {
+        this.timer_elem.timer = this.timer;
+        this.timer_elem.time = this.timer.time;
+        if (this.Is_Overdue())
+        {
+          this.timer_elem.classList.add("overdue");
+        }
+        else
+        {
+          this.timer_elem.classList.remove("overdue");
+        }
+        this.timer_elem.start?.();
+        this.is_paused = false;
+        this.Update_Paused_State();
+      }
+
+      this.Set_Animations();
+    }
   }
 
   /**
-   * Pauses the countdown timer.
+   * Synchronizes the `.paused` class and pause/resume button icon and labels
+   * with `this.is_paused`.
+   */
+  Update_Paused_State()
+  {
+    this.classList.toggle("paused", this.is_paused);
+    if (this.stop_btn)
+    {
+      const label = this.is_paused ? "Resume" : "Pause";
+      this.stop_btn.title = label;
+      this.stop_btn.setAttribute("aria-pressed", String(this.is_paused));
+    }
+    if (this.stop_btn_img)
+    {
+      this.stop_btn_img.src = this.is_paused ? "/images/play.svg" : "/images/pause.svg";
+      this.stop_btn_img.alt = this.is_paused ? "Resume" : "Pause";
+    }
+  }
+
+  /**
+   * Pauses the countdown timer display and dial animations.
    */
   Stop()
   {
     this.timer_elem?.stop?.();
+    this.is_paused = true;
+    this.Update_Paused_State();
   }
 
   /**
-   * Toggles the countdown timer between running and paused states.
+   * Toggles the countdown timer display and dial animations between running and paused states
+   * without altering the target deadline.
    */
   Toggle()
   {
     this.timer_elem?.toggle?.();
+    this.is_paused = !Boolean(this.timer_elem?.interval_id);
+    this.Update_Paused_State();
   }
 
   // events ===================================================================
@@ -378,6 +416,7 @@ class DeEvent extends HTMLElement
    */
   On_Timer_Completed(e)
   {
+    e?.stopPropagation?.();
     if (this.timer && (!this.timer.recurrence || !this.timer.recurrence.rate || this.timer.recurrence.rate <= 0))
     {
       this.timer.triggered = true;
@@ -393,15 +432,51 @@ class DeEvent extends HTMLElement
   // rendering ================================================================
 
   /**
-   * Imports the layout template, populates the component, sets up element shortcuts,
-   * attaches event listeners, and initializes data if pending.
+   * Returns the component's inline HTML template string.
+   *
+   * @returns {string} HTML markup for the event header and countdown timer.
    */
-  async Render()
+  Layout_HTML()
   {
-    const html = await Utils.Import_HTML(html_url);
+    const html = `
+      <header class="timer">
+        <label cid="title_elem" style="display:none;">
+          <span cid="time_elem" class="time"></span>
+          <span cid="overdue_elem" class="time overdue" style="display:none;">(overdue)</span>
+          <div cid="title_text_elem"></div>
+        </label>
+        <div class="btns">
+          <button cid="quiet_btn" hidden>Silence!</button>
+          <button cid="view_btn" class="view-btn img">
+            <img src="/app/tempustoi/image/zoom.svg" alt="View">
+          </button>
+          <button cid="edit_btn" class="edit-btn img">
+            <img src="/app/tempustoi/image/edit.svg" alt="Edit">
+          </button>
+          <button cid="stop_btn" class="stop-btn img" title="Pause" aria-pressed="false">
+            <img cid="stop_btn_img" src="/images/pause.svg" alt="Pause">
+          </button>
+          <button cid="del_btn" class="del-btn img">
+            <img src="/images/bin.svg" alt="Delete">
+          </button>
+        </div>
+      </header>
+      <de-timer cid="timer_elem" show-labels></de-timer>
+    `;
+
+    return html;
+  }
+
+  /**
+   * Renders the inline layout template into the component, binds `cid` shortcuts,
+   * attaches event listeners, and applies any pending value or alarm state.
+   */
+  Render()
+  {
+    const html = this.Layout_HTML();
     const html_elements = Utils.To_Document(html, this);
+    Utils.Set_Id_Shortcuts(html_elements, this, "cid");
     this.replaceChildren(html_elements);
-    Utils.Set_Id_Shortcuts(this, this, "cid");
 
     this.view_btn.addEventListener("click", this.On_Click_View);
     this.edit_btn.addEventListener("click", this.On_Click_Edit);
@@ -417,6 +492,10 @@ class DeEvent extends HTMLElement
     {
       this.value = this.pending_value;
       this.pending_value = null;
+    }
+    if (this.pending_alarm)
+    {
+      this.Set_Alarm(true);
     }
   }
 }
