@@ -538,7 +538,8 @@
           }
         }
       }
-      de-event-dlg [cid="description_input"]
+      de-event-dlg [cid="description_input"],
+      de-task-dlg [cid="description_input"]
       {
         min-height: 0;
         field-sizing: content;
@@ -1407,6 +1408,10 @@
           <img src="/images/event.svg" alt="add event">
           Add Event
         </button>
+        <button id="add_task_btn">
+          <img src="/images/task.svg" alt="add task">
+          Add Task
+        </button>
         <button id="del_all_btn">
           <img src="/images/bin.svg" alt="delete all">
           Delete All
@@ -1553,6 +1558,8 @@
     <main id="timers_elem"></main>
 
     <de-event-dlg id="timer_edit_dlg"></de-event-dlg>
+
+    <de-task-dlg id="task_edit_dlg"></de-task-dlg>
 
     <de-dialog-form id="timer_view_dlg" hide-clr hide-cancel>
       <span slot="header">View Timer</span>

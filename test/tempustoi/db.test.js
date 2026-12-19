@@ -5,6 +5,7 @@ import Idx_Db from '../../public/lib/Idx_Db.js';
 
 test('DB_SCHEMA structure', Test_Schema_Structure);
 test('Idx_Db.New() with TempusToi schema', Test_Idx_Db_New);
+test('DB_SCHEMA.On_Upgrade_Needed() v1 to v2', Test_Schema_Upgrade_V1_To_V2);
 test('Idx_Db event CRUD and migration flow', Test_Event_Crud_And_Migration);
 
 function Create_Mock_IndexedDB()
@@ -133,10 +134,13 @@ function Create_Mock_IndexedDB()
 function Test_Schema_Structure()
 {
   assert.strictEqual(DB_SCHEMA.name, 'tempustoi');
-  assert.strictEqual(DB_SCHEMA.version, 1);
+  assert.strictEqual(DB_SCHEMA.version, 2);
   assert.ok(DB_SCHEMA.stores.event);
   assert.strictEqual(DB_SCHEMA.stores.event.keyPath, 'id');
   assert.strictEqual(DB_SCHEMA.stores.event.autoIncrement, false);
+  assert.ok(DB_SCHEMA.stores.task);
+  assert.strictEqual(DB_SCHEMA.stores.task.keyPath, 'id');
+  assert.strictEqual(DB_SCHEMA.stores.task.autoIncrement, false);
 }
 
 async function Test_Idx_Db_New()
@@ -148,11 +152,39 @@ async function Test_Idx_Db_New()
     const db = await Idx_Db.New(DB_SCHEMA);
     assert.strictEqual(db.schema, DB_SCHEMA);
     assert.strictEqual(db.db.objectStoreNames.contains('event'), true);
+    assert.strictEqual(db.db.objectStoreNames.contains('task'), true);
   }
   finally
   {
     globalThis.indexedDB = prev_indexedDB;
   }
+}
+
+function Test_Schema_Upgrade_V1_To_V2()
+{
+  const created = [];
+  const existing = new Set(['event']);
+  const mock_db =
+  {
+    objectStoreNames:
+    {
+      contains(name)
+      {
+        return existing.has(name);
+      }
+    },
+    createObjectStore(name)
+    {
+      existing.add(name);
+      created.push(name);
+    }
+  };
+
+  Idx_Db.On_Upgrade_Needed({ oldVersion: 1, target: { result: mock_db, transaction: null } }, DB_SCHEMA);
+
+  assert.deepStrictEqual(created, ['task']);
+  assert.strictEqual(existing.has('event'), true);
+  assert.strictEqual(existing.has('task'), true);
 }
 
 async function Test_Event_Crud_And_Migration()

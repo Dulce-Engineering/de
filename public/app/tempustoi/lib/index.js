@@ -2,6 +2,7 @@ import DE from "/dedial/dedial.js?v=5";
 import "../component/de-sun-moon/index.js?v=6";
 import "../component/de-event/index.js?v=6";
 import "../component/de-event-dlg/index.js?v=6";
+import "../component/de-task-dlg/index.js?v=6";
 import "/component/DeInputPeriod/index.js?v=5";
 import "/component/DeInputRepeat/index.js?v=5";
 import "/component/DeDialogForm/index.js?v=5";
@@ -34,6 +35,7 @@ import Utils from "/lib/Utils.js?v=5";
  */
 
 const EVENT_TABLE = "event";
+const TASK_TABLE = "task";
 const LEGACY_STORAGE_KEY = "tempustoi";
 const active_alarms = new Map();
 let db = null;
@@ -57,8 +59,10 @@ async function Main()
   add_btn.addEventListener("click", On_Click_Add);
   add_timer_btn.addEventListener("click", On_Click_Add);
   add_event_btn.addEventListener("click", On_Click_Add);
+  add_task_btn.addEventListener("click", On_Click_Add_Task);
   del_all_btn.addEventListener("click", On_Click_Del_All);
   timer_edit_dlg.addEventListener("ok", On_Click_Ok);
+  task_edit_dlg.addEventListener("ok", On_Click_Task_Ok);
   sound_btn.addEventListener("click", On_Click_Sound);
   about_btn.addEventListener("click", On_Click_About);
   save_btn.addEventListener("click", On_Click_Save);
@@ -1054,4 +1058,57 @@ async function On_Click_Ok()
   const timers = await Select_Timers();
   Render_Timers(timers);
   Update_Nav();
+}
+
+// task dlg =================================================================================
+
+/**
+ * Opens the task dialog to create a new task.
+ */
+function On_Click_Add_Task()
+{
+  menu_panel.hidePopover();
+  task_edit_dlg.Show_Modal(null);
+}
+
+/**
+ * Persists a created or edited task into the IndexedDB `task` table.
+ *
+ * @returns {Promise<void>}
+ */
+async function On_Click_Task_Ok()
+{
+  const dlg = task_edit_dlg;
+  const task = dlg.value;
+  const now = Date.now();
+
+  if (dlg.task)
+  {
+    task.id = dlg.task.id;
+    task.created_at = dlg.task.created_at || now;
+    task.updated_at = now;
+  }
+  else
+  {
+    task.id = crypto.randomUUID();
+    task.created_at = now;
+    task.updated_at = now;
+  }
+
+  await Save_Task(task);
+}
+
+/**
+ * Inserts or updates a task record in the IndexedDB `task` store.
+ *
+ * @param {Object} task - Task record to store.
+ * @returns {Promise<void>}
+ */
+async function Save_Task(task)
+{
+  if (!task.id)
+  {
+    task.id = crypto.randomUUID();
+  }
+  await Idx_Db.Put(db.db, TASK_TABLE, task);
 }

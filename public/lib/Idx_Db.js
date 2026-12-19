@@ -163,33 +163,40 @@ class Idx_Db
 
   static On_Upgrade_Needed(event, schema)
   {
-    const db = event.target.result;
-    const tx = event.target.transaction;
-
-    switch (event.oldVersion) 
+    if (typeof schema.On_Upgrade_Needed === "function")
     {
-      case 0:
-        Idx_Db.Create_Tables(db, schema);
-        break;
+      schema.On_Upgrade_Needed(event, schema, Idx_Db);
+    }
+    else
+    {
+      const db = event.target.result;
+      const tx = event.target.transaction;
 
-      case 5:
-        Idx_Db.Create_Table(db, schema, "projects");
+      switch (event.oldVersion) 
+      {
+        case 0:
+          Idx_Db.Create_Tables(db, schema);
+          break;
 
-      case 6:
-        Idx_Db.Set_Default_Profile_Id(db, tx);
+        case 5:
+          Idx_Db.Create_Table(db, schema, "projects");
 
-      case 7:
-        Idx_Db.Remove_Job_Profile_Id(db, tx);
+        case 6:
+          Idx_Db.Set_Default_Profile_Id(db, tx);
 
-      case 8:
-        Idx_Db.Create_Table(db, schema, "filters");
+        case 7:
+          Idx_Db.Remove_Job_Profile_Id(db, tx);
 
-      case 9:
-        Idx_Db.Create_Table(db, schema, "ai_usage");
+        case 8:
+          Idx_Db.Create_Table(db, schema, "filters");
 
-      case 10:
-        Idx_Db.Set_Default_Profile_Id(db, tx, ["projects"]);
-        break;
+        case 9:
+          Idx_Db.Create_Table(db, schema, "ai_usage");
+
+        case 10:
+          Idx_Db.Set_Default_Profile_Id(db, tx, ["projects"]);
+          break;
+      }
     }
   }
 
