@@ -30,5 +30,36 @@
       "sizes": "any",
       "type": "image/svg+xml"
     }
+  ],
+  "screenshots":
+  [
+    {
+      "src": "./image/screenshot-desktop.png",
+      "sizes": "1280x900",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Monthly IMAX Sydney viewing sessions with live PNG seating availability maps"
+    },
+    {
+      "src": "./image/screenshot-modal.png",
+      "sizes": "1280x900",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Full-resolution seating availability map preview with PNG download and Event Cinemas booking link"
+    },
+    {
+      "src": "./image/screenshot-mobile.png",
+      "sizes": "540x960",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Mobile overview of IMAX Sydney monthly sessions, seat counters, and filters"
+    },
+    {
+      "src": "./image/screenshot-mobile-seating.png",
+      "sizes": "540x960",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Mobile seating availability map card with breakdown badges and quick actions"
+    }
   ]
 }
