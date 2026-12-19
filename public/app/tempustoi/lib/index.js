@@ -1,6 +1,7 @@
 import DE from "/dedial/dedial.js?v=5";
 import "../component/de-sun-moon/index.js?v=6";
 import "../component/de-event/index.js?v=6";
+import "../component/de-task/index.js?v=6";
 import "../component/de-event-dlg/index.js?v=6";
 import "../component/de-task-dlg/index.js?v=6";
 import "/component/DeInputPeriod/index.js?v=5";
@@ -32,6 +33,16 @@ import Utils from "/lib/Utils.js?v=5";
  * @property {string} [description] - The optional description of the timer.
  * @property {Repeat} recurrence - Optional recurrence rules for the timer.
  * @property {boolean} [triggered] - Whether the timer alarm has fired.
+ */
+
+/**
+ * @typedef {object} Task
+ * @property {number|string} id - Unique identifier for the task.
+ * @property {string} title - Task title.
+ * @property {string|null} [description] - Optional task description.
+ * @property {number} [created_at] - Timestamp in milliseconds when the task was created.
+ * @property {number} [updated_at] - Timestamp in milliseconds when the task was last modified.
+ * @property {number|null} [completed_at] - Timestamp in milliseconds when the task was completed, or null if incomplete.
  */
 
 const EVENT_TABLE = "event";
@@ -83,6 +94,8 @@ async function Main()
   }
 
   const alarmed_timers = await Check_Startup_Alarms();
+  const tasks = await Select_Tasks();
+  Render_Tasks(tasks);
   const timers = await Select_Timers();
   Render_Timers(timers);
   Update_Nav();
@@ -377,6 +390,7 @@ async function On_Click_Delete_Ok(e)
   const timer_id = btn_elem.timer.id;
 
   Alarm_Stop(timer_id);
+  await Delete_Timer(timer_id);
 
   const panel_elem = document.getElementById("panel_" + timer_id);
   if (panel_elem)
@@ -386,8 +400,6 @@ async function On_Click_Delete_Ok(e)
   }
   
   Update_Nav();
-
-  await Delete_Timer(timer_id);
 }
 
 // Function referenced by the confirm delete all dialog
@@ -431,16 +443,18 @@ function Render_Timers(timers)
 function Update_Nav()
 {
   const event_elems = document.querySelectorAll("de-event");
+  const task_elems = document.querySelectorAll("de-task");
   const has_timers = event_elems.length > 0;
+  const has_tasks = task_elems.length > 0;
+  const has_items = has_timers || has_tasks;
 
-  const landing_elem = document.getElementById("landing_elem");
-  if (landing_elem)
+  if (typeof landing_elem !== "undefined" && landing_elem)
   {
-    landing_elem.hidden = has_timers;
+    landing_elem.hidden = has_items;
   }
 
-  bk.hidden = has_timers;
-  about_btn.hidden = !has_timers;
+  bk.hidden = has_items;
+  about_btn.hidden = !has_items;
   del_all_btn.hidden = !has_timers;
   save_btn.hidden = !has_timers;
   download_ics_btn.hidden = !has_timers;
@@ -1060,6 +1074,169 @@ async function On_Click_Ok()
   Update_Nav();
 }
 
+// de-task component ========================================================================
+
+/**
+ * Renders all tasks into the dedicated `#tasks_elem` list above the timers list.
+ *
+ * @param {Array<Task>} tasks - Array of tasks to display.
+ */
+function Render_Tasks(tasks)
+{
+  if (tasks)
+  {
+    tasks_elem.replaceChildren();
+    Sort_Tasks(tasks);
+    for (const task of tasks)
+    {
+      Render_Task(task);
+    }
+  }
+}
+
+/**
+ * Sorts tasks in place by creation timestamp ascending so list order remains stable
+ * when toggling completion state.
+ *
+ * @param {Array<Task>} tasks - Array of tasks to sort.
+ */
+function Sort_Tasks(tasks)
+{
+  if (tasks)
+  {
+    tasks.sort(By_Created_At);
+  }
+}
+
+/**
+ * Comparator that orders tasks by `created_at` ascending.
+ *
+ * @param {Task} t1 - First task.
+ * @param {Task} t2 - Second task.
+ * @returns {number} Sort order difference.
+ */
+function By_Created_At(t1, t2)
+{
+  const res = (t1.created_at || 0) - (t2.created_at || 0);
+  return res;
+}
+
+/**
+ * Creates, appends, and wires a `<de-task>` element for a single task inside `tasks_elem`.
+ *
+ * @param {Task} task - Task record to render.
+ */
+function Render_Task(task)
+{
+  const task_elem = document.createElement("de-task");
+  task_elem.id = "task_panel_" + task.id;
+  task_elem.classList.add("task-panel");
+  tasks_elem.append(task_elem);
+
+  task_elem.value = task;
+  task_elem.addEventListener("view", On_Click_Task_View);
+  task_elem.addEventListener("edit", On_Click_Task_Edit);
+  task_elem.addEventListener("check", On_Click_Task_Check);
+  task_elem.addEventListener("delete", On_Click_Task_Delete);
+}
+
+/**
+ * Opens the View Task dialog populated with formatted completion time and description.
+ *
+ * @param {CustomEvent} e - View event dispatched by `<de-task>`.
+ */
+function On_Click_Task_View(e)
+{
+  const task = e.detail.task;
+  const date_options =
+  {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: true
+  };
+  const view_task =
+  {
+    ...task,
+    completed_at:
+      task.completed_at ? new Date(task.completed_at).toLocaleString(undefined, date_options) : null,
+    description: Format_Description(task.description)
+  };
+
+  task_view_dlg.Show_Modal(view_task);
+}
+
+/**
+ * Opens the task dialog to edit an existing task.
+ *
+ * @param {CustomEvent} e - Edit event dispatched by `<de-task>`.
+ */
+function On_Click_Task_Edit(e)
+{
+  const task = e.detail.task;
+  task_edit_dlg.Show_Modal(task);
+}
+
+/**
+ * Persists a task's updated completion timestamp when checked or unchecked.
+ *
+ * @param {CustomEvent} e - Check event dispatched by `<de-task>`.
+ * @returns {Promise<void>}
+ */
+async function On_Click_Task_Check(e)
+{
+  const task = e.detail.task;
+  if (task)
+  {
+    await Save_Task(task);
+  }
+}
+
+/**
+ * Prompts the user for confirmation before deleting a task.
+ *
+ * @param {CustomEvent} e - Delete event dispatched by `<de-task>`.
+ */
+function On_Click_Task_Delete(e)
+{
+  const task = e.detail.task;
+
+  confirm_msg.innerText =
+    task.title ?
+      " you want to delete the \"" + task.title + "\" task" :
+      " you want to delete this task";
+
+  confirm_ok_btn.onclick = On_Click_Task_Delete_Ok;
+  confirm_ok_btn.task = task;
+  confirm_dlg.showModal();
+}
+
+/**
+ * Removes the confirmed task from the DOM and IndexedDB `task` store.
+ *
+ * @param {MouseEvent} e - Click event from the confirmation OK button.
+ * @returns {Promise<void>}
+ */
+async function On_Click_Task_Delete_Ok(e)
+{
+  const btn_elem = e.target;
+  const task_id = btn_elem.task.id;
+
+  await Delete_Task(task_id);
+
+  const panel_elem = document.getElementById("task_panel_" + task_id);
+  if (panel_elem)
+  {
+    panel_elem.remove();
+  }
+
+  Update_Nav();
+}
+
 // task dlg =================================================================================
 
 /**
@@ -1072,7 +1249,7 @@ function On_Click_Add_Task()
 }
 
 /**
- * Persists a created or edited task into the IndexedDB `task` table.
+ * Persists a created or edited task into the IndexedDB `task` table and refreshes the task list.
  *
  * @returns {Promise<void>}
  */
@@ -1087,21 +1264,51 @@ async function On_Click_Task_Ok()
     task.id = dlg.task.id;
     task.created_at = dlg.task.created_at || now;
     task.updated_at = now;
+    task.completed_at = dlg.task.completed_at || null;
   }
   else
   {
     task.id = crypto.randomUUID();
     task.created_at = now;
     task.updated_at = now;
+    task.completed_at = null;
   }
 
   await Save_Task(task);
+
+  const tasks = await Select_Tasks();
+  Render_Tasks(tasks);
+  Update_Nav();
+}
+
+/**
+ * Retrieves all task records from the IndexedDB `task` store.
+ *
+ * @returns {Promise<Array<Task>>} Array of stored tasks.
+ */
+async function Select_Tasks()
+{
+  let tasks = [];
+  try
+  {
+    const stored_tasks = await db.Get_All(TASK_TABLE);
+    if (Array.isArray(stored_tasks))
+    {
+      tasks = stored_tasks;
+    }
+  }
+  catch (e)
+  {
+    console.error("Failed to select tasks from IndexedDB:", e);
+  }
+
+  return tasks;
 }
 
 /**
  * Inserts or updates a task record in the IndexedDB `task` store.
  *
- * @param {Object} task - Task record to store.
+ * @param {Task} task - Task record to store.
  * @returns {Promise<void>}
  */
 async function Save_Task(task)
@@ -1111,4 +1318,15 @@ async function Save_Task(task)
     task.id = crypto.randomUUID();
   }
   await Idx_Db.Put(db.db, TASK_TABLE, task);
+}
+
+/**
+ * Deletes a single task record from the IndexedDB `task` store.
+ *
+ * @param {number|string} id - Task identifier to delete.
+ * @returns {Promise<void>}
+ */
+async function Delete_Task(id)
+{
+  await db.Delete(TASK_TABLE, [id]);
 }

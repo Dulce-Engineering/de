@@ -31,7 +31,8 @@ const DB_SCHEMA =
         title: "string",
         description: "string",
         created_at: "int",
-        updated_at: "int"
+        updated_at: "int",
+        completed_at: "int"
       }
     }
   },

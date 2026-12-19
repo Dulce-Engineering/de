@@ -147,7 +147,7 @@
         {
           display: flex;
           flex-direction: column;
-          gap: 20px;
+          gap: 10px;
           max-height: calc(100vh - 130px);
           box-sizing: border-box;
           overflow: hidden;
@@ -268,7 +268,8 @@
           text-shadow: -0.4vw 0.4vw 0 var(--orange);
         }
       }
-      header.timer
+      header.timer,
+      header.task
       {
         justify-content: end;
         font-family: "Roboto Slab", serif;
@@ -474,6 +475,46 @@
         font-size: 1.4rem;
         padding: 5% 10%;
       }
+      #tasks_elem
+      {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      #tasks_elem:empty
+      {
+        display: none;
+      }
+      .task-panel
+      {
+        display: block;
+        width: 100%;
+        max-width: 1000px;
+        overflow: hidden;
+        margin: 0 0 10px 0;
+        padding: 0 0 10px 0;
+        border-top: 1px dashed var(--orange);
+      }
+      .task-panel:first-child
+      {
+        border-top: none;
+      }
+      #tasks_elem:not(:empty) + #timers_elem .timer-panel:first-child
+      {
+        border-top: 1px dashed var(--orange);
+      }
+      de-task header.task label .time
+      {
+        display: block;
+        min-height: 1.35em;
+        line-height: 1.35;
+      }
+      de-task.completed header.task label [cid="title_text_elem"]
+      {
+        text-decoration: line-through;
+        opacity: 0.7;
+      }
       .timer-panel
       {
         width: 100%;
@@ -556,7 +597,8 @@
         width: 12ch;
         max-width: 100%;
       }
-      #timer_view_dlg
+      #timer_view_dlg,
+      #task_view_dlg
       {
         main
         {
@@ -969,7 +1011,8 @@
             display: block;
           }
         }
-        header.timer .time
+        header.timer .time,
+        header.task .time
         {
           font-size: 1.1rem;
           line-height: 1rem;
@@ -1555,6 +1598,8 @@
       </section>
     </section>
 
+    <section id="tasks_elem"></section>
+
     <main id="timers_elem"></main>
 
     <de-event-dlg id="timer_edit_dlg"></de-event-dlg>
@@ -1566,6 +1611,13 @@
       <de-field name="title" slot="fields"></de-field>
       <de-field name="time" slot="fields"></de-field>
       <de-field field-label="Recurrence" name="recurrence" slot="fields"></de-field>
+      <de-field name="description" slot="fields" field-type="html"></de-field>
+    </de-dialog-form>
+
+    <de-dialog-form id="task_view_dlg" hide-clr hide-cancel>
+      <span slot="header">View Task</span>
+      <de-field name="title" slot="fields"></de-field>
+      <de-field field-label="Completed" name="completed_at" slot="fields"></de-field>
       <de-field name="description" slot="fields" field-type="html"></de-field>
     </de-dialog-form>
 
