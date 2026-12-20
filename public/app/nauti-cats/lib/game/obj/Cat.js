@@ -2,6 +2,15 @@ import Utils from "../../../../../lib/Utils.js";
 
 /**
  * Represents a floating cat game object advected by the fluid velocity field.
+ *
+ * @property {number|string|null} id - Unique object identifier within the level.
+ * @property {string} class_name - Object type tag (`"cat"`).
+ * @property {number} x - Horizontal position in `objs_canvas` coordinates.
+ * @property {number} y - Vertical position in `objs_canvas` coordinates.
+ * @property {number} vx - Current horizontal velocity sampled from the fluid field.
+ * @property {number} vy - Current vertical velocity sampled from the fluid field.
+ * @property {number} r - Collision radius in `objs_canvas` pixels.
+ * @property {HTMLImageElement|null} img - Directional sprite sheet image used for rendering.
  */
 class Cat
 {

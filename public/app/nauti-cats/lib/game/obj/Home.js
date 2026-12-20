@@ -2,6 +2,14 @@ import Utils from "../../../../../lib/Utils.js";
 
 /**
  * Represents the island home object that acts as a fluid obstacle and rescues colliding cats.
+ *
+ * @property {number|string|null} id - Unique object identifier within the level.
+ * @property {string} class_name - Object type tag (`"home"`).
+ * @property {number} x - Horizontal center position in `objs_canvas` coordinates.
+ * @property {number} y - Vertical center position in `objs_canvas` coordinates.
+ * @property {number} r - Cat rescue collision radius in `objs_canvas` pixels.
+ * @property {number} obstacle_r - Solid circular obstacle radius registered with the fluid solver.
+ * @property {HTMLImageElement|null} img - Island sprite image used for rendering.
  */
 class Home
 {
@@ -54,7 +62,6 @@ class Home
         {
           objs[i] = null;
           canvas.score++;
-          canvas.Render_Score();
         }
       }
     }

@@ -2,6 +2,20 @@
  * Represents a swiveling cannon game object mounted on the lower game border.
  * Its aim angle oscillates smoothly from left to right and back again indefinitely
  * as a parametric function of elapsed time.
+ *
+ * @property {number|string|null} id - Unique object identifier within the level.
+ * @property {string} class_name - Object type tag (`"cannon"`).
+ * @property {number} x - Horizontal pivot position in `objs_canvas` coordinates.
+ * @property {number} y - Vertical pivot position in `objs_canvas` coordinates.
+ * @property {number} base_angle - Center aim angle in radians (defaults to `-Math.PI / 2`, facing upward).
+ * @property {number} swing_amplitude - Maximum angular deflection in radians to each side of `base_angle`.
+ * @property {number} swing_period - Duration in milliseconds of one full left-right-left oscillation cycle.
+ * @property {number} phase_offset - Initial phase shift in radians (defaults to `-Math.PI / 2` to start aimed left).
+ * @property {number} angle - Current barrel aim angle in radians.
+ * @property {DOMHighResTimeStamp|null} start_time - Reference animation timestamp captured on the first `Update()`.
+ * @property {number} barrel_length - Rendered length of the cannon barrel in `objs_canvas` pixels.
+ * @property {number} barrel_width - Rendered breech width of the cannon barrel in `objs_canvas` pixels.
+ * @property {number} base_radius - Rendered radius of the border turret mount in `objs_canvas` pixels.
  */
 class Cannon
 {
