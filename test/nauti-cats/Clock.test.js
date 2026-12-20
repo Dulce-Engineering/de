@@ -1,10 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import Ctx from "../../public/app/nauti-cats/lib/Ctx.js";
-import Clock from "../../public/app/nauti-cats/lib/game/obj/Clock.js";
-import Level_1 from "../../public/app/nauti-cats/lib/game/level/Level_1.js";
 
 const ctx = new Ctx();
+const { Clock, Level_1 } = ctx;
 
 test("Clock.constructor()", Test_Constructor);
 test("Clock.Init()", Test_Init);

@@ -1,10 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import Ctx from "../../public/app/nauti-cats/lib/Ctx.js";
-import Score from "../../public/app/nauti-cats/lib/game/obj/Score.js";
-import Level_1 from "../../public/app/nauti-cats/lib/game/level/Level_1.js";
 
 const ctx = new Ctx();
+const { Score, Level_1 } = ctx;
 
 test("Score.constructor()", Test_Constructor);
 test("Score.Init()", Test_Init);

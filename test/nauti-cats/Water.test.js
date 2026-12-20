@@ -1,10 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import Ctx from "../../public/app/nauti-cats/lib/Ctx.js";
-import Water from "../../public/app/nauti-cats/lib/game/obj/Water.js";
-import Level_1 from "../../public/app/nauti-cats/lib/game/level/Level_1.js";
 
 const ctx = new Ctx();
+const { Water, Level_1 } = ctx;
 
 test("Water.constructor()", Test_Constructor);
 test("Water.To_Colour()", Test_To_Colour);

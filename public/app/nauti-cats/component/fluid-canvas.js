@@ -1,5 +1,5 @@
-import Utils from "../../../lib/Utils.js";
-import Ctx from "../lib/Ctx.js";
+import Utils from "../../../lib/Utils.js?v=1";
+import Ctx from "../lib/Ctx.js?v=1";
 
 /**
  * Fluid_Canvas is a Web Component that hosts the Nauti-Cats fluid simulation,

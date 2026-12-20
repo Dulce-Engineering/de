@@ -1,11 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import Ctx from "../../public/app/nauti-cats/lib/Ctx.js";
-import Cat from "../../public/app/nauti-cats/lib/game/obj/Cat.js";
-import Cannon from "../../public/app/nauti-cats/lib/game/obj/Cannon.js";
-import Level_1a from "../../public/app/nauti-cats/lib/game/level/Level_1a.js";
 
 const ctx = new Ctx();
+const { Cat, Cannon, Level_1a } = ctx;
 
 test("Cannon.constructor()", Test_Constructor);
 test("Cannon.Init()", Test_Init);

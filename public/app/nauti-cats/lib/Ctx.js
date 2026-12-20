@@ -1,13 +1,13 @@
-import Utils from "../../../lib/Utils.js";
-import Fluid_MM2 from "./Fluid_MM2.js";
-import Water from "./game/obj/Water.js";
-import Cat from "./game/obj/Cat.js";
-import Home from "./game/obj/Home.js";
-import Cannon from "./game/obj/Cannon.js";
-import Clock from "./game/obj/Clock.js";
-import Score from "./game/obj/Score.js";
-import Level_1 from "./game/level/Level_1.js";
-import Level_1a from "./game/level/Level_1a.js";
+import Utils from "../../../lib/Utils.js?v=1";
+import Fluid_MM2 from "./Fluid_MM2.js?v=1";
+import Water from "./game/obj/Water.js?v=1";
+import Cat from "./game/obj/Cat.js?v=1";
+import Home from "./game/obj/Home.js?v=1";
+import Cannon from "./game/obj/Cannon.js?v=1";
+import Clock from "./game/obj/Clock.js?v=1";
+import Score from "./game/obj/Score.js?v=1";
+import Level_1 from "./game/level/Level_1.js?v=1";
+import Level_1a from "./game/level/Level_1a.js?v=1";
 
 /**
  * Ctx is the dependency container for Nauti-Cats holding class references for all
