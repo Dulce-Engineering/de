@@ -119,31 +119,6 @@ async function Main()
   //Ads();
 }
 
-function Ads()
-{
-  //ezstandalone.cmd.push(function() {ezstandalone.showAds(101)});
-
-  const observer = new MutationObserver(On_Mutation);
-  On_Mutation.observer = observer;
-  observer.observe(document.documentElement, { childList: true, subtree: false });
-  function On_Mutation(mutations)
-  {
-    for (const mutation of mutations)
-    {
-      for (const node of mutation.addedNodes)
-      {
-        if (ads_elem && node.nodeType === 1 && node.nodeName == "IFRAME")
-        {
-          node.style.cssText = "width:100%;position:relative;border:none;";
-          ads_elem.appendChild(node);
-
-          console.log("iframe intercepted.");
-        }
-      }
-    }
-  }
-}
-
 // events ===================================================================================
 
 async function On_Consume_Launch_Queue(launchParams)

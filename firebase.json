@@ -93,11 +93,59 @@
     "source": "functions",
     "ignore": 
     [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "**/.sample-data/**",
       "node_modules",
       ".git",
       "firebase-debug.log",
       "firebase-debug.*.log",
       "*.local"
+
+    ],
+    "redirects": 
+    [
+      {
+        "source": "/job-woper/:path*",
+        "destination": "/app/job-woper/:path*",
+        "type": 301
+      },
+      {
+        "source": "/blottolog/:path*",
+        "destination": "/app/blottolog/:path*",
+        "type": 301
+      },
+      {
+        "source": "/tempustoi/:path*",
+        "destination": "/app/tempustoi/:path*",
+        "type": 301
+      },
+      {
+        "source": "/tempustoi",
+        "destination": "/app/tempustoi/index.html",
+        "type": 301
+      },
+      {
+        "source": "/tempustrak/:path*",
+        "destination": "/app/tempustrak/:path*",
+        "type": 301
+      },
+      {
+        "source": "/tempustrak",
+        "destination": "/app/tempustrak/index.html",
+        "type": 301
+      },
+      {
+        "source": "/porottoz/:path*",
+        "destination": "/app/porottoz/:path*",
+        "type": 301
+      },
+      {
+        "source": "/porottoz",
+        "destination": "/app/porottoz/index.html",
+        "type": 301
+      }
     ]
   },
   "storage": 

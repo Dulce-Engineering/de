@@ -201,16 +201,6 @@
         }
       }
 
-      #ads_elem
-      {
-        height: 100px;
-        width: 100%;
-        padding: 10px 0 0 0;
-        overflow: hidden;
-        box-sizing: border-box;
-        display: none;
-      }
-
       nav
       {
         display: flex;
@@ -644,10 +634,6 @@
           width: 64px;
           height: 64px;
         }
-        #ads_elem
-        {
-          height: 90px;
-        }
         #items
         {
           padding: 0 3vw;
@@ -806,27 +792,6 @@
         {
           await navigator.serviceWorker.register("./lib/service-worker.js");
         }
-
-        //const observer = new MutationObserver(On_Mutation);
-        //On_Mutation.observer = observer;
-        //observer.observe(document.documentElement, { childList: true, subtree: false });
-        
-        function On_Mutation(mutations)
-        {
-          for (const mutation of mutations)
-          {
-            for (const node of mutation.addedNodes)
-            {
-              if (ads_elem && node.nodeType === 1 && node.nodeName == "IFRAME")
-              {
-                node.style.cssText = "width:100%;position:relative;border:none;";
-                ads_elem.appendChild(node);
-
-                console.log("iframe intercepted.");
-              }
-            }
-          }
-        }
       }
 
       Main();
@@ -934,8 +899,6 @@
 
   <body>
     <!-- 💰 💸 🪙 🤑 💵 💳 💲 💹 🧾 💎 🧐 👍 👎 ✔️ ❌ -->
-
-    <div id="ads_elem"></div>
 
     <header>
       <h1>
