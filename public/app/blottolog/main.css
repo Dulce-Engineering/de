@@ -620,3 +620,33 @@ de-dialog-form
     }
   }
 }
+
+.kofi-button
+{
+  font-size: 0;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 10px;
+  padding: 4px;
+  background-color: var(--terracotta-orange-base);
+  margin-top: 8px;
+}
+
+.kofi-button img
+{
+  height: 36px;
+  width: auto;
+  display: block;
+}
+
+@media screen and (min-width: 768px)
+{
+  .kofi-button
+  {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    margin-top: 0;
+    z-index: 10;
+  }
+}

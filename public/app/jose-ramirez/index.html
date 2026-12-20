@@ -170,11 +170,37 @@
         }
       }
 
+      .kofi-button
+      {
+        font-size: 0;
+        display: inline-flex;
+        align-items: center;
+        border-radius: 10px;
+        padding: 4px;
+      }
+      .kofi-button img
+      {
+        height: 36px;
+        width: auto;
+        display: block;
+      }
+
       @media screen and (min-width: 768px)
       {
+        .kofi-button
+        {
+          position: fixed;
+          top: 20px;
+          right: 20px;
+          z-index: 10;
+        }
       }
       @media screen and (max-width: 768px)
       {
+        .kofi-button
+        {
+          margin-top: 8px;
+        }
       }
     </style>
 
@@ -237,6 +263,15 @@
         </svg>
 
         <h2 slot="title">Jose Ramirez - El Entrerriano</h2>
+        <a
+          title="Support me on ko-fi.com"
+          class="kofi-button"
+          href="https://ko-fi.com/Q8R825A1ZQ"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <img src="/images-de/ko-fi/blue.webp" alt="Ko-fi support">
+        </a>
         <!--
         <button id="add_file_btn"><span class="text">Add File</span></button>
         <button id="del_all_btn" hidden><span class="text">Delete All</span></button>
