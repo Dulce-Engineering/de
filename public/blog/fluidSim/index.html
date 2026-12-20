@@ -193,38 +193,12 @@
         }
       }
 
-      #ads_elem
-      {
-        height: 80px;
-        overflow: hidden;
-      }
-
     </style>
 
     <script type="module">
       Init();
       async function Init()
       {
-        const observer = new MutationObserver(On_Mutation);
-        On_Mutation.observer = observer;
-        observer.observe(document.documentElement, { childList: true, subtree: false });
-        
-        function On_Mutation(mutations)
-        {
-          for (const mutation of mutations)
-          {
-            for (const node of mutation.addedNodes)
-            {
-              if (ads_elem && node.nodeType === 1 && node.nodeName == "IFRAME")
-              {
-                node.style.cssText = "width:100%;position:relative;border:none;";
-                ads_elem.appendChild(node);
-
-                console.log("iframe intercepted.");
-              }
-            }
-          }
-        }
       }
     </script>
 
@@ -234,7 +208,6 @@
   </head>
 
   <body>
-    <div id="ads_elem"></div>
 
     <header>
       <span>Nauti-Cats</span>

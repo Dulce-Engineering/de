@@ -151,14 +151,6 @@ button:hover, .btn:hover
   background-position: center;
 }
 
-#ads_elem {
-  height: 80px;
-  overflow: hidden;
-  width: 100%;
-  margin-top: 15px;
-  display: none;
-}
-
 html
 {
   interpolate-size: allow-keywords;

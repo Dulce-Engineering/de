@@ -124,12 +124,6 @@
         transform: translate(-50%, -50%);
         pointer-events: none;
       }
-      #ads_elem
-      {
-        height: 80px;
-        overflow: hidden;
-        display: none;
-      }
       list-task.hidden
       {
         display: none;
@@ -682,10 +676,6 @@
           await navigator.serviceWorker.register("./lib/service-worker.js");
         }
 
-        //const observer = new MutationObserver(On_Mutation);
-        //On_Mutation.observer = observer;
-        //observer.observe(document.documentElement, { childList: true, subtree: false });
-
         Update_Timers();
         project_list.addEventListener("change", On_Change_Timers);
         project_list.addEventListener("start", On_Start_Timer);
@@ -751,23 +741,6 @@
         }
 
         Set_Animations();
-      }
-
-      function On_Mutation(mutations)
-      {
-        for (const mutation of mutations)
-        {
-          for (const node of mutation.addedNodes)
-          {
-            if (ads_elem && node.nodeType === 1 && node.nodeName == "IFRAME")
-            {
-              node.style.cssText = "width:100%;position:relative;border:none;";
-              ads_elem.appendChild(node);
-
-              console.log("iframe intercepted.");
-            }
-          }
-        }
       }
 
       // events from top nav button bar ======================================================
@@ -1157,8 +1130,6 @@
   </head>
 
   <body>
-
-    <div id="ads_elem"></div>
 
     <header id="header">
       <h1 id="header_title">
