@@ -26,13 +26,13 @@ class Cannon
   }
 
   /**
-   * Initializes the cannon's animation clock and starting angle.
+   * Resets the cannon's animation clock and starting angle.
    *
    * @param {HTMLElement} canvas - Host Fluid_Canvas component instance.
    */
   Init(canvas)
   {
-    this.start_time = Date.now();
+    this.start_time = null;
     this.angle = this.Angle_At(0);
   }
 
@@ -57,29 +57,31 @@ class Cannon
   }
 
   /**
-   * Updates the cannon's current aim angle based on elapsed time.
+   * Updates the cannon's current aim angle based on the `requestAnimationFrame` timestamp.
    *
-   * @param {Object} field - Fluid field view with `.canvas` reference.
-   * @param {number} [now_ms=Date.now()] - Current timestamp in milliseconds.
+   * @param {HTMLElement} canvas - Host Fluid_Canvas component instance.
+   * @param {DOMHighResTimeStamp} timestamp - Frame timestamp supplied by `requestAnimationFrame`.
    */
-  Update(field, now_ms = Date.now())
+  Update(canvas, timestamp)
   {
     if (this.start_time === null)
     {
-      this.start_time = now_ms;
+      this.start_time = timestamp;
     }
 
-    const elapsed_ms = now_ms - this.start_time;
+    const elapsed_ms = timestamp - this.start_time;
     this.angle = this.Angle_At(elapsed_ms);
   }
 
   /**
    * Renders the swiveling cannon barrel and border turret base onto the object canvas.
    *
-   * @param {CanvasRenderingContext2D} ctx - Object canvas 2D rendering context.
+   * @param {HTMLElement} canvas - Host Fluid_Canvas component instance.
+   * @param {DOMHighResTimeStamp} timestamp - Frame timestamp supplied by `requestAnimationFrame`.
    */
-  Render(ctx)
+  Render(canvas, timestamp)
   {
+    const ctx = canvas.objs_ctx;
     const half_back = this.barrel_width / 2;
     const half_front = half_back * 0.72;
     const muzzle_start = this.barrel_length - 10;

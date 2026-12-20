@@ -10,7 +10,8 @@ class Fluid_Canvas extends HTMLElement
   field = null;
   fieldRes;
   running = false;
-  interval = null;
+  raf_id = null;
+  last_frame_time = null;
   buffer;
   bufferData;
   mouseIsDown = false;
@@ -160,18 +161,20 @@ class Fluid_Canvas extends HTMLElement
   Start()
   {
     this.running = true;
-    this.interval = setTimeout(this.Callback_Update_Frame, 10);
     this.intro_dlg.style.display = "none";
     this.finish_dlg.style.display = "none";
-    this.interval_clock = setTimeout(this.Callback_Process_Clock, 1000);
+    cancelAnimationFrame(this.raf_id);
+    this.last_frame_time = null;
+    this.raf_id = requestAnimationFrame(this.Callback_Update_Frame);
     this.dispatchEvent(new CustomEvent("start"));
   }
 
   Pause()
   {
     this.running = false;
-    clearTimeout(this.interval);
-    clearTimeout(this.interval_clock);
+    cancelAnimationFrame(this.raf_id);
+    this.raf_id = null;
+    this.last_frame_time = null;
     this.dispatchEvent(new CustomEvent("pause"));
   }
 
@@ -187,8 +190,9 @@ class Fluid_Canvas extends HTMLElement
   Finish()
   {
     this.running = false;
-    clearTimeout(this.interval);
-    clearTimeout(this.interval_clock);
+    cancelAnimationFrame(this.raf_id);
+    this.raf_id = null;
+    this.last_frame_time = null;
     this.finish_dlg.style.display = "flex";
     this.cat_count.innerText = this.score;
     this.dispatchEvent(new CustomEvent("finish"));
@@ -215,15 +219,19 @@ class Fluid_Canvas extends HTMLElement
     }
   }
 
-  Process_Objs(field)
+  /**
+   * Updates and renders all game objects for the current animation frame.
+   *
+   * @param {DOMHighResTimeStamp} timestamp - Frame timestamp supplied by `requestAnimationFrame`.
+   */
+  Process_Objs(timestamp)
   {
-    field.canvas = this;
     for (let i = 0; i < this.objs.length; i++)
     {
       const obj = this.objs[i];
       if (obj?.Update)
       {
-        obj.Update(field);
+        obj.Update(this, timestamp);
       }
     }
 
@@ -233,7 +241,7 @@ class Fluid_Canvas extends HTMLElement
       const obj = this.objs[i];
       if (obj?.Render)
       {
-        obj.Render(this.objs_ctx);
+        obj.Render(this, timestamp);
       }
     }
   }
@@ -269,17 +277,20 @@ class Fluid_Canvas extends HTMLElement
 
   // Callbacks & Events ===========================================================================
 
-  Callback_Process_Clock()
+  /**
+   * Advances and renders the countdown clock for the current animation frame,
+   * finishing the round when the clock reaches zero.
+   *
+   * @param {number} delta_sec - Elapsed time since the previous frame in seconds.
+   */
+  Process_Clock(delta_sec)
   {
+    this.clock = Math.max(0, this.clock - delta_sec);
     this.Render_Clock(this.clock_ctx);
+
     if (this.clock <= 0)
     {
       this.Finish();
-    }
-    else
-    {
-      this.clock--;
-      this.interval_clock = setTimeout(this.Callback_Process_Clock, 1000);
     }
   }
 
@@ -319,8 +330,6 @@ class Fluid_Canvas extends HTMLElement
         }
       }
     }
-
-    this.Process_Objs(field);
   }
 
   Callback_UI(field)
@@ -352,11 +361,30 @@ class Fluid_Canvas extends HTMLElement
     }
   }
 
-  Callback_Update_Frame()
+  /**
+   * Single `requestAnimationFrame` update and render loop that steps the fluid
+   * simulation, updates game objects, and advances the countdown clock.
+   *
+   * @param {DOMHighResTimeStamp} timestamp - Frame timestamp supplied by `requestAnimationFrame`.
+   */
+  Callback_Update_Frame(timestamp)
   {
+    if (this.last_frame_time === null)
+    {
+      this.last_frame_time = timestamp;
+    }
+
+    const delta_sec = (timestamp - this.last_frame_time) / 1000;
+    this.last_frame_time = timestamp;
+
     this.field.update();
+    this.Process_Objs(timestamp);
+    this.Process_Clock(delta_sec);
+
     if (this.running)
-      this.interval = setTimeout(this.Callback_Update_Frame, 10);
+    {
+      this.raf_id = requestAnimationFrame(this.Callback_Update_Frame);
+    }
   }
 
   On_Load()

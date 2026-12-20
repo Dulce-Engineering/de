@@ -33,8 +33,9 @@ function Test_Constructor()
 function Test_Init()
 {
   const cannon = new Cannon();
+  cannon.start_time = 5000;
   cannon.Init({});
-  assert.strictEqual(typeof cannon.start_time, "number");
+  assert.strictEqual(cannon.start_time, null);
   Assert_Close(cannon.angle, cannon.base_angle - cannon.swing_amplitude);
 }
 

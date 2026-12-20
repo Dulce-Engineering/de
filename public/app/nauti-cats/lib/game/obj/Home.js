@@ -37,11 +37,11 @@ class Home
   /**
    * Checks for collisions with floating cats, removing rescued cats and incrementing the score.
    *
-   * @param {Object} field - Fluid field view with `.canvas` reference.
+   * @param {HTMLElement} canvas - Host Fluid_Canvas component instance.
+   * @param {DOMHighResTimeStamp} timestamp - Frame timestamp supplied by `requestAnimationFrame`.
    */
-  Update(field)
+  Update(canvas, timestamp)
   {
-    const canvas = field.canvas;
     const objs = canvas.objs;
 
     for (let i = 0; i < objs.length; i++)
@@ -63,10 +63,12 @@ class Home
   /**
    * Renders the island home image onto the object canvas.
    *
-   * @param {CanvasRenderingContext2D} ctx - Object canvas 2D rendering context.
+   * @param {HTMLElement} canvas - Host Fluid_Canvas component instance.
+   * @param {DOMHighResTimeStamp} timestamp - Frame timestamp supplied by `requestAnimationFrame`.
    */
-  Render(ctx)
+  Render(canvas, timestamp)
   {
+    const ctx = canvas.objs_ctx;
     ctx.drawImage(this.img, this.x - 70, this.y - 94);
   }
 }

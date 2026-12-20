@@ -23,11 +23,12 @@ class Cat
   /**
    * Samples the fluid velocity at this cat's position and updates its coordinates.
    *
-   * @param {Object} field - Fluid field view with `.canvas` reference.
+   * @param {HTMLElement} canvas - Host Fluid_Canvas component instance.
+   * @param {DOMHighResTimeStamp} timestamp - Frame timestamp supplied by `requestAnimationFrame`.
    */
-  Update(field)
+  Update(canvas, timestamp)
   {
-    const canvas = field.canvas;
+    const field = canvas.field.output_view;
     const src_size = { x: canvas.objs_canvas_sw, y: canvas.objs_canvas_sh };
     const dest_size = { x: field.width(), y: field.height() };
     const field_pos = canvas.Scale_Pos(this, src_size, dest_size, true);
@@ -42,10 +43,12 @@ class Cat
   /**
    * Renders the cat sprite oriented along its current velocity vector.
    *
-   * @param {CanvasRenderingContext2D} ctx - Object canvas 2D rendering context.
+   * @param {HTMLElement} canvas - Host Fluid_Canvas component instance.
+   * @param {DOMHighResTimeStamp} timestamp - Frame timestamp supplied by `requestAnimationFrame`.
    */
-  Render(ctx)
+  Render(canvas, timestamp)
   {
+    const ctx = canvas.objs_ctx;
     const dir = Utils.Calc_Direction(this.vx, -this.vy);
     const frame_dy = dir * 32 + 1;
     ctx.drawImage(this.img, 0, frame_dy, 32, 32, this.x - 16, this.y - 22, 64, 64);
@@ -61,15 +64,17 @@ class Cat
    */
   static Limit_To_Range(value, min, max)
   {
+    let res = value;
     if (value < min)
     {
-      return min;
+      res = min;
     }
-    if (value > max)
+    else if (value > max)
     {
-      return max;
+      res = max;
     }
-    return value;
+
+    return res;
   }
 }
 
