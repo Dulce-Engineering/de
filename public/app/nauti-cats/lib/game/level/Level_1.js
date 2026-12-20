@@ -1,5 +1,6 @@
 import Cat from "../obj/Cat.js";
 import Home from "../obj/Home.js";
+import Cannon from "../obj/Cannon.js";
 
 /**
  * Defines object layout and initialization for Level 1.
@@ -18,7 +19,7 @@ class Level_1
    * Creates all game objects for Level 1 sized to the given Fluid_Canvas.
    *
    * @param {HTMLElement} canvas - Host Fluid_Canvas component instance.
-   * @returns {Array<Cat|Home>} Array of game objects for this level.
+   * @returns {Array<Cat|Home|Cannon>} Array of game objects for this level.
    */
   Init_Objs(canvas)
   {
@@ -40,6 +41,12 @@ class Level_1
     home_obj.y = canvas.objs_canvas_sh / 2;
     home_obj.img = canvas.home_img;
     objs.push(home_obj);
+
+    const cannon_obj = new Cannon();
+    cannon_obj.id = objs.length;
+    cannon_obj.x = canvas.objs_canvas_sw / 2;
+    cannon_obj.y = canvas.objs_canvas_sh;
+    objs.push(cannon_obj);
 
     return objs;
   }

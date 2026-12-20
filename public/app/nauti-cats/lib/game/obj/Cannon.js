@@ -1,0 +1,159 @@
+/**
+ * Represents a swiveling cannon game object mounted on the lower game border.
+ * Its aim angle oscillates smoothly from left to right and back again indefinitely
+ * as a parametric function of elapsed time.
+ */
+class Cannon
+{
+  /**
+   * Initializes a Cannon with default properties.
+   */
+  constructor()
+  {
+    this.id = null;
+    this.class_name = "cannon";
+    this.x = 0;
+    this.y = 0;
+    this.base_angle = -Math.PI / 2;
+    this.swing_amplitude = Math.PI / 3;
+    this.swing_period = 6000;
+    this.phase_offset = -Math.PI / 2;
+    this.angle = this.base_angle - this.swing_amplitude;
+    this.start_time = null;
+    this.barrel_length = 74;
+    this.barrel_width = 26;
+    this.base_radius = 30;
+  }
+
+  /**
+   * Initializes the cannon's animation clock and starting angle.
+   *
+   * @param {HTMLElement} canvas - Host Fluid_Canvas component instance.
+   */
+  Init(canvas)
+  {
+    this.start_time = Date.now();
+    this.angle = this.Angle_At(0);
+  }
+
+  /**
+   * Computes the cannon's aim angle (in radians) at a given elapsed time using
+   * a sinusoidal parametric function:
+   * `angle(t) = base_angle + swing_amplitude * sin((2 * PI * t / swing_period) + phase_offset)`.
+   *
+   * @param {number} elapsed_ms - Elapsed time in milliseconds since initialization.
+   * @returns {number} Aim angle in radians.
+   */
+  Angle_At(elapsed_ms)
+  {
+    let res = this.base_angle;
+    if (this.swing_period > 0)
+    {
+      const omega = (2 * Math.PI) / this.swing_period;
+      res = this.base_angle + this.swing_amplitude * Math.sin(omega * elapsed_ms + this.phase_offset);
+    }
+
+    return res;
+  }
+
+  /**
+   * Updates the cannon's current aim angle based on elapsed time.
+   *
+   * @param {Object} field - Fluid field view with `.canvas` reference.
+   * @param {number} [now_ms=Date.now()] - Current timestamp in milliseconds.
+   */
+  Update(field, now_ms = Date.now())
+  {
+    if (this.start_time === null)
+    {
+      this.start_time = now_ms;
+    }
+
+    const elapsed_ms = now_ms - this.start_time;
+    this.angle = this.Angle_At(elapsed_ms);
+  }
+
+  /**
+   * Renders the swiveling cannon barrel and border turret base onto the object canvas.
+   *
+   * @param {CanvasRenderingContext2D} ctx - Object canvas 2D rendering context.
+   */
+  Render(ctx)
+  {
+    const half_back = this.barrel_width / 2;
+    const half_front = half_back * 0.72;
+    const muzzle_start = this.barrel_length - 10;
+    const muzzle_half = half_front + 3.5;
+
+    ctx.save();
+    ctx.translate(this.x, this.y);
+
+    // Draw rotated cannon barrel
+    ctx.save();
+    ctx.rotate(this.angle);
+
+    const barrel_grad = ctx.createLinearGradient(0, -half_back, 0, half_back);
+    barrel_grad.addColorStop(0, "#4a5568");
+    barrel_grad.addColorStop(0.35, "#2d3748");
+    barrel_grad.addColorStop(1, "#111827");
+
+    // Tapered iron barrel body
+    ctx.beginPath();
+    ctx.moveTo(-6, -half_back);
+    ctx.lineTo(muzzle_start, -half_front);
+    ctx.lineTo(muzzle_start, half_front);
+    ctx.lineTo(-6, half_back);
+    ctx.closePath();
+    ctx.fillStyle = barrel_grad;
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "#0b0f17";
+    ctx.stroke();
+
+    // Brass reinforcing band near mid-barrel
+    ctx.fillStyle = "#d69e2e";
+    ctx.fillRect(this.barrel_length * 0.42, -half_front - 1.5, 6, (half_front + 1.5) * 2);
+
+    // Flared muzzle ring
+    ctx.beginPath();
+    ctx.roundRect(muzzle_start, -muzzle_half, 10, muzzle_half * 2, 3);
+    ctx.fillStyle = "#1f2937";
+    ctx.fill();
+    ctx.strokeStyle = "#d69e2e";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Breech knob (cascabel)
+    ctx.beginPath();
+    ctx.arc(-10, 0, 7, 0, Math.PI * 2);
+    ctx.fillStyle = "#2d3748";
+    ctx.fill();
+    ctx.strokeStyle = "#0b0f17";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.restore();
+
+    // Wooden / brass swivel turret mount anchored on the border
+    ctx.beginPath();
+    ctx.arc(0, 0, this.base_radius, 0, Math.PI * 2);
+    ctx.fillStyle = "#744210";
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = "#d69e2e";
+    ctx.stroke();
+
+    // Center pivot pin
+    ctx.beginPath();
+    ctx.arc(0, 0, 7, 0, Math.PI * 2);
+    ctx.fillStyle = "#ecc94b";
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#4a2508";
+    ctx.stroke();
+
+    ctx.restore();
+  }
+}
+
+export default Cannon;
