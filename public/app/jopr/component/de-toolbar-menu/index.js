@@ -63,14 +63,15 @@ class DeToolbarMenu extends HTMLElement
     const show = this.hasAttribute("show-" + id);
     if (show)
     {
+      const label = this.getAttribute("label-" + id) || "";
       const title = 
         this.hasAttribute("label-" + id) ? 
-        `title="${this.getAttribute("label-" + id)}"` : "";
+        `title="${label}"` : "";
 
       const html = `
         <button cid="${id}_btn" class="img" type="button" ${title}>
           <img src="${img_src}">
-          <span class="label">${this.getAttribute("label-" + id)}</span>
+          <span class="label">${label}</span>
         </button>
       `;
       const btn_elem = Utils.To_Element(html);
@@ -103,6 +104,7 @@ class DeToolbarMenu extends HTMLElement
       `;
       const dlg_elems = Utils.To_Elements(dlg_html);
       dst_elem = dlg_elems[2].querySelector("#" + menu_id + "_main");
+      if (this.childNodes.length > 0) dst_elem.append(...this.childNodes);
       this.append(...dlg_elems);
     }
 
@@ -116,14 +118,59 @@ class DeToolbarMenu extends HTMLElement
     this.Render_Btn("genletter", "./image/mail.svg", dst_elem);
     this.Render_Btn("filter", "./image/filter-1.svg", dst_elem);
     this.Render_Btn("sort", "./image/sort.svg", dst_elem);
+    this.Render_Btn("remove", "./image/remove.svg", dst_elem);
     this.Render_Btn("view", "./image/zoom.svg", dst_elem);
     this.Render_Btn("edit", "./image/edit.svg", dst_elem);
+    this.Render_Btn("copy", "./image/copy.svg", dst_elem);
     this.Render_Btn("add", "./image/add.svg", dst_elem);
     this.Render_Btn("delete", "./image/delete.svg", dst_elem);
-
     Utils.Set_Id_Shortcuts(this, this, "cid");
   }
 }
 
 Utils.Register_Element(DeToolbarMenu);
 export default DeToolbarMenu;
+
+export class DeToolbarBtn extends HTMLElement
+{
+  static tname = "de-toolbar-btn";
+
+  constructor()
+  {
+    super();
+    Utils.Bind(this, "On_");
+  }
+
+  connectedCallback()
+  {
+    this.Render();
+  }
+
+  On_Click_Btn()
+  {
+    const event_id = this.getAttribute("event-id");
+    this.dispatchEvent(new CustomEvent(event_id, { bubbles: true }));
+  }
+
+  Render()
+  {
+    const event_id = this.getAttribute("event-id");
+    const btn_img = this.getAttribute("btn-img");
+    const btn_label = this.getAttribute("btn-label");
+    //const title = this.getAttribute("title");
+
+    const html = `
+      <button cid="${event_id}_btn" class="img" type="button" title="${btn_label}">
+        <img src="${btn_img}">
+        <span class="label">${btn_label}</span>
+      </button>
+    `;
+    this.innerHTML = html;
+    Utils.Set_Id_Shortcuts(this, this, "cid");
+    //const btn_elem = Utils.To_Element(html);
+
+    this[event_id + "_btn"].addEventListener("click", this.On_Click_Btn);
+  }
+}
+
+Utils.Register_Element(DeToolbarBtn);

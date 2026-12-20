@@ -1,0 +1,63 @@
+de-input-int
+{
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  width: fit-content;
+  font-family: "Roboto Slab", serif;
+}
+
+de-input-int .value
+{
+  color: var(--white, #EBD5B8);
+  border-bottom: 1px solid var(--red, #EA572A);
+  font-size: 1.3rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  min-height: 1.3em;
+  padding: 0 2px 4px 2px;
+  text-align: center;
+  user-select: none;
+}
+
+de-input-int .value.empty
+{
+  opacity: 0.55;
+}
+
+de-input-int .btns
+{
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+}
+
+de-input-int button
+{
+  background-color: var(--orange, #E39828);
+  color: var(--green, #0B3F30);
+  border: 2px solid transparent;
+  border-radius: 100px;
+  width: 100%;
+  margin: 0;
+  padding: 4px 8px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
+
+de-input-int button:hover
+{
+  opacity: 0.9;
+}
+
+de-input-int button:active
+{
+  transform: scale(0.96);
+}

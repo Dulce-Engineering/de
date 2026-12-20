@@ -104,9 +104,9 @@ class Job
     return await ctx.db.Select_By_Id(Job.table_name, id);
   }
 
-  static Select(ctx, where_fn, order_by_fn, pre_fn)
+  static Select(ctx, where_fn, order_by_fn, limit, pre_fn)
   {
-    return ctx.db.Select(Job.table_name, where_fn, order_by_fn, pre_fn);
+    return ctx.db.Select(Job.table_name, where_fn, order_by_fn, limit, pre_fn);
   }
 
   static Attachment_Select_By_Job_Id(ctx, job_id)
@@ -172,20 +172,19 @@ class Job
   /**
    * @param {Context} ctx
    */
-  static async Select_All_Extended_Sorted(ctx, filters)
+  static Select_All_Extended_Sorted(ctx, filters)
   {
-    const jobs = await Job.Select
+    return Job.Select
     (
       ctx, 
-      j => Job.Apply_Filters(j, filters), 
-      Job.Order_By_Status_Update, 
+      j => Job.Where(j, filters),
+      Job.Order_By_Status_Update,
+      null, // limit
       j => Job.Add_Details(ctx, j)
     );
-
-    return jobs;
   }
 
-  static Apply_Filters(job, filters)
+  static Where(job, filters)
   {
     let res = true;
 
@@ -269,7 +268,7 @@ class Job
   {
     const latest = await Job.Get_Last_Note(ctx, job);
     const agency = await ctx.Agency.Select_By_Id(ctx, job.agency_id);
-    const contacts = await ctx.Contact.Select
+    const contacts = await ctx.Contact.Select_Extended
       (ctx, c => job.contact_ids && job.contact_ids.includes(c.id));
     const attachments = await Job.Attachment_Select_By_Job_Id(ctx, job.id);
     return {
@@ -356,8 +355,7 @@ class Job
     {
       if (form_data.agency_id == "new")
       {
-        const new_agency = { name: form_data.agency_name?.trim() || "New Agency" };
-        const new_agency_id = await ctx.db.Insert("agencies", new_agency);
+        const new_agency_id = await ctx.db.Insert("agencies", form_data.agency);
         form_data.agency_id = new_agency_id;
       }
 
@@ -366,7 +364,7 @@ class Job
         const contact_ids = [];
         for (const contact of form_data.contacts)
         {
-          if (contact.id)
+          if (contact.id && !contact.is_dirty)
           {
             contact_ids.push(contact.id);
           }
@@ -412,7 +410,7 @@ class Job
         job.contact_id = contact_id;
         job.status = job.status || "bookmarked";
         job.last_update = Date.now();
-        res = await ctx.db2.Insert_If_New(Job.table_name, job, Fail_If);
+        res = await ctx.db.Insert_If_New(Job.table_name, job, Fail_If);
         function Fail_If(j)
         {
           return (agency_id &&
@@ -464,6 +462,23 @@ class Job
     }
 
     return "Updated now";
+  }
+
+  static async Get_Org_Name(ctx, job)
+  {
+    let res = "";
+
+    if (job.company)
+    {
+      res = job.company;
+    }
+    else if (job.agency_id)
+    {
+      const agency = await ctx.Agency.Select_By_Id(ctx, job.agency_id);
+      res = agency?.name || "";
+    }
+
+    return res;
   }
 }
 

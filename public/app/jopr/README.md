@@ -47,47 +47,58 @@ The war against recruitment agencies and HR departments is merciless. Don't beco
 - view, add, edit, delete job details like company, title, work type, location, start time, end time, tech used, responsibilities, projects
 
 ### Job Statistics
+- to do
 
 ## Links
 - https://dulceengineering.com.au/app/jopr
+- [PWA Architecture & Design Guide](doc/architecture.md)
 
-## WarGames
+## UI Inspiration
+### WarGames
 https://www.youtube.com/watch?v=s93KC4AGKnY
 https://www.youtube.com/watch?v=NHWjlCaIrQo
-
-## Planet America
+### Planet America
 https://www.youtube.com/watch?v=oVy-KKWsdNg&list=PLDTPrMoGHssBulfAaczSuk0f8luCiKYi3
 
 ## Bugs
 - set job chart to show "-joomla"
-- on job details check contact created
 - on jobs when job created show on list at corect position
 
 ## To Do
-- sort jobs by last update
-- sort jobs by application time
-- sort jobs by interview time
-- sort jobs by create time
-- on jobs show new jobs
+### Onboarding
+- on job details check contact created
+- complete ai cv import progress indication
+- display ai usage
+- move ai to backend or ai flows
+- restrict and meter ai access
+- pay for ai
+### Frontend
+- sort jobs by application time, interview time, create time
+- on jobs show "new" jobs label
 - filter jobs by agency
-
+- add job and gen cv/cl in one go
+- show job logs
+### Backend
+- standardise db references (db vs db2)
+- link to job woper
+- bring your own storage
+### Features
 - gen interview intro
 - gen interview study questions
 - gen interview talking points
-- jobs single view to get details including contact details
 - edit cl recipient name and content
-- add job and gen cv/cl in one go
-- on jobs show contact details
-- show job logs
+### Marketing
 - add marketing material
-- standardise db references (db vs db2)
-- link to job woper
-- add error reporting
 
 ## Done
+- add error reporting (done)
+- store ui filters and sorting
+- show all contacts in jobs list
 - generate cover letter (done)
 - refactor cv page to show saved data (done)
 - add usage reporting (done)
+- sort jobs by last update
+- on jobs show contact details
 
 ### Competition
 - https://www.tealhq.com/tools/job-tracker
@@ -105,9 +116,42 @@ https://www.youtube.com/watch?v=oVy-KKWsdNg&list=PLDTPrMoGHssBulfAaczSuk0f8luCiK
 - https://enhancv.com
 
 ### Notes
-given the attached curriculum vitae and job description, what are some technical questions i should study in preparation for a technical interview? please include the answers.
 
-those are good tips. what parts of my experience, as listed in the curriculum vitae, could i mention at the interview that would be relevant? 
+### Work History
 
-based on the curriculum vitae and job description, what can i say when asked to introduce myself at the technical interview?
+#### 2025-05-01 - 2026-04-23 lead - SunSolve
 
+#### 2024-02-01 - 2025-01-01 lead - NSW Department of Eductaion
+
+#### 2020-11-01 - 2024-02-01 lead - PlayTravel
+2023-07-01 - 2024-02-01 Nexiate
+2022-01-01 - 2023-06-01 Services Australia
+2020-11-01 - 2021-12-01 PlayTravel
+
+#### 2017-04-01 - 2020-10-01 senior - Service NSW
+2019-03-01 - 2020-10-01 Service NSW
+2018-09-01 - 2019-02-01 PrimaryMarkets
+2017-11-01 - 2018-08-01 Computershare
+2017-04-01 - 2017-10-01 Wilmar Sugar
+
+#### 2011-03-01 - 2017-02-01 senior - ACE Insurance
+2016-06-01 - 2017-02-01 Palmerbet
+2013-06-01 - 2015-07-01 ACE Insurance
+2012-01-01 - 2013-01-01 Pillar Administration
+2011-03-01 - 2011-09-01 Capgemini
+
+#### 2005-05-01 - 2011-01-01 mid - Ord Minnettt
+
+#### 1999-04-01 - 2005-04-01 mid - ANZ Funds Management
+2002-02-01 - 2005-04-01 Korea
+2001-05-01 - 2002-01-01 APN Digital
+1999-04-01 - 2001-01-01 ANZ Funds Management
+1999-04-01 - 2001-01-01 Deutsche Bank
+
+#### 1995-07-01 - 1998-10-01 junior - Sybiz
+1997-04-01 - 1998-10-01 Brilliant Digital Entertainment
+1997-04-01 - 1998-10-01 Sybiz
+1995-07-01 - 1997-03-01 Uniloc
+
+Misc Notes
+The broad category of software, for measuring CV suitability, is called an Applicant Tracking System (ATS), and the specific underlying engine that reads and evaluates the CV against the job description is a Resume Parser (or CV Parser) paired with Candidate Matching / AI Screening software.

@@ -574,5 +574,251 @@
     "datetime": 1787123881468,
     "id": "8d45fde5-65fb-4059-92a5-fd9e6e941785",
     "query_id": "-kafka"
+  },
+  {
+    "count": 267,
+    "datetime": 1787279883649,
+    "id": "e119e31f-b87b-4f49-baba-1a92163a43a1",
+    "query_id": "-kafka"
+  },
+  {
+    "count": 250,
+    "datetime": 1787535602682,
+    "id": "17591a55-6a9f-4acd-9fa5-171edc4f2d7b",
+    "query_id": "-kafka"
+  },
+  {
+    "count": 270,
+    "datetime": 1787706255135,
+    "id": "c3c3c60f-32ec-4774-9cfb-06aaaeb44cc9",
+    "query_id": "-kafka"
+  },
+  {
+    "count": 245,
+    "datetime": 1787800751437,
+    "id": "58099a9c-2ff3-4a6a-8f6b-dd3d55a437ca",
+    "query_id": "-kafka"
+  },
+  {
+    "count": 250,
+    "datetime": 1788141794504,
+    "id": "f0a4a68e-5254-4319-8755-b267c36fe182",
+    "query_id": "-kafka"
+  },
+  {
+    "count": 267,
+    "datetime": 1788324921035,
+    "id": "3d7fdef0-cf94-4511-8f11-20873e94ac9b",
+    "query_id": "-kafka"
+  },
+  {
+    "count": 275,
+    "datetime": 1788487603409,
+    "id": "e8d53b72-2ca2-4d3a-a8e4-555406609d2c",
+    "query_id": "-kafka"
+  },
+  {
+    "count": 254,
+    "datetime": 1788751976557,
+    "id": "db25c716-22bc-4661-ae53-2d84a9d94bdb",
+    "query_id": "-kafka"
+  },
+  {
+    "count": 212,
+    "datetime": 1789003643462,
+    "id": "5290bdf7-791e-42ce-9784-81110b9e4d91",
+    "query_id": "-kafka"
+  },
+  {
+    "count": 203,
+    "datetime": 1789346895451,
+    "id": "f96b39f2-145b-43ac-bd04-43895804c34e",
+    "query_id": "-kafka"
+  },
+  {
+    "count": 226,
+    "datetime": 1789467583134,
+    "id": "d9729c55-c066-4ed3-8acc-d9db5d050334",
+    "query_id": "-kafka"
+  },
+  {
+    "count": 197,
+    "datetime": 1789704359560,
+    "id": "76ac27d1-ba1d-466e-a2ab-4237e41fbf6d",
+    "query_id": "-kafka"
+  },
+  {
+    "count": 202,
+    "datetime": 1789814085642,
+    "id": "828c1f78-772d-4637-bfc8-8e9b886f2dbf",
+    "query_id": "-kafka"
+  },
+  {
+    "count": 207,
+    "datetime": 1789953902282,
+    "id": "6b49c244-fdc5-452d-8b2c-b8a690a9c0e1",
+    "query_id": "-kafka"
+  },
+  {
+    "count": 191,
+    "datetime": 1790116723559,
+    "id": "b4acf4c1-f926-477f-8755-e7fb1c282a56",
+    "query_id": "-kafka"
+  },
+  {
+    "count": 196,
+    "datetime": 1790231714795,
+    "id": "3a27fb50-fbfb-4059-a5cd-91652eab45b2",
+    "query_id": "-kafka"
+  },
+  {
+    "count": 209,
+    "datetime": 1790550104000,
+    "id": "e0b9dcd8-0cf6-4b02-a158-72287fdc9bbe",
+    "query_id": "-kafka"
+  },
+  {
+    "count": 214,
+    "datetime": 1790637539358,
+    "id": "3716e71d-cda0-4a7b-aecb-6f93f831c958",
+    "query_id": "-kafka"
+  },
+  {
+    "count": 200,
+    "datetime": 1790840136429,
+    "id": "9e0a933c-ac39-4843-9fe5-5e7759c05632",
+    "query_id": "-kafka"
+  },
+  {
+    "count": 202,
+    "datetime": 1790986127772,
+    "id": "608af97e-ffd7-44d6-8a62-2031184db0b7",
+    "query_id": "-kafka"
+  },
+  {
+    "count": 256,
+    "datetime": 1791201856554,
+    "id": "1cae74aa-1c6e-4d89-b2a1-fcc27835ca76",
+    "query_id": "-kafka"
+  },
+  {
+    "count": 202,
+    "datetime": 1791417625066,
+    "id": "b5a584f4-15d5-4507-8e02-9da2e32431a4",
+    "query_id": "-kafka"
+  },
+  {
+    "count": 258,
+    "datetime": 1791937991750,
+    "id": "c885a44e-76ce-4bf0-95f1-265ada305284",
+    "query_id": "-kafka"
+  },
+  {
+    "count": 264,
+    "datetime": 1792045813595,
+    "id": "63635506-ea1b-4706-8562-da5960d677bb",
+    "query_id": "-kafka"
+  },
+  {
+    "count": 242,
+    "datetime": 1792381891386,
+    "id": "45dc43f6-b0a2-4c0b-a384-28f5f7d79ecb",
+    "query_id": "-kafka"
+  },
+  {
+    "count": 83,
+    "datetime": 1792650211551,
+    "id": "ee890e7c-07b3-466c-883f-98690a950e61",
+    "query_id": "-kafka"
+  },
+  {
+    "count": 254,
+    "datetime": 1792815939873,
+    "id": "31f25382-fb88-4e0d-87b6-5960c91f7fa1",
+    "query_id": "-kafka"
+  },
+  {
+    "count": 77,
+    "datetime": 1792975482509,
+    "id": "01e93ba9-fe60-4d64-a849-6d5264e36229",
+    "query_id": "-kafka"
+  },
+  {
+    "count": 91,
+    "datetime": 1793245111454,
+    "id": "ad994edb-ad4a-436b-9beb-f0043d58a246",
+    "query_id": "-kafka"
+  },
+  {
+    "count": 273,
+    "datetime": 1794300529646,
+    "id": "c7215732-92b6-47b0-b749-6737a2934c84",
+    "query_id": "-kafka"
+  },
+  {
+    "count": 280,
+    "datetime": 1794396395102,
+    "id": "d13db377-ece9-460b-ade9-59e8103c3e1c",
+    "query_id": "-kafka"
+  },
+  {
+    "count": 280,
+    "datetime": 1794484277253,
+    "id": "e2f4f675-1420-4f03-8207-9ffef08ac4b6",
+    "query_id": "-kafka"
+  },
+  {
+    "count": 271,
+    "datetime": 1795518208756,
+    "id": "a531b3b6-80fb-4269-8aaa-6e339467c18e",
+    "query_id": "-kafka"
+  },
+  {
+    "count": 274,
+    "datetime": 1795693567975,
+    "id": "2ac6d11a-a48d-4b9c-b958-297c50717a6b",
+    "query_id": "-kafka"
+  },
+  {
+    "count": 223,
+    "datetime": 1795952665240,
+    "id": "2b7f0a67-d4dd-4aee-8f92-deafa9372a38",
+    "query_id": "-kafka"
+  },
+  {
+    "count": 230,
+    "datetime": 1796291676662,
+    "id": "d2d2d7d5-896a-45bc-a4fc-d61f48d3859c",
+    "query_id": "-kafka"
+  },
+  {
+    "count": 185,
+    "datetime": 1796556617793,
+    "id": "5930374b-2d5b-4b37-950f-e0892357da7c",
+    "query_id": "-kafka"
+  },
+  {
+    "count": 183,
+    "datetime": 1796817116606,
+    "id": "dce60d33-8a12-4646-8bd6-51ea5fcc6dd1",
+    "query_id": "-kafka"
+  },
+  {
+    "count": 197,
+    "datetime": 1797243358520,
+    "id": "7b05a7d9-2170-43b3-a81e-667cfc2ed420",
+    "query_id": "-kafka"
+  },
+  {
+    "count": 221,
+    "datetime": 1797511660722,
+    "id": "3472d61a-fe21-4a8d-b4ca-fd12313ee0cb",
+    "query_id": "-kafka"
+  },
+  {
+    "count": 187,
+    "datetime": 1797668273922,
+    "id": "412ca44f-b845-4009-ad55-0dae0241b5bf",
+    "query_id": "-kafka"
   }
 ]

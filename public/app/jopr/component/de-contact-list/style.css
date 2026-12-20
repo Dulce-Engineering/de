@@ -1,59 +1,41 @@
 de-contact-list[view-type="sublist"]
 {
-  display: inline-block;
-  justify-self: flex-start;
-  border: 1px solid var(--border);
-  padding: 5px 5px 5px 10px;
+  display: inline-flex;
+  gap: 10px;
 
-  de-input-list
+  h2
   {
-    header
+    font-size: inherit;
+    margin: 8px 0 0 0;
+  }
+}
+
+@layer de-components
+{
+  de-contact-list[view-type="compact"]
+  {
+    de-input-list
     {
-      display: flex;
-      margin: 0;
-      padding: 0;
-      gap: 5px;
-
-      h2
+      h3
       {
-        flex: stretch;
-        font-size: 1rem;
+        margin: 0;
       }
-    }
 
-    main[cid="items_elem"]
-    {
-      display: flex;
-      flex-direction: column;
-      margin: 0;
-      padding: 0;
-      min-height: 0;
-      gap: 0;
-      align-items: stretch;
-
-      h2
+      main
       {
-        flex: stretch;
-        color: var(--input-text);
-        font-size: 1rem;
-      }
-      .contact-item
-      {
-        display: flex;
-        align-items: center;
-        gap: 5px;
-      }
-    }
+        gap: 0;
 
-    button.img
-    {
-      padding: 0;
-      border: none;
+        jopr-contact-details
+        {
+          display: inline-flex !important;
+          align-items: center;
+          gap: 3px;
 
-      img
-      {
-        width: 24px;
-        height: 24px;
+          de-field
+          {
+            display: inline-block;
+          }
+        }
       }
     }
   }

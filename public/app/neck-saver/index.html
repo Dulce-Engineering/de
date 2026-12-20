@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neck Saver — IMAX Sydney Monthly Seating Maps</title>
+  <meta name="description" content="Save your neck at IMAX Sydney. Scrapes monthly viewing sessions from Event Cinemas IMAX Sydney and generates live PNG seating availability maps.">
+  <meta name="author" content="Dulce Engineering Pty. Ltd.">
+  <meta name="theme-color" content="#0072ce">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Neck Saver">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./image/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./image/icon-192x192.png">
+  <link rel="apple-touch-icon" href="./image/icon-192x192.png">
+  <link rel="stylesheet" href="./main.css">
+
+  <script type="module">
+    import ImaxApi from "./lib/ImaxApi.js";
+    import NeckSaverCtx from "./lib/ctx.js";
+    import "./component/DeSessionSeatingCard/index.js";
+    import "./component/DeSeatingModal/index.js";
+
+    const app_state =
+    {
+      selected_month: "",
+      available_months: [],
+      selected_movie_id: "all",
+      sessions: [],
+      cards_by_id: new Map(),
+      day_badges_by_key: new Map(),
+      custom_sessions: [],
+      deferred_install_prompt: null,
+      load_token: 0
+    };
+
+    Main();
+
+    /**
+     * Initializes PWA service worker, install prompt, UI event listeners, and initial monthly scrape.
+     */
+    function Main()
+    {
+      Register_Service_Worker();
+
+      window.addEventListener("beforeinstallprompt", On_Before_Install_Prompt);
+      window.addEventListener("appinstalled", On_App_Installed);
+      window.addEventListener("offline", On_Network_Offline);
+      window.addEventListener("online", On_Network_Online);
+
+      install_pwa_btn.addEventListener("click", On_Click_Install_Pwa);
+      month_select.addEventListener("change", On_Change_Month);
+      movie_select.addEventListener("change", On_Change_Movie);
+      refresh_all_btn.addEventListener("click", On_Click_Refresh_All);
+      download_all_btn.addEventListener("click", On_Click_Download_All);
+      lookup_form.addEventListener("submit", On_Submit_Lookup);
+      sessions_grid.addEventListener("preview", On_Preview_Seating);
+      sessions_grid.addEventListener("refresh", On_Refresh_Card);
+
+      const saved_ctx = NeckSaverCtx.Load();
+      const url_params = new URLSearchParams(window.location.search);
+      const initial_month = url_params.get("month") || saved_ctx.selected_month || "";
+      Load_Month_Sessions(initial_month, false);
+    }
+
+    /**
+     * Registers the Neck Saver PWA service worker for offline shell and API caching.
+     */
+    function Register_Service_Worker()
+    {
+      if ("serviceWorker" in navigator)
+      {
+        navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch((err) =>
+        {
+          console.warn("Neck Saver service worker registration skipped:", err);
+        });
+      }
+    }
+
+    /**
+     * Formats an ISO YYYY-MM string into a readable month label (e.g. "December 2026").
+     * @param {string} month_str - ISO year-month string.
+     * @returns {string} Human-readable month and year label.
+     */
+    function Format_Month_Label(month_str)
+    {
+      let res = month_str || "";
+      if (typeof month_str === "string" && /^\d{4}-\d{2}$/.test(month_str))
+      {
+        const [year, month] = month_str.split("-").map(Number);
+        const months =
+        [
+          "January", "February", "March", "April", "May", "June",
+          "July", "August", "September", "October", "November", "December"
+        ];
+        res = `${months[month - 1]} ${year}`;
+      }
+      return res;
+    }
+
+    /**
+     * Formats an ISO YYYY-MM-DD string into a full day heading (e.g. "Sun 20 Dec 2026").
+     * @param {string} date_str - ISO date string.
+     * @returns {string} Human-readable date heading.
+     */
+    function Format_Day_Heading(date_str)
+    {
+      let res = date_str || "Direct Session Lookup";
+      if (typeof date_str === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date_str))
+      {
+        const [year, month, day] = date_str.split("-").map(Number);
+        const dt = new Date(year, month - 1, day);
+        const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+        const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        res = `${days[dt.getDay()]} ${day} ${months[month - 1]} ${year}`;
+      }
+      return res;
+    }
+
+    /**
+     * Updates the status banner visibility and styling.
+     * @param {string} message - Status text (empty string hides banner).
+     * @param {string} [variant] - Optional visual variant ("info" | "error" | "empty").
+     */
+    function Set_Status(message, variant)
+    {
+      if (message)
+      {
+        status_banner.textContent = message;
+        status_banner.className = `status-banner${variant && variant !== "info" ? ` ${variant}` : ""}`;
+        status_banner.hidden = false;
+      }
+      else
+      {
+        status_banner.hidden = true;
+      }
+    }
+
+    /**
+     * Scrapes all viewing sessions for the chosen month and progressively fetches seating maps for every session.
+     * @param {string} month_str - Month in YYYY-MM format (or empty for first available month).
+     * @param {boolean} force_refresh - Whether to bypass backend cache.
+     */
+    async function Load_Month_Sessions(month_str, force_refresh)
+    {
+      const token = ++app_state.load_token;
+      const loading_label = month_str ? Format_Month_Label(month_str) : "active month";
+      Set_Status(`Scraping all viewing sessions for ${loading_label} from Event Cinemas IMAX Sydney…`, "info");
+      refresh_all_btn.disabled = true;
+      download_all_btn.disabled = true;
+
+      try
+      {
+        let payload = await ImaxApi.Fetch_Month_Sessions(month_str || null, force_refresh);
+        if (
+          token === app_state.load_token
+          && month_str
+          && Array.isArray(payload.sessions)
+          && payload.sessions.length === 0
+          && Array.isArray(payload.available_months)
+          && payload.available_months.length > 0
+          && !payload.available_months.some(m => m.month === month_str)
+        )
+        {
+          payload = await ImaxApi.Fetch_Month_Sessions(payload.available_months[0].month, force_refresh);
+        }
+
+        if (token === app_state.load_token)
+        {
+          app_state.selected_month = payload.selected_month || month_str;
+          app_state.available_months = Array.isArray(payload.available_months) ? payload.available_months : [];
+          app_state.sessions = Array.isArray(payload.sessions) ? payload.sessions : [];
+          app_state.custom_sessions = [];
+          app_state.selected_movie_id = "all";
+
+          NeckSaverCtx.Save(
+          {
+            selected_month: app_state.selected_month,
+            selected_movie_id: app_state.selected_movie_id
+          });
+
+          Render_Month_Controls();
+          Render_Movie_Filter(payload.movies || []);
+          Render_Session_Cards();
+          Update_Hero_Stats();
+
+          const month_label = Format_Month_Label(app_state.selected_month);
+          if (app_state.sessions.length === 0)
+          {
+            Set_Status(
+              `No viewing sessions found at IMAX Sydney for ${month_label}. Try selecting another month.`,
+              "empty"
+            );
+          }
+          else
+          {
+            Set_Status(
+              `Found ${app_state.sessions.length} viewing session(s) in ${month_label}. Generating seating images (0 / ${app_state.sessions.length})…`,
+              "info"
+            );
+            await Load_All_Card_Seatings(token, force_refresh);
+          }
+        }
+      }
+      catch (err)
+      {
+        if (token === app_state.load_token)
+        {
+          Set_Status(err.message || "Failed to scrape IMAX Sydney monthly sessions.", "error");
+        }
+      }
+      finally
+      {
+        if (token === app_state.load_token)
+        {
+          refresh_all_btn.disabled = false;
+        }
+      }
+    }
+
+    /**
+     * Fetches seating maps for every session in the active month in controlled parallel batches.
+     * @param {number} token - Active load token to abort stale queues on month switch.
+     * @param {boolean} force_refresh - Whether to bypass backend cache.
+     */
+    async function Load_All_Card_Seatings(token, force_refresh)
+    {
+      const sessions = Get_Visible_Sessions().filter(s => force_refresh || !s.seating);
+      const total_to_load = sessions.length;
+      const batch_size = 4;
+      const month_label = Format_Month_Label(app_state.selected_month);
+      let completed_count = 0;
+
+      for (let i = 0; i < total_to_load; i += batch_size)
+      {
+        if (token !== app_state.load_token)
+        {
+          break;
+        }
+
+        const batch = sessions.slice(i, i + batch_size);
+        await Promise.all(
+          batch.map(async (session) =>
+          {
+            await Load_Single_Session_Seating(session, force_refresh, token);
+            completed_count++;
+          })
+        );
+
+        if (token === app_state.load_token)
+        {
+          Update_Day_Badges();
+          Update_Hero_Stats();
+          download_all_btn.disabled = !Has_Any_Loaded_Image();
+          if (completed_count < total_to_load)
+          {
+            Set_Status(
+              `Generating seating images for ${month_label}: ${completed_count} / ${total_to_load} sessions…`,
+              "info"
+            );
+          }
+        }
+      }
+
+      if (token === app_state.load_token)
+      {
+        Set_Status("", "info");
+        download_all_btn.disabled = !Has_Any_Loaded_Image();
+        Update_Day_Badges();
+        Update_Hero_Stats();
+      }
+    }
+
+    /**
+     * Scrapes live seating for one session and renders its generated PNG onto its card.
+     * @param {object} session - Session object.
+     * @param {boolean} force_refresh - Whether to bypass backend cache.
+     * @param {number} [expected_token] - Optional load token guard.
+     */
+    async function Load_Single_Session_Seating(session, force_refresh, expected_token)
+    {
+      const card = app_state.cards_by_id.get(session.id);
+      if (card)
+      {
+        card.Set_Loading();
+      }
+
+      try
+      {
+        const seating = await ImaxApi.Fetch_Seating(session.id, force_refresh);
+        if (expected_token == null || expected_token === app_state.load_token)
+        {
+          session.seating = seating;
+          session.seating_error = null;
+          if (card)
+          {
+            card.Set_Session(session, seating, null);
+          }
+        }
+      }
+      catch (err)
+      {
+        if (expected_token == null || expected_token === app_state.load_token)
+        {
+          session.seating = null;
+          session.seating_error = err.message || "Failed to load seating map.";
+          if (card)
+          {
+            card.Set_Session(session, null, session.seating_error);
+          }
+        }
+      }
+    }
+
+    /**
+     * Populates both the Screening Month `<select>` and the Month quick-selector chip row.
+     */
+    function Render_Month_Controls()
+    {
+      const months = app_state.available_months.length > 0
+        ? app_state.available_months
+        : (app_state.selected_month ? [{ month: app_state.selected_month, dates: [], day_count: 0 }] : []);
+
+      month_select.innerHTML = "";
+      month_chips_bar.innerHTML = "";
+
+      for (const m of months)
+      {
+        const label = Format_Month_Label(m.month);
+        const day_suffix = m.day_count > 0 ? ` (${m.day_count} ${m.day_count === 1 ? "day" : "days"})` : "";
+
+        const opt = document.createElement("option");
+        opt.value = m.month;
+        opt.textContent = `${label}${day_suffix}`;
+        opt.selected = m.month === app_state.selected_month;
+        month_select.appendChild(opt);
+
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = `month-chip${m.month === app_state.selected_month ? " active" : ""}`;
+        chip.dataset.month = m.month;
+
+        const name_span = document.createElement("span");
+        name_span.textContent = label;
+        chip.appendChild(name_span);
+
+        if (m.day_count > 0)
+        {
+          const count_span = document.createElement("span");
+          count_span.className = "month-chip-count";
+          count_span.textContent = `${m.day_count}d`;
+          chip.appendChild(count_span);
+        }
+
+        chip.addEventListener("click", On_Click_Month_Chip);
+        month_chips_bar.appendChild(chip);
+      }
+    }
+
+    /**
+     * Populates the movie filter dropdown based on all movies playing in the active month.
+     * @param {Array<object>} movies - Scraped movie list for the month.
+     */
+    function Render_Movie_Filter(movies)
+    {
+      movie_select.innerHTML = "";
+
+      const all_opt = document.createElement("option");
+      all_opt.value = "all";
+      all_opt.textContent = `All Movies (${app_state.sessions.length} sessions)`;
+      movie_select.appendChild(all_opt);
+
+      for (const movie of movies)
+      {
+        const count = app_state.sessions.filter(s => String(s.movie_id) === String(movie.id)).length;
+        const opt = document.createElement("option");
+        opt.value = String(movie.id);
+        opt.textContent = `${movie.name} (${count})`;
+        movie_select.appendChild(opt);
+      }
+
+      movie_select.value = app_state.selected_movie_id;
+    }
+
+    /**
+     * Returns the list of currently visible sessions (custom looked-up sessions + filtered month sessions).
+     * @returns {Array<object>} Ordered array of sessions to render.
+     */
+    function Get_Visible_Sessions()
+    {
+      const month_filtered = app_state.selected_movie_id === "all"
+        ? app_state.sessions
+        : app_state.sessions.filter(s => String(s.movie_id) === String(app_state.selected_movie_id));
+
+      const combined = [...app_state.custom_sessions, ...month_filtered];
+      return combined;
+    }
+
+    /**
+     * Checks whether any visible session currently has a generated seating map.
+     * @returns {boolean} True if at least one seating image is ready.
+     */
+    function Has_Any_Loaded_Image()
+    {
+      const res = Get_Visible_Sessions().some(s => Boolean(s.seating));
+      return res;
+    }
+
+    /**
+     * Rebuilds the month's day-grouped session sections and `<de-session-seating-card>` elements.
+     */
+    function Render_Session_Cards()
+    {
+      const visible = Get_Visible_Sessions();
+      sessions_grid.innerHTML = "";
+      app_state.cards_by_id.clear();
+      app_state.day_badges_by_key.clear();
+
+      const groups = new Map();
+      for (const session of visible)
+      {
+        const group_key = session.movie_id === "custom"
+          ? "custom"
+          : (session.date || (session.start_time ? session.start_time.slice(0, 10) : "other"));
+        if (!groups.has(group_key))
+        {
+          groups.set(group_key, []);
+        }
+        groups.get(group_key).push(session);
+      }
+
+      for (const [group_key, group_sessions] of groups.entries())
+      {
+        const section = document.createElement("section");
+        section.className = "day-group";
+
+        const header = document.createElement("header");
+        header.className = "day-group-header";
+
+        const title = document.createElement("h2");
+        title.className = "day-group-title";
+        title.textContent = group_key === "custom"
+          ? "Direct Session Lookup"
+          : Format_Day_Heading(group_key);
+
+        const meta = document.createElement("div");
+        meta.className = "day-group-meta";
+
+        const count_span = document.createElement("span");
+        count_span.textContent = `${group_sessions.length} ${group_sessions.length === 1 ? "session" : "sessions"}`;
+        meta.appendChild(count_span);
+
+        const avail_badge = document.createElement("span");
+        avail_badge.className = "day-avail-badge";
+        avail_badge.textContent = "Loading seats…";
+        meta.appendChild(avail_badge);
+        app_state.day_badges_by_key.set(group_key, { badge: avail_badge, sessions: group_sessions });
+
+        header.appendChild(title);
+        header.appendChild(meta);
+        section.appendChild(header);
+
+        const grid = document.createElement("div");
+        grid.className = `day-sessions-grid${group_sessions.length === 1 ? " single-col" : ""}`;
+
+        for (const session of group_sessions)
+        {
+          const card = document.createElement("de-session-seating-card");
+          card.Set_Session(session, session.seating || null, session.seating_error || null);
+          app_state.cards_by_id.set(session.id, card);
+          grid.appendChild(card);
+        }
+
+        section.appendChild(grid);
+        sessions_grid.appendChild(section);
+      }
+
+      Update_Day_Badges();
+      download_all_btn.disabled = !Has_Any_Loaded_Image();
+    }
+
+    /**
+     * Updates the per-day availability summary badges in each day group header.
+     */
+    function Update_Day_Badges()
+    {
+      for (const { badge, sessions } of app_state.day_badges_by_key.values())
+      {
+        let avail_sum = 0;
+        let total_sum = 0;
+        let loaded = 0;
+
+        for (const s of sessions)
+        {
+          if (s.seating && s.seating.stats)
+          {
+            avail_sum += s.seating.stats.available_seats;
+            total_sum += s.seating.stats.total_seats;
+            loaded++;
+          }
+        }
+
+        if (loaded > 0)
+        {
+          badge.textContent = `${avail_sum} / ${total_sum} seats open`;
+        }
+        else
+        {
+          badge.textContent = "Loading seats…";
+        }
+      }
+    }
+
+    /**
+     * Updates the header KPI counters for sessions count and total available seats in the active month.
+     */
+    function Update_Hero_Stats()
+    {
+      const visible = Get_Visible_Sessions();
+      stat_sessions_elem.textContent = String(visible.length);
+
+      let avail_sum = 0;
+      let total_sum = 0;
+      let ready_count = 0;
+
+      for (const s of visible)
+      {
+        if (s.seating && s.seating.stats)
+        {
+          avail_sum += s.seating.stats.available_seats;
+          total_sum += s.seating.stats.total_seats;
+          ready_count++;
+        }
+      }
+
+      stat_avail_elem.textContent = ready_count > 0 ? `${avail_sum}` : "—";
+      stat_total_elem.textContent = total_sum > 0 ? `${total_sum}` : "—";
+    }
+
+    /**
+     * Captures the browser's PWA install prompt and reveals the Install App button.
+     * @param {Event} event - BeforeInstallPromptEvent.
+     */
+    function On_Before_Install_Prompt(event)
+    {
+      event.preventDefault();
+      app_state.deferred_install_prompt = event;
+      install_pwa_btn.hidden = false;
+    }
+
+    /**
+     * Hides the Install App button after the PWA has been installed.
+     */
+    function On_App_Installed()
+    {
+      app_state.deferred_install_prompt = null;
+      install_pwa_btn.hidden = true;
+    }
+
+    /**
+     * Triggers the deferred PWA installation prompt when clicked.
+     */
+    async function On_Click_Install_Pwa()
+    {
+      const prompt_event = app_state.deferred_install_prompt;
+      if (prompt_event)
+      {
+        prompt_event.prompt();
+        await prompt_event.userChoice;
+        app_state.deferred_install_prompt = null;
+        install_pwa_btn.hidden = true;
+      }
+    }
+
+    /**
+     * Notifies the user when the browser goes offline.
+     */
+    function On_Network_Offline()
+    {
+      Set_Status("You are currently offline. Showing any cached seating data when available.", "empty");
+    }
+
+    /**
+     * Clears the offline notice when connectivity returns.
+     */
+    function On_Network_Online()
+    {
+      Set_Status("", "info");
+    }
+
+    /**
+     * Handles selecting a month from the dropdown.
+     */
+    function On_Change_Month()
+    {
+      Load_Month_Sessions(month_select.value, false);
+    }
+
+    /**
+     * Handles clicking a quick month selector chip.
+     * @param {MouseEvent} event - Click event.
+     */
+    function On_Click_Month_Chip(event)
+    {
+      const chosen_month = event.currentTarget.dataset.month;
+      if (chosen_month && chosen_month !== app_state.selected_month)
+      {
+        Load_Month_Sessions(chosen_month, false);
+      }
+    }
+
+    /**
+     * Handles filtering sessions by movie within the active month.
+     */
+    function On_Change_Movie()
+    {
+      app_state.selected_movie_id = movie_select.value;
+      NeckSaverCtx.Save({ selected_movie_id: app_state.selected_movie_id });
+      Render_Session_Cards();
+      Update_Hero_Stats();
+    }
+
+    /**
+     * Re-scrapes all sessions and seating maps for the active month, bypassing cache.
+     */
+    function On_Click_Refresh_All()
+    {
+      Load_Month_Sessions(app_state.selected_month, true);
+    }
+
+    /**
+     * Downloads the generated PNG seating image for every visible session with a loaded map.
+     */
+    function On_Click_Download_All()
+    {
+      const cards = [...app_state.cards_by_id.values()].filter(c => Boolean(c.image_data_url));
+      cards.forEach((card, idx) =>
+      {
+        setTimeout(() =>
+        {
+          card.Download_Image();
+        }, idx * 250);
+      });
+    }
+
+    /**
+     * Scrapes and prepends a specific session entered by ID or full Event Cinemas ticket URL.
+     * @param {SubmitEvent} event - Form submit event.
+     */
+    async function On_Submit_Lookup(event)
+    {
+      event.preventDefault();
+      const raw_val = session_input.value.trim();
+      const parsed_id = ImaxApi.Parse_Session_Id(raw_val);
+
+      if (!parsed_id)
+      {
+        Set_Status(
+          "Could not parse a Session ID. Enter a number like 15660554 or an Event Cinemas URL containing sessionId=...",
+          "error"
+        );
+      }
+      else
+      {
+        lookup_btn.disabled = true;
+        Set_Status(`Scraping seating map for Session #${parsed_id}…`, "info");
+
+        const existing_month_sess = app_state.sessions.find(s => s.id === parsed_id);
+        const existing_custom = app_state.custom_sessions.find(s => s.id === parsed_id);
+
+        let target_session = existing_month_sess || existing_custom;
+        if (!target_session)
+        {
+          target_session =
+          {
+            id: parsed_id,
+            movie_id: "custom",
+            movie_name: `Event Cinemas Session #${parsed_id}`,
+            rating: "",
+            poster_url: "",
+            cinema_name: "IMAX Sydney",
+            date: "",
+            start_time: "",
+            attributes: [],
+            booking_url: `https://www.eventcinemas.com.au/orders/tickets#sessionId=${parsed_id}&bookingSource=www|cinemas`,
+            seating: null,
+            seating_error: null
+          };
+          app_state.custom_sessions.unshift(target_session);
+          Render_Session_Cards();
+        }
+
+        await Load_Single_Session_Seating(target_session, true);
+        Update_Day_Badges();
+        Update_Hero_Stats();
+
+        if (target_session.seating_error)
+        {
+          Set_Status(target_session.seating_error, "error");
+        }
+        else
+        {
+          Set_Status("", "info");
+          download_all_btn.disabled = !Has_Any_Loaded_Image();
+        }
+        lookup_btn.disabled = false;
+      }
+    }
+
+    /**
+     * Opens the full-resolution lightbox modal for a session's generated PNG image.
+     * @param {CustomEvent} event - Preview event from DeSessionSeatingCard.
+     */
+    function On_Preview_Seating(event)
+    {
+      seating_modal.Open(event.detail);
+    }
+
+    /**
+     * Re-scrapes live seating for an individual session card.
+     * @param {CustomEvent} event - Refresh event from DeSessionSeatingCard.
+     */
+    async function On_Refresh_Card(event)
+    {
+      const session = event.detail && event.detail.session;
+      if (session)
+      {
+        await Load_Single_Session_Seating(session, true);
+        Update_Day_Badges();
+        Update_Hero_Stats();
+      }
+    }
+  </script>
+</head>
+
+<body>
+
+  <header class="app-hero">
+    <div class="app-hero-inner">
+      <div class="brand-row">
+        <img src="./image/icon.svg" alt="Neck Saver logo" class="brand-logo" width="54" height="54">
+        <div class="brand-block">
+          <span class="brand-kicker">
+            <span class="imax-badge">IMAX</span>
+            <span>Dulce Engineering PWA</span>
+          </span>
+          <h1>Neck Saver</h1>
+          <p class="hero-subtitle">
+            Monthly IMAX Sydney seating maps scraped live from
+            <a href="https://www.eventcinemas.com.au/cinema/imax-sydney" target="_blank" rel="noopener noreferrer">eventcinemas.com.au/cinema/imax-sydney</a>
+          </p>
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <button id="install_pwa_btn" type="button" class="install-pwa-btn" hidden>Install App</button>
+        <div class="hero-stats">
+          <div class="hero-stat-pill">
+            <div class="hero-stat-label">Sessions</div>
+            <div id="stat_sessions_elem" class="hero-stat-value">—</div>
+          </div>
+          <div class="hero-stat-pill">
+            <div class="hero-stat-label">Seats Open</div>
+            <div id="stat_avail_elem" class="hero-stat-value">—</div>
+          </div>
+          <div class="hero-stat-pill">
+            <div class="hero-stat-label">Total Seats</div>
+            <div id="stat_total_elem" class="hero-stat-value">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <section class="controls-panel" aria-label="Monthly session filters and lookup">
+      <div class="controls-row">
+        <div class="control-group">
+          <label for="month_select">Screening Month</label>
+          <select id="month_select" class="control-select"></select>
+        </div>
+
+        <div class="control-group grow">
+          <label for="movie_select">Filter by Movie</label>
+          <select id="movie_select" class="control-select">
+            <option value="all">All Movies</option>
+          </select>
+        </div>
+
+        <button id="refresh_all_btn" type="button" class="toolbar-btn primary">Refresh Live Seats</button>
+        <button id="download_all_btn" type="button" class="toolbar-btn" disabled>Download All PNGs</button>
+      </div>
+
+      <div id="month_chips_bar" class="month-chips-bar" aria-label="Quick month selection"></div>
+
+      <form id="lookup_form" class="lookup-form">
+        <div class="control-group grow">
+          <label for="session_input">Or Generate Directly from Session ID / Event Cinemas URL</label>
+          <input
+            id="session_input"
+            type="text"
+            class="control-input"
+            placeholder="e.g. 15660554 or https://www.eventcinemas.com.au/orders/tickets#sessionId=15660554&bookingSource=www|cinemas"
+          >
+        </div>
+        <button id="lookup_btn" type="submit" class="toolbar-btn">Generate Session Image</button>
+      </form>
+    </section>
+
+    <div id="status_banner" class="status-banner" hidden></div>
+
+    <section id="sessions_grid" class="sessions-grid" aria-label="Monthly session seating maps"></section>
+  </main>
+
+  <de-seating-modal id="seating_modal"></de-seating-modal>
+
+  <footer class="app-footer">
+    © Dulce Engineering  •  Neck Saver PWA  •  Live IMAX Sydney Seating Maps
+  </footer>
+
+</body>
+
+</html>

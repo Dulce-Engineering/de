@@ -201,7 +201,7 @@ async function Test_On_Click_Delete()
 
     assert.strictEqual(deletedId, 1);
     assert.deepStrictEqual(element.value, []);
-    assert.strictEqual(alertMsg, 'Contact deleted successfully.');
+    assert.strictEqual(alertMsg, 'Project deleted successfully.');
   }
 
   // Test case 2: Deletion confirmed but failed on server
@@ -227,7 +227,7 @@ async function Test_On_Click_Delete()
     await element.On_Click_Delete(mockEvent);
 
     assert.deepStrictEqual(element.value, [project]);
-    assert.strictEqual(alertMsg, 'Failed to delete contact.');
+    assert.strictEqual(alertMsg, 'Failed to delete project.');
   }
 
   // Test case 3: Deletion cancelled

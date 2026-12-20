@@ -1,3 +1,4 @@
+import ImaxScraper from './ImaxScraper.js';
 
 class Server
 {
@@ -5,6 +6,8 @@ class Server
   {
     const app = express();
     app.use(cors());
+
+    Server.Register_Imax_Routes(app);
 
     const rpc_buddy = new RPC_Buddy
     (
@@ -32,6 +35,76 @@ class Server
     rpc_buddy.client_cache_control = "max-age=2592000"; // 30 days
     
     return app;
+  }
+
+  /**
+   * Registers HTTP endpoints for scraping Event Cinemas IMAX Sydney sessions and seating maps.
+   * @param {import('express').Express} app - Express application instance.
+   */
+  static Register_Imax_Routes(app)
+  {
+    app.get('/api/imax/month', async (req, res) =>
+    {
+      try
+      {
+        const month_str = typeof req.query.month === 'string' ? req.query.month : null;
+        const cinema_slug = typeof req.query.cinema === 'string' ? req.query.cinema : undefined;
+        const force_refresh = req.query.refresh === '1' || req.query.refresh === 'true';
+        const data = await ImaxScraper.Fetch_Month_Sessions(month_str, cinema_slug, force_refresh);
+        res.json({ ok: true, data });
+      }
+      catch (err)
+      {
+        res.status(502).json({ ok: false, error: err.message || 'Failed to scrape month sessions' });
+      }
+    });
+
+    app.get('/api/imax/sessions', async (req, res) =>
+    {
+      try
+      {
+        const date_str = typeof req.query.date === 'string' ? req.query.date : null;
+        const cinema_slug = typeof req.query.cinema === 'string' ? req.query.cinema : undefined;
+        const force_refresh = req.query.refresh === '1' || req.query.refresh === 'true';
+        const data = await ImaxScraper.Fetch_Sessions(date_str, cinema_slug, force_refresh);
+        res.json({ ok: true, data });
+      }
+      catch (err)
+      {
+        res.status(502).json({ ok: false, error: err.message || 'Failed to scrape sessions' });
+      }
+    });
+
+    app.get('/api/imax/seating', async (req, res) =>
+    {
+      try
+      {
+        const raw_id = typeof req.query.sessionId === 'string' ? req.query.sessionId : '';
+        const force_refresh = req.query.refresh === '1' || req.query.refresh === 'true';
+        const data = await ImaxScraper.Fetch_Seating(raw_id, force_refresh);
+        res.json({ ok: true, data });
+      }
+      catch (err)
+      {
+        res.status(502).json({ ok: false, error: err.message || 'Failed to scrape seating' });
+      }
+    });
+
+    app.get('/api/imax/day', async (req, res) =>
+    {
+      try
+      {
+        const date_str = typeof req.query.date === 'string' ? req.query.date : null;
+        const cinema_slug = typeof req.query.cinema === 'string' ? req.query.cinema : undefined;
+        const force_refresh = req.query.refresh === '1' || req.query.refresh === 'true';
+        const data = await ImaxScraper.Fetch_Day_With_Seating(date_str, cinema_slug, force_refresh);
+        res.json({ ok: true, data });
+      }
+      catch (err)
+      {
+        res.status(502).json({ ok: false, error: err.message || 'Failed to scrape day sessions and seating' });
+      }
+    });
   }
 
   static New_Ctx(firebase)

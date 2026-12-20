@@ -1,13 +1,108 @@
 {
   "hosting": 
+  [
+    {
+      "target": "site-dulceeng",
+      "public": "public",
+      "ignore": 
+      [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**",
+        "**/.sample-data/**"
+      ],
+      "redirects": 
+      [
+        {
+          "source": "/job-woper/:path*",
+          "destination": "/app/job-woper/:path*",
+          "type": 301
+        },
+        {
+          "source": "/blottolog/:path*",
+          "destination": "/app/blottolog/:path*",
+          "type": 301
+        },
+        {
+          "source": "/tempustoi/:path*",
+          "destination": "/app/tempustoi/:path*",
+          "type": 301
+        },
+        {
+          "source": "/tempustoi",
+          "destination": "/app/tempustoi/index.html",
+          "type": 301
+        },
+        {
+          "source": "/tempustrak/:path*",
+          "destination": "/app/tempustrak/:path*",
+          "type": 301
+        },
+        {
+          "source": "/tempustrak",
+          "destination": "/app/tempustrak/index.html",
+          "type": 301
+        },
+        {
+          "source": "/porottoz/:path*",
+          "destination": "/app/porottoz/:path*",
+          "type": 301
+        },
+        {
+          "source": "/porottoz",
+          "destination": "/app/porottoz/index.html",
+          "type": 301
+        },
+        {
+          "source": "/neck-saver/:path*",
+          "destination": "/app/neck-saver/:path*",
+          "type": 301
+        },
+        {
+          "source": "/neck-saver",
+          "destination": "/app/neck-saver/index.html",
+          "type": 301
+        }
+      ],
+      "rewrites":
+      [
+        {
+          "source": "/api/imax/**",
+          "function":
+          {
+            "functionId": "api",
+            "region": "australia-southeast1"
+          }
+        }
+      ]
+    },
+    {
+      "target": "site-ontherocks",
+      "public": "public-ontherocks",
+      "ignore": 
+      [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**"
+      ]
+    }
+  ],
+
+  "functions": 
   {
-    "public": "public",
+    "source": "functions",
     "ignore": 
     [
       "firebase.json",
       "**/.*",
       "**/node_modules/**",
-      "**/.sample-data/**"
+      "**/.sample-data/**",
+      "node_modules",
+      ".git",
+      "firebase-debug.log",
+      "firebase-debug.*.log",
+      "*.local"
+
     ],
     "redirects": 
     [
@@ -53,11 +148,28 @@
       }
     ]
   },
+  "storage": 
+  {
+    "rules": "storage.rules"
+  },
   "emulators": 
   {
+    "functions": 
+    {
+      "port": 5001
+    },
     "hosting": 
     {
       "port": 80
+    },
+    "storage": 
+    {
+      "port": 9199
+    },
+    "ui": 
+    {
+      "enabled": true,
+      "port": 4000
     }
   }
 }

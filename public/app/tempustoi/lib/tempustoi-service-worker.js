@@ -1,34 +1,58 @@
+const CACHE_NAME = "tempustoi-v5";
 
-this.addEventListener("fetch", On_Fetch);
+const PRECACHE_URLS =
+[
+  "/app/tempustoi/",
+  "/app/tempustoi/index.html",
+  "/dedial/dedial.js?v=5",
+  "/component/DeInputPeriod/index.js?v=5",
+  "/component/DeInputRepeat/index.js?v=5",
+  "/audio/alarm-1.wav",
+  "https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Roboto+Slab:wght@100..900&family=Rye&family=Slabo+27px&display=swap",
+];
 
-this.addEventListener("install", (event) => {
+self.addEventListener("install", On_Install);
+self.addEventListener("activate", On_Activate);
+self.addEventListener("fetch", On_Fetch);
+
+function On_Install(event)
+{
+  self.skipWaiting();
   event.waitUntil(
     caches
-      .open("tempustoi")
-      .then((cache) =>
-        cache.addAll([
-          "/app/tempustoi/", 
-          "/app/tempustoi/index.html", 
-          "/dedial/dedial.js", 
-          "/component/DeInputPeriod/index.js", 
-          "/audio/alarm-1.wav",
-          'https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Roboto+Slab:wght@100..900&family=Rye&family=Slabo+27px&display=swap',
-        ]),
-      ),
+      .open(CACHE_NAME)
+      .then((cache) => cache.addAll(PRECACHE_URLS))
   );
-});
+}
 
-async function On_Fetch(event)
+function On_Activate(event)
 {
-  let response = await caches.match(event.request);
+  event.waitUntil(
+    caches
+      .keys()
+      .then((cache_names) =>
+        Promise.all(
+          cache_names
+            .filter((name) => name !== CACHE_NAME)
+            .map((name) => caches.delete(name))
+        )
+      )
+      .then(() => self.clients.claim())
+  );
+}
+
+function On_Fetch(event)
+{
+  event.respondWith(Handle_Fetch(event.request));
+}
+
+async function Handle_Fetch(request)
+{
+  const response = await caches.match(request);
   if (response)
   {
-    console.log("Cache hit: " + event.request.url);
+    return response;
   }
-  else
-  {
-    response = fetch(event.request);
-    console.log("Cache miss: " + event.request.url);
-  }
-  event.respondWith(response);
+
+  return fetch(request);
 }

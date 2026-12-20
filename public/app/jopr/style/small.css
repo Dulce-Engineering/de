@@ -125,19 +125,6 @@
         grid-row: 1;
         width: 160px;
         height: 160px;
-
-        svg.trend-up .data-line
-        {
-          --c0: #080;
-        }
-        svg.trend-down .data-line
-        {
-          --c0: #a00;
-        }
-        svg.trend-flat .data-line
-        {
-          --c0: #880;
-        }
       }
       .b1
       {
@@ -264,7 +251,7 @@
     text-align: center;
   }
 
-  #jobs_list, #edu_list, #career_list, #project_list [cid=project_list], #profile_elem
+  #jobs_list, #edu_list, #career_list, #project_list [cid=project_list], #profile_elem, #profile_list
   {
     .header
     {
@@ -304,7 +291,7 @@
   }
 
   /* de-input-list*/ 
-  #jobs_list, #edu_list, #career_list, #project_list [cid=project_list], #profile_elem
+  #jobs_list, #edu_list, #career_list, #project_list [cid=project_list], #profile_elem, #profile_list
   {
     display: flex;
     flex-direction: column;
@@ -426,15 +413,6 @@
     &.hidden 
     {
       display: none;
-    }
-    &[cid="attachment_list"]
-    {
-      gap: 4px; 
-      
-      [cid="items_elem"]
-      {
-        gap: 0;
-      }
     }
   }
 
@@ -905,22 +883,6 @@
     &:visited
     {
       color: var(--main);
-    }
-  }
-  .attachment-list
-  {
-    margin: 0 0 0 0;
-
-    main
-    {
-      gap: 0;
-      margin: 0 0 0 20px;
-    }
-    li div, main div
-    {
-      display: inline-flex;
-      gap: 0 2px;
-      align-items: flex-start;
     }
   }
   .hidden 

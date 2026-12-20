@@ -125,19 +125,6 @@
         grid-row: 1;
         width: 160px;
         height: 160px;
-
-        svg.trend-up .data-line
-        {
-          --c0: #080;
-        }
-        svg.trend-down .data-line
-        {
-          --c0: #a00;
-        }
-        svg.trend-flat .data-line
-        {
-          --c0: #880;
-        }
       }
       .b1
       {
@@ -188,6 +175,13 @@
     }
   }
 
+  main#marketing_body
+  {
+    header
+    {
+      text-align: center;
+    }
+  }
   main
   {
     width: 100%;
@@ -265,7 +259,7 @@
   }
 
   /* de-input-list*/ 
-  #jobs_list, #edu_list, #career_list, #project_list [cid=project_list], #profile_elem
+  #jobs_list, #edu_list, #career_list, #project_list [cid=project_list], #profile_elem, #profile_list
   {
     display: flex;
     flex-direction: column;
@@ -399,29 +393,6 @@
         border-color: var(--shade);
       }
     }  
-  }
-  de-input-list[cid="attachment_list"].attachment-list
-  {
-    h3
-    {
-      margin: 0;
-    }
-    main[cid=items_elem]
-    {
-      gap: 0 !important;
-
-      &>div
-      {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-
-        span[cid=link2_btn]
-        {
-          flex: stretch;
-        }
-      }
-    }
   }
 
   .header
@@ -570,8 +541,13 @@
       color: var(--main);
       padding: 15px 20px 20px 20px;
       box-sizing: border-box;
-      xmax-height: 90vh;
-      xmax-width: 90vw;
+
+      form
+      {
+        display: flex;
+        flex-direction: column;
+        max-height: calc(100vh - 90px);
+      }
     }
     dialog::backdrop {
       background-color: var(--shade);
@@ -592,7 +568,7 @@
     {
       margin: 10px 0 0 0;
     }
-    input, textarea, select, option
+    input, textarea, select, option, de-select-status
     {
       font-family: octagonal-bold;
       font-size: 1rem;
@@ -603,33 +579,25 @@
       border: 1px solid var(--border);
       color-scheme: dark;
     }
-    input[type="radio"]
+    input[type="radio"], input[type="checkbox"]
     {
       width: 25px;
       height: 25px;
     }
     textarea
     {
-      min-height: 200px;
+      min-height: 100px;
       min-width: 50vw;
     }
     option
     {
       background: #000;
     }
-    main 
-    {
-      gap: 20px;
-      padding: 0 20px 10px 20px;
-      display: flex;
-      flex-direction: column;
-      max-height: 75vh;
-      overflow: auto;
-    }
     header
     {
       margin: 0 0 20px 0;
       display: block;
+      flex-shrink: 0;
 
       img
       {
@@ -637,10 +605,23 @@
         height: 128px;
       }
     }
+    main 
+    {
+      gap: 20px;
+      padding: 0 20px 10px 20px;
+      display: flex;
+      flex-direction: column;
+      Xmax-height: 75vh;
+
+      overflow-y: auto;
+      flex: 1 1 auto;
+      min-height: 0;
+    }
     footer 
     {
       text-align: center;
       margin: 20px 0 0 0;
+      flex-shrink: 0;
     }
     &.wait dialog
     {
@@ -652,7 +633,7 @@
     display: grid;
     align-items: center;
     grid-template-columns: auto auto auto auto;
-    max-height: 75vh;
+    Xmax-height: 75vh;
     padding: 5px 10px 5px 5px;
     gap: 10px;
 
@@ -856,6 +837,7 @@
   }
   .link, a
   {
+    display: inline-block;
     cursor: pointer;
     text-decoration: underline solid var(--link);
     text-underline-offset: 5px;
@@ -874,6 +856,11 @@
   .hidden 
   {
     display: none;
+  }
+  .status-label
+  {
+    align-self: start;
+    margin: 5px 0 0 0;
   }
 
   #profile_form
@@ -976,13 +963,17 @@
   {
     [cid="tech_label"],
     [cid="responsibilities_label"],
-    [cid="projects_label"]
+    [cid="projects_label"],
+    [cid="summary_label"],
+    [cid="company_label"]
     {
       justify-self: start;
     }
     [cid="tech_label"], [name="tech"],
     [cid="responsibilities_label"], [name="responsibilities"],
-    [cid="projects_label"], [name="projects"]
+    [cid="projects_label"], [name="projects"],
+    [cid="summary_label"], [name="summary"],
+    [cid="company_label"], [name="company_description"]
     {
       grid-column: span 4;
     }
@@ -1008,5 +999,10 @@
       display: block;
       padding: 0;
     }
+  }
+  #gencv_dialog main,
+  #gencl_dialog main
+  {
+    grid-template-columns: auto auto;
   }
 }

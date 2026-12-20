@@ -592,5 +592,251 @@
     "datetime": 1787123608425,
     "id": "d912bd7b-f097-4cab-b46e-0f5e1d9ee039",
     "query_id": "-java"
+  },
+  {
+    "count": 1050,
+    "datetime": 1787279577519,
+    "id": "02c3d52e-20ca-492d-bf4a-30d5ed889467",
+    "query_id": "-java"
+  },
+  {
+    "count": 999,
+    "datetime": 1787535293553,
+    "id": "ad35cd61-03d1-4607-b88c-ede27c635d6e",
+    "query_id": "-java"
+  },
+  {
+    "count": 1098,
+    "datetime": 1787705936894,
+    "id": "9109df1a-06dd-4629-a577-b50d8cdcf355",
+    "query_id": "-java"
+  },
+  {
+    "count": 1074,
+    "datetime": 1787800436033,
+    "id": "b9b9f753-1e9a-4902-985c-485d82093590",
+    "query_id": "-java"
+  },
+  {
+    "count": 988,
+    "datetime": 1788141472661,
+    "id": "d80c1e95-2b06-4618-8540-9a2af771102e",
+    "query_id": "-java"
+  },
+  {
+    "count": 1108,
+    "datetime": 1788324608956,
+    "id": "877e8985-5dad-46bf-a472-57ca69f27b29",
+    "query_id": "-java"
+  },
+  {
+    "count": 1109,
+    "datetime": 1788487290080,
+    "id": "b523a340-28cb-4a92-98ba-c2ae2a5dfecc",
+    "query_id": "-java"
+  },
+  {
+    "count": 942,
+    "datetime": 1788751675821,
+    "id": "f96380be-e6b1-4d5d-9a09-1a7ef46f687e",
+    "query_id": "-java"
+  },
+  {
+    "count": 1667,
+    "datetime": 1789003328233,
+    "id": "8aa5b1b2-6cab-46ab-b28b-5a84ebe2ba5e",
+    "query_id": "-java"
+  },
+  {
+    "count": 1558,
+    "datetime": 1789346581791,
+    "id": "84cf2ed9-05d2-4755-a97a-54c0169c82b8",
+    "query_id": "-java"
+  },
+  {
+    "count": 1650,
+    "datetime": 1789467246451,
+    "id": "4219cdd1-5014-463a-b1c7-af653f30ccc1",
+    "query_id": "-java"
+  },
+  {
+    "count": 1681,
+    "datetime": 1789704021529,
+    "id": "c873ec84-92d2-49cb-aaa9-5b5392885191",
+    "query_id": "-java"
+  },
+  {
+    "count": 1675,
+    "datetime": 1789813762607,
+    "id": "80a8529f-bcf8-4c81-8de2-5ddf3f9fcfd1",
+    "query_id": "-java"
+  },
+  {
+    "count": 1623,
+    "datetime": 1789953596327,
+    "id": "e914726b-f075-490f-9299-23cfe8bb4dd1",
+    "query_id": "-java"
+  },
+  {
+    "count": 1695,
+    "datetime": 1790116388021,
+    "id": "05ecd0c9-f7ff-452b-87c6-0f55fc311a4f",
+    "query_id": "-java"
+  },
+  {
+    "count": 1719,
+    "datetime": 1790231409404,
+    "id": "c6ea3217-23b4-487d-9f0f-eb4780c0baf3",
+    "query_id": "-java"
+  },
+  {
+    "count": 1576,
+    "datetime": 1790549759440,
+    "id": "4b1f10d5-8321-4bc1-b219-2b48160d5111",
+    "query_id": "-java"
+  },
+  {
+    "count": 1582,
+    "datetime": 1790637191041,
+    "id": "db5e0efa-ca4b-43c4-9697-7a5633ee042b",
+    "query_id": "-java"
+  },
+  {
+    "count": 1632,
+    "datetime": 1790839797230,
+    "id": "9d65716d-3485-4261-ac0e-493c59721741",
+    "query_id": "-java"
+  },
+  {
+    "count": 1642,
+    "datetime": 1790985810872,
+    "id": "21d6494b-4437-4081-94f9-bbddbed1fcd2",
+    "query_id": "-java"
+  },
+  {
+    "count": 1045,
+    "datetime": 1791201551033,
+    "id": "c958cbd8-b3eb-4718-bb35-baa4a1984a10",
+    "query_id": "-java"
+  },
+  {
+    "count": 1525,
+    "datetime": 1791417299120,
+    "id": "52c65fc1-b0ef-4f59-829d-0b57a42555f5",
+    "query_id": "-java"
+  },
+  {
+    "count": 1013,
+    "datetime": 1791937631585,
+    "id": "c194640e-b44a-404e-9925-b047c3f84fcf",
+    "query_id": "-java"
+  },
+  {
+    "count": 993,
+    "datetime": 1792045483495,
+    "id": "c4f73c04-4803-42f2-bfb8-da7f23ca1ac5",
+    "query_id": "-java"
+  },
+  {
+    "count": 918,
+    "datetime": 1792381604554,
+    "id": "40f744b4-65ca-437d-b9f0-dabfc7c46f8c",
+    "query_id": "-java"
+  },
+  {
+    "count": 617,
+    "datetime": 1792649897545,
+    "id": "5df51695-a0f7-4678-bb04-f893a79df028",
+    "query_id": "-java"
+  },
+  {
+    "count": 894,
+    "datetime": 1792815555653,
+    "id": "b1bed59f-12b9-40e6-bda8-eb6e8cf877b7",
+    "query_id": "-java"
+  },
+  {
+    "count": 603,
+    "datetime": 1792975066022,
+    "id": "f72fd669-5abb-4da9-8954-e3c9847e363d",
+    "query_id": "-java"
+  },
+  {
+    "count": 683,
+    "datetime": 1793244782248,
+    "id": "3a0e7b07-dd99-484c-8085-1283cd366e59",
+    "query_id": "-java"
+  },
+  {
+    "count": 933,
+    "datetime": 1794300225626,
+    "id": "cdc85749-62f7-418e-ac05-0ee4fc85a719",
+    "query_id": "-java"
+  },
+  {
+    "count": 986,
+    "datetime": 1794395912591,
+    "id": "d9cabdbb-44bd-4c1c-8b70-d248841c7caf",
+    "query_id": "-java"
+  },
+  {
+    "count": 959,
+    "datetime": 1794483915594,
+    "id": "bc6b0cf3-acf2-4444-8222-f4828bb8f441",
+    "query_id": "-java"
+  },
+  {
+    "count": 970,
+    "datetime": 1795517893933,
+    "id": "2c67877c-06a7-49d2-97f6-cfcdec0059f4",
+    "query_id": "-java"
+  },
+  {
+    "count": 947,
+    "datetime": 1795693148608,
+    "id": "15cf7971-27e8-4517-ba6b-081f18d7f6ca",
+    "query_id": "-java"
+  },
+  {
+    "count": 879,
+    "datetime": 1795952354507,
+    "id": "72a10d5b-5be5-4eb7-bdc8-a62ab996671e",
+    "query_id": "-java"
+  },
+  {
+    "count": 905,
+    "datetime": 1796291375118,
+    "id": "eb8aed7c-893f-42b0-a768-c55ce7c46e19",
+    "query_id": "-java"
+  },
+  {
+    "count": 841,
+    "datetime": 1796556307317,
+    "id": "870ca593-eb2c-49ad-894c-bb3ac86edf55",
+    "query_id": "-java"
+  },
+  {
+    "count": 856,
+    "datetime": 1796816801520,
+    "id": "ff27d6d0-dc08-4e95-a3c6-309d4a185ec1",
+    "query_id": "-java"
+  },
+  {
+    "count": 731,
+    "datetime": 1797243053421,
+    "id": "dfe79621-757c-408f-9421-82bc22307711",
+    "query_id": "-java"
+  },
+  {
+    "count": 739,
+    "datetime": 1797511353815,
+    "id": "c42b5605-ce2a-4cc6-a910-eb9f31ddc878",
+    "query_id": "-java"
+  },
+  {
+    "count": 721,
+    "datetime": 1797668046411,
+    "id": "b352e92e-c322-444c-9b6c-246f680c6993",
+    "query_id": "-java"
   }
 ]

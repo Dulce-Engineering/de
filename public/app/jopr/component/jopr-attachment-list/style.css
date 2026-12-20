@@ -1,0 +1,52 @@
+jopr-attachment-list
+{
+  display: block;
+
+  h3
+  {
+    margin: 0;
+  }
+
+  main[cid="items_elem"]
+  {
+    gap: 0 !important;
+
+    & > div
+    {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+
+      span[cid="name_elem"]
+      {
+        flex: stretch;
+      }
+    }
+  }
+}
+
+@media screen and (max-width: 800px)
+{
+  jopr-attachment-list
+  {
+    margin: 0;
+
+    de-input-list
+    {
+      gap: 4px;
+
+      main[cid="items_elem"]
+      {
+        gap: 0;
+        margin: 0 0 0 20px;
+
+        & > div
+        {
+          display: inline-flex;
+          gap: 0 2px;
+          align-items: flex-start;
+        }
+      }
+    }
+  }
+}

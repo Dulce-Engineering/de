@@ -562,5 +562,251 @@
     "datetime": 1787123687007,
     "id": "bc19aacd-78b7-4b04-838e-770512bf4a1a",
     "query_id": "-bitcoin"
+  },
+  {
+    "count": 11,
+    "datetime": 1787279694852,
+    "id": "746b4083-fda4-4648-873f-b4d76b0f93a6",
+    "query_id": "-bitcoin"
+  },
+  {
+    "count": 11,
+    "datetime": 1787535400681,
+    "id": "ab7a9017-1e39-4d14-b6c0-3b24413d5889",
+    "query_id": "-bitcoin"
+  },
+  {
+    "count": 12,
+    "datetime": 1787706051696,
+    "id": "28a8c554-78f2-47ab-8912-88df9dd81932",
+    "query_id": "-bitcoin"
+  },
+  {
+    "count": 13,
+    "datetime": 1787800545437,
+    "id": "253a6ee6-d5c5-40ff-9b36-d797a71c6e5d",
+    "query_id": "-bitcoin"
+  },
+  {
+    "count": 14,
+    "datetime": 1788141591809,
+    "id": "6e0f5e6d-683e-4009-94b1-7a35691f12a1",
+    "query_id": "-bitcoin"
+  },
+  {
+    "count": 13,
+    "datetime": 1788324720071,
+    "id": "885df27e-5442-406d-8f66-e7e2145d82b2",
+    "query_id": "-bitcoin"
+  },
+  {
+    "count": 15,
+    "datetime": 1788487400894,
+    "id": "ab9d6a08-1c6c-4a70-94ce-43bf578331b7",
+    "query_id": "-bitcoin"
+  },
+  {
+    "count": 13,
+    "datetime": 1788751783055,
+    "id": "c25d61f0-426e-48e5-8e5d-db38f6576fbc",
+    "query_id": "-bitcoin"
+  },
+  {
+    "count": 12,
+    "datetime": 1789003442383,
+    "id": "ba8765bd-8664-490c-9fca-7caa05754fbd",
+    "query_id": "-bitcoin"
+  },
+  {
+    "count": 12,
+    "datetime": 1789346696624,
+    "id": "31dc895c-f34a-4991-ba4e-58f24e473ce2",
+    "query_id": "-bitcoin"
+  },
+  {
+    "count": 12,
+    "datetime": 1789467362834,
+    "id": "0dd2c73e-8b05-4be8-9325-85fdeedf12cc",
+    "query_id": "-bitcoin"
+  },
+  {
+    "count": 10,
+    "datetime": 1789704133237,
+    "id": "64416a79-adc9-4931-9f73-15f74c60a08c",
+    "query_id": "-bitcoin"
+  },
+  {
+    "count": 10,
+    "datetime": 1789813880046,
+    "id": "c701492f-2452-455c-af72-f2c1d8818f79",
+    "query_id": "-bitcoin"
+  },
+  {
+    "count": 10,
+    "datetime": 1789953707817,
+    "id": "c05b4329-4739-48de-a337-d2af32943581",
+    "query_id": "-bitcoin"
+  },
+  {
+    "count": 13,
+    "datetime": 1790116506041,
+    "id": "d91430e1-17aa-4ee8-a93e-a27814622d42",
+    "query_id": "-bitcoin"
+  },
+  {
+    "count": 13,
+    "datetime": 1790231520215,
+    "id": "2fe621a2-9570-44cf-9c6d-2d6a1a3c020b",
+    "query_id": "-bitcoin"
+  },
+  {
+    "count": 12,
+    "datetime": 1790549877258,
+    "id": "9b18e585-daf6-4e50-8f8d-3628d7bde467",
+    "query_id": "-bitcoin"
+  },
+  {
+    "count": 11,
+    "datetime": 1790637316799,
+    "id": "729e67d2-5ab8-4ffe-ba64-4a7dc5d55941",
+    "query_id": "-bitcoin"
+  },
+  {
+    "count": 11,
+    "datetime": 1790839912278,
+    "id": "fcdc1599-7465-4781-b796-709e8a8ac206",
+    "query_id": "-bitcoin"
+  },
+  {
+    "count": 28,
+    "datetime": 1790985927824,
+    "id": "7d5ad8c4-4854-49d4-ab3a-52002bed9169",
+    "query_id": "-bitcoin"
+  },
+  {
+    "count": 16,
+    "datetime": 1791201660009,
+    "id": "5da52fce-6eba-44e0-9f6c-9280a92dfc85",
+    "query_id": "-bitcoin"
+  },
+  {
+    "count": 26,
+    "datetime": 1791417412801,
+    "id": "5e15b195-56ae-4b3e-a215-57a4e4d32b11",
+    "query_id": "-bitcoin"
+  },
+  {
+    "count": 13,
+    "datetime": 1791937755972,
+    "id": "fc06b3a7-b35e-4c47-9cb6-00d39be76b0e",
+    "query_id": "-bitcoin"
+  },
+  {
+    "count": 12,
+    "datetime": 1792045593877,
+    "id": "8e615d02-3bcf-473f-99ac-7a20946cdee3",
+    "query_id": "-bitcoin"
+  },
+  {
+    "count": 10,
+    "datetime": 1792381710983,
+    "id": "ea64d555-48a8-4621-86c5-7c1c6942ea00",
+    "query_id": "-bitcoin"
+  },
+  {
+    "count": 1,
+    "datetime": 1792650005907,
+    "id": "64cdd5f6-1d5c-47c1-9663-17168e5d272e",
+    "query_id": "-bitcoin"
+  },
+  {
+    "count": 10,
+    "datetime": 1792815687405,
+    "id": "3ce9366f-2632-40c3-8a95-a2fa85f35270",
+    "query_id": "-bitcoin"
+  },
+  {
+    "count": 1,
+    "datetime": 1792975189722,
+    "id": "65686733-8ce7-4681-8029-2ceb377d11f0",
+    "query_id": "-bitcoin"
+  },
+  {
+    "count": 1,
+    "datetime": 1793244896011,
+    "id": "3bb94e37-9aae-4634-8401-5a596b866691",
+    "query_id": "-bitcoin"
+  },
+  {
+    "count": 9,
+    "datetime": 1794300334851,
+    "id": "6d03bc09-6e08-4064-8d94-af01da2ad35c",
+    "query_id": "-bitcoin"
+  },
+  {
+    "count": 9,
+    "datetime": 1794396080205,
+    "id": "c8ec2922-d827-4ef5-afa9-d3597eb17bc9",
+    "query_id": "-bitcoin"
+  },
+  {
+    "count": 9,
+    "datetime": 1794484074504,
+    "id": "ec867256-eb17-48a8-ba04-b96dbada24e5",
+    "query_id": "-bitcoin"
+  },
+  {
+    "count": 8,
+    "datetime": 1795518004341,
+    "id": "5855450c-c6f0-4fbd-b9e6-49a06d1821d3",
+    "query_id": "-bitcoin"
+  },
+  {
+    "count": 14,
+    "datetime": 1795693274904,
+    "id": "add15ac8-46c1-433b-8d49-2b73a7524ec9",
+    "query_id": "-bitcoin"
+  },
+  {
+    "count": 12,
+    "datetime": 1795952464440,
+    "id": "039a58e3-acac-4652-9ac0-ad4adf2a37d6",
+    "query_id": "-bitcoin"
+  },
+  {
+    "count": 15,
+    "datetime": 1796291484035,
+    "id": "543160e8-ce05-4ddd-a1c6-53ac25c731bb",
+    "query_id": "-bitcoin"
+  },
+  {
+    "count": 5,
+    "datetime": 1796556418015,
+    "id": "b7c5d4e8-aac3-4a83-983f-3f9b9f27e9e6",
+    "query_id": "-bitcoin"
+  },
+  {
+    "count": 7,
+    "datetime": 1796816914226,
+    "id": "7400212a-6cb4-4ce8-a70d-091311745013",
+    "query_id": "-bitcoin"
+  },
+  {
+    "count": 16,
+    "datetime": 1797243164159,
+    "id": "57f0bc91-ad55-406b-9aea-d2a274919c36",
+    "query_id": "-bitcoin"
+  },
+  {
+    "count": 15,
+    "datetime": 1797511463707,
+    "id": "046abdcb-3a46-437f-a67d-63ba5eae229b",
+    "query_id": "-bitcoin"
+  },
+  {
+    "count": 16,
+    "datetime": 1797668113042,
+    "id": "04702398-ffec-4c9f-863f-cb3020bc306d",
+    "query_id": "-bitcoin"
   }
 ]

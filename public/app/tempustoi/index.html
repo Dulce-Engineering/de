@@ -27,6 +27,37 @@
     <meta property="og:type" content="website">
     <link rel="shortcut icon" href="/app/tempustoi/favicon.ico">
 
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "TempusToi",
+      "softwareVersion": "5",
+      "url": "https://dulceengineering.com.au/tempustoi",
+      "description": "A privacy-first, local-first countdown timer and task scheduling PWA with vintage mechanical dials and recurring alarms.",
+      "applicationCategory": "ProductivityApplication",
+      "operatingSystem": "All (Web, Windows, macOS, Linux, iOS, Android)",
+      "browserRequirements": "Requires JavaScript and modern Web Components support",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "featureList": [
+        "Rotary dial countdown timers (Days, Hours, Minutes, Seconds)",
+        "Recurring alarms with interval and weekly weekday scheduling",
+        "RFC 5545 iCalendar (.ics) export and import",
+        "100% offline-ready Progressive Web App (PWA)",
+        "Zero account creation, local-first privacy"
+      ],
+      "author": {
+        "@type": "Organization",
+        "name": "Dulce Engineering Pty. Ltd.",
+        "url": "https://dulceengineering.com.au"
+      }
+    }
+    </script>
+
     <style>
       @import url('https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Roboto+Slab:wght@100..900&family=Rye&family=Slabo+27px&display=swap');
 
@@ -50,7 +81,7 @@
           radial-gradient(circle farthest-corner at 50% 10%, var(--green) 10%, rgb(from var(--green) calc(r / 2) calc( g / 2) calc(b / 2))) no-repeat;
           /* rgb(from var(--green) calc(r / 2) calc( g / 2) calc(b / 2)); */
       }
-      html, body, input, button, select
+      html, body, input, button, select, textarea
       {
         font-family: "Roboto Slab", serif;
         font-optical-sizing: auto;
@@ -95,13 +126,19 @@
       dialog, .dialog
       {
         width: 60%;
+        max-height: calc(100vh - 70px);
+        box-sizing: border-box;
+        overflow: hidden;
         background: 
           radial-gradient(circle farthest-corner at 50% 10%, var(--green) 10%, rgb(from var(--green) calc(r / 2) calc( g / 2) calc(b / 2))) no-repeat;
-      
-        &[open]
+        transition: display 1s allow-discrete, overlay 1s allow-discrete;
+        animation: fall-anim 1s ease-out forwards;
+
+        &[open], &:popover-open, &:open
         {
-          transform-origin: 50% 0%;
+          animation: swing-in-anim 1.5s ease-out forwards;
         }
+
         &::backdrop
         {
           background: radial-gradient(circle farthest-corner at center, #000a, #0002);
@@ -110,13 +147,28 @@
         {
           display: flex;
           flex-direction: column;
-          gap: 20px;
+          gap: 10px;
+          max-height: calc(100vh - 130px);
+          box-sizing: border-box;
+          overflow: hidden;
+        }
+        header
+        {
+          flex-shrink: 0;
         }
         main
         {
           display: flex;
           flex-direction: column;
           gap: 32px;
+          overflow-y: auto;
+          overflow-x: hidden;
+          min-height: 0;
+          flex: 1 1 auto;
+          box-sizing: border-box;
+          scrollbar-width: thin;
+          scrollbar-color: var(--orange) transparent;
+          padding: 0 0 20px 0;
         }
         .msg
         {
@@ -128,6 +180,22 @@
           flex-direction: column;
           gap: 0px;
           width: 100%;
+        }
+        .field-row
+        {
+          display: flex;
+          flex-direction: row;
+          flex-wrap: nowrap;
+          gap: 20px;
+          width: 100%;
+          align-items: flex-end;
+
+          .field
+          {
+            width: auto;
+            flex: 0 1 auto;
+            min-width: 0;
+          }
         }
         label
         {
@@ -143,16 +211,7 @@
           justify-content: center;
           gap: 10px;
           width: 100%;
-        }
-      }
-      dialog
-      {
-        transition: display 1s allow-discrete;
-        animation: fall 1s ease-out forwards;
-
-        &[open]
-        {
-          animation: swingIn 1.5s ease-out forwards;
+          flex-shrink: 0;
         }
       }
 
@@ -176,15 +235,11 @@
         .btns
         {
           grid-column: 2 / span 2;
-          grid-row: 1;
+          grid-row: 1 / span 2;
+          align-self: center;
           display: flex;
+          align-items: center;
           gap: 10px;
-        }
-        #date_elem
-        {
-          grid-column: 2 / span 2;
-          grid-row: 2;
-          text-align: center;
         }
         de-sun-moon
         {
@@ -212,27 +267,38 @@
           width: 70%;
           text-shadow: -0.4vw 0.4vw 0 var(--orange);
         }
-        &.timer
-        {
-          justify-content: end;
-          font-family: "Roboto Slab", serif;
-          font-size: 1.4rem;
-          margin: 0;
-          padding: 10px 0 0 0;
-          gap: 10px;
-        }
-        &.timer label
+      }
+      header.timer,
+      header.task
+      {
+        justify-content: end;
+        font-family: "Roboto Slab", serif;
+        font-size: 0;
+        margin: 0;
+        padding: 10px 0 0 0;
+        gap: 10px;
+        
+        label
         {
           margin: 0 auto 0 0;
           color: var(--orange);
-        }
-        &.timer .time
-        {
           font-size: 1rem;
+
+          .overdue
+          {
+            color: var(--overdue);
+          }
+          [cid="title_text_elem"]
+          {
+            font-size: 1.8rem;
+          }
         }
-        span.overdue
+        .btns
         {
-          color: var(--overdue);
+          display: flex;
+          flex-wrap: wrap;
+          gap: 5px;
+          justify-content: flex-end;
         }
       }
 
@@ -273,7 +339,7 @@
         height: 24px;
         pointer-events: none;
       }
-      input, select
+      input, select, textarea
       {
         border: none;
         border-bottom: 1px solid var(--red);
@@ -283,7 +349,12 @@
         margin: 8px 0 0 0;
         font-size: 1.3rem;
       }
-      input:focus-visible
+      textarea
+      {
+        min-height: 80px;
+        resize: vertical;
+      }
+      input:focus-visible, textarea:focus-visible
       {
         border-bottom: 1px solid var(--white);
         outline: none;
@@ -297,6 +368,34 @@
         background-color: var(--orange);
         width: 50%;
         padding: 20px;
+        position: relative;
+
+        .close
+        {
+          position: absolute;
+          top: 10px;
+          right: 10px;
+          padding: 0;
+          background: transparent;
+          border: none;
+          cursor: pointer;
+          font-size: 0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+
+          img
+          {
+            width: 24px;
+            height: 24px;
+            display: block;
+          }
+
+          &:hover
+          {
+            opacity: 0.75;
+          }
+        }
       }
       .alarm .counter
       {
@@ -368,6 +467,46 @@
         font-size: 1.4rem;
         padding: 5% 10%;
       }
+      #tasks_elem
+      {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      #tasks_elem:empty
+      {
+        display: none;
+      }
+      .task-panel
+      {
+        display: block;
+        width: 100%;
+        max-width: 1000px;
+        overflow: hidden;
+        margin: 0 0 10px 0;
+        padding: 0 0 10px 0;
+        border-top: 1px dashed var(--orange);
+      }
+      .task-panel:first-child
+      {
+        border-top: none;
+      }
+      #tasks_elem:not(:empty) + #timers_elem .timer-panel:first-child
+      {
+        border-top: 1px dashed var(--orange);
+      }
+      de-task header.task label .time
+      {
+        display: block;
+        min-height: 1.35em;
+        line-height: 1.35;
+      }
+      de-task.completed header.task label [cid="title_text_elem"]
+      {
+        text-decoration: line-through;
+        opacity: 0.7;
+      }
       .timer-panel
       {
         width: 100%;
@@ -384,16 +523,81 @@
       {
         width: 5ch;
       }
-      #timer_date
+      de-input-repeat
+      {
+        display: block;
+
+        [cid="repeat_weekdays"]
+        {
+          margin-top: 12px;
+
+          &[hidden]
+          {
+            display: none;
+          }
+
+          > label
+          {
+            xfont-size: 1.2rem;
+            margin-bottom: 6px;
+          }
+
+          .weekdays
+          {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 6px 12px;
+          }
+
+          .day
+          {
+            color: var(--white);
+            xfont-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+          }
+
+          input[type="checkbox"]
+          {
+            width: 1rem;
+            height: 1rem;
+            margin: 0;
+            padding: 0;
+            border: initial;
+            accent-color: var(--orange);
+            cursor: pointer;
+          }
+        }
+      }
+      de-event-dlg [cid="description_input"],
+      de-task-dlg [cid="description_input"]
+      {
+        min-height: 0;
+        field-sizing: content;
+        resize: none;
+        overflow-y: auto;
+      }
+      de-event-dlg [cid="date_input"]
       {
         width: 15ch;
+        max-width: 100%;
       }
-      #timer_time
+      de-event-dlg [cid="time_input"]
       {
         width: 12ch;
+        max-width: 100%;
       }
-      #timer_view_dlg
+      #timer_view_dlg,
+      #task_view_dlg
       {
+        main
+        {
+          overflow-y: auto;
+          overflow-x: hidden;
+          min-height: 0;
+        }
         de-field
         {
           display: block;
@@ -403,6 +607,13 @@
           {
             margin: 0;
             overflow-wrap: break-word;
+
+            a
+            {
+              color: var(--orange);
+              text-decoration: underline;
+              word-break: break-all;
+            }
           }
         }
       }
@@ -423,6 +634,28 @@
           left: 0; right: 0;
           top: 50%; bottom: 0;
           background-color: var(--orange);
+          color: var(--green);
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: flex-start;
+          padding: 8px 10px 6px 10px;
+          gap: 2px;
+          text-align: center;
+          line-height: 1.15;
+
+          .date
+          {
+            font-size: 0.7rem;
+            font-weight: 600;
+            white-space: nowrap;
+          }
+          .time
+          {
+            font-size: 0.9rem;
+            font-weight: 700;
+            white-space: nowrap;
+          }
         }
       }
       de-clock
@@ -569,6 +802,17 @@
           animation: dedial-spin-y 1s forwards linear;
         } 
       }
+      de-event.paused
+      {
+        .anim-border
+        {
+          animation-play-state: paused;
+        }
+        de-timer
+        {
+          opacity: 0.65;
+        }
+      }
       de-input-period
       {
         display: flex;
@@ -631,8 +875,9 @@
           transform: rotate(360deg) translate(var(--d),var(--d));
         }
       }
-      @keyframes swingIn 
+      @keyframes swing-in-anim 
       {
+        0%, 100% { transform-origin: 50% 0%; }
         0%   { transform: perspective(1500px) rotateX(-90deg); }
         20%  { transform: perspective(1500px) rotateX( 60deg); }
         40%  { transform: perspective(1500px) rotateX(-30deg); }
@@ -640,7 +885,7 @@
         80%  { transform: perspective(1500px) rotateX( -5deg); }
         100% { transform: perspective(1500px) rotateX(  0deg); }
       }
-      @keyframes fall
+      @keyframes fall-anim
       {
         0%   
         { 
@@ -674,13 +919,14 @@
           position: absolute;
           top: 40px;
           right: 20px;
-          border: 4px solid var(--orange);
-          border-radius: 1.4vw;
           transform: rotateZ(45deg);
+          background-color: var(--orange);
+          border-radius: 1.4vw;
+          padding: 5px;
 
           img
           {
-            width: 12vw;
+            width: 16vw;
           }
         }
         dialog, .dialog
@@ -720,7 +966,7 @@
         nav
         {
           grid-template-columns: auto auto;
-          grid-template-rows: auto auto auto;
+          grid-template-rows: auto auto;
           width: 320px;
           margin: 0;
           justify-content: center;
@@ -728,41 +974,37 @@
           de-clock
           {
             grid-column: 1;
-            grid-row: 3;
+            grid-row: 2;
           }
           de-sun-moon
           {
             grid-column: 2;
-            grid-row: 3;
+            grid-row: 2;
           }
           .btns
           {
             grid-column: 1 / span 2;
             grid-row: 1;
           }
-          #date_elem
-          {
-            grid-column: 1 / span 2;
-            grid-row: 2;
-          }
         }
         .kofi-button
         {
           font-size: 0;
-          border: 2px solid var(--orange);
-          border-radius: 1.4vw;
+          display: inline-flex;
+          align-items: center;
+          background-color: var(--orange);
+          border-radius: 10px;
+          padding: 4px;
 
           img
           {
-            width: 30vw;
+            height: 36px;
+            width: auto;
+            display: block;
           }
         }
-        header.timer
-        {
-          font-size: 2rem;
-          line-height: 1.8rem;
-        }
-        header.timer .time
+        header.timer .time,
+        header.task .time
         {
           font-size: 1.1rem;
           line-height: 1rem;
@@ -803,6 +1045,20 @@
         {
           width: 100px;
           height: 100px;
+
+          .mask
+          {
+            padding: 6px 8px 4px 8px;
+
+            .date
+            {
+              font-size: 0.9rem;
+            }
+            .time
+            {
+              font-size: 1.3rem;
+            }
+          }
         }
         de-timer .label-sub
         {
@@ -813,6 +1069,266 @@
         {
           padding: 8px;
         }
+
+        .landing-title
+        {
+          font-size: 1.4rem;
+        }
+        .landing-section-title
+        {
+          font-size: 1.25rem;
+        }
+        .landing-tagline
+        {
+          font-size: 1rem;
+        }
+        .landing-card
+        {
+          padding: 14px 16px;
+        }
+        .landing-btn-cta,
+        .landing-btn-secondary
+        {
+          font-size: 1rem;
+          padding: 10px 20px;
+        }
+      }
+
+      /* SEO only: Visually hidden utility for search engine heading hierarchy */
+      .visually-hidden
+      {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      /* SEO Landing Page (Displayed when no timer events exist) */
+      .landing-page
+      {
+        width: 100%;
+        max-width: 960px;
+        margin: 0 auto 30px auto;
+        display: flex;
+        flex-direction: column;
+        gap: 28px;
+        box-sizing: border-box;
+      }
+      .landing-page[hidden]
+      {
+        display: none !important;
+      }
+      .landing-hero
+      {
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 0 20px 0;
+        border-bottom: 2px dashed var(--orange);
+      }
+      .landing-title
+      {
+        font-family: "Rye", serif;
+        font-size: 1.8rem;
+        color: var(--red);
+        margin: 0;
+        line-height: 1.3;
+        text-align: center;
+      }
+      .landing-tagline
+      {
+        font-family: "Libre Baskerville", serif;
+        font-size: 1.15rem;
+        color: var(--white);
+        line-height: 1.6;
+        max-width: 760px;
+        margin: 0 auto;
+        text-align: center;
+      }
+      .landing-cta-wrap
+      {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 14px;
+        margin-top: 10px;
+      }
+      .landing-btn-cta
+      {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        background-color: var(--orange);
+        color: var(--green);
+        border: 2px solid var(--white);
+        font-size: 1.15rem;
+        font-weight: 700;
+        padding: 12px 28px;
+        border-radius: 30px;
+        cursor: pointer;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+        transition: transform 0.2s, background-color 0.2s, color 0.2s;
+      }
+      .landing-btn-cta:hover
+      {
+        background-color: var(--red);
+        color: var(--white);
+        transform: translateY(-2px);
+      }
+      .landing-btn-cta img
+      {
+        width: 22px;
+        height: 22px;
+        filter: brightness(0);
+      }
+      .landing-btn-cta:hover img
+      {
+        filter: brightness(0) invert(1);
+      }
+      .landing-btn-secondary
+      {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        background-color: rgba(11, 63, 48, 0.85);
+        color: var(--white);
+        border: 2px solid var(--orange);
+        font-size: 1.15rem;
+        font-weight: 700;
+        padding: 12px 24px;
+        border-radius: 30px;
+        cursor: pointer;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        transition: transform 0.2s, background-color 0.2s, color 0.2s, border-color 0.2s;
+      }
+      .landing-btn-secondary:hover
+      {
+        background-color: var(--orange);
+        color: var(--green);
+        transform: translateY(-2px);
+      }
+      .landing-btn-secondary img
+      {
+        width: 22px;
+        height: 22px;
+        filter: brightness(0) invert(1);
+      }
+      .landing-btn-secondary:hover img
+      {
+        filter: brightness(0);
+      }
+      .landing-section-title
+      {
+        font-family: "Rye", serif;
+        font-size: 1.5rem;
+        color: var(--orange);
+        text-align: center;
+        margin: 10px 0 20px 0;
+      }
+      .landing-grid
+      {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 20px;
+        width: 100%;
+        box-sizing: border-box;
+      }
+      .landing-card
+      {
+        background: rgba(11, 63, 48, 0.75);
+        border: 2px solid var(--orange);
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        box-sizing: border-box;
+      }
+      .landing-card-icon
+      {
+        font-size: 1.8rem;
+        line-height: 1;
+      }
+      .landing-card h3
+      {
+        font-family: "Roboto Slab", serif;
+        font-size: 1.25rem;
+        color: var(--orange);
+        margin: 0;
+      }
+      .landing-card p
+      {
+        color: var(--white);
+        font-size: 0.95rem;
+        line-height: 1.55;
+        margin: 0;
+      }
+      .landing-card strong
+      {
+        color: var(--pink);
+      }
+      .landing-highlights-grid
+      {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+        width: 100%;
+        box-sizing: border-box;
+      }
+      .landing-highlight-item
+      {
+        background: rgba(235, 213, 184, 0.08);
+        border: 1px dashed var(--orange);
+        border-radius: 6px;
+        padding: 14px 16px;
+        box-sizing: border-box;
+      }
+      .landing-highlight-item h4
+      {
+        font-family: "Roboto Slab", serif;
+        font-size: 1.05rem;
+        color: var(--pink);
+        margin: 0 0 6px 0;
+      }
+      .landing-highlight-item p
+      {
+        color: var(--white);
+        font-size: 0.9rem;
+        line-height: 1.45;
+        margin: 0;
+      }
+      .landing-pill-list
+      {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        margin: 10px 0 20px 0;
+      }
+      .landing-pill
+      {
+        background: rgba(11, 63, 48, 0.85);
+        border: 1px solid var(--orange);
+        color: var(--white);
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        transition: background-color 0.2s, color 0.2s;
+      }
+      .landing-pill:hover
+      {
+        background-color: var(--orange);
+        color: var(--green);
       }
     </style>
 
@@ -829,9 +1345,7 @@
     </script>
   
     <!-- page code -->
-    <script id="main" type="module" src="./lib/index.js?v=4"></script>
-
-    <!--script src="https://vemtoutcheeg.com/400/8903613" defer></script-->
+    <script id="main" type="module" src="./lib/index.js?v=6"></script>
 
   </head>
 
@@ -853,17 +1367,11 @@
     </div>
 
     <!--div id="ezoic-pub-ad-placeholder-101"></div-->
-    <a 
-      title="Support me on ko-fi.com" 
-      class="kofi-button" 
-      href="https://ko-fi.com/Q8R825A1ZQ" 
-      target="_blank"
-    > 
-      <img src="/images-de/ko-fi/red.webp" alt="Ko-fi support"/>
-    </a>
 
     <header>
-      <svg viewBox="0 0 320 80" style="xborder: 1px solid #f00">
+      <!-- SEO only: Accessible semantic heading for search engine crawlers -->
+      <h1 class="visually-hidden">TempusToi — Visual Countdown Timers & Deadline Management</h1>
+      <svg viewBox="0 0 320 80" aria-hidden="true" style="xborder: 1px solid #f00">
         <path id="arcPath" d="M 0 70 A 250 100 0 0 1 320 70" fill="none" stroke="none"/>
         <text>
           <textPath href="#arcPath" startOffset="50%" text-anchor="middle" font-size="50px">
@@ -871,7 +1379,6 @@
           </textPath>
         </text>
       </svg>
-
     </header>
 
     <nav>
@@ -884,8 +1391,15 @@
           <img src="/images/menu.svg" alt="Menu">
         </button>
         <button id="sound_btn">Sound Off</button>
+        <a 
+          title="Support me on ko-fi.com" 
+          class="kofi-button" 
+          href="https://ko-fi.com/Q8R825A1ZQ" 
+          target="_blank"
+        > 
+          <img src="/images-de/ko-fi/red.webp" alt="Ko-fi support"/>
+        </a>
       </div>
-      <div id="date_elem"></div>
       <de-sun-moon></de-sun-moon>
     </nav>
 
@@ -916,6 +1430,10 @@
           <img src="/images/download.svg" alt="save">
           Save
         </button>
+        <button id="download_ics_btn">
+          <img src="/images/event.svg" alt="download ics">
+          Export as ICS
+        </button>
         <button id="add_timer_btn">
           <img src="/images/timer.svg" alt="add timer">
           Add Timer
@@ -923,6 +1441,10 @@
         <button id="add_event_btn">
           <img src="/images/event.svg" alt="add event">
           Add Event
+        </button>
+        <button id="add_task_btn">
+          <img src="/images/task.svg" alt="add task">
+          Add Task
         </button>
         <button id="del_all_btn">
           <img src="/images/bin.svg" alt="delete all">
@@ -951,74 +1473,142 @@
       </p>
     </div>
 
+    <section id="landing_elem" class="landing-page" hidden>
+      <header class="landing-hero">
+        <h2 class="landing-title">Visual Countdown Timers &amp; Precision Task Scheduler</h2>
+        <p class="landing-tagline">
+          Master deadlines with vintage mechanical rotary complication dials. 
+          100% private, local-first, and offline-ready with zero accounts or subscriptions.
+        </p>
+        <div class="landing-cta-wrap">
+          <button id="landing_add_btn" class="landing-btn-cta" type="button">
+            <img src="/images/plus.svg" alt="" aria-hidden="true">
+            <span>Create Your First Timer</span>
+          </button>
+          <button id="landing_demo_btn" class="landing-btn-secondary" type="button">
+            <img src="/images/timer.svg" alt="" aria-hidden="true">
+            <span>View Live Demo</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="landing-features">
+        <h2 class="landing-section-title">Core Capabilities &amp; Features</h2>
+        <div class="landing-grid">
+          
+          <article class="landing-card">
+            <div class="landing-card-icon">⏱️</div>
+            <h3>Mechanical Complication Dials</h3>
+            <p>
+              Live animated countdown meters for <strong>Days</strong>, <strong>Hours</strong>, <strong>Minutes</strong>, and <strong>Seconds</strong>. 
+              Interactive rotating complication faces deliver deadline awareness at a single glance.
+            </p>
+          </article>
+
+          <article class="landing-card">
+            <div class="landing-card-icon">🎯</div>
+            <h3>Dual Timing Precision Modes</h3>
+            <p>
+              Set countdowns to an <strong>exact calendar date &amp; time</strong> for launches and milestones, 
+              or run <strong>relative period countdowns</strong> (e.g., 25-minute focus sprints, 90-minute tasks).
+            </p>
+          </article>
+
+          <article class="landing-card">
+            <div class="landing-card-icon">🔄</div>
+            <h3>Advanced Recurrence Engine</h3>
+            <p>
+              Schedule repeating tasks across <strong>Daily</strong>, <strong>Weekly</strong> (specific weekdays), 
+              <strong>Monthly</strong> (exact day or week-and-day), and <strong>Yearly</strong> cycles with automatic rollover.
+            </p>
+          </article>
+
+          <article class="landing-card">
+            <div class="landing-card-icon">📅</div>
+            <h3>RFC 5545 Calendar Portability</h3>
+            <p>
+              Export all timers into standard <strong>.ics bundles</strong> for Google Calendar, Apple Calendar, and Outlook. 
+              Intelligent UID and revision tracking updates existing events without duplicate clutter.
+            </p>
+          </article>
+
+          <article class="landing-card">
+            <div class="landing-card-icon">🔔</div>
+            <h3>Acoustic &amp; Visual Alarms</h3>
+            <p>
+              Audio chimes paired with high-visibility pulsating animations. 
+              Includes startup sweep to catch deadlines reached while offline, plus instant silence controls.
+            </p>
+          </article>
+
+          <article class="landing-card">
+            <div class="landing-card-icon">🔒</div>
+            <h3>100% Local-First &amp; Private</h3>
+            <p>
+              No account creation, passwords, or cloud telemetry. 
+              Your data stays entirely in your device's local storage with full offline PWA execution.
+            </p>
+          </article>
+
+        </div>
+      </section>
+
+      <section class="landing-highlights">
+        <h2 class="landing-section-title">Why Choose TempusToi?</h2>
+        <div class="landing-highlights-grid">
+          <div class="landing-highlight-item">
+            <h4>🚀 Zero Friction</h4>
+            <p>No registration, email, or login required. Start organizing your deadlines instantly.</p>
+          </div>
+          <div class="landing-highlight-item">
+            <h4>⚡ Ultra-Fast Web Standards</h4>
+            <p>Crafted with native Web Components and Vanilla JS for instant page loads and zero bloat.</p>
+          </div>
+          <div class="landing-highlight-item">
+            <h4>📱 Installable PWA</h4>
+            <p>Install natively on desktop (Windows, macOS, Linux) and mobile (iOS Safari, Android Chrome).</p>
+          </div>
+          <div class="landing-highlight-item">
+            <h4>🗂️ Universal File Handling</h4>
+            <p>Drag and drop or double-click .ics calendar and .tt backup files for instant import.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="landing-use-cases">
+        <h2 class="landing-section-title">Designed For Every Workflow</h2>
+        <div class="landing-pill-list">
+          <span class="landing-pill">🎯 Focus Sprints &amp; Pomodoro</span>
+          <span class="landing-pill">🚀 Product Launches &amp; Milestones</span>
+          <span class="landing-pill">🎓 Exam Dates &amp; Academic Deadlines</span>
+          <span class="landing-pill">🎂 Birthdays &amp; Anniversaries</span>
+          <span class="landing-pill">✈️ Vacation Countdowns</span>
+          <span class="landing-pill">🔁 Recurring Daily &amp; Weekly Habits</span>
+          <span class="landing-pill">🎮 Gaming Server Resets &amp; Cooldowns</span>
+        </div>
+      </section>
+    </section>
+
+    <section id="tasks_elem"></section>
+
     <main id="timers_elem"></main>
 
-    <dialog id="timer_edit_dlg">
-      <form id="timer_form" method="dialog">
-        <header>Create Timer</header>
+    <de-event-dlg id="timer_edit_dlg"></de-event-dlg>
 
-        <main>
-          <!-- title -->
-          <div class="field">
-            <label>
-              <button class="info" popovertarget="title_info" type="button">i</button>
-              <div popover id="title_info">Titles are optional.</div>
-              Title
-            </label>
-            <input id="timer_title" type="text">
-          </div>
-          <!-- date -->
-          <div class="field">
-            <label>
-              <button class="info" popovertarget="date_info" type="button">i</button>
-              <div popover id="date_info">Dates are optional. If not provided, will default to today's date.</div>
-              Date
-            </label>
-            <input id="timer_date" type="date">
-          </div>
-          <!-- time -->
-          <div class="field">
-            <label>
-              <button class="info" popovertarget="time_info" type="button">i</button>
-              <div popover id="time_info">Times are optional. If not provided, will default to the start of the day.</div>
-              Time
-            </label>
-            <input id="timer_time" type="time">
-          </div>
-          <!-- period -->
-          <div class="field">
-            <label>
-              <button class="info" popovertarget="period_info" type="button">i</button>
-              <div popover id="period_info">
-                Periods are optional. If provided, they will override any date or time setting.
-                A period indicates that the timer should count down a specific amount of time, rather than TO a set date or time.
-              </div>
-              Period
-            </label>
-            <de-input-period id="timer_millis"></de-input-period>
-          </div>
-          <!-- repeat -->
-          <div class="field">
-            <de-input-repeat id="timer_repeat">
-              <button slot="header" class="info" popovertarget="repeaat_info" type="button">i</button>
-              <div slot="header" popover id="repeaat_info">to do</div>
-            </de-input-repeat>
-          </div>
-        </main>
-
-        <footer>
-          <button id="ok_btn" type="submit">OK</button>
-          <button id="clr_btn" type="reset">Reset</button>
-          <button id="cancel_btn" type="submit">Cancel</button>
-        </footer>
-      </form>
-    </dialog>
+    <de-task-dlg id="task_edit_dlg"></de-task-dlg>
 
     <de-dialog-form id="timer_view_dlg" hide-clr hide-cancel>
       <span slot="header">View Timer</span>
       <de-field name="title" slot="fields"></de-field>
       <de-field name="time" slot="fields"></de-field>
       <de-field field-label="Recurrence" name="recurrence" slot="fields"></de-field>
+      <de-field name="description" slot="fields" field-type="html"></de-field>
+    </de-dialog-form>
+
+    <de-dialog-form id="task_view_dlg" hide-clr hide-cancel>
+      <span slot="header">View Task</span>
+      <de-field name="title" slot="fields"></de-field>
+      <de-field field-label="Completed" name="completed_at" slot="fields"></de-field>
       <de-field name="description" slot="fields" field-type="html"></de-field>
     </de-dialog-form>
 
@@ -1039,7 +1629,7 @@
     </audio>
   
     <footer>
-      © Copyright Dulce Engineering 2025. All rights reserved. v=4
+      © Copyright Dulce Engineering 2025. All rights reserved. v=5
     </footer>
   </body>
 

@@ -1,0 +1,98 @@
+[
+  {
+    "count": 30,
+    "datetime": 1792650283927,
+    "id": "d41d6b74-9f25-449d-9839-dae74cfab059",
+    "query_id": "-anthropic"
+  },
+  {
+    "count": 11,
+    "datetime": 1792816036030,
+    "id": "bebe7247-23b6-4f80-952f-503d60867b6d",
+    "query_id": "-anthropic"
+  },
+  {
+    "count": 30,
+    "datetime": 1792975578845,
+    "id": "68bdd82b-8739-4d40-81ef-9b86225e8654",
+    "query_id": "-anthropic"
+  },
+  {
+    "count": 31,
+    "datetime": 1793245191500,
+    "id": "6bff5783-e34a-4a1a-973d-6b0f537b24a9",
+    "query_id": "-anthropic"
+  },
+  {
+    "count": 9,
+    "datetime": 1794300599141,
+    "id": "c393de83-6144-4e78-9776-b189e2f42a95",
+    "query_id": "-anthropic"
+  },
+  {
+    "count": 11,
+    "datetime": 1794396482985,
+    "id": "d7ea3fce-78f3-4bd1-a379-48df1c2d9941",
+    "query_id": "-anthropic"
+  },
+  {
+    "count": 10,
+    "datetime": 1794484350454,
+    "id": "69139631-018a-4c3a-b7a3-b717c30cd67c",
+    "query_id": "-anthropic"
+  },
+  {
+    "count": 11,
+    "datetime": 1795518279684,
+    "id": "7b10147a-31a9-4893-8736-c1d3dfd50629",
+    "query_id": "-anthropic"
+  },
+  {
+    "count": 12,
+    "datetime": 1795693703581,
+    "id": "2086224f-63dd-4d0b-ba87-666d2db187e4",
+    "query_id": "-anthropic"
+  },
+  {
+    "count": 10,
+    "datetime": 1795952738753,
+    "id": "f3d51398-bc55-4d8a-acc9-3cf0f0ae4299",
+    "query_id": "-anthropic"
+  },
+  {
+    "count": 10,
+    "datetime": 1796291743392,
+    "id": "3bdd02c3-2b77-4be1-b1a9-9310944c6b31",
+    "query_id": "-anthropic"
+  },
+  {
+    "count": 8,
+    "datetime": 1796556691387,
+    "id": "68a963d6-1f1e-47ce-a74b-0f9f9c11b3a0",
+    "query_id": "-anthropic"
+  },
+  {
+    "count": 10,
+    "datetime": 1796817191904,
+    "id": "b3195ef5-1157-4c74-8c5f-8ccff8b6b6a2",
+    "query_id": "-anthropic"
+  },
+  {
+    "count": 13,
+    "datetime": 1797243427731,
+    "id": "b9bf69b9-183a-417a-8c24-f53ce1c4610a",
+    "query_id": "-anthropic"
+  },
+  {
+    "count": 13,
+    "datetime": 1797511733288,
+    "id": "e907061e-19c2-4aa0-b2e1-9ef875e7395a",
+    "query_id": "-anthropic"
+  },
+  {
+    "count": 14,
+    "datetime": 1797668334394,
+    "id": "1c265c6a-292c-4c6c-8512-f7e87cc65bbb",
+    "query_id": "-anthropic"
+  }
+]

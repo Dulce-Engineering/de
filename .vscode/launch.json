@@ -6,27 +6,10 @@
   "configurations": 
   [
     {
-      "type": "node",
-      "request": "launch",
-      "name": "Scrape",
-      "skipFiles": [
-        "<node_internals>/**"
-      ],
-      "program": "${workspaceFolder}\\public\\app\\job-woper\\index.js",
-      "cwd": "${workspaceFolder}\\public\\app\\job-woper"
-    },
-    {
-      "name": "Website",
+      "name": "Frontend",
       "request": "launch",
       "type": "chrome",
-      "url": "http://localhost/app/job-trak",
-      "webRoot": "${workspaceFolder}"
-    },
-    {
-      "name": "JobTrak",
-      "request": "launch",
-      "type": "chrome",
-      "url": "http://127.0.0.1/app/job-trak/index.html",
+      "url": "http://127.0.0.1/app/jopr/index.html",
       "webRoot": "${workspaceFolder}"
     },
     {
@@ -36,5 +19,25 @@
       "command": "cmd /c npm run startem",
       "cwd": "${workspaceFolder}"
     },
+    {
+      "name": "Scrape",
+      "type": "node",
+      "request": "launch",
+      "skipFiles": [
+        "<node_internals>/**"
+      ],
+      "program": "${workspaceFolder}\\public\\app\\job-woper\\index.js",
+      "cwd": "${workspaceFolder}\\public\\app\\job-woper"
+    },
+    {
+      "name": "Deploy",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "deploy"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "internalConsoleOptions": "neverOpen"
+    }
   ]
 }

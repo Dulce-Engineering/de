@@ -18,12 +18,12 @@ class Contact
       agency_id: parseInt(form_data.agency_id) || null,
     };
 
-    return ctx.db2.Save(Contact.table_name, contact);
+    return ctx.db.Save(Contact.table_name, contact);
   }
 
   static Delete(ctx, id)
   {
-    return ctx.db2.Delete(Contact.table_name, [id]);
+    return ctx.db.Delete(Contact.table_name, [id]);
   }
 
   static async Select(ctx, where_fn)
@@ -38,18 +38,18 @@ class Contact
 
   static Select_By_Id(ctx, id)
   {
-    return ctx.db2.Select_By_Id(Contact.table_name, id);
+    return ctx.db.Select_By_Id(Contact.table_name, id);
   }
 
-  static async Select_Extended(ctx)
+  static async Select_Extended(ctx, where_fn)
   {
-    const contacts = await ctx.db2.Get_All(Contact.table_name);
+    const contacts = await Contact.Select(ctx, where_fn);
     if (contacts)
     {
-      contacts.sort((a, b) => Contact.Get_Name(a).localeCompare(Contact.Get_Name(b)));
       for (const contact of contacts)
       {
-        contact.agency = await ctx.db2.Select_By_Id("agencies", contact.agency_id);
+        contact.agency = await ctx.db.Select_By_Id("agencies", contact.agency_id);
+        contact.title = Contact.Get_Name(contact);
       }
     }
 
@@ -63,34 +63,32 @@ class Contact
     if (contact && contact.email)
     {
       contact.agency_id = agency_id;
-      res = await ctx.db2.Insert_If_New
+      res = await ctx.db.Insert_If_New
         ("contacts", contact, c => c.email === contact.email);
     }
 
     return res;
   }
 
-  static async Get_Options(ctx)
-  {
-    let html = null;
-    const contacts = await Contact.Select(ctx);
-    if (contacts)
-    {
-      html =
-        "<option>None</option>" +
-        "<option value='new'>New contact</option>";
-      for (const contact of contacts)
-      {
-        html += "<option value='" + contact.id + "'>" + Contact.Get_Name(contact) + "</option>";
-      }
-    }
-
-    return html;
-  }
-
   static Get_Name(contact)
   {
     return contact?.name || contact?.email || "Unknown Contact";
+  }
+
+  static async Get_Items(ctx)
+  {
+    let items = null;
+
+    const contacts = await Contact.Select_Extended(ctx);
+    if (contacts)
+    {
+      items = contacts.map(c => {
+        const name = Contact.Get_Name(c);
+        return { ...c, value: c.id, title: name };
+      });
+    }
+
+    return items;
   }
 }
 

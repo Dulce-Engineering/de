@@ -1,0 +1,11 @@
+jopr-contacts-select
+{
+  display: inline-flex;
+  gap: 10px;
+
+  h2
+  {
+    font-size: inherit;
+    margin: 8px 0 0 0;
+  }
+}

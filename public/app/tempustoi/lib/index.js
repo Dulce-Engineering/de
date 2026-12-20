@@ -1,28 +1,55 @@
-import DE from "/dedial/dedial.js?v=4";
-import "../component/de-sun-moon/index.js?v=4";
-import "/component/DeInputPeriod/index.js?v=4";
-import "/component/DeInputRepeat/index.js?v=4";
-import "/component/DeDialogForm/index.js?v=4";
-import "/app/jopr/component/de-field/index.js?v=4";
-//import ICAL from "https://unpkg.com/ical.js/dist/ical.min.js";
-import ICAL from "./ical.min.js";
+import DE from "/dedial/dedial.js?v=5";
+import "../component/de-sun-moon/index.js?v=6";
+import "../component/de-event/index.js?v=6";
+import "../component/de-task/index.js?v=6";
+import "../component/de-event-dlg/index.js?v=6";
+import "../component/de-task-dlg/index.js?v=6";
+import "/component/DeInputPeriod/index.js?v=5";
+import "/component/DeInputRepeat/index.js?v=5";
+import "/component/DeDialogForm/index.js?v=5";
+import "/app/jopr/component/de-field/index.js?v=5";
+import ICS from "./ICS.js?v=5";
+import Recurrence from "./Recurrence.js?v=5";
+import DB_SCHEMA from "../db/schema.js?v=6";
+import Idx_Db from "/lib/Idx_Db.js?v=6";
+import Utils from "/lib/Utils.js?v=5";
 
 /**
  * @typedef {object} Repeat
  * @property {number} rate - The frequency of the recurrence (e.g., 1 for every, 2 for every other).
  * @property {'SCALE_DAY'|'SCALE_WEEK'|'SCALE_MONTH'|'SCALE_YEAR'} scale - The time unit for the recurrence.
- * @property {string} [weekdays] - A comma-separated list of weekdays for weekly recurrence (e.g., 'WEEKDAYS_MONDAY,WEEKDAYS_TUESDAY').
- * @property {'MONTH_DAY'|'MONTH_WEEK'} month - MONTH_DAY indicates that the event should recur on the same day of the month. MONTH_WEEK indicates that the event should recur on the same day and week of the month.
+ * @property {Array<string>|null} [weekdays] - List of weekdays for weekly recurrence (e.g., ['WEEKDAYS_MONDAY', 'WEEKDAYS_FRIDAY']).
+ * @property {'MONTH_DAY'|'MONTH_WEEK'|null} [month] - MONTH_DAY indicates that the event should recur on the same day of the month. MONTH_WEEK indicates that the event should recur on the same day and week of the month.
  */
 
 /**
  * @typedef {object} Timer
- * @property {number} id - The unique identifier for the timer (timestamp).
+ * @property {number|string} id - The unique identifier for the timer (timestamp or uuid).
+ * @property {string} [calendar_id] - Unique calendar event UID for ICS export/import to prevent duplicate events.
+ * @property {number} [sequence] - Revision sequence number incremented on each update to ensure changes are applied when importing.
+ * @property {number} [updated_at] - Timestamp in milliseconds when the timer was last modified.
  * @property {string} title - The optional title of the timer.
  * @property {number} time - The target time in milliseconds since the epoch.
  * @property {string} [description] - The optional description of the timer.
  * @property {Repeat} recurrence - Optional recurrence rules for the timer.
+ * @property {boolean} [triggered] - Whether the timer alarm has fired.
  */
+
+/**
+ * @typedef {object} Task
+ * @property {number|string} id - Unique identifier for the task.
+ * @property {string} title - Task title.
+ * @property {string|null} [description] - Optional task description.
+ * @property {number} [created_at] - Timestamp in milliseconds when the task was created.
+ * @property {number} [updated_at] - Timestamp in milliseconds when the task was last modified.
+ * @property {number|null} [completed_at] - Timestamp in milliseconds when the task was completed, or null if incomplete.
+ */
+
+const EVENT_TABLE = "event";
+const TASK_TABLE = "task";
+const LEGACY_STORAGE_KEY = "tempustoi";
+const active_alarms = new Map();
+let db = null;
 
 Main();
 async function Main()
@@ -31,6 +58,10 @@ async function Main()
   {
     await navigator.serviceWorker.register("./lib/tempustoi-service-worker.js");
   }
+
+  db = await Idx_Db.New(DB_SCHEMA);
+  await Migrate_Local_Storage();
+
   if ("launchQueue" in window) 
   {
     window.launchQueue.setConsumer(On_Consume_Launch_Queue);
@@ -39,21 +70,51 @@ async function Main()
   add_btn.addEventListener("click", On_Click_Add);
   add_timer_btn.addEventListener("click", On_Click_Add);
   add_event_btn.addEventListener("click", On_Click_Add);
+  add_task_btn.addEventListener("click", On_Click_Add_Task);
   del_all_btn.addEventListener("click", On_Click_Del_All);
-  ok_btn.addEventListener("click", On_Click_Ok);
+  timer_edit_dlg.addEventListener("ok", On_Click_Ok);
+  task_edit_dlg.addEventListener("ok", On_Click_Task_Ok);
   sound_btn.addEventListener("click", On_Click_Sound);
-  timer_date.addEventListener("change", On_Date_Change);
   about_btn.addEventListener("click", On_Click_About);
   save_btn.addEventListener("click", On_Click_Save);
+  download_ics_btn.addEventListener("click", On_Click_Download_Ics);
   load_btn.addEventListener("click", On_Click_Load_Btn);
   menu_close_btn.addEventListener("click", On_Click_Close_Menu);
 
-  Increment_Timers();
-  const timers = Select_Timers();
+  const landing_add_btn = document.getElementById("landing_add_btn");
+  if (landing_add_btn)
+  {
+    landing_add_btn.addEventListener("click", On_Click_Add);
+  }
+
+  const landing_demo_btn = document.getElementById("landing_demo_btn");
+  if (landing_demo_btn)
+  {
+    landing_demo_btn.addEventListener("click", On_Click_Demo);
+  }
+
+  const alarmed_timers = await Check_Startup_Alarms();
+  const tasks = await Select_Tasks();
+  Render_Tasks(tasks);
+  const timers = await Select_Timers();
   Render_Timers(timers);
   Update_Nav();
-  date_elem.innerText = 
-    new Date().toLocaleDateString(undefined, { dateStyle: "full" });
+
+  for (const timer of alarmed_timers)
+  {
+    Alarm_On(timer);
+  }
+
+  const url_params = new URLSearchParams(window.location.search);
+  const action = url_params.get("action");
+  if (action === "add")
+  {
+    On_Click_Add();
+  }
+  else if (action === "export-ics")
+  {
+    await On_Click_Download_Ics();
+  }
   
   //Ads();
 }
@@ -76,7 +137,7 @@ async function On_Consume_Launch_Queue(launchParams)
         const text = await file.text();
         
         // Re-use your updated parsing logic
-        const events = Parse_Ics(text); 
+        const events = ICS.Parse(text); 
         
         if (events.length > 0) 
         {
@@ -87,17 +148,20 @@ async function On_Consume_Launch_Queue(launchParams)
               const timer = 
               {
                 id: crypto.randomUUID(),
+                calendar_id: ev.calendar_id || `${crypto.randomUUID()}@tempustoi`,
+                sequence: typeof ev.sequence === "number" ? ev.sequence : 0,
+                updated_at: ev.updated_at || Date.now(),
                 title: ev.title || "Imported Event",
                 time: ev.time,
                 description: ev.description || null,
-                recurrence: { rate: 0 }
+                recurrence: ev.recurrence || { rate: 0 }
               };
-              Save_Timer(timer);
+              await Save_Timer(timer);
             }
           }
           
           // Refresh UI
-          const timers = Select_Timers();
+          const timers = await Select_Timers();
           Render_Timers(timers);
           Update_Nav();
         }
@@ -141,44 +205,48 @@ function On_Click_Load_Btn()
     }
   }
   
-  function On_Load_File(reader_event, filename)
+  async function On_Load_File(reader_event, filename)
   {
     const text = reader_event.target.result;
     if (filename.toLowerCase().endsWith(".ics"))
     {
-      const events = Parse_Ics(text);
+      const events = ICS.Parse(text);
       if (events.length === 0)
       {
         alert("No valid events found in the selected ICS file.");
-        return;
-      }
-
-      let importedCount = 0;
-      for (const ev of events)
-      {
-        if (ev.time)
-        {
-          const timer = {
-            id: crypto.randomUUID(),
-            title: ev.title || "Imported Event",
-            time: ev.time,
-            description: ev.description || null,
-            recurrence: { rate: 0 }
-          };
-          Save_Timer(timer);
-          importedCount++;
-        }
-      }
-
-      if (importedCount > 0)
-      {
-        const timers = Select_Timers();
-        Render_Timers(timers);
-        Update_Nav();
       }
       else
       {
-        alert("No events with valid start dates were found.");
+        let importedCount = 0;
+        for (const ev of events)
+        {
+          if (ev.time)
+          {
+            const timer = {
+              id: crypto.randomUUID(),
+              calendar_id: ev.calendar_id || `${crypto.randomUUID()}@tempustoi`,
+              sequence: typeof ev.sequence === "number" ? ev.sequence : 0,
+              updated_at: ev.updated_at || Date.now(),
+              title: ev.title || "Imported Event",
+              time: ev.time,
+              description: ev.description || null,
+              recurrence: ev.recurrence || { rate: 0 }
+            };
+            await Save_Timer(timer);
+            importedCount++;
+          }
+        }
+
+        if (importedCount > 0)
+        {
+          const timers = await Select_Timers();
+          Render_Timers(timers);
+          Update_Nav();
+        }
+        else
+        {
+          alert("No events with valid start dates were found.");
+        }
       }
     }
     else
@@ -186,8 +254,9 @@ function On_Click_Load_Btn()
       try
       {
         const timers = JSON.parse(text);
-        Save_Timers(timers);
-        Render_Timers(timers);
+        await Save_Timers(timers);
+        const saved_timers = await Select_Timers();
+        Render_Timers(saved_timers);
         Update_Nav();
       }
       catch (e)
@@ -199,11 +268,12 @@ function On_Click_Load_Btn()
   }
 }
 
-function On_Click_Save()
+async function On_Click_Save()
 {
-  const json_str = localStorage.getItem("tempustoi");
-  if (json_str)
+  const timers = await Select_Timers();
+  if (timers && timers.length > 0)
   {
+    const json_str = JSON.stringify(timers);
     const blob = new Blob([json_str], { type: "application/json" });
     const url = URL.createObjectURL(blob);
 
@@ -216,10 +286,64 @@ function On_Click_Save()
   }
 }
 
-function On_Click_Add()
+async function On_Click_Download_Ics()
 {
-  timer_form.reset();
-  timer_edit_dlg.showModal();
+  menu_panel.hidePopover();
+
+  const timers = await Select_Timers();
+  if (!timers || timers.length === 0)
+  {
+    alert("No timer events to export.");
+  }
+  else
+  {
+    ICS.Download(timers, "tempustoi.ics");
+  }
+}
+
+async function On_Click_Demo()
+{
+  const sample_timers = Generate_Sample_Timers();
+  await Save_Timers(sample_timers);
+  Render_Timers(sample_timers);
+  Update_Nav();
+}
+
+function Generate_Sample_Timers()
+{
+  const now = Date.now();
+  return [
+    {
+      id: crypto.randomUUID(),
+      calendar_id: `${crypto.randomUUID()}@tempustoi`,
+      sequence: 0,
+      updated_at: now,
+      title: "Focus Sprint",
+      time: now + 25 * 60 * 1000,
+      description: "25-minute Pomodoro deep work sprint.",
+      recurrence: { rate: 0 }
+    },
+    {
+      id: crypto.randomUUID(),
+      calendar_id: `${crypto.randomUUID()}@tempustoi`,
+      sequence: 0,
+      updated_at: now,
+      title: "Product Release Milestone",
+      time: now + (3 * 24 + 4) * 3600 * 1000,
+      description: "Finalize deployment and marketing release notes.",
+      recurrence: { rate: 0 }
+    },
+    {
+      id: crypto.randomUUID(),
+      calendar_id: `${crypto.randomUUID()}@tempustoi`,
+      sequence: 0,
+      updated_at: now,
+      title: "Weekly Planning & Review",
+      time: now + (2 * 24 + 1) * 3600 * 1000,
+      description: "Review sprint goals and upcoming deadlines.",
+      recurrence: { rate: 1, scale: "SCALE_WEEK", weekdays: ["WEEKDAYS_MONDAY", "WEEKDAYS_FRIDAY"] }
+    }
+  ];
 }
 
 function On_Click_Del_All()
@@ -235,151 +359,41 @@ function On_Click_Sound()
   sound_btn.classList.add("on");
 }
 
-function On_Click_Delete(e)
-{
-  const del_btn = e.target;
-
-  confirm_msg.innerText = 
-    del_btn.timer.title ? 
-      " you want to delete the \"" + del_btn.timer.title + "\" timer" :
-      " you want to delete this timer";
-
-  confirm_ok_btn.onclick = On_Click_Delete_Ok;
-  confirm_ok_btn.timer = del_btn.timer;
-  confirm_dlg.showModal();
-}
-
-function On_Click_Delete_Ok(e)
+async function On_Click_Delete_Ok(e)
 {
   const btn_elem = e.target;
   const timer_id = btn_elem.timer.id;
 
-  const timer_elem = document.getElementById("timer_" + timer_id);
-  timer_elem.stop();
+  Alarm_Stop(timer_id);
+  await Delete_Timer(timer_id);
 
   const panel_elem = document.getElementById("panel_" + timer_id);
-  panel_elem.remove();
+  if (panel_elem)
+  {
+    panel_elem.Stop();
+    panel_elem.remove();
+  }
   
   Update_Nav();
-
-  Delete_Timer(timer_id);
-}
-
-function On_Click_View_Btn(e)
-{
-  const btn_elem = e.target;
-  const timer = btn_elem.timer;
-
-  const date_options = 
-  {
-    weekday: "long",
-    year: "numeric", month: "long", day: "numeric",
-    hour: "numeric", minute: "2-digit", second: "2-digit",
-    hour12: true
-  };
-  const view_timer = 
-  {
-    ...timer,
-    time:
-      timer.time ? new Date(timer.time).toLocaleString(undefined, date_options) : null,
-    recurrence: Format_Recurrence(timer.recurrence),
-  }
-
-  timer_view_dlg.Show_Modal(view_timer);
-}
-
-function On_Click_Ok()
-{
-  const timer = Dlg_Get_Value();
-  timer.id = crypto.randomUUID();
-
-  Save_Timer(timer);
-
-  const timers = Select_Timers();
-  Render_Timers(timers);
-  Update_Nav();
-}
-
-function On_Timer_Completed(e)
-{
-  const timer_elem = e.target;
-  const timer = timer_elem.timer;
-  if (timer.recurrence.rate > 0)
-  {
-    Increment_Timer(timer);
-    Save_Timer(timer);
-  }
-
-  Alarm_On(timer);
-  setTimeout(() => Alarm_Off(timer), 30000);
-}
-
-function On_Click_Quiet(e) 
-{
-  const timer = e.target.timer;
-  Alarm_Off(timer);
 }
 
 // Function referenced by the confirm delete all dialog
-function On_Click_Del_All_Ok()
+async function On_Click_Del_All_Ok()
 {
-  for (const timer_elem of document.querySelectorAll("de-timer"))
+  Alarm_Stop_All();
+
+  for (const event_elem of document.querySelectorAll("de-event"))
   {
-    timer_elem.stop();
+    event_elem.Stop();
   }
 
   timers_elem.replaceChildren();
   Update_Nav();
 
-  Delete_Timers();
-}
-
-function On_Click_Stop(e)
-{
-  const stop_btn_elem = e.target;
-  const timer_elem = document.getElementById("timer_" + stop_btn_elem.timer.id);
-
-  timer_elem.toggle();
-}
-
-function On_Timer_Click(e)
-{
-  const timer_elem = e.currentTarget;
-  const elems = e.composedPath();
-  const counter_elem = elems.find(elem => elem.classList.contains("counter"));
-  timer_elem.On_Dial_Completed(counter_elem);
-}
-
-function On_Date_Change(e)
-{
-  timer_repeat.date = timer_date.value;
+  await Delete_Timers();
 }
 
 // rendering ================================================================================
-
-function Set_Animations(panel_elem)
-{
-  let show_animations = true;
-  const show_animations_str = localStorage.getItem("tempustoi-show-anim");
-  if (show_animations_str)
-  {
-    show_animations = JSON.parse(show_animations_str);
-  }
-  if (show_animations)
-  {
-    let dial = panel_elem.querySelector(".seconds");
-    dial.classList.add("anim-seconds");
-
-    dial = panel_elem.querySelector(".minutes");
-    dial.classList.add("anim-minutes");
-
-    dial = panel_elem.querySelector(".hours");
-    dial.classList.add("anim-hours");
-
-    dial = panel_elem.querySelector(".days");
-    dial.classList.add("anim-days");
-  }
-}
 
 function Render_Timers(timers)
 {
@@ -390,131 +404,35 @@ function Render_Timers(timers)
     Sort_Timers(timers);
     for (const timer of timers)
     {
-      if (typeof timer.id =="string" && timer.id.startsWith("timer_"))
+      if (typeof timer.id == "string" && timer.id.startsWith("timer_"))
       {
-        const id = parseInt(timer.id.slice(6));
+        const id = parseInt(timer.id.slice(6), 10);
         timer.id = id;
       }
 
-      const panel_elem = document.createElement("div");
-      panel_elem.id = "panel_" + timer.id;
-      panel_elem.classList.add("timer-panel");
-      timers_elem.append(panel_elem);
       Render_Timer(timer);
     }
   }
 }
 
-function Render_Timer_Title(timer)
-{
-  let date_str = "";
-  if (timer.time)
-  {
-    const date = new Date(timer.time);
-    const date_format =
-    {
-      weekday: "short", 
-      day: "numeric",
-      month: "numeric",
-      year: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-      second: "2-digit",
-      hour12: true
-    };
-    date_str = 
-      "<span class=\"time\">" + 
-        date.toLocaleString(undefined, date_format) + 
-      "</span>";
-    if (Timer_Is_Overdue(timer))
-    {
-      date_str +=
-        " <span class=\"time overdue\">(overdue)</span>";
-    }
-  }
-
-  const title_html = 
-    DE.Utils.Is_Empty(timer.title) && DE.Utils.Is_Empty(date_str) ? "" : 
-    `<label>${DE.Utils.Append_Str(date_str, timer.title, "<br>")}</label>`;
-  
-  return title_html;
-}
-
-function Render_Timer(timer)
-{
-  const title_html = Render_Timer_Title(timer);
-  const timer_elem_id = "timer_" + timer.id;
-  const del_btn_id = "del_btn_" + timer.id;
-  const view_btn_id = "view_btn_" + timer.id;
-  const stop_btn_id = "stop_btn_" + timer.id;
-  const quiet_btn_id = "quiet_btn_" + timer.id;
-  const panel_id = "panel_" + timer.id;
-
-  const html = `
-    <header class="timer">
-      ${title_html}
-      <button id="${quiet_btn_id}" hidden>Silence!</button>
-      <button id="${view_btn_id}" class="view-btn img">
-        <img src="./image/zoom.svg" alt="View">
-      </button>
-      <button id="${stop_btn_id}" class="stop-btn img">
-        <img src="/images/pause.svg" alt="Pause">
-      </button>
-      <button id="${del_btn_id}" class="del-btn img">
-        <img src="/images/bin.svg" alt="Delete">
-      </button>
-    </header>
-    <de-timer id="${timer_elem_id}" show-labels></de-timer>
-  `;
-  const panel_elem = document.getElementById(panel_id);
-  panel_elem.innerHTML = html;
-
-  const timer_elem = document.getElementById(timer_elem_id);
-  timer_elem.timer = timer;
-  timer_elem.time = timer.time;
-  if (Timer_Is_Overdue(timer)) timer_elem.classList.add("overdue");
-  timer_elem.start();
-  timer_elem.addEventListener("completed", On_Timer_Completed);
-  timer_elem.addEventListener("click", On_Timer_Click);
-
-  const quiet_btn_elem = document.getElementById(quiet_btn_id);
-  quiet_btn_elem.timer = timer;
-  quiet_btn_elem.addEventListener("click", On_Click_Quiet);
-
-  const stop_btn_elem = document.getElementById(stop_btn_id);
-  stop_btn_elem.timer = timer;
-  stop_btn_elem.addEventListener("click", On_Click_Stop);
-
-  const del_btn_elem = document.getElementById(del_btn_id);
-  del_btn_elem.timer = timer;
-  del_btn_elem.addEventListener("click", On_Click_Delete);
-
-  const view_btn_elem = document.getElementById(view_btn_id);
-  view_btn_elem.timer = timer;
-  view_btn_elem.addEventListener("click", On_Click_View_Btn);
-
-  Set_Animations(panel_elem);
-}
-
 function Update_Nav()
 {
-  const timer_elems = document.querySelectorAll("de-timer");
-  const has_timers = timer_elems.length > 0;
+  const event_elems = document.querySelectorAll("de-event");
+  const task_elems = document.querySelectorAll("de-task");
+  const has_timers = event_elems.length > 0;
+  const has_tasks = task_elems.length > 0;
+  const has_items = has_timers || has_tasks;
 
-  if (!has_timers)
+  if (typeof landing_elem !== "undefined" && landing_elem)
   {
-    about_panel.removeAttribute("popover");
-    bk.hidden = false;
-  }
-  else
-  {
-    about_panel.setAttribute("popover", "auto");
-    bk.hidden = true;
+    landing_elem.hidden = has_items;
   }
 
-  about_btn.hidden = !has_timers;
+  bk.hidden = has_items;
+  about_btn.hidden = !has_items;
   del_all_btn.hidden = !has_timers;
   save_btn.hidden = !has_timers;
+  download_ics_btn.hidden = !has_timers;
 
   if (window.matchMedia("(display-mode: standalone)").matches)
   {
@@ -524,250 +442,101 @@ function Update_Nav()
 
 function Alarm_On(timer)
 {
-  alarm.play();
-
-  const quiet_btn_elem = document.getElementById("quiet_btn_" + timer.id);
-  const panel_elem = document.getElementById("panel_" + timer.id);
-  if (quiet_btn_elem && panel_elem)
+  if (timer && timer.id)
   {
-    quiet_btn_elem.hidden = false;
-    panel_elem.classList.add("alarm");
+    if (active_alarms.has(timer.id))
+    {
+      clearTimeout(active_alarms.get(timer.id));
+    }
+
+    try
+    {
+      const playPromise = alarm.play();
+      if (playPromise !== undefined)
+      {
+        playPromise.catch((err) => console.warn("Alarm audio play error:", err));
+      }
+    }
+    catch (e)
+    {
+      console.warn("Alarm audio play error:", e);
+    }
+
+    const timeout_id = setTimeout(() => Alarm_Off(timer), 30000);
+    active_alarms.set(timer.id, timeout_id);
+
+    const panel_elem = document.getElementById("panel_" + timer.id);
+    if (panel_elem)
+    {
+      panel_elem.Set_Alarm(true);
+    }
   }
 }
 
-function Alarm_Off(timer)
+async function Alarm_Off(timer)
 {
-  alarm.pause();
-  alarm.currentTime = 0;
-
-  const panel_elem = document.getElementById("panel_" + timer.id);
-  if (panel_elem)
+  if (timer && timer.id)
   {
-    panel_elem.classList.remove("alarm");
+    if (active_alarms.has(timer.id))
+    {
+      clearTimeout(active_alarms.get(timer.id));
+      active_alarms.delete(timer.id);
+    }
+
+    if (active_alarms.size === 0)
+    {
+      alarm.pause();
+      alarm.currentTime = 0;
+    }
+
+    const panel_elem = document.getElementById("panel_" + timer.id);
+    if (panel_elem)
+    {
+      panel_elem.Set_Alarm(false);
+    }
+
+    const timers = await Select_Timers();
+    const current_timer = timers.find(t => t.id == timer.id);
+    if (current_timer && current_timer.recurrence && current_timer.recurrence.rate > 0 && current_timer.time <= Date.now())
+    {
+      Increment_Timer(current_timer);
+      await Save_Timer(current_timer);
+    }
+
+    Render_Timers(timers);
+  }
+}
+
+function Alarm_Stop(timer_id)
+{
+  if (!timer_id) return;
+
+  if (active_alarms.has(timer_id))
+  {
+    clearTimeout(active_alarms.get(timer_id));
+    active_alarms.delete(timer_id);
   }
 
-  //Render_Timer(timer);
-  const timers = Select_Timers();
-  Render_Timers(timers);
+  if (active_alarms.size === 0)
+  {
+    alarm.pause();
+    alarm.currentTime = 0;
+  }
+}
+
+function Alarm_Stop_All()
+{
+  for (const timeout_id of active_alarms.values())
+  {
+    clearTimeout(timeout_id);
+  }
+  active_alarms.clear();
+
+  alarm.pause();
+  alarm.currentTime = 0;
 }
 
 // misc =====================================================================================
-
-function Format_Recurrence(recurrence)
-{
-  if (!recurrence || !recurrence.rate || recurrence.rate <= 0)
-  {
-    return null;
-  }
-
-  const rate = recurrence.rate;
-  const scale = recurrence.scale;
-  let scaleStr = "";
-
-  switch (scale)
-  {
-    case "SCALE_DAY":
-      scaleStr = rate === 1 ? "day" : "days";
-      break;
-    case "SCALE_WEEK":
-      scaleStr = rate === 1 ? "week" : "weeks";
-      break;
-    case "SCALE_MONTH":
-      scaleStr = rate === 1 ? "month" : "months";
-      break;
-    case "SCALE_YEAR":
-      scaleStr = rate === 1 ? "year" : "years";
-      break;
-    default:
-      return null;
-  }
-
-  let text = rate === 1 ? "Every " + scaleStr : "Every " + rate + " " + scaleStr;
-
-  if (scale === "SCALE_WEEK" && recurrence.weekdays && recurrence.weekdays.length > 0)
-  {
-    const dayMap = {
-      "WEEKDAYS_MONDAY": "Monday",
-      "WEEKDAYS_TUESDAY": "Tuesday",
-      "WEEKDAYS_WEDNESDAY": "Wednesday",
-      "WEEKDAYS_THURSDAY": "Thursday",
-      "WEEKDAYS_FRIDAY": "Friday",
-      "WEEKDAYS_SATURDAY": "Saturday",
-      "WEEKDAYS_SUNDAY": "Sunday"
-    };
-    const days = recurrence.weekdays.map(d => dayMap[d] || d);
-    text += " on " + days.join(", ");
-  }
-
-  if (scale === "SCALE_MONTH" && recurrence.month)
-  {
-    if (recurrence.month === "MONTH_DAY")
-    {
-      text += " on the same day of the month";
-    }
-    else if (recurrence.month === "MONTH_WEEK")
-    {
-      text += " on the same day and week of the month";
-    }
-  }
-
-  return text;
-}
-
-function Parse_Ics(text)
-{
-  const events = [];
-
-  try
-  {
-    // Parse raw text into an ICAL Component tree
-    const jcalData = ICAL.parse(text);
-    const comp = new ICAL.Component(jcalData);
-    
-    // Retrieve all VEVENT subcomponents
-    const vevents = comp.getAllSubcomponents("vevent");
-
-    for (const veventComp of vevents)
-    {
-      const event = new ICAL.Event(veventComp);
-
-      // 1. Extract Summary / Title
-      const title = event.summary || "Imported Event";
-
-      // 2. Extract Description
-      const description = event.description || null;
-
-      // 3. Extract Start Time & convert to JavaScript epoch milliseconds
-      let time = null;
-      if (event.startDate)
-      {
-        const jsDate = event.startDate.toJSDate();
-        if (jsDate && !isNaN(jsDate.getTime()))
-        {
-          time = jsDate.getTime();
-        }
-      }
-
-      if (time)
-      {
-        events.push({
-          title,
-          time,
-          description
-        });
-      }
-    }
-  }
-  catch (e)
-  {
-    console.error("Failed to parse ICS file with ICAL.js:", e);
-  }
-
-  return events;
-}
-
-function Parse_Ics_1(text)
-{
-  const rawLines = text.split(/\r?\n/);
-  const lines = [];
-  for (let i = 0; i < rawLines.length; i++)
-  {
-    let line = rawLines[i];
-    while (i + 1 < rawLines.length && (rawLines[i + 1].startsWith(" ") || rawLines[i + 1].startsWith("\t")))
-    {
-      line += rawLines[i + 1].slice(1);
-      i++;
-    }
-    lines.push(line);
-  }
-
-  const events = [];
-  let currentEvent = null;
-
-  for (const line of lines)
-  {
-    if (!line.trim()) continue;
-    
-    const colonIdx = line.indexOf(":");
-    if (colonIdx === -1) continue;
-    
-    const key = line.slice(0, colonIdx).trim().toUpperCase();
-    const value = line.slice(colonIdx + 1);
-
-    if (key === "BEGIN" && value.trim().toUpperCase() === "VEVENT")
-    {
-      currentEvent = {};
-    }
-    else if (key === "END" && value.trim().toUpperCase() === "VEVENT")
-    {
-      if (currentEvent)
-      {
-        events.push(currentEvent);
-        currentEvent = null;
-      }
-    }
-    else if (currentEvent)
-    {
-      if (key.startsWith("SUMMARY"))
-      {
-        let summary = value
-          .replace(/\\,/g, ",")
-          .replace(/\\;/g, ";")
-          .replace(/\\\\/g, "\\")
-          .replace(/\\[nN]/g, "\n");
-        currentEvent.title = summary.trim();
-      }
-      else if (key.startsWith("DTSTART"))
-      {
-        currentEvent.time = Parse_Ics_Date(value.trim());
-      }
-      else if (key.startsWith("DESCRIPTION"))
-      {
-        let desc = value
-          .replace(/\\,/g, ",")
-          .replace(/\\;/g, ";")
-          .replace(/\\\\/g, "\\")
-          .replace(/\\[nN]/g, "\n");
-        currentEvent.description = desc.trim();
-      }
-    }
-  }
-
-  return events;
-}
-
-function Parse_Ics_Date(value)
-{
-  const clean = value.replace(/[^0-9TZ]/g, "");
-  if (clean.length === 8)
-  {
-    const year = clean.slice(0, 4);
-    const month = clean.slice(4, 6);
-    const day = clean.slice(6, 8);
-    const timeVal = new Date(`${year}-${month}-${day}T00:00:00`).getTime();
-    return isNaN(timeVal) ? null : timeVal;
-  }
-  else if (clean.length >= 15)
-  {
-    const year = clean.slice(0, 4);
-    const month = clean.slice(4, 6);
-    const day = clean.slice(6, 8);
-    const hour = clean.slice(9, 11);
-    const min = clean.slice(11, 13);
-    const sec = clean.slice(13, 15);
-    const isUtc = clean.endsWith("Z");
-    
-    const dateStr = `${year}-${month}-${day}T${hour}:${min}:${sec}${isUtc ? "Z" : ""}`;
-    const timeVal = new Date(dateStr).getTime();
-    return isNaN(timeVal) ? null : timeVal;
-  }
-  return null;
-}
-
-function Timer_Is_Overdue(timer)
-{
-  return timer.time < Date.now();
-}
 
 function To_Elements(html_str)
 {
@@ -785,26 +554,112 @@ function To_Elements(html_str)
   return elements;
 }
 
-function Dlg_Get_Value()
+// db =======================================================================================
+
+/**
+ * Normalizes a timer record's metadata fields (id, calendar_id, sequence, updated_at, weekdays).
+ *
+ * @param {Timer} timer - Timer record to normalize in place.
+ * @returns {boolean} True if any field on the timer was modified.
+ */
+function Normalize_Timer(timer)
 {
-  let time = DE.Utils.Time_Strs_To_Millis
-    (timer_date.value, timer_time.value, timer_millis.value);
-  if (!time)
+  let modified = false;
+
+  if (typeof timer.id === "string" && timer.id.startsWith("timer_"))
   {
-    time = Date.now();
+    timer.id = parseInt(timer.id.slice(6), 10);
+    modified = true;
+  }
+  if (timer.id === null || timer.id === undefined || timer.id === "")
+  {
+    timer.id = crypto.randomUUID();
+    modified = true;
+  }
+  if (!timer.calendar_id)
+  {
+    timer.calendar_id = `${timer.id}@tempustoi`;
+    modified = true;
+  }
+  if (typeof timer.sequence !== "number")
+  {
+    timer.sequence = 0;
+    modified = true;
+  }
+  if (!timer.updated_at)
+  {
+    timer.updated_at = timer.time || Date.now();
+    modified = true;
+  }
+  if (timer.recurrence && typeof timer.recurrence.weekdays === "string")
+  {
+    const normalized = Recurrence.Normalize_Weekdays(timer.recurrence.weekdays);
+    timer.recurrence.weekdays = normalized.length > 0 ? normalized : null;
+    modified = true;
   }
 
-  const res =
-  {
-    title: timer_title.value,
-    time,
-    recurrence: timer_repeat.value
-  };
-
-  return res;
+  return modified;
 }
 
-// db =======================================================================================
+/**
+ * Migrates any legacy timers stored in localStorage ("tempustoi") into the IndexedDB
+ * `event` object store, then removes the legacy localStorage entry.
+ *
+ * @returns {Promise<number>} Number of migrated timers.
+ */
+async function Migrate_Local_Storage()
+{
+  let migrated_count = 0;
+  const timers_str = localStorage.getItem(LEGACY_STORAGE_KEY);
+  if (timers_str !== null)
+  {
+    try
+    {
+      const legacy_timers = JSON.parse(timers_str);
+      if (Array.isArray(legacy_timers))
+      {
+        for (const timer of legacy_timers)
+        {
+          if (timer)
+          {
+            Normalize_Timer(timer);
+            await Idx_Db.Put(db.db, EVENT_TABLE, timer);
+            migrated_count++;
+          }
+        }
+      }
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
+    }
+    catch (e)
+    {
+      console.error("Failed to migrate timers from localStorage:", e);
+    }
+  }
+
+  return migrated_count;
+}
+
+/**
+ * Replaces all records in the IndexedDB `event` store with the given array of timers.
+ *
+ * @param {Array<Timer>} timers - Timers to persist.
+ * @returns {Promise<void>}
+ */
+async function Save_Timers(timers)
+{
+  await db.Clear_Table(EVENT_TABLE);
+  if (Array.isArray(timers))
+  {
+    for (const timer of timers)
+    {
+      if (timer)
+      {
+        Normalize_Timer(timer);
+        await Idx_Db.Put(db.db, EVENT_TABLE, timer);
+      }
+    }
+  }
+}
 
 function Sort_Timers(timers)
 {
@@ -814,75 +669,174 @@ function Sort_Timers(timers)
     timers.sort(By_Now);
     function By_Now(t1, t2)
     {
-      if (t1.time > now && t2.time > now) return t1.time - t2.time;
-      else if (t1.time < now && t2.time < now) return t2.time - t1.time;
-      else if (t1.time > now) return -1;
-      else if (t2.time > now) return 1;
-      else return 0;
+      let res = 0;
+      if (!t1.time && !t2.time)
+      {
+        res = 0;
+      }
+      else if (!t1.time)
+      {
+        res = 1;
+      }
+      else if (!t2.time)
+      {
+        res = -1;
+      }
+      else
+      {
+        const t1_overdue = t1.time <= now;
+        const t2_overdue = t2.time <= now;
+        if (t1_overdue && !t2_overdue)
+        {
+          res = -1;
+        }
+        else if (!t1_overdue && t2_overdue)
+        {
+          res = 1;
+        }
+        else
+        {
+          res = t1.time - t2.time;
+        }
+      }
+      return res;
     }
   }
 }
 
-function Select_Timers()
+/**
+ * Retrieves all timer records from the IndexedDB `event` store and normalizes any missing fields.
+ *
+ * @returns {Promise<Array<Timer>>} Array of stored timers.
+ */
+async function Select_Timers()
 {
-  let timers = null;
-  const timers_str = localStorage.getItem("tempustoi");
-  if (timers_str)
+  let timers = [];
+  try
   {
-    timers = JSON.parse(timers_str);
+    const stored_timers = await db.Get_All(EVENT_TABLE);
+    if (Array.isArray(stored_timers))
+    {
+      timers = stored_timers;
+      for (const timer of timers)
+      {
+        if (timer && Normalize_Timer(timer))
+        {
+          await Idx_Db.Put(db.db, EVENT_TABLE, timer);
+        }
+      }
+    }
+  }
+  catch (e)
+  {
+    console.error("Failed to select timers from IndexedDB:", e);
   }
 
   return timers;
 }
 
-function Save_Timers(timers)
+/**
+ * Inserts or updates a single timer record in the IndexedDB `event` store, matching
+ * existing records by `id` or `calendar_id`.
+ *
+ * @param {Timer} timer - Timer record to save.
+ * @returns {Promise<void>}
+ */
+async function Save_Timer(timer)
 {
-  localStorage.setItem("tempustoi", JSON.stringify(timers));
-}
+  const timers = await Select_Timers();
+  const existing = timers.find(
+    t => (timer.id && t.id == timer.id) || (timer.calendar_id && t.calendar_id == timer.calendar_id)
+  );
 
-function Save_Timer(timer)
-{
-  let timers = Select_Timers() || [];
-  timers = timers.filter(t => t.id != timer.id);
-  timers.push(timer);
-  Save_Timers(timers);
-}
-
-function Delete_Timers()
-{
-  localStorage.removeItem("tempustoi");
-}
-
-function Delete_Timer(id)
-{
-  let timers = Select_Timers();
-  if (timers)
+  if (existing)
   {
-    timers = timers.filter(t => t.id != id);
-    if (timers.length == 0)
+    if (!timer.id) timer.id = existing.id;
+    if (!timer.calendar_id) timer.calendar_id = existing.calendar_id || `${timer.id}@tempustoi`;
+    if (typeof timer.sequence !== "number")
     {
-      Delete_Timers();
+      timer.sequence = (typeof existing.sequence === "number" ? existing.sequence : 0) + 1;
     }
-    else
+    if (!timer.updated_at)
     {
-      Save_Timers(timers);
+      timer.updated_at = Date.now();
     }
   }
+  else
+  {
+    if (!timer.id)
+    {
+      timer.id = crypto.randomUUID();
+    }
+    if (!timer.calendar_id)
+    {
+      timer.calendar_id = `${timer.id}@tempustoi`;
+    }
+    if (typeof timer.sequence !== "number")
+    {
+      timer.sequence = 0;
+    }
+    if (!timer.updated_at)
+    {
+      timer.updated_at = Date.now();
+    }
+  }
+
+  Normalize_Timer(timer);
+  await Idx_Db.Put(db.db, EVENT_TABLE, timer);
 }
 
-function Increment_Timers()
+/**
+ * Stops all active alarms and removes all timers from the IndexedDB `event` store.
+ *
+ * @returns {Promise<void>}
+ */
+async function Delete_Timers()
 {
-  let is_incremented = false;
-  let timers = Select_Timers() || [];
+  Alarm_Stop_All();
+  await db.Clear_Table(EVENT_TABLE);
+}
+
+/**
+ * Stops any active alarm for `id` and deletes the timer from the IndexedDB `event` store.
+ *
+ * @param {number|string} id - Timer identifier to delete.
+ * @returns {Promise<void>}
+ */
+async function Delete_Timer(id)
+{
+  Alarm_Stop(id);
+  await db.Delete(EVENT_TABLE, [id]);
+}
+
+/**
+ * Checks for overdue timers on startup, marks newly triggered one-time timers in IndexedDB,
+ * and returns the list of timers whose alarms should fire.
+ *
+ * @returns {Promise<Array<{ id: number|string }>>} Timers that should trigger alarms.
+ */
+async function Check_Startup_Alarms()
+{
+  const alarmed_timers = [];
+  const timers = await Select_Timers();
   for (const timer of timers)
   {
-    is_incremented = is_incremented || Increment_Timer(timer);
+    if (timer.time && timer.time <= Date.now())
+    {
+      if (timer.recurrence && timer.recurrence.rate > 0)
+      {
+        alarmed_timers.push({ id: timer.id });
+      }
+      else if (!timer.triggered)
+      {
+        alarmed_timers.push({ id: timer.id });
+        timer.triggered = true;
+        await Idx_Db.Put(db.db, EVENT_TABLE, timer);
+      }
+    }
   }
 
-  if (is_incremented)
-  {
-    Save_Timers(timers);
-  }
+  return alarmed_timers;
 }
 
 function Increment_Timer(timer)
@@ -891,36 +845,463 @@ function Increment_Timer(timer)
 
   if (timer?.recurrence?.rate > 0)
   {
-    let next_time = new Date(timer.time);
-
-    // Always increment to a future time
-    while (next_time.getTime() <= Date.now()) 
+    const next_time = Recurrence.Next_Time(timer.time, timer.recurrence);
+    if (next_time !== null && next_time !== timer.time)
     {
-      switch (timer.recurrence.scale) 
-      {
-        case 'SCALE_DAY':
-          next_time.setDate(next_time.getDate() + timer.recurrence.rate);
-          res = true;
-          break;
-        case 'SCALE_WEEK':
-          next_time.setDate(next_time.getDate() + (timer.recurrence.rate * 7));
-          // todo: include days of week
-          res = true;
-          break;
-        case 'SCALE_MONTH':
-          next_time.setMonth(next_time.getMonth() + timer.recurrence.rate);
-          // todo: include day of week eg fourth thursday of month
-          res = true;
-          break;
-        case 'SCALE_YEAR':
-          next_time.setFullYear(next_time.getFullYear() + timer.recurrence.rate);
-          res = true;
-          break;
-      }
+      timer.time = next_time;
+      res = true;
     }
-
-    timer.time = next_time.getTime();
   }
 
   return res;
+}
+
+// de-event component =======================================================================
+
+function Format_Recurrence(recurrence)
+{
+  return Recurrence.Format(recurrence);
+}
+
+/**
+ * Converts detected URLs (`http://`, `https://`, `www.`) into clickable HTML links
+ * and newline characters into `<br>` tags for display in the View Timer dialog.
+ *
+ * @param {string|null|undefined} description - Raw timer description text.
+ * @returns {string|null} HTML-formatted description, or null if empty.
+ */
+function Format_Description(description)
+{
+  let res = null;
+  if (description)
+  {
+    const url_pattern = /(<a\b[^>]*>[\s\S]*?<\/a>)|((?:https?:\/\/|www\.)[^\s<>"']+)/gi;
+    const linked = description.replace(url_pattern, Format_Url_Match);
+    res = linked.replace(/\r\n|\r|\n/g, "<br>");
+  }
+
+  return res;
+}
+
+/**
+ * Regex replacer that preserves existing `<a>` tags and wraps bare URLs in anchor tags,
+ * stripping trailing sentence punctuation while keeping balanced URL parentheses.
+ *
+ * @param {string} match - Full regex match.
+ * @param {string|undefined} existing_anchor - Existing `<a>...</a>` match if present.
+ * @param {string|undefined} raw_url - Bare URL match if present.
+ * @returns {string} Formatted HTML fragment.
+ */
+function Format_Url_Match(match, existing_anchor, raw_url)
+{
+  let res = match;
+  if (!existing_anchor && raw_url)
+  {
+    let url = raw_url;
+    let trailing = "";
+    while (url.length > 0)
+    {
+      const last_char = url[url.length - 1];
+      const is_punct = ".,!?;:".includes(last_char);
+      const is_unmatched_paren =
+        last_char === ")" && (url.split("(").length - 1) < (url.split(")").length - 1);
+      const is_unmatched_bracket =
+        last_char === "]" && (url.split("[").length - 1) < (url.split("]").length - 1);
+
+      if (is_punct || is_unmatched_paren || is_unmatched_bracket)
+      {
+        trailing = last_char + trailing;
+        url = url.slice(0, -1);
+      }
+      else
+      {
+        break;
+      }
+    }
+
+    if (url.length > 0)
+    {
+      const href = /^https?:\/\//i.test(url) ? url : `https://${url}`;
+      res = `<a href="${href}" target="_blank" rel="noopener noreferrer">${url}</a>${trailing}`;
+    }
+  }
+
+  return res;
+}
+
+function On_Click_View_Btn(e)
+{
+  const timer = e.detail.timer;
+
+  const date_options = 
+  {
+    weekday: "long",
+    year: "numeric", month: "long", day: "numeric",
+    hour: "numeric", minute: "2-digit", second: "2-digit",
+    hour12: true
+  };
+  const view_timer = 
+  {
+    ...timer,
+    time:
+      timer.time ? new Date(timer.time).toLocaleString(undefined, date_options) : null,
+    recurrence: Format_Recurrence(timer.recurrence),
+    description: Format_Description(timer.description),
+  };
+
+  timer_view_dlg.Show_Modal(view_timer);
+}
+
+function On_Click_Delete(e)
+{
+  const timer = e.detail.timer;
+
+  confirm_msg.innerText = 
+    timer.title ? 
+      " you want to delete the \"" + timer.title + "\" timer" :
+      " you want to delete this timer";
+
+  confirm_ok_btn.onclick = On_Click_Delete_Ok;
+  confirm_ok_btn.timer = timer;
+  confirm_dlg.showModal();
+}
+
+function On_Click_Quiet(e) 
+{
+  const timer = e.detail.timer;
+  Alarm_Off(timer);
+}
+
+async function On_Timer_Completed(e)
+{
+  const timer = e.detail.timer;
+  if (!timer.recurrence || !timer.recurrence.rate || timer.recurrence.rate <= 0)
+  {
+    timer.triggered = true;
+    await Save_Timer(timer);
+  }
+
+  Alarm_On(timer);
+}
+
+function Render_Timer(timer)
+{
+  const event_elem = document.createElement("de-event");
+  event_elem.id = "panel_" + timer.id;
+  event_elem.classList.add("timer-panel");
+  timers_elem.append(event_elem);
+
+  event_elem.value = timer;
+  if (active_alarms.has(timer.id))
+  {
+    event_elem.Set_Alarm(true);
+  }
+
+  event_elem.addEventListener("view", On_Click_View_Btn);
+  event_elem.addEventListener("edit", On_Click_Edit_Btn);
+  event_elem.addEventListener("delete", On_Click_Delete);
+  event_elem.addEventListener("quiet", On_Click_Quiet);
+  event_elem.addEventListener("completed", On_Timer_Completed);
+}
+
+// timer dlg ================================================================================
+
+function On_Click_Add()
+{
+  timer_edit_dlg.Show_Modal(null);
+}
+
+function On_Click_Edit_Btn(e)
+{
+  const timer = e.detail.timer;
+
+  timer_edit_dlg.Show_Modal(timer);
+}
+
+async function On_Click_Ok()
+{
+  const dlg = timer_edit_dlg;
+  const timer = dlg.value;
+  if (dlg.timer)
+  {
+    timer.id = dlg.timer.id;
+    timer.calendar_id = dlg.timer.calendar_id || `${timer.id}@tempustoi`;
+    timer.sequence = (typeof dlg.timer.sequence === "number" ? dlg.timer.sequence : 0) + 1;
+    timer.updated_at = Date.now();
+    if (timer.time > Date.now())
+    {
+      timer.triggered = false;
+      Alarm_Stop(timer.id);
+    }
+  }
+  else
+  {
+    timer.id = crypto.randomUUID();
+    timer.calendar_id = `${timer.id}@tempustoi`;
+    timer.sequence = 0;
+    timer.updated_at = Date.now();
+  }
+
+  await Save_Timer(timer);
+
+  const timers = await Select_Timers();
+  Render_Timers(timers);
+  Update_Nav();
+}
+
+// de-task component ========================================================================
+
+/**
+ * Renders all tasks into the dedicated `#tasks_elem` list above the timers list.
+ *
+ * @param {Array<Task>} tasks - Array of tasks to display.
+ */
+function Render_Tasks(tasks)
+{
+  if (tasks)
+  {
+    tasks_elem.replaceChildren();
+    Sort_Tasks(tasks);
+    for (const task of tasks)
+    {
+      Render_Task(task);
+    }
+  }
+}
+
+/**
+ * Sorts tasks in place by creation timestamp ascending so list order remains stable
+ * when toggling completion state.
+ *
+ * @param {Array<Task>} tasks - Array of tasks to sort.
+ */
+function Sort_Tasks(tasks)
+{
+  if (tasks)
+  {
+    tasks.sort(By_Created_At);
+  }
+}
+
+/**
+ * Comparator that orders tasks by `created_at` ascending.
+ *
+ * @param {Task} t1 - First task.
+ * @param {Task} t2 - Second task.
+ * @returns {number} Sort order difference.
+ */
+function By_Created_At(t1, t2)
+{
+  const res = (t1.created_at || 0) - (t2.created_at || 0);
+  return res;
+}
+
+/**
+ * Creates, appends, and wires a `<de-task>` element for a single task inside `tasks_elem`.
+ *
+ * @param {Task} task - Task record to render.
+ */
+function Render_Task(task)
+{
+  const task_elem = document.createElement("de-task");
+  task_elem.id = "task_panel_" + task.id;
+  task_elem.classList.add("task-panel");
+  tasks_elem.append(task_elem);
+
+  task_elem.value = task;
+  task_elem.addEventListener("view", On_Click_Task_View);
+  task_elem.addEventListener("edit", On_Click_Task_Edit);
+  task_elem.addEventListener("check", On_Click_Task_Check);
+  task_elem.addEventListener("delete", On_Click_Task_Delete);
+}
+
+/**
+ * Opens the View Task dialog populated with formatted completion time and description.
+ *
+ * @param {CustomEvent} e - View event dispatched by `<de-task>`.
+ */
+function On_Click_Task_View(e)
+{
+  const task = e.detail.task;
+  const date_options =
+  {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: true
+  };
+  const view_task =
+  {
+    ...task,
+    completed_at:
+      task.completed_at ? new Date(task.completed_at).toLocaleString(undefined, date_options) : null,
+    description: Format_Description(task.description)
+  };
+
+  task_view_dlg.Show_Modal(view_task);
+}
+
+/**
+ * Opens the task dialog to edit an existing task.
+ *
+ * @param {CustomEvent} e - Edit event dispatched by `<de-task>`.
+ */
+function On_Click_Task_Edit(e)
+{
+  const task = e.detail.task;
+  task_edit_dlg.Show_Modal(task);
+}
+
+/**
+ * Persists a task's updated completion timestamp when checked or unchecked.
+ *
+ * @param {CustomEvent} e - Check event dispatched by `<de-task>`.
+ * @returns {Promise<void>}
+ */
+async function On_Click_Task_Check(e)
+{
+  const task = e.detail.task;
+  if (task)
+  {
+    await Save_Task(task);
+  }
+}
+
+/**
+ * Prompts the user for confirmation before deleting a task.
+ *
+ * @param {CustomEvent} e - Delete event dispatched by `<de-task>`.
+ */
+function On_Click_Task_Delete(e)
+{
+  const task = e.detail.task;
+
+  confirm_msg.innerText =
+    task.title ?
+      " you want to delete the \"" + task.title + "\" task" :
+      " you want to delete this task";
+
+  confirm_ok_btn.onclick = On_Click_Task_Delete_Ok;
+  confirm_ok_btn.task = task;
+  confirm_dlg.showModal();
+}
+
+/**
+ * Removes the confirmed task from the DOM and IndexedDB `task` store.
+ *
+ * @param {MouseEvent} e - Click event from the confirmation OK button.
+ * @returns {Promise<void>}
+ */
+async function On_Click_Task_Delete_Ok(e)
+{
+  const btn_elem = e.target;
+  const task_id = btn_elem.task.id;
+
+  await Delete_Task(task_id);
+
+  const panel_elem = document.getElementById("task_panel_" + task_id);
+  if (panel_elem)
+  {
+    panel_elem.remove();
+  }
+
+  Update_Nav();
+}
+
+// task dlg =================================================================================
+
+/**
+ * Opens the task dialog to create a new task.
+ */
+function On_Click_Add_Task()
+{
+  menu_panel.hidePopover();
+  task_edit_dlg.Show_Modal(null);
+}
+
+/**
+ * Persists a created or edited task into the IndexedDB `task` table and refreshes the task list.
+ *
+ * @returns {Promise<void>}
+ */
+async function On_Click_Task_Ok()
+{
+  const dlg = task_edit_dlg;
+  const task = dlg.value;
+  const now = Date.now();
+
+  if (dlg.task)
+  {
+    task.id = dlg.task.id;
+    task.created_at = dlg.task.created_at || now;
+    task.updated_at = now;
+    task.completed_at = dlg.task.completed_at || null;
+  }
+  else
+  {
+    task.id = crypto.randomUUID();
+    task.created_at = now;
+    task.updated_at = now;
+    task.completed_at = null;
+  }
+
+  await Save_Task(task);
+
+  const tasks = await Select_Tasks();
+  Render_Tasks(tasks);
+  Update_Nav();
+}
+
+/**
+ * Retrieves all task records from the IndexedDB `task` store.
+ *
+ * @returns {Promise<Array<Task>>} Array of stored tasks.
+ */
+async function Select_Tasks()
+{
+  let tasks = [];
+  try
+  {
+    const stored_tasks = await db.Get_All(TASK_TABLE);
+    if (Array.isArray(stored_tasks))
+    {
+      tasks = stored_tasks;
+    }
+  }
+  catch (e)
+  {
+    console.error("Failed to select tasks from IndexedDB:", e);
+  }
+
+  return tasks;
+}
+
+/**
+ * Inserts or updates a task record in the IndexedDB `task` store.
+ *
+ * @param {Task} task - Task record to store.
+ * @returns {Promise<void>}
+ */
+async function Save_Task(task)
+{
+  if (!task.id)
+  {
+    task.id = crypto.randomUUID();
+  }
+  await Idx_Db.Put(db.db, TASK_TABLE, task);
+}
+
+/**
+ * Deletes a single task record from the IndexedDB `task` store.
+ *
+ * @param {number|string} id - Task identifier to delete.
+ * @returns {Promise<void>}
+ */
+async function Delete_Task(id)
+{
+  await db.Delete(TASK_TABLE, [id]);
 }
