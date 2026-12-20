@@ -1,3 +1,5 @@
+import Cat from "./Cat.js";
+
 /**
  * Represents a swiveling cannon game object mounted on the lower game border.
  * Its aim angle oscillates smoothly from left to right and back again indefinitely
@@ -16,6 +18,7 @@
  * @property {number} barrel_length - Rendered length of the cannon barrel in `objs_canvas` pixels.
  * @property {number} barrel_width - Rendered breech width of the cannon barrel in `objs_canvas` pixels.
  * @property {number} base_radius - Rendered radius of the border turret mount in `objs_canvas` pixels.
+ * @property {number} launch_speed - Initial cat speed in `objs_canvas` pixels per 60 FPS frame when fired.
  */
 class Cannon
 {
@@ -37,6 +40,7 @@ class Cannon
     this.barrel_length = 74;
     this.barrel_width = 26;
     this.base_radius = 30;
+    this.launch_speed = 55;
   }
 
   /**
@@ -68,6 +72,64 @@ class Cannon
     }
 
     return res;
+  }
+
+  /**
+   * Computes the world coordinates of the cannon muzzle tip in `objs_canvas` space.
+   *
+   * @returns {{ x: number, y: number }} Muzzle tip coordinates.
+   */
+  Get_Tip_Pos()
+  {
+    const res =
+    {
+      x: this.x + Math.cos(this.angle) * this.barrel_length,
+      y: this.y + Math.sin(this.angle) * this.barrel_length
+    };
+
+    return res;
+  }
+
+  /**
+   * Fires a new `Cat` at high ballistic velocity from the tip of the cannon barrel
+   * along the cannon's aim vector. The cat's kinetic energy dissipates into the fluid
+   * via hydrodynamic drag until it drifts with the currents.
+   *
+   * @param {HTMLElement} canvas - Host `Fluid_Canvas` component instance.
+   * @returns {Cat|null} Newly spawned `Cat` object, or `null` if `canvas` has no `objs` array.
+   */
+  Fire(canvas)
+  {
+    let cat = null;
+
+    if (canvas && Array.isArray(canvas.objs))
+    {
+      const tip = this.Get_Tip_Pos();
+      const dir_x = Math.cos(this.angle);
+      const dir_y = Math.sin(this.angle);
+
+      cat = new Cat();
+      cat.id = canvas.objs.length;
+      cat.x = tip.x;
+      cat.y = tip.y;
+      cat.vx = dir_x * this.launch_speed;
+      cat.vy = dir_y * this.launch_speed;
+      cat.img = canvas.cat_img;
+
+      const cannon_idx = canvas.objs.indexOf(this);
+      if (cannon_idx >= 0)
+      {
+        canvas.objs.splice(cannon_idx, 0, cat);
+      }
+      else
+      {
+        canvas.objs.push(cat);
+      }
+
+      cat.Init?.(canvas);
+    }
+
+    return cat;
   }
 
   /**

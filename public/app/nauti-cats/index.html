@@ -176,16 +176,18 @@
 
       function Main()
       {
-        const start_btn = document.getElementById("start_btn");
-        const reset_btn = document.getElementById("reset_btn");
-        const fc = document.getElementById("fc");
-
+        fire_btn.addEventListener("click", () => On_Click_Fire(fc));
         start_btn.addEventListener("click", () => On_Click_Start(fc));
         reset_btn.addEventListener("click", () => On_Click_Reset(fc));
-        fc.addEventListener("start", () => On_Game_Start(start_btn));
-        fc.addEventListener("pause", () => On_Game_Pause(start_btn));
-        fc.addEventListener("reset", () => On_Game_Reset(start_btn));
-        fc.addEventListener("finish", () => On_Game_Finish(start_btn));
+        fc.addEventListener("start", () => On_Game_Start(start_btn, fire_btn));
+        fc.addEventListener("pause", () => On_Game_Pause(start_btn, fire_btn));
+        fc.addEventListener("reset", () => On_Game_Reset(start_btn, fire_btn));
+        fc.addEventListener("finish", () => On_Game_Finish(start_btn, fire_btn));
+      }
+
+      function On_Click_Fire(fc)
+      {
+        fc.Fire_Cannon();
       }
 
       function On_Click_Start(fc)
@@ -205,24 +207,29 @@
         fc.Reset();
       }
 
-      function On_Game_Start(start_btn)
+      function On_Game_Start(start_btn, fire_btn)
       {
         start_btn.innerText = "Pause";
+        fire_btn.disabled = false;
       }
 
-      function On_Game_Pause(start_btn)
+      function On_Game_Pause(start_btn, fire_btn)
       {
         start_btn.innerText = "Start";
+        fire_btn.disabled = true;
       }
 
-      function On_Game_Reset(start_btn)
+      function On_Game_Reset(start_btn, fire_btn)
       {
         start_btn.hidden = false;
+        fire_btn.hidden = false;
+        fire_btn.disabled = false;
       }
 
-      function On_Game_Finish(start_btn)
+      function On_Game_Finish(start_btn, fire_btn)
       {
         start_btn.hidden = true;
+        fire_btn.hidden = true;
       }
     </script>
   </head>
@@ -231,6 +238,7 @@
     <header>
       <span>Nauti-Cats</span>
       <div>
+        <button id="fire_btn" hidden>Fire!</button>
         <button id="start_btn" hidden>Pause</button>
         <button id="reset_btn">New Game</button>
         <a

@@ -1,13 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import Cat from "../../public/app/nauti-cats/lib/game/obj/Cat.js";
 import Cannon from "../../public/app/nauti-cats/lib/game/obj/Cannon.js";
-import Level_1 from "../../public/app/nauti-cats/lib/game/level/Level_1.js";
+import Level_1a from "../../public/app/nauti-cats/lib/game/level/Level_1a.js";
 
 test("Cannon.constructor()", Test_Constructor);
 test("Cannon.Init()", Test_Init);
 test("Cannon.Angle_At()", Test_Angle_At);
+test("Cannon.Get_Tip_Pos()", Test_Get_Tip_Pos);
+test("Cannon.Fire()", Test_Fire);
 test("Cannon.Update()", Test_Update);
-test("Level_1.Init_Objs()", Test_Level_1_Init_Objs);
+test("Level_1a.Init_Objs()", Test_Level_1a_Init_Objs);
 
 function Assert_Close(actual, expected, eps = 1e-9)
 {
@@ -57,6 +60,51 @@ function Test_Angle_At()
   Assert_Close(cannon.Angle_At(5 * T + T / 2), cannon.base_angle + cannon.swing_amplitude);
 }
 
+function Test_Get_Tip_Pos()
+{
+  const cannon = new Cannon();
+  cannon.x = 500;
+  cannon.y = 1000;
+  cannon.barrel_length = 80;
+  cannon.angle = -Math.PI / 2;
+
+  const tip = cannon.Get_Tip_Pos();
+  Assert_Close(tip.x, 500);
+  Assert_Close(tip.y, 920);
+}
+
+function Test_Fire()
+{
+  const cannon = new Cannon();
+  cannon.x = 500;
+  cannon.y = 1000;
+  cannon.barrel_length = 74;
+  cannon.angle = -Math.PI / 2;
+
+  const boosts = [];
+  const mock_img = { src: "cats.png" };
+  const mock_canvas =
+  {
+    objs: [cannon],
+    cat_img: mock_img,
+    Add_Fluid_Boost(x, y, vx, vy, density, radius, frames)
+    {
+      boosts.push({ x, y, vx, vy, density, radius, frames });
+    }
+  };
+
+  const cat = cannon.Fire(mock_canvas);
+  assert.ok(cat instanceof Cat);
+  Assert_Close(cat.x, 500);
+  Assert_Close(cat.y, 926);
+  Assert_Close(cat.vx, 0);
+  Assert_Close(cat.vy, -cannon.launch_speed);
+  assert.strictEqual(cat.img, mock_img);
+  assert.strictEqual(mock_canvas.objs[0], cat);
+  assert.strictEqual(mock_canvas.objs[1], cannon);
+  assert.strictEqual(boosts.length, 0);
+}
+
 function Test_Update()
 {
   const cannon = new Cannon();
@@ -72,9 +120,9 @@ function Test_Update()
   Assert_Close(cannon.angle, cannon.base_angle + cannon.swing_amplitude);
 }
 
-function Test_Level_1_Init_Objs()
+function Test_Level_1a_Init_Objs()
 {
-  const level = new Level_1();
+  const level = new Level_1a();
   const mock_canvas =
   {
     objs_canvas_sw: 1000,

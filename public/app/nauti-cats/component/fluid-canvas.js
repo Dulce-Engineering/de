@@ -30,6 +30,7 @@ import Level_1a from "../lib/game/level/Level_1a.js";
  * @property {Date} start - Component instantiation timestamp.
  * @property {number} score - Number of cats rescued during the current game.
  * @property {Array<Object|null>} objs - Active game object instances for the current level.
+ * @property {Array<Object>} fluid_boosts - Queued directional fluid boost impulses applied during `Callback_UI`.
  * @property {Level_1} level - Current level definition responsible for creating game objects.
  * @fires CustomEvent#start - Dispatched when the game loop starts or resumes.
  * @fires CustomEvent#pause - Dispatched when the game loop is paused.
@@ -52,6 +53,7 @@ class Fluid_Canvas extends HTMLElement
   score = 0;
   objs_canvas;
   objs;
+  fluid_boosts = [];
   level = new Level_1a();
 
   // Lifecycle ====================================================================================
@@ -214,6 +216,7 @@ class Fluid_Canvas extends HTMLElement
   Reset()
   {
     this.score = 0;
+    this.fluid_boosts = [];
     this.field.reset();
     this.Init_Objs();
     this.Start();
@@ -291,6 +294,126 @@ class Fluid_Canvas extends HTMLElement
     }
   }
 
+  /**
+   * Queues a directional fluid velocity and dye impulse stamped continuously along
+   * the segment `(x0, y0) -> (x1, y1)` in `objs_canvas` coordinates.
+   *
+   * @param {number} x0 - Segment start X coordinate in `objs_canvas` space.
+   * @param {number} y0 - Segment start Y coordinate in `objs_canvas` space.
+   * @param {number} x1 - Segment end X coordinate in `objs_canvas` space.
+   * @param {number} y1 - Segment end Y coordinate in `objs_canvas` space.
+   * @param {number} vx - Horizontal fluid velocity impulse.
+   * @param {number} vy - Vertical fluid velocity impulse.
+   * @param {number} [density=100] - Dye density injected into the fluid.
+   * @param {number} [radius=1] - Brush radius in fluid grid cells.
+   * @param {number} [frames=1] - Number of simulation frames to sustain the boost.
+   */
+  Add_Fluid_Segment(x0, y0, x1, y1, vx, vy, density = 100, radius = 1, frames = 1)
+  {
+    this.fluid_boosts.push(
+    {
+      x0,
+      y0,
+      x1,
+      y1,
+      vx,
+      vy,
+      density,
+      radius,
+      remaining_frames: frames
+    });
+  }
+
+  /**
+   * Queues a directional fluid velocity and dye impulse centered at `(x, y)` in `objs_canvas` coordinates.
+   *
+   * @param {number} x - Impulse X coordinate in `objs_canvas` space.
+   * @param {number} y - Impulse Y coordinate in `objs_canvas` space.
+   * @param {number} vx - Horizontal fluid velocity impulse.
+   * @param {number} vy - Vertical fluid velocity impulse.
+   * @param {number} [density=100] - Dye density injected into the fluid.
+   * @param {number} [radius=3] - Nozzle radius in fluid grid cells.
+   * @param {number} [frames=6] - Number of simulation frames to sustain the boost.
+   */
+  Add_Fluid_Boost(x, y, vx, vy, density = 100, radius = 3, frames = 6)
+  {
+    this.Add_Fluid_Segment(x, y, x, y, vx, vy, density, radius, frames);
+  }
+
+  /**
+   * Injects all active queued fluid impulses into the solver's input view, sampling
+   * continuously along each impulse's segment, and retires completed boosts.
+   *
+   * @param {Object} field - Fluid input view exposing `width()`, `height()`, `setVelocity()`, and `setDensity()`.
+   */
+  Apply_Fluid_Boosts(field)
+  {
+    if (this.fluid_boosts.length > 0 && this.objs_canvas_sw > 0 && this.objs_canvas_sh > 0)
+    {
+      const src_size = { x: this.objs_canvas_sw, y: this.objs_canvas_sh };
+      const dst_size = { x: field.width(), y: field.height() };
+      const next_boosts = [];
+
+      for (const boost of this.fluid_boosts)
+      {
+        const p0 = this.Scale_Pos({ x: boost.x0, y: boost.y0 }, src_size, dst_size, false);
+        const p1 = this.Scale_Pos({ x: boost.x1, y: boost.y1 }, src_size, dst_size, false);
+        const dx = p1.x - p0.x;
+        const dy = p1.y - p0.y;
+        const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy)));
+        const r = Math.max(0, Math.round(boost.radius));
+        const r2 = r * r;
+
+        for (let s = 0; s <= steps; s++)
+        {
+          const t = s / steps;
+          const cx = Math.trunc(p0.x + dx * t);
+          const cy = Math.trunc(p0.y + dy * t);
+
+          for (let ox = -r; ox <= r; ox++)
+          {
+            for (let oy = -r; oy <= r; oy++)
+            {
+              if (ox * ox + oy * oy <= r2)
+              {
+                field.setVelocity(cx + ox, cy + oy, boost.vx, boost.vy);
+                field.setDensity(cx + ox, cy + oy, boost.density);
+              }
+            }
+          }
+        }
+
+        boost.remaining_frames--;
+        if (boost.remaining_frames > 0)
+        {
+          next_boosts.push(boost);
+        }
+      }
+
+      this.fluid_boosts = next_boosts;
+    }
+  }
+
+  /**
+   * Fires a cat from the active level's `Cannon` object if the simulation is running.
+   *
+   * @returns {Object|null} Newly spawned `Cat` object, or `null` if no cannon can fire.
+   */
+  Fire_Cannon()
+  {
+    let res = null;
+    if (this.running && Array.isArray(this.objs))
+    {
+      const cannon = this.objs.find(obj => obj?.class_name === "cannon");
+      if (cannon?.Fire)
+      {
+        res = cannon.Fire(this);
+      }
+    }
+
+    return res;
+  }
+
   // Callbacks & Events ===========================================================================
 
   /**
@@ -300,6 +423,8 @@ class Fluid_Canvas extends HTMLElement
    */
   Callback_UI(field)
   {
+    this.Apply_Fluid_Boosts(field);
+
     if (this.mouseIsDown)
     {
       var dx = this.m_pos.x - this.o_pos.x;
