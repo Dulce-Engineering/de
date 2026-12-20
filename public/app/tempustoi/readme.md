@@ -37,21 +37,4 @@
 
 TempusToi is a simple and efficient task scheduling tool that helps you stay on top of deadlines. It displays a sorted list of countdown timers, visually representing the time remaining for each task at a glance. Unlike cloud-based planners, TempusToi requires no online account or subscription—it runs entirely on your PC or mobile device, keeping your tasks private and accessible anytime.
 
-## To Do
-### Features
-- add tasks
-- add timers
-- cloud persistence or bring-your-own-storage
-### UI/UX
-- group events by day
-- render event details /n as html br element
-- when loading events, show a dialog with details before saving
-### Bugs
-- tba
-### Done
-- export events as .ics
-- edit events
-- bug: expired events sorted incorrectly
-- close button on info popovers
-- weekly weekday recurrence selection & ICS RRULE import/export
 
