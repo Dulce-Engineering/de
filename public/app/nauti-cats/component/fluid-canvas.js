@@ -1,6 +1,7 @@
 import Utils from "../../../lib/Utils.js";
 import Fluid_MM2 from "../lib/Fluid_MM2.js";
 import Level_1 from "../lib/game/level/Level_1.js";
+import Level_1a from "../lib/game/level/Level_1a.js";
 
 /**
  * Fluid_Canvas is a Web Component that hosts the Nauti-Cats fluid simulation,
@@ -51,7 +52,7 @@ class Fluid_Canvas extends HTMLElement
   score = 0;
   objs_canvas;
   objs;
-  level = new Level_1();
+  level = new Level_1a();
 
   // Lifecycle ====================================================================================
 

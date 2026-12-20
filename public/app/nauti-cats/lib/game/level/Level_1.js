@@ -53,12 +53,6 @@ class Level_1
     home_obj.img = canvas.home_img;
     objs.push(home_obj);
 
-    const cannon_obj = new Cannon();
-    cannon_obj.id = objs.length;
-    cannon_obj.x = canvas.objs_canvas_sw / 2;
-    cannon_obj.y = canvas.objs_canvas_sh;
-    objs.push(cannon_obj);
-
     const clock_obj = new Clock();
     clock_obj.id = objs.length;
     clock_obj.r = canvas.objs_canvas_sw * 0.05;
