@@ -435,9 +435,33 @@
         display: none;
       }
       
+      .kofi-button
+      {
+        font-size: 0;
+        display: inline-flex;
+        align-items: center;
+        border-radius: 8px;
+        padding: 2px;
+        border: 1px solid var(--main);
+      }
+      .kofi-button img
+      {
+        height: 34px;
+        width: auto;
+        display: block;
+        border-radius: 6px;
+      }
+
       /* large screen */
       @media screen and (min-width: 768px)
       {
+        .kofi-button
+        {
+          position: fixed;
+          top: 20px;
+          right: 20px;
+          z-index: 10;
+        }
       }
       /* small screen */
       @media screen and (max-width: 768px)
@@ -731,6 +755,15 @@
       <nav>
         <button id="add_btn"><span class="text">Add Chart</span></button>
         <button id="del_all_btn" hidden><span class="text">Delete All</span></button>
+        <a
+          title="Support me on ko-fi.com"
+          class="kofi-button"
+          href="https://ko-fi.com/Q8R825A1ZQ"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <img src="/images-de/ko-fi/blue.webp" alt="Ko-fi support">
+        </a>
       </nav>
     </header>
 
