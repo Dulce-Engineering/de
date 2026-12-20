@@ -1,7 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import Ctx from "../../public/app/nauti-cats/lib/Ctx.js";
 import Clock from "../../public/app/nauti-cats/lib/game/obj/Clock.js";
 import Level_1 from "../../public/app/nauti-cats/lib/game/level/Level_1.js";
+
+const ctx = new Ctx();
 
 test("Clock.constructor()", Test_Constructor);
 test("Clock.Init()", Test_Init);
@@ -11,7 +14,8 @@ test("Level_1.Init_Objs() includes Clock", Test_Level_1_Clock);
 
 function Test_Constructor()
 {
-  const clock = new Clock();
+  const clock = new Clock(ctx);
+  assert.strictEqual(clock.ctx, ctx);
   assert.strictEqual(clock.id, null);
   assert.strictEqual(clock.class_name, "clock");
   assert.strictEqual(clock.x, 0);
@@ -26,7 +30,7 @@ function Test_Constructor()
 
 function Test_Init()
 {
-  const clock = new Clock();
+  const clock = new Clock(ctx);
   clock.max_clock = 45;
   clock.clock = 10;
   clock.last_timestamp = 1234;
@@ -45,7 +49,7 @@ function Test_Update()
     Finish() { finished = true; }
   };
 
-  const clock = new Clock();
+  const clock = new Clock(ctx);
   clock.max_clock = 3;
   clock.Init(mock_canvas);
 
@@ -60,7 +64,7 @@ function Test_Update()
   // Fallback when canvas.delta_sec is omitted uses timestamp deltas
   let finished_ts = false;
   const ts_canvas = { Finish() { finished_ts = true; } };
-  const clock2 = new Clock();
+  const clock2 = new Clock(ctx);
   clock2.max_clock = 2;
   clock2.Init(ts_canvas);
 
@@ -90,7 +94,7 @@ function Test_Render()
     fill() { calls.push(["fill", this.fillStyle, this.globalAlpha]); }
   };
 
-  const clock = new Clock();
+  const clock = new Clock(ctx);
   clock.x = 935;
   clock.y = 65;
   clock.clock = 30;
@@ -107,7 +111,7 @@ function Test_Render()
 
 function Test_Level_1_Clock()
 {
-  const level = new Level_1();
+  const level = new Level_1(ctx);
   const mock_canvas =
   {
     objs_canvas_sw: 1000,

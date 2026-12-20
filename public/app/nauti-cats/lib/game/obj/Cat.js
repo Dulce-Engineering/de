@@ -1,5 +1,3 @@
-import Utils from "../../../../../lib/Utils.js";
-
 /**
  * Represents a floating cat game object with ballistic inertia, hydrodynamic drag,
  * two-way fluid momentum transfer, and border bounce physics.
@@ -8,6 +6,7 @@ import Utils from "../../../../../lib/Utils.js";
  * while transferring its lost momentum into the fluid along its trajectory segment until
  * it settles into drifting with the currents.
  *
+ * @property {Object} ctx - Game context containing class references (e.g. `Utils`).
  * @property {number|string|null} id - Unique object identifier within the level.
  * @property {string} class_name - Object type tag (`"cat"`).
  * @property {number} x - Horizontal position in `objs_canvas` coordinates.
@@ -28,10 +27,13 @@ import Utils from "../../../../../lib/Utils.js";
 class Cat
 {
   /**
-   * Initializes a Cat with default properties.
+   * Initializes a Cat with the given game context and default properties.
+   *
+   * @param {Object} ctx - Game context containing class references.
    */
-  constructor()
+  constructor(ctx)
   {
+    this.ctx = ctx;
     this.id = null;
     this.class_name = "cat";
     this.x = 0;
@@ -165,7 +167,7 @@ class Cat
   Render(canvas, timestamp)
   {
     const ctx = canvas.objs_ctx;
-    const dir = Utils.Calc_Direction(this.vx, -this.vy);
+    const dir = this.ctx.Utils.Calc_Direction(this.vx, -this.vy);
     const frame_dy = dir * 32 + 1;
     ctx.drawImage(this.img, 0, frame_dy, 32, 32, this.x - 16, this.y - 22, 64, 64);
   }

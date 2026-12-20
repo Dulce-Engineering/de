@@ -2,6 +2,7 @@
  * Represents the in-game animated score burst rendered onto `objs_canvas` whenever
  * `canvas.score` changes. Zooms, rotates, and fades out over `anim_duration` seconds.
  *
+ * @property {Object} ctx - Game context containing class references.
  * @property {number|string|null} id - Unique object identifier within the level.
  * @property {string} class_name - Object type tag (`"score"`).
  * @property {number} x - Horizontal center position in `objs_canvas` coordinates.
@@ -22,10 +23,13 @@
 class Score
 {
   /**
-   * Initializes a Score game object with default properties.
+   * Initializes a Score game object with the given game context and default properties.
+   *
+   * @param {Object} ctx - Game context containing class references.
    */
-  constructor()
+  constructor(ctx)
   {
+    this.ctx = ctx;
     this.id = null;
     this.class_name = "score";
     this.x = 0;

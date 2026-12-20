@@ -1,7 +1,5 @@
 import Utils from "../../../lib/Utils.js";
-import Fluid_MM2 from "../lib/Fluid_MM2.js";
-import Level_1 from "../lib/game/level/Level_1.js";
-import Level_1a from "../lib/game/level/Level_1a.js";
+import Ctx from "../lib/Ctx.js";
 
 /**
  * Fluid_Canvas is a Web Component that hosts the Nauti-Cats fluid simulation,
@@ -9,6 +7,7 @@ import Level_1a from "../lib/game/level/Level_1a.js";
  *
  * @customElement fluid-canvas
  * @attribute {number} [resolution=128] - Square grid resolution of the fluid simulation.
+ * @property {Ctx} ctx - Dependency container holding class references for levels and game objects.
  * @property {HTMLCanvasElement} canvas - Fluid density rendering canvas element.
  * @property {CanvasRenderingContext2D} canvas_ctx - 2D context for `canvas`.
  * @property {HTMLCanvasElement} objs_canvas - Overlay canvas element used to render game objects.
@@ -54,7 +53,8 @@ class Fluid_Canvas extends HTMLElement
   objs_canvas;
   objs;
   fluid_boosts = [];
-  level = new Level_1a();
+  ctx = new Ctx();
+  level = null;
 
   // Lifecycle ====================================================================================
 
@@ -66,6 +66,7 @@ class Fluid_Canvas extends HTMLElement
     super();
     Utils.Bind(this, "On_");
     Utils.Bind(this, "Callback_");
+    this.level = new this.ctx.Level_1a(this.ctx);
   }
 
   /**
@@ -489,7 +490,7 @@ class Fluid_Canvas extends HTMLElement
     this.objs_ctx = this.objs_canvas.getContext("2d");
     this.canvas_ctx = this.canvas.getContext("2d");
 
-    this.field = new Fluid_MM2();
+    this.field = new this.ctx.Fluid_MM2();
     this.field.setUICallback(this.Callback_UI);
 
     this.canvas.width = this.fieldRes;

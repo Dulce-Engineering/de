@@ -1,7 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import Ctx from "../../public/app/nauti-cats/lib/Ctx.js";
 import Score from "../../public/app/nauti-cats/lib/game/obj/Score.js";
 import Level_1 from "../../public/app/nauti-cats/lib/game/level/Level_1.js";
+
+const ctx = new Ctx();
 
 test("Score.constructor()", Test_Constructor);
 test("Score.Init()", Test_Init);
@@ -12,7 +15,8 @@ test("Level_1.Init_Objs() includes Score", Test_Level_1_Score);
 
 function Test_Constructor()
 {
-  const score = new Score();
+  const score = new Score(ctx);
+  assert.strictEqual(score.ctx, ctx);
   assert.strictEqual(score.id, null);
   assert.strictEqual(score.class_name, "score");
   assert.strictEqual(score.x, 0);
@@ -25,7 +29,7 @@ function Test_Constructor()
 
 function Test_Init()
 {
-  const score = new Score();
+  const score = new Score(ctx);
   score.Trigger(5);
   score.anim_elapsed = 1.2;
 
@@ -39,7 +43,7 @@ function Test_Init()
 
 function Test_Trigger()
 {
-  const score = new Score();
+  const score = new Score(ctx);
   score.Trigger(7);
   assert.strictEqual(score.value, 7);
   assert.strictEqual(score.last_score, 7);
@@ -50,7 +54,7 @@ function Test_Trigger()
 function Test_Update()
 {
   const canvas = { score: 0, delta_sec: 1 };
-  const score = new Score();
+  const score = new Score(ctx);
   score.Init(canvas);
 
   // No score change -> stays idle
@@ -93,7 +97,7 @@ function Test_Render()
     fillText(text, x, y) { calls.push(["fillText", text, x, y, this.globalAlpha]); }
   };
 
-  const score = new Score();
+  const score = new Score(ctx);
   score.x = 500;
   score.y = 564;
 
@@ -115,7 +119,7 @@ function Test_Render()
 
 function Test_Level_1_Score()
 {
-  const level = new Level_1();
+  const level = new Level_1(ctx);
   const mock_canvas =
   {
     objs_canvas_sw: 1000,

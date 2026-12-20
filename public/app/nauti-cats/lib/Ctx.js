@@ -1,0 +1,48 @@
+import Utils from "../../../lib/Utils.js";
+import Fluid_MM2 from "./Fluid_MM2.js";
+import Water from "./game/obj/Water.js";
+import Cat from "./game/obj/Cat.js";
+import Home from "./game/obj/Home.js";
+import Cannon from "./game/obj/Cannon.js";
+import Clock from "./game/obj/Clock.js";
+import Score from "./game/obj/Score.js";
+import Level_1 from "./game/level/Level_1.js";
+import Level_1a from "./game/level/Level_1a.js";
+
+/**
+ * Ctx is the dependency container for Nauti-Cats holding class references for all
+ * shared utilities, fluid solvers, levels, and game objects so level and game object
+ * modules require zero direct `import` statements.
+ *
+ * @property {typeof Utils} Utils - Shared Dulce Engineering utility class.
+ * @property {typeof Fluid_MM2} Fluid_MM2 - 2D MAC-grid fluid solver class.
+ * @property {typeof Water} Water - Water density renderer game object class.
+ * @property {typeof Cat} Cat - Ballistic floating cat game object class.
+ * @property {typeof Home} Home - Central island home game object class.
+ * @property {typeof Cannon} Cannon - Swiveling border cannon game object class.
+ * @property {typeof Clock} Clock - In-game countdown clock game object class.
+ * @property {typeof Score} Score - Animated score burst game object class.
+ * @property {typeof Level_1} Level_1 - Level 1 definition class.
+ * @property {typeof Level_1a} Level_1a - Level 1a definition class.
+ */
+class Ctx
+{
+  /**
+   * Initializes the Nauti-Cats context with class references required by levels and game objects.
+   */
+  constructor()
+  {
+    this.Utils = Utils;
+    this.Fluid_MM2 = Fluid_MM2;
+    this.Water = Water;
+    this.Cat = Cat;
+    this.Home = Home;
+    this.Cannon = Cannon;
+    this.Clock = Clock;
+    this.Score = Score;
+    this.Level_1 = Level_1;
+    this.Level_1a = Level_1a;
+  }
+}
+
+export default Ctx;

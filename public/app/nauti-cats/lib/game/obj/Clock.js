@@ -3,6 +3,7 @@
  * Decrements remaining round time each animation frame and ends the round when
  * the timer reaches zero.
  *
+ * @property {Object} ctx - Game context containing class references.
  * @property {number|string|null} id - Unique object identifier within the level.
  * @property {string} class_name - Object type tag (`"clock"`).
  * @property {number} x - Horizontal center position in `objs_canvas` coordinates.
@@ -17,10 +18,13 @@
 class Clock
 {
   /**
-   * Initializes a Clock with default properties.
+   * Initializes a Clock with the given game context and default properties.
+   *
+   * @param {Object} ctx - Game context containing class references.
    */
-  constructor()
+  constructor(ctx)
   {
+    this.ctx = ctx;
     this.id = null;
     this.class_name = "clock";
     this.x = 0;

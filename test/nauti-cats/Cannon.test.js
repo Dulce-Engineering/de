@@ -1,8 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import Ctx from "../../public/app/nauti-cats/lib/Ctx.js";
 import Cat from "../../public/app/nauti-cats/lib/game/obj/Cat.js";
 import Cannon from "../../public/app/nauti-cats/lib/game/obj/Cannon.js";
 import Level_1a from "../../public/app/nauti-cats/lib/game/level/Level_1a.js";
+
+const ctx = new Ctx();
 
 test("Cannon.constructor()", Test_Constructor);
 test("Cannon.Init()", Test_Init);
@@ -22,7 +25,8 @@ function Assert_Close(actual, expected, eps = 1e-9)
 
 function Test_Constructor()
 {
-  const cannon = new Cannon();
+  const cannon = new Cannon(ctx);
+  assert.strictEqual(cannon.ctx, ctx);
   assert.strictEqual(cannon.id, null);
   assert.strictEqual(cannon.class_name, "cannon");
   assert.strictEqual(cannon.x, 0);
@@ -35,7 +39,7 @@ function Test_Constructor()
 
 function Test_Init()
 {
-  const cannon = new Cannon();
+  const cannon = new Cannon(ctx);
   cannon.start_time = 5000;
   cannon.Init({});
   assert.strictEqual(cannon.start_time, null);
@@ -44,7 +48,7 @@ function Test_Init()
 
 function Test_Angle_At()
 {
-  const cannon = new Cannon();
+  const cannon = new Cannon(ctx);
   const T = cannon.swing_period;
 
   // Starts aimed to the left at t = 0
@@ -62,7 +66,7 @@ function Test_Angle_At()
 
 function Test_Get_Tip_Pos()
 {
-  const cannon = new Cannon();
+  const cannon = new Cannon(ctx);
   cannon.x = 500;
   cannon.y = 1000;
   cannon.barrel_length = 80;
@@ -75,7 +79,7 @@ function Test_Get_Tip_Pos()
 
 function Test_Fire()
 {
-  const cannon = new Cannon();
+  const cannon = new Cannon(ctx);
   cannon.x = 500;
   cannon.y = 1000;
   cannon.barrel_length = 74;
@@ -107,7 +111,7 @@ function Test_Fire()
 
 function Test_Update()
 {
-  const cannon = new Cannon();
+  const cannon = new Cannon(ctx);
   cannon.start_time = 1000;
 
   cannon.Update({}, 1000);
@@ -122,7 +126,7 @@ function Test_Update()
 
 function Test_Level_1a_Init_Objs()
 {
-  const level = new Level_1a();
+  const level = new Level_1a(ctx);
   const mock_canvas =
   {
     objs_canvas_sw: 1000,

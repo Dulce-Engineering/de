@@ -1,10 +1,9 @@
-import Cat from "./Cat.js";
-
 /**
  * Represents a swiveling cannon game object mounted on the lower game border.
  * Its aim angle oscillates smoothly from left to right and back again indefinitely
  * as a parametric function of elapsed time.
  *
+ * @property {Object} ctx - Game context containing class references (e.g. `Cat`).
  * @property {number|string|null} id - Unique object identifier within the level.
  * @property {string} class_name - Object type tag (`"cannon"`).
  * @property {number} x - Horizontal pivot position in `objs_canvas` coordinates.
@@ -23,10 +22,13 @@ import Cat from "./Cat.js";
 class Cannon
 {
   /**
-   * Initializes a Cannon with default properties.
+   * Initializes a Cannon with the given game context and default properties.
+   *
+   * @param {Object} ctx - Game context containing class references.
    */
-  constructor()
+  constructor(ctx)
   {
+    this.ctx = ctx;
     this.id = null;
     this.class_name = "cannon";
     this.x = 0;
@@ -108,7 +110,7 @@ class Cannon
       const dir_x = Math.cos(this.angle);
       const dir_y = Math.sin(this.angle);
 
-      cat = new Cat();
+      cat = new this.ctx.Cat(this.ctx);
       cat.id = canvas.objs.length;
       cat.x = tip.x;
       cat.y = tip.y;

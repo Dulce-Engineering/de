@@ -1,9 +1,8 @@
-import Utils from "../../../../../lib/Utils.js";
-
 /**
  * Represents the water surface game object responsible for rendering the fluid
  * simulation's scalar density field (`canvas.field.output_view`) onto `canvas.canvas_ctx`.
  *
+ * @property {Object} ctx - Game context containing class references (e.g. `Utils`).
  * @property {number|string|null} id - Unique object identifier within the level.
  * @property {string} class_name - Object type tag (`"water"`).
  * @property {HTMLCanvasElement|null} buffer - Offscreen scratch canvas used to allocate `ImageData`.
@@ -13,10 +12,13 @@ import Utils from "../../../../../lib/Utils.js";
 class Water
 {
   /**
-   * Initializes a Water renderer with default properties.
+   * Initializes a Water renderer with the given game context and default properties.
+   *
+   * @param {Object} ctx - Game context containing class references.
    */
-  constructor()
+  constructor(ctx)
   {
+    this.ctx = ctx;
     this.id = null;
     this.class_name = "water";
     this.buffer = null;
@@ -30,7 +32,7 @@ class Water
    * @param {number} value - Scaled fluid density value.
    * @returns {{ r: number, g: number, b: number }} Interpolated RGB color object.
    */
-  static To_Colour(value)
+  To_Colour(value)
   {
     const colours =
     [
@@ -42,8 +44,8 @@ class Water
       { x: 250, colour: { r: 135, g: 185, b: 76  } }, // green
       { x: 300, colour: { r: 173, g: 205, b: 212 } }
     ];
-    const v = Utils.Wrap_To_Range(value, 0, 300);
-    const res = Utils.Interpolate_Colour(v, colours);
+    const v = this.ctx.Utils.Wrap_To_Range(value, 0, 300);
+    const res = this.ctx.Utils.Interpolate_Colour(v, colours);
 
     return res;
   }
@@ -141,7 +143,7 @@ class Water
           for (let y = 0; y < height; y++)
           {
             const d = (field.getDensity(x, y) * 255) / 5;
-            const colour = Water.To_Colour(d);
+            const colour = this.To_Colour(d);
             const pixel_idx = 4 * (y * width + x);
 
             data[pixel_idx] = colour.r;

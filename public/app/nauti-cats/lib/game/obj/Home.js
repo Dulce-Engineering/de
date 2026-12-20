@@ -1,8 +1,7 @@
-import Utils from "../../../../../lib/Utils.js";
-
 /**
  * Represents the island home object that acts as a fluid obstacle and rescues colliding cats.
  *
+ * @property {Object} ctx - Game context containing class references (e.g. `Utils`).
  * @property {number|string|null} id - Unique object identifier within the level.
  * @property {string} class_name - Object type tag (`"home"`).
  * @property {number} x - Horizontal center position in `objs_canvas` coordinates.
@@ -14,10 +13,13 @@ import Utils from "../../../../../lib/Utils.js";
 class Home
 {
   /**
-   * Initializes a Home island with default properties.
+   * Initializes a Home island with the given game context and default properties.
+   *
+   * @param {Object} ctx - Game context containing class references.
    */
-  constructor()
+  constructor(ctx)
   {
+    this.ctx = ctx;
     this.id = null;
     this.class_name = "home";
     this.x = 0;
@@ -57,7 +59,7 @@ class Home
       const obj = objs[i];
       if (obj?.class_name === "cat")
       {
-        const is_home = Utils.Is_Circle_Circle_Collision(this.x, this.y, this.r, obj.x, obj.y, obj.r);
+        const is_home = this.ctx.Utils.Is_Circle_Circle_Collision(this.x, this.y, this.r, obj.x, obj.y, obj.r);
         if (is_home)
         {
           objs[i] = null;

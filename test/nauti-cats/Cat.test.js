@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import Ctx from "../../public/app/nauti-cats/lib/Ctx.js";
 import Cat from "../../public/app/nauti-cats/lib/game/obj/Cat.js";
+
+const ctx = new Ctx();
 
 test("Cat.constructor()", Test_Constructor);
 test("Cat.Update()", Test_Update);
@@ -48,7 +51,8 @@ function Make_Mock_Canvas(fluid_vx = 0, fluid_vy = 0)
 
 function Test_Constructor()
 {
-  const cat = new Cat();
+  const cat = new Cat(ctx);
+  assert.strictEqual(cat.ctx, ctx);
   assert.strictEqual(cat.class_name, "cat");
   assert.strictEqual(cat.vx, 0);
   assert.strictEqual(cat.vy, 0);
@@ -61,7 +65,7 @@ function Test_Update()
 {
   // High-speed ballistic cat decelerates and transfers lost momentum into a fluid segment
   const canvas = Make_Mock_Canvas(0, 0);
-  const cat = new Cat();
+  const cat = new Cat(ctx);
   cat.x = 500;
   cat.y = 900;
   cat.vx = 0;
@@ -79,7 +83,7 @@ function Test_Update()
 
   // Over many frames in a steady current, cat converges to drifting with the current
   const drift_canvas = Make_Mock_Canvas(2, -1);
-  const drifting_cat = new Cat();
+  const drifting_cat = new Cat(ctx);
   drifting_cat.x = 500;
   drifting_cat.y = 500;
   drifting_cat.vx = 30;
@@ -101,7 +105,7 @@ function Test_Update()
 
 function Test_Handle_Border_Bounce()
 {
-  const cat = new Cat();
+  const cat = new Cat(ctx);
   cat.r = 8;
   cat.bounce_restitution = 0.5;
 
