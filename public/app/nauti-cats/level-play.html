@@ -88,6 +88,7 @@
         btn_bar.addEventListener("fire", On_Click_Fire);
         btn_bar.addEventListener("toggle-start", On_Click_Start);
         btn_bar.addEventListener("reset", On_Click_Reset);
+        btn_bar.addEventListener("next-level", On_Click_Next_Level);
 
         fc.addEventListener("start", On_Game_Start);
         fc.addEventListener("pause", On_Game_Pause);
@@ -142,6 +143,27 @@
         fc.Reset();
       }
 
+      async function On_Click_Next_Level()
+      {
+        const next_id = typeof fc.level?.next_level_id === "string"
+          ? fc.level.next_level_id.trim()
+          : "";
+
+        if (next_id.length > 0)
+        {
+          try
+          {
+            fc.level_ready = fc.Load_Level(`level/${next_id}.json?v=1`);
+            await fc.Reset(false);
+          }
+          catch (err)
+          {
+            console.error(err);
+            alert(`Unable to load next level "${next_id}": ${err.message}`);
+          }
+        }
+      }
+
       function On_Game_Start()
       {
         level_desc_elem.hidden = true;
@@ -167,9 +189,20 @@
         btn_bar.Set_Reset_State(fc.Has_Cannon(), fc.running, false);
       }
 
-      function On_Game_Finish()
+      function On_Game_Finish(event)
       {
-        btn_bar.Set_Finish_State();
+        const total_pts = typeof event?.detail?.total_pts === "number"
+          ? event.detail.total_pts
+          : fc.Get_Total_Points();
+        const min_score = typeof fc.level?.min_score === "number" && Number.isFinite(fc.level.min_score)
+          ? fc.level.min_score
+          : 0;
+        const next_id = typeof fc.level?.next_level_id === "string"
+          ? fc.level.next_level_id.trim()
+          : "";
+        const can_advance = next_id.length > 0 && total_pts >= min_score;
+
+        btn_bar.Set_Finish_State(can_advance);
       }
     </script>
   </head>

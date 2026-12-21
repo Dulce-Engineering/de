@@ -344,6 +344,18 @@ class Fluid_Canvas extends HTMLElement
   }
 
   /**
+   * Computes the player's net total points (`+1` per saved cat, `-1` per unsaved cat).
+   *
+   * @returns {number} Net total points.
+   */
+  Get_Total_Points()
+  {
+    const res = this.score - this.Get_Unsaved_Cat_Count();
+
+    return res;
+  }
+
+  /**
    * Ends the current round, stops the animation loop, and displays the final score breakdown dialog.
    */
   Finish()
@@ -365,7 +377,17 @@ class Fluid_Canvas extends HTMLElement
     this.unsaved_pts.innerText = this.Format_Points(unsaved_pts, false);
     this.total_pts.innerText = this.Format_Points(total_pts, false);
     this.finish_dlg.style.display = "flex";
-    this.dispatchEvent(new CustomEvent("finish"));
+    this.dispatchEvent(new CustomEvent("finish",
+    {
+      detail:
+      {
+        saved_count,
+        saved_pts,
+        unsaved_count,
+        unsaved_pts,
+        total_pts
+      }
+    }));
   }
 
   // Obj Processing ===============================================================================
