@@ -11,6 +11,7 @@ test("Level_Loader.Create_Obj()", Test_Create_Obj);
 test("Level_Loader.Build_Objs()", Test_Build_Objs);
 test("Level_Loader.Create_Level()", Test_Create_Level);
 test("Level_Loader.Load_Url()", Test_Load_Url);
+test("Level_Loader.Load_File()", Test_Load_File);
 
 function Make_Mock_Canvas()
 {
@@ -184,4 +185,30 @@ async function Test_Load_Url()
   {
     globalThis.fetch = original_fetch;
   }
+}
+
+async function Test_Load_File()
+{
+  const loader = new Level_Loader(ctx);
+  const json_text = fs.readFileSync("public/app/nauti-cats/level/level-1a.json", "utf8");
+  const blob = new Blob([json_text], { type: "application/json" });
+
+  const level = await loader.Load_File(blob);
+  assert.ok(level instanceof Level_1a);
+  assert.strictEqual(level.id, "level-1a");
+
+  // Generic Level JSON file creates a Level instance
+  const custom_blob = new Blob([JSON.stringify({
+    id: "level-99",
+    name: "Level 99",
+    class_name: "Level",
+    objs: [{ class_name: "Water" }, { class_name: "Rock", x: 0.5, y: 0.5 }]
+  })], { type: "application/json" });
+
+  const custom_level = await loader.Load_File(custom_blob);
+  assert.ok(custom_level instanceof Level);
+  assert.strictEqual(custom_level.id, "level-99");
+  assert.strictEqual(custom_level.name, "Level 99");
+
+  await assert.rejects(() => loader.Load_File(null), /File or Blob/);
 }

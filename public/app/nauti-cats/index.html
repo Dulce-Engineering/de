@@ -668,6 +668,7 @@
         btn_bar.addEventListener("reset", On_Click_Reset);
         btn_bar.addEventListener("levels", On_Click_Levels);
         btn_bar.addEventListener("download", On_Click_Download);
+        btn_bar.addEventListener("upload", On_Click_Upload);
 
         Bind_Stage_Events(fc);
         Bind_Stage_Events(fe);
@@ -813,6 +814,24 @@
       function On_Click_Download()
       {
         active_stage.Download_Level?.();
+      }
+
+      async function On_Click_Upload()
+      {
+        try
+        {
+          const level = await fe.Upload_Level();
+          if (level)
+          {
+            Set_Active_Stage("edit");
+            On_Game_Reset(fe);
+          }
+        }
+        catch (err)
+        {
+          console.error(err);
+          alert(`Unable to load level file: ${err.message}`);
+        }
       }
 
       function On_Game_Start(stage)

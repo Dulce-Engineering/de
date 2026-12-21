@@ -204,6 +204,27 @@ class Level_Loader
 
     return level;
   }
+
+  /**
+   * Reads a JSON level `File` or `Blob`, parses its configuration, and instantiates
+   * the paired level class declared by `config.class_name`.
+   *
+   * @param {File|Blob} file - JSON level file to read.
+   * @returns {Promise<Object>} Promise resolving to the instantiated level object.
+   */
+  async Load_File(file)
+  {
+    if (!file || typeof file.text !== "function")
+    {
+      throw new Error("A valid File or Blob is required to load a level");
+    }
+
+    const text = await file.text();
+    const config = JSON.parse(text);
+    const level = this.Create_Level(config);
+
+    return level;
+  }
 }
 
 export default Level_Loader;

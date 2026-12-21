@@ -777,6 +777,30 @@ class Fluid_Editor extends HTMLElement
   }
 
   /**
+   * Prompts the user to select a level JSON file via `Utils.Select_Files()`,
+   * instantiates the declared level class via `Level_Loader.Load_File()`, and
+   * resets the editor to display the uploaded level.
+   *
+   * @returns {Promise<Object|null>} Instantiated level instance, or `null` if cancelled.
+   */
+  async Upload_Level()
+  {
+    let level = null;
+    const files = await Utils.Select_Files();
+
+    if (files && files.length > 0)
+    {
+      const load_promise = this.level_loader.Load_File(files[0]);
+      this.level_ready = load_promise;
+      level = await load_promise;
+      this.level = level;
+      await this.Reset();
+    }
+
+    return level;
+  }
+
+  /**
    * Closes the add-object dialog without creating a new object.
    */
   On_Cancel_Add_Obj()
