@@ -69,14 +69,12 @@ class Physics
   }
 
   /**
-   * Determines whether an object participates in rigid-body circle collisions.
-   * Objects with `mass = Infinity` act as immovable static colliders; objects with
-   * finite positive `mass` act as dynamic colliders. Set `collidable = false` to opt out.
+   * Determines whether an object is a circular rigid-body collider.
    *
    * @param {Object|null} obj - Game object to test.
-   * @returns {boolean} True if `obj` participates in pairwise collisions.
+   * @returns {boolean} True if `obj` has positive `mass`, position, and positive radius `r`.
    */
-  static Is_Collider(obj)
+  static Is_Circle_Collider(obj)
   {
     const res = Boolean(
       obj &&
@@ -88,6 +86,46 @@ class Physics
       typeof obj.r === "number" &&
       obj.r > 0
     );
+
+    return res;
+  }
+
+  /**
+   * Determines whether an object is an oriented rectangular rigid-body collider
+   * (such as a `Wall` with `length`, `thickness`, and optional `angle`).
+   *
+   * @param {Object|null} obj - Game object to test.
+   * @returns {boolean} True if `obj` has positive `mass`, position, and positive `length` and `thickness`.
+   */
+  static Is_Box_Collider(obj)
+  {
+    const res = Boolean(
+      obj &&
+      obj.collidable !== false &&
+      typeof obj.mass === "number" &&
+      obj.mass > 0 &&
+      typeof obj.x === "number" &&
+      typeof obj.y === "number" &&
+      typeof obj.length === "number" &&
+      obj.length > 0 &&
+      typeof obj.thickness === "number" &&
+      obj.thickness > 0
+    );
+
+    return res;
+  }
+
+  /**
+   * Determines whether an object participates in rigid-body collisions (either circle
+   * or oriented box). Objects with `mass = Infinity` act as immovable static colliders;
+   * objects with finite positive `mass` act as dynamic colliders. Set `collidable = false` to opt out.
+   *
+   * @param {Object|null} obj - Game object to test.
+   * @returns {boolean} True if `obj` participates in pairwise collisions.
+   */
+  static Is_Collider(obj)
+  {
+    const res = Physics.Is_Circle_Collider(obj) || Physics.Is_Box_Collider(obj);
 
     return res;
   }
@@ -433,10 +471,133 @@ class Physics
   }
 
   /**
-   * Resolves a single circle-circle collision between bodies `a` and `b` using
-   * inverse-mass positional separation, static breakaway impulse checks, and
-   * elastic impulse reflection. Bodies locked by static friction act as immovable
-   * until the collision impulse exceeds their breakaway threshold.
+   * Computes overlap contact geometry between a circular body and an oriented
+   * rectangular body (OBB). The returned normal `(nx, ny)` points from `box`
+   * toward `circle`.
+   *
+   * @param {Object} circle - Circular collider with `x`, `y`, `r`.
+   * @param {Object} box - Oriented rectangular collider with `x`, `y`, `length`, `thickness`, and optional `angle`.
+   * @returns {{ nx: number, ny: number, overlap: number }|null} Contact manifold, or `null` if separated.
+   */
+  Compute_Circle_Box_Contact(circle, box)
+  {
+    let contact = null;
+    const angle = typeof box.angle === "number" ? box.angle : 0;
+    const cos_a = Math.cos(angle);
+    const sin_a = Math.sin(angle);
+    const half_l = box.length * 0.5;
+    const half_t = box.thickness * 0.5;
+
+    const dx = circle.x - box.x;
+    const dy = circle.y - box.y;
+    const lx = dx * cos_a + dy * sin_a;
+    const ly = -dx * sin_a + dy * cos_a;
+
+    const cx = Physics.Clamp(lx, -half_l, half_l);
+    const cy = Physics.Clamp(ly, -half_t, half_t);
+
+    const dlx = lx - cx;
+    const dly = ly - cy;
+    const dist_sq = dlx * dlx + dly * dly;
+
+    if (dist_sq > 0)
+    {
+      if (dist_sq < circle.r * circle.r)
+      {
+        const dist = Math.sqrt(dist_sq);
+        const lnx = dlx / dist;
+        const lny = dly / dist;
+        contact =
+        {
+          nx: lnx * cos_a - lny * sin_a,
+          ny: lnx * sin_a + lny * cos_a,
+          overlap: circle.r - dist
+        };
+      }
+    }
+    else
+    {
+      const pen_x = half_l - Math.abs(lx);
+      const pen_y = half_t - Math.abs(ly);
+      let lnx = 0;
+      let lny = 0;
+      let overlap = 0;
+
+      if (pen_y <= pen_x)
+      {
+        lny = ly >= 0 ? 1 : -1;
+        overlap = pen_y + circle.r;
+      }
+      else
+      {
+        lnx = lx >= 0 ? 1 : -1;
+        overlap = pen_x + circle.r;
+      }
+
+      contact =
+      {
+        nx: lnx * cos_a - lny * sin_a,
+        ny: lnx * sin_a + lny * cos_a,
+        overlap
+      };
+    }
+
+    return contact;
+  }
+
+  /**
+   * Computes overlap contact geometry between two collidable bodies `a` and `b`
+   * (supporting circle-circle and circle-box pairs). The returned normal `(nx, ny)`
+   * always points from `a` toward `b`.
+   *
+   * @param {Object} a - First collidable body.
+   * @param {Object} b - Second collidable body.
+   * @returns {{ nx: number, ny: number, overlap: number }|null} Contact manifold, or `null` if separated.
+   */
+  Compute_Contact(a, b)
+  {
+    let contact = null;
+    const a_circle = Physics.Is_Circle_Collider(a);
+    const b_circle = Physics.Is_Circle_Collider(b);
+
+    if (a_circle && b_circle)
+    {
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const min_dist = a.r + b.r;
+      const dist = Math.hypot(dx, dy);
+
+      if (dist < min_dist)
+      {
+        contact =
+        {
+          nx: dist > 0 ? dx / dist : 0,
+          ny: dist > 0 ? dy / dist : 1,
+          overlap: min_dist - dist
+        };
+      }
+    }
+    else if (a_circle && Physics.Is_Box_Collider(b))
+    {
+      const c = this.Compute_Circle_Box_Contact(a, b);
+      if (c)
+      {
+        contact = { nx: -c.nx, ny: -c.ny, overlap: c.overlap };
+      }
+    }
+    else if (Physics.Is_Box_Collider(a) && b_circle)
+    {
+      contact = this.Compute_Circle_Box_Contact(b, a);
+    }
+
+    return contact;
+  }
+
+  /**
+   * Resolves a single collision between bodies `a` and `b` (circle-circle or
+   * circle-box) using inverse-mass positional separation, static breakaway impulse
+   * checks, and elastic impulse reflection. Bodies locked by static friction act as
+   * immovable until the collision impulse exceeds their breakaway threshold.
    *
    * @param {Object} a - First collidable body.
    * @param {Object} b - Second collidable body.
@@ -451,17 +612,12 @@ class Physics
 
     if (inv_mass_sum > 0)
     {
-      const dx = b.x - a.x;
-      const dy = b.y - a.y;
-      const min_dist = a.r + b.r;
-      const dist = Math.hypot(dx, dy);
+      const contact = this.Compute_Contact(a, b);
 
-      if (dist < min_dist)
+      if (contact)
       {
         collided = true;
-        const nx = dist > 0 ? dx / dist : 0;
-        const ny = dist > 0 ? dy / dist : 1;
-        const overlap = min_dist - dist;
+        const { nx, ny, overlap } = contact;
 
         const avx = typeof a.vx === "number" ? a.vx : 0;
         const avy = typeof a.vy === "number" ? a.vy : 0;

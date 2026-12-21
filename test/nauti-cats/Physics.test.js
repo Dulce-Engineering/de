@@ -3,13 +3,16 @@ import assert from "node:assert/strict";
 import Ctx from "../../public/app/nauti-cats/lib/Ctx.js";
 
 const ctx = new Ctx();
-const { Physics, Cat, Rock, Barrel, Boulder } = ctx;
+const { Physics, Cat, Rock, Wall, Barrel, Boulder } = ctx;
 
 test("Physics.Is_Movable()", Test_Is_Movable);
+test("Physics.Is_Circle_Collider()", Test_Is_Circle_Collider);
+test("Physics.Is_Box_Collider()", Test_Is_Box_Collider);
 test("Physics.Is_Collider()", Test_Is_Collider);
 test("Physics.Get_Inv_Mass()", Test_Get_Inv_Mass);
 test("Physics.Get_Breakaway_Force()", Test_Get_Breakaway_Force);
 test("Physics.Get_Breakaway_Impulse()", Test_Get_Breakaway_Impulse);
+test("Physics.Compute_Circle_Box_Contact()", Test_Compute_Circle_Box_Contact);
 test("Physics.Step_Body()", Test_Step_Body);
 test("Physics.Handle_Border_Bounce()", Test_Handle_Border_Bounce);
 test("Physics.Resolve_Collision()", Test_Resolve_Collision);
@@ -65,15 +68,40 @@ function Test_Is_Movable()
   assert.strictEqual(Physics.Is_Movable(null), false);
 }
 
+function Test_Is_Circle_Collider()
+{
+  const cat = new Cat(ctx);
+  const rock = new Rock(ctx);
+  const wall = new Wall(ctx);
+
+  assert.strictEqual(Physics.Is_Circle_Collider(cat), true);
+  assert.strictEqual(Physics.Is_Circle_Collider(rock), true);
+  assert.strictEqual(Physics.Is_Circle_Collider(wall), false);
+}
+
+function Test_Is_Box_Collider()
+{
+  const cat = new Cat(ctx);
+  const wall = new Wall(ctx);
+  const ghost_wall = new Wall(ctx);
+  ghost_wall.collidable = false;
+
+  assert.strictEqual(Physics.Is_Box_Collider(wall), true);
+  assert.strictEqual(Physics.Is_Box_Collider(ghost_wall), false);
+  assert.strictEqual(Physics.Is_Box_Collider(cat), false);
+}
+
 function Test_Is_Collider()
 {
   const cat = new Cat(ctx);
   const rock = new Rock(ctx);
+  const wall = new Wall(ctx);
   const ghost = new Cat(ctx);
   ghost.collidable = false;
 
   assert.strictEqual(Physics.Is_Collider(cat), true);
   assert.strictEqual(Physics.Is_Collider(rock), true);
+  assert.strictEqual(Physics.Is_Collider(wall), true);
   assert.strictEqual(Physics.Is_Collider(ghost), false);
   assert.strictEqual(Physics.Is_Collider({ x: 500, y: 500, r: 75 }), false);
 }
@@ -116,6 +144,33 @@ function Test_Get_Breakaway_Impulse()
   // Once already moving above sleep speed, static breakaway impulse drops to 0
   boulder.vx = 2;
   assert.strictEqual(physics.Get_Breakaway_Impulse(boulder), 0);
+}
+
+function Test_Compute_Circle_Box_Contact()
+{
+  const physics = new Physics(ctx);
+  const wall = new Wall(ctx);
+  wall.x = 500;
+  wall.y = 500;
+  wall.length = 200;
+  wall.thickness = 20;
+  wall.angle = 0;
+
+  // Separated circle returns null
+  assert.strictEqual(physics.Compute_Circle_Box_Contact({ x: 500, y: 450, r: 10 }, wall), null);
+
+  // Circle touching top face of horizontal wall -> normal points up (0, -1)
+  const top_c = physics.Compute_Circle_Box_Contact({ x: 500, y: 486, r: 10 }, wall);
+  assert.ok(top_c !== null);
+  assert.ok(Math.abs(top_c.nx - 0) < 1e-9);
+  assert.ok(Math.abs(top_c.ny - (-1)) < 1e-9);
+  assert.ok(Math.abs(top_c.overlap - 6) < 1e-9);
+
+  // Circle center strictly inside wall still produces valid push-out normal
+  const inside_c = physics.Compute_Circle_Box_Contact({ x: 500, y: 502, r: 10 }, wall);
+  assert.ok(inside_c !== null);
+  assert.ok(Math.abs(inside_c.ny - 1) < 1e-9);
+  assert.ok(Math.abs(inside_c.overlap - 18) < 1e-9);
 }
 
 function Test_Step_Body()
@@ -327,4 +382,40 @@ function Test_Resolve_Collision()
 
   assert.strictEqual(physics.Resolve_Collision(med_cat, barrel), true);
   assert.ok(barrel.vx > 0, "Moderate cat hit must move resting Barrel");
+
+  // 6. Cat rebounds cleanly off a 45-degree rotated Wall (both argument orders)
+  const wall = new Wall(ctx);
+  wall.x = 500;
+  wall.y = 500;
+  wall.length = 240;
+  wall.thickness = 16;
+  wall.angle = Math.PI / 4;
+  wall.bounce_restitution = 1;
+
+  // Normal to 45-deg wall pointing up-right is (+1/sqrt2, -1/sqrt2)
+  const inv_s2 = Math.SQRT1_2;
+  const wall_cat = new Cat(ctx);
+  wall_cat.r = 10;
+  wall_cat.bounce_restitution = 1;
+  // Place cat 14px from wall center along normal (half_t = 8, r = 10 -> 4px overlap)
+  wall_cat.x = 500 + 14 * inv_s2;
+  wall_cat.y = 500 - 14 * inv_s2;
+  // Moving straight downward (0, +10) into the 45-deg wall should reflect straight right (+10, 0)
+  wall_cat.vx = 0;
+  wall_cat.vy = 10;
+
+  assert.strictEqual(physics.Resolve_Collision(wall_cat, wall), true);
+  assert.strictEqual(wall.x, 500);
+  assert.strictEqual(wall.y, 500);
+  assert.ok(Math.abs(wall_cat.vx - 10) < 1e-6, "45-deg wall must reflect downward motion to the right");
+  assert.ok(Math.abs(wall_cat.vy - 0) < 1e-6);
+
+  // Also test reversed argument order (wall first, cat second)
+  wall_cat.x = 500 + 14 * inv_s2;
+  wall_cat.y = 500 - 14 * inv_s2;
+  wall_cat.vx = 0;
+  wall_cat.vy = 10;
+  assert.strictEqual(physics.Resolve_Collision(wall, wall_cat), true);
+  assert.ok(Math.abs(wall_cat.vx - 10) < 1e-6);
+  assert.ok(Math.abs(wall_cat.vy - 0) < 1e-6);
 }

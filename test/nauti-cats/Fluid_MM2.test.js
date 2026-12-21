@@ -7,6 +7,7 @@ test('Fluid_MM2.setResolution()', Test_Set_Resolution);
 test('Fluid_MM2.setIterations()', Test_Set_Iterations);
 test('Fluid_MM2.reset()', Test_Reset);
 test('Fluid_MM2.setCircleObstacle()', Test_Set_Circle_Obstacle);
+test('Fluid_MM2.setRectObstacle()', Test_Set_Rect_Obstacle);
 test('Fluid_MM2.Apply_Sources()', Test_Apply_Sources);
 test('Fluid_MM2.solveIncompressibility()', Test_Solve_Incompressibility);
 test('Fluid_MM2.update()', Test_Update);
@@ -149,6 +150,46 @@ function Inject_Horizontal_Jet(view)
   {
     view.setVelocity(4, y, 8, 0);
     view.setDensity(4, y, 50);
+  }
+}
+
+function Test_Set_Rect_Obstacle()
+{
+  const field = new Fluid_MM2({ width: 20, height: 20, iterations: 25 });
+  const n = field.numY;
+
+  // Invalid inputs must be ignored
+  field.setRectObstacle(10, 10, 0, 2, 0);
+  field.setRectObstacle(10, 10, 10, -1, 0);
+  field.setRectObstacle(NaN, 10, 10, 2, 0);
+  assert.strictEqual(field.s[11 * n + 11], 1.0);
+
+  // Full vertical wall dividing the tank at x = 10 blocks horizontal flow across it
+  field.setRectObstacle(10, 10, 20, 2, Math.PI / 2);
+  assert.strictEqual(field.s[11 * n + 11], 0.0);
+  assert.strictEqual(field.s[4 * n + 11], 1.0);
+  assert.strictEqual(field.s[16 * n + 11], 1.0);
+
+  let last_view = null;
+  field.setUICallback((view) => Inject_Horizontal_Jet(view));
+  field.setDisplayFunction((view) => { last_view = view; });
+
+  for (let step = 0; step < 6; step++)
+  {
+    field.update();
+  }
+
+  // Right side of the solid wall must remain completely calm (watertight barrier)
+  assert.strictEqual(last_view.getXVelocity(15, 10), 0);
+  assert.strictEqual(last_view.getYVelocity(15, 10), 0);
+  assert.strictEqual(last_view.getDensity(15, 10), 0);
+
+  // Diagonal 45-degree thin wall must stamp continuous solid cells with no leak
+  const diag = new Fluid_MM2({ width: 20, height: 20, iterations: 25 });
+  diag.setRectObstacle(10, 10, 28, 1, Math.PI / 4);
+  for (let k = 2; k < 18; k++)
+  {
+    assert.strictEqual(diag.s[(k + 1) * diag.numY + (k + 1)], 0.0);
   }
 }
 

@@ -533,6 +533,69 @@ class Fluid_MM2
     }
   }
 
+  /**
+   * Marks cells inside an oriented rectangular region (in interior grid coordinates)
+   * as solid obstacles so fluid channels along and deflects off thin walls at any angle.
+   * Enforces a minimum half-thickness of `0.75` cells so thin diagonal walls remain watertight.
+   *
+   * @param {number} cx - Rectangle center X in [0, width].
+   * @param {number} cy - Rectangle center Y in [0, height].
+   * @param {number} length - Rectangle length along its local X axis in grid cells.
+   * @param {number} thickness - Rectangle thickness along its local Y axis in grid cells.
+   * @param {number} [angle=0] - Orientation angle in radians.
+   */
+  setRectObstacle(cx, cy, length, thickness, angle = 0)
+  {
+    const valid =
+      Number.isFinite(cx) &&
+      Number.isFinite(cy) &&
+      Number.isFinite(length) &&
+      length > 0 &&
+      Number.isFinite(thickness) &&
+      thickness > 0 &&
+      Number.isFinite(angle);
+
+    if (valid)
+    {
+      const n = this.numY;
+      const half_l = length * 0.5;
+      const half_t = Math.max(thickness * 0.5, 0.75);
+      const cos_a = Math.cos(angle);
+      const sin_a = Math.sin(angle);
+
+      const bound_x = Math.abs(cos_a) * half_l + Math.abs(sin_a) * half_t;
+      const bound_y = Math.abs(sin_a) * half_l + Math.abs(cos_a) * half_t;
+
+      const min_x = Math.max(0, Math.floor(cx - bound_x));
+      const max_x = Math.min(this.width - 1, Math.ceil(cx + bound_x));
+      const min_y = Math.max(0, Math.floor(cy - bound_y));
+      const max_y = Math.min(this.height - 1, Math.ceil(cy + bound_y));
+
+      for (let x = min_x; x <= max_x; x++)
+      {
+        const i = x + 1;
+        const dx = (x + 0.5) - cx;
+        for (let y = min_y; y <= max_y; y++)
+        {
+          const dy = (y + 0.5) - cy;
+          const lx = dx * cos_a + dy * sin_a;
+          const ly = -dx * sin_a + dy * cos_a;
+
+          if (Math.abs(lx) <= half_l && Math.abs(ly) <= half_t)
+          {
+            const idx = i * n + (y + 1);
+            this.s[idx] = 0.0;
+            this.m[idx] = 0.0;
+            this.u[idx] = 0.0;
+            this.u[idx + n] = 0.0;
+            this.v[idx] = 0.0;
+            this.v[idx + 1] = 0.0;
+          }
+        }
+      }
+    }
+  }
+
   // Input Handling ===============================================================================
 
   /**
