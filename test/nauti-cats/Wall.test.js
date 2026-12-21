@@ -6,6 +6,7 @@ const ctx = new Ctx();
 const { Wall, Level_1a, Physics } = ctx;
 
 test("Wall.constructor()", Test_Constructor);
+test("Wall.Get_Attrs()", Test_Get_Attrs);
 test("Wall.Set_Endpoints()", Test_Set_Endpoints);
 test("Wall.Init()", Test_Init);
 test("Wall.Render()", Test_Render);
@@ -23,6 +24,17 @@ function Test_Constructor()
   assert.strictEqual(Physics.Is_Movable(wall), false);
   assert.strictEqual(Physics.Is_Box_Collider(wall), true);
   assert.strictEqual(Physics.Is_Collider(wall), true);
+}
+
+function Test_Get_Attrs()
+{
+  const wall = new Wall(ctx);
+  const attrs = wall.Get_Attrs();
+  const keys = attrs.map(a => a.key);
+  assert.ok(keys.includes("length"));
+  assert.ok(keys.includes("thickness"));
+  assert.ok(keys.includes("angle"));
+  assert.strictEqual(attrs.find(a => a.key === "mass").readonly, true);
 }
 
 function Test_Set_Endpoints()

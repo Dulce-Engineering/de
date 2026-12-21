@@ -6,6 +6,7 @@ const ctx = new Ctx();
 const { Boulder, Barrel, Level_1a, Physics } = ctx;
 
 test("Boulder.constructor()", Test_Constructor);
+test("Boulder.Get_Attrs()", Test_Get_Attrs);
 test("Boulder.Update()", Test_Update);
 test("Boulder.Render()", Test_Render);
 test("Level_1a.Init_Objs() includes Boulder", Test_Level_1a_Includes_Boulder);
@@ -23,6 +24,16 @@ function Test_Constructor()
   assert.ok(boulder.mu_kinetic > barrel.mu_kinetic, "Boulder must have higher kinetic friction than Barrel");
   assert.strictEqual(Physics.Is_Movable(boulder), true);
   assert.strictEqual(Physics.Is_Collider(boulder), true);
+}
+
+function Test_Get_Attrs()
+{
+  const boulder = new Boulder(ctx);
+  const attrs = boulder.Get_Attrs();
+  const keys = attrs.map(a => a.key);
+  assert.ok(keys.includes("mass"));
+  assert.ok(keys.includes("mu_static"));
+  assert.ok(keys.includes("mu_kinetic"));
 }
 
 function Test_Update()

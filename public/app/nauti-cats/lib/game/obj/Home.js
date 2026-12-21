@@ -26,7 +26,28 @@ class Home
     this.y = 0;
     this.r = 75;
     this.obstacle_r = 50;
+    this.is_fluid_obstacle = true;
     this.img = null;
+  }
+
+  /**
+   * Reports this home island's inspectable attributes and current values for editor display.
+   *
+   * @returns {Array<{ key: string, value: *, type: string, readonly?: boolean }>} Attribute descriptors.
+   */
+  Get_Attrs()
+  {
+    const attrs =
+    [
+      { key: "id", value: this.id, type: "number", readonly: true },
+      { key: "class_name", value: this.class_name, type: "string", readonly: true },
+      { key: "x", value: this.x, type: "number" },
+      { key: "y", value: this.y, type: "number" },
+      { key: "r", value: this.r, type: "number" },
+      { key: "obstacle_r", value: this.obstacle_r, type: "number" }
+    ];
+
+    return attrs;
   }
 
   /**
@@ -84,6 +105,26 @@ class Home
   {
     const ctx = canvas.objs_ctx;
     ctx.drawImage(this.img, -70, -94);
+  }
+
+  /**
+   * Renders a dashed selection highlight ring around the island rescue perimeter at local origin `(0, 0)`.
+   *
+   * @param {HTMLElement} canvas - Host `Fluid_Editor` component instance.
+   * @param {DOMHighResTimeStamp} timestamp - Frame timestamp supplied by `requestAnimationFrame`.
+   */
+  Render_Selection_Highlight(canvas, timestamp)
+  {
+    const ctx = canvas.objs_ctx;
+
+    ctx.save();
+    ctx.strokeStyle = canvas.highlight_colour;
+    ctx.lineWidth = 8;
+    ctx.setLineDash([10, 6]);
+    ctx.beginPath();
+    ctx.arc(0, 0, this.r + 10, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
   }
 }
 

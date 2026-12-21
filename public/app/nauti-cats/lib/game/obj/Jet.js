@@ -41,7 +41,34 @@ class Jet
     this.bounce_restitution = 0.6;
     this.nozzle_offset = 34;
     this.nozzle_radius = 2;
+    this.is_fluid_obstacle = true;
     this.active = true;
+  }
+
+  /**
+   * Reports this jet's inspectable attributes and current values for editor display.
+   *
+   * @returns {Array<{ key: string, value: *, type: string, readonly?: boolean }>} Attribute descriptors.
+   */
+  Get_Attrs()
+  {
+    const attrs =
+    [
+      { key: "id", value: this.id, type: "number", readonly: true },
+      { key: "class_name", value: this.class_name, type: "string", readonly: true },
+      { key: "x", value: this.x, type: "number" },
+      { key: "y", value: this.y, type: "number" },
+      { key: "angle", value: this.angle, type: "number" },
+      { key: "strength", value: this.strength, type: "number" },
+      { key: "density", value: this.density, type: "number" },
+      { key: "r", value: this.r, type: "number" },
+      { key: "nozzle_offset", value: this.nozzle_offset, type: "number" },
+      { key: "nozzle_radius", value: this.nozzle_radius, type: "number" },
+      { key: "active", value: this.active, type: "boolean" },
+      { key: "bounce_restitution", value: this.bounce_restitution, type: "number" }
+    ];
+
+    return attrs;
   }
 
   /**
@@ -200,6 +227,32 @@ class Jet
       }
     }
 
+    ctx.restore();
+  }
+
+  /**
+   * Renders a dashed selection highlight enclosing the jet housing and nozzle in local space.
+   *
+   * @param {HTMLElement} canvas - Host `Fluid_Editor` component instance.
+   * @param {DOMHighResTimeStamp} timestamp - Frame timestamp supplied by `requestAnimationFrame`.
+   */
+  Render_Selection_Highlight(canvas, timestamp)
+  {
+    const ctx = canvas.objs_ctx;
+    const pad = 8;
+    const nozzle_len = this.r * 1.35;
+    const left = -this.r - pad;
+    const top = -this.r - pad;
+    const width = this.r + nozzle_len + pad * 2;
+    const height = (this.r + pad) * 2;
+
+    ctx.save();
+    ctx.strokeStyle = canvas.highlight_colour;
+    ctx.lineWidth = 8;
+    ctx.setLineDash([10, 6]);
+    ctx.beginPath();
+    ctx.roundRect(left, top, width, height, this.r + pad);
+    ctx.stroke();
     ctx.restore();
   }
 }

@@ -35,7 +35,31 @@ class Wall
     this.thickness = 16;
     this.angle = 0;
     this.mass = Infinity;
+    this.is_fluid_obstacle = true;
     this.bounce_restitution = 0.7;
+  }
+
+  /**
+   * Reports this wall's inspectable attributes and current values for editor display.
+   *
+   * @returns {Array<{ key: string, value: *, type: string, readonly?: boolean }>} Attribute descriptors.
+   */
+  Get_Attrs()
+  {
+    const attrs =
+    [
+      { key: "id", value: this.id, type: "number", readonly: true },
+      { key: "class_name", value: this.class_name, type: "string", readonly: true },
+      { key: "x", value: this.x, type: "number" },
+      { key: "y", value: this.y, type: "number" },
+      { key: "length", value: this.length, type: "number" },
+      { key: "thickness", value: this.thickness, type: "number" },
+      { key: "angle", value: this.angle, type: "number" },
+      { key: "mass", value: this.mass, type: "number", readonly: true },
+      { key: "bounce_restitution", value: this.bounce_restitution, type: "number" }
+    ];
+
+    return attrs;
   }
 
   /**
@@ -155,6 +179,30 @@ class Wall
       ctx.fill();
     }
 
+    ctx.restore();
+  }
+
+  /**
+   * Renders a dashed rectangular selection highlight around the wall in local space.
+   *
+   * @param {HTMLElement} canvas - Host `Fluid_Editor` component instance.
+   * @param {DOMHighResTimeStamp} timestamp - Frame timestamp supplied by `requestAnimationFrame`.
+   */
+  Render_Selection_Highlight(canvas, timestamp)
+  {
+    const ctx = canvas.objs_ctx;
+    const pad = 6;
+
+    ctx.save();
+    ctx.strokeStyle = canvas.highlight_colour;
+    ctx.lineWidth = 8;
+    ctx.setLineDash([10, 6]);
+    ctx.strokeRect(
+      -this.length * 0.5 - pad,
+      -this.thickness * 0.5 - pad,
+      this.length + pad * 2,
+      this.thickness + pad * 2
+    );
     ctx.restore();
   }
 }

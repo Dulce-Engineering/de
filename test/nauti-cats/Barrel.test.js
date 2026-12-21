@@ -6,6 +6,7 @@ const ctx = new Ctx();
 const { Barrel, Level_1a, Physics } = ctx;
 
 test("Barrel.constructor()", Test_Constructor);
+test("Barrel.Get_Attrs()", Test_Get_Attrs);
 test("Barrel.Update()", Test_Update);
 test("Barrel.Render()", Test_Render);
 test("Level_1a.Init_Objs() includes Barrel", Test_Level_1a_Includes_Barrel);
@@ -21,6 +22,17 @@ function Test_Constructor()
   assert.ok(barrel.mu_kinetic > 0);
   assert.strictEqual(Physics.Is_Movable(barrel), true);
   assert.strictEqual(Physics.Is_Collider(barrel), true);
+}
+
+function Test_Get_Attrs()
+{
+  const barrel = new Barrel(ctx);
+  const attrs = barrel.Get_Attrs();
+  const keys = attrs.map(a => a.key);
+  assert.ok(keys.includes("class_name"));
+  assert.ok(keys.includes("mass"));
+  assert.ok(keys.includes("mu_static"));
+  assert.strictEqual(attrs.find(a => a.key === "class_name").readonly, true);
 }
 
 function Test_Update()

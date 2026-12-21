@@ -38,6 +38,29 @@ class Clock
   }
 
   /**
+   * Reports this clock's inspectable attributes and current values for editor display.
+   *
+   * @returns {Array<{ key: string, value: *, type: string, readonly?: boolean }>} Attribute descriptors.
+   */
+  Get_Attrs()
+  {
+    const attrs =
+    [
+      { key: "id", value: this.id, type: "number", readonly: true },
+      { key: "class_name", value: this.class_name, type: "string", readonly: true },
+      { key: "x", value: this.x, type: "number" },
+      { key: "y", value: this.y, type: "number" },
+      { key: "r", value: this.r, type: "number" },
+      { key: "inner_r", value: this.inner_r, type: "number" },
+      { key: "opacity", value: this.opacity, type: "number" },
+      { key: "max_clock", value: this.max_clock, type: "number" },
+      { key: "clock", value: this.clock, type: "number" }
+    ];
+
+    return attrs;
+  }
+
+  /**
    * Resets remaining time to `max_clock` and clears frame timing state.
    *
    * @param {HTMLElement} canvas - Host `Fluid_Canvas` component instance.
@@ -109,6 +132,26 @@ class Clock
       ctx.fill();
     }
 
+    ctx.restore();
+  }
+
+  /**
+   * Renders a dashed selection highlight ring around the clock dial at local origin `(0, 0)`.
+   *
+   * @param {HTMLElement} canvas - Host `Fluid_Editor` component instance.
+   * @param {DOMHighResTimeStamp} timestamp - Frame timestamp supplied by `requestAnimationFrame`.
+   */
+  Render_Selection_Highlight(canvas, timestamp)
+  {
+    const ctx = canvas.objs_ctx;
+
+    ctx.save();
+    ctx.strokeStyle = canvas.highlight_colour;
+    ctx.lineWidth = 8;
+    ctx.setLineDash([10, 6]);
+    ctx.beginPath();
+    ctx.arc(0, 0, this.r + 10, 0, Math.PI * 2);
+    ctx.stroke();
     ctx.restore();
   }
 }

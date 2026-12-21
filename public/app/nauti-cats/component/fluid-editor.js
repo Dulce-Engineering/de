@@ -33,6 +33,13 @@ import Ctx from "../lib/Ctx.js?v=1";
  * @property {Level_Loader} level_loader - Declarative JSON level loader instantiating levels and objects from `ctx`.
  * @property {Object|null} level - Current level instance responsible for creating game objects and optional level scripts.
  * @property {Promise<Object>|null} level_ready - Pending promise while an async JSON level load is in flight.
+ * @property {Object|null} selected_obj - Currently selected game object displayed in the attributes panel.
+ * @property {string} highlight_colour - Resolved CSS `--highlight-colour` value used for selection highlights.
+ * @property {HTMLElement} side_panel - Left-hand editor sidebar split into objects and attributes panes.
+ * @property {HTMLElement} obj_count_elem - Badge showing the number of active game objects in the level.
+ * @property {HTMLElement} obj_list_elem - Scrollable container listing the level's game objects.
+ * @property {HTMLElement} attr_title_elem - Header text showing the currently selected object's name.
+ * @property {HTMLElement} attr_list_elem - Scrollable container listing the selected object's attributes.
  * @fires CustomEvent#start - Dispatched when the game loop starts or resumes.
  * @fires CustomEvent#pause - Dispatched when the game loop is paused.
  * @fires CustomEvent#reset - Dispatched after the fluid, objects, and clock are reset for a new game.
@@ -59,6 +66,8 @@ class Fluid_Editor extends HTMLElement
   level_loader = null;
   level = null;
   level_ready = null;
+  selected_obj = null;
+  highlight_colour = "#0f0";
 
   // Lifecycle ====================================================================================
 
@@ -82,12 +91,31 @@ class Fluid_Editor extends HTMLElement
   connectedCallback()
   {
     this.innerHTML = `
-      <canvas id="canvas"></canvas>
-      <canvas id="objs_canvas" width="1000" height="1000"></canvas>
-      <img id="home_img" src="image/home.png" hidden>
-      <img id="cat_img" src="image/cats.png" hidden>  
-      <div id="finish_dlg" class="msg">
-        You're out of time. You saved <span id="cat_count">0</span> nauti-cats!
+      <aside cid="side_panel" class="editor-panel">
+        <section class="panel-section objects-section">
+          <div class="panel-header">
+            <span>Objects</span>
+            <span cid="obj_count_elem" class="panel-badge">0</span>
+          </div>
+          <div cid="obj_list_elem" class="section-scroll"></div>
+        </section>
+        <section class="panel-section attrs-section">
+          <div class="panel-header">
+            <span cid="attr_title_elem">Attributes</span>
+          </div>
+          <div cid="attr_list_elem" class="section-scroll"></div>
+        </section>
+      </aside>
+      <div class="editor-canvas-wrap">
+        <div class="editor-canvas-box">
+          <canvas id="canvas"></canvas>
+          <canvas id="objs_canvas" width="1000" height="1000"></canvas>
+          <img id="home_img" src="image/home.png" hidden>
+          <img id="cat_img" src="image/cats.png" hidden>
+          <div id="finish_dlg" class="msg">
+            You're out of time. You saved <span id="cat_count">0</span> nauti-cats!
+          </div>
+        </div>
       </div>
     `;
 
@@ -187,10 +215,12 @@ class Fluid_Editor extends HTMLElement
   }
 
   /**
-   * Starts or resumes the unified `requestAnimationFrame` simulation loop and hides overlays.
+   * Starts or resumes the unified `requestAnimationFrame` simulation loop,
+   * syncs the editor object list right as playback starts, and hides overlays.
    */
   Start()
   {
+    this.Sync_Panels();
     this.running = true;
     this.finish_dlg.style.display = "none";
     cancelAnimationFrame(this.raf_id);
@@ -200,7 +230,8 @@ class Fluid_Editor extends HTMLElement
   }
 
   /**
-   * Pauses the animation loop while preserving current game state and remaining clock time.
+   * Pauses the animation loop while preserving current game state and remaining clock time,
+   * then refreshes the editor object list and attributes panel.
    */
   Pause()
   {
@@ -208,6 +239,11 @@ class Fluid_Editor extends HTMLElement
     cancelAnimationFrame(this.raf_id);
     this.raf_id = null;
     this.last_frame_time = null;
+    this.Sync_Panels();
+    if (Array.isArray(this.objs))
+    {
+      this.Render_Objs(0);
+    }
     this.dispatchEvent(new CustomEvent("pause"));
   }
 
@@ -248,7 +284,8 @@ class Fluid_Editor extends HTMLElement
   }
 
   /**
-   * Resets the fluid solver, score, and level objects, then starts a new round.
+   * Resets the fluid solver, score, and level objects in a paused state so the user
+   * can inspect and edit the level immediately, then renders a static preview frame.
    * Awaits any in-flight JSON level load before initializing objects.
    */
   async Reset()
@@ -258,11 +295,17 @@ class Fluid_Editor extends HTMLElement
       await this.level_ready;
     }
 
+    this.running = false;
+    cancelAnimationFrame(this.raf_id);
+    this.raf_id = null;
+    this.last_frame_time = null;
+    this.finish_dlg.style.display = "none";
+
     this.score = 0;
     this.fluid_boosts = [];
     this.field.reset();
     this.Init_Objs();
-    this.Start();
+    this.Render_Objs(0);
     this.dispatchEvent(new CustomEvent("reset"));
   }
 
@@ -296,6 +339,339 @@ class Fluid_Editor extends HTMLElement
     for (const obj of this.objs)
     {
       obj?.Init?.(this);
+    }
+
+    this.selected_obj = this.objs.find(Boolean) || null;
+    this.Sync_Panels();
+  }
+
+  // Editor Panel =================================================================================
+
+  /**
+   * Synchronizes the left-hand object list and attributes panel with `this.objs`.
+   * Intended to run only when the playfield is paused, resetting, or starting —
+   * never during active simulation frames.
+   */
+  Sync_Panels()
+  {
+    if (!this.running)
+    {
+      const active_objs = Array.isArray(this.objs) ? this.objs.filter(Boolean) : [];
+      if (!active_objs.includes(this.selected_obj))
+      {
+        this.selected_obj = active_objs[0] || null;
+      }
+
+      this.Render_Obj_List();
+      this.Render_Attr_Panel();
+    }
+  }
+
+  /**
+   * Renders the scrollable list of active level game objects in the top half of the left panel.
+   */
+  Render_Obj_List()
+  {
+    if (this.obj_list_elem && !this.running)
+    {
+      this.obj_list_elem.innerHTML = "";
+      const active_objs = Array.isArray(this.objs) ? this.objs.filter(Boolean) : [];
+
+      if (this.obj_count_elem)
+      {
+        this.obj_count_elem.innerText = String(active_objs.length);
+      }
+
+      for (let i = 0; i < active_objs.length; i++)
+      {
+        const obj = active_objs[i];
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = obj === this.selected_obj ? "editor-obj-item selected" : "editor-obj-item";
+        btn.dataset.objId = String(obj.id ?? i);
+        btn.innerText = `#${obj.id ?? i} ${obj.class_name || obj.constructor?.name || "Object"}`;
+        btn.addEventListener("click", () => this.On_Click_Obj(obj));
+        this.obj_list_elem.appendChild(btn);
+      }
+    }
+  }
+
+  /**
+   * Selects a game object, updates its highlight in the objects list, and refreshes the attributes panel.
+   *
+   * @param {Object|null} obj - Game object to select.
+   */
+  Select_Obj(obj)
+  {
+    this.selected_obj = obj || null;
+
+    if (this.obj_list_elem)
+    {
+      const active_objs = Array.isArray(this.objs) ? this.objs.filter(Boolean) : [];
+      const items = this.obj_list_elem.querySelectorAll(".editor-obj-item");
+      for (let i = 0; i < items.length; i++)
+      {
+        items[i].classList.toggle("selected", active_objs[i] === this.selected_obj);
+      }
+    }
+
+    this.Render_Attr_Panel();
+
+    if (!this.running && Array.isArray(this.objs))
+    {
+      this.Render_Objs(0);
+    }
+  }
+
+  /**
+   * Handles clicking a game object entry in the objects list.
+   *
+   * @param {Object} obj - Clicked game object.
+   */
+  On_Click_Obj(obj)
+  {
+    this.Select_Obj(obj);
+  }
+
+  /**
+   * Renders the scrollable attributes editor for `this.selected_obj` in the bottom half
+   * of the left panel using attributes self-reported by `obj.Get_Attrs()`.
+   */
+  Render_Attr_Panel()
+  {
+    if (this.attr_list_elem)
+    {
+      this.attr_list_elem.innerHTML = "";
+
+      if (!this.selected_obj)
+      {
+        if (this.attr_title_elem)
+        {
+          this.attr_title_elem.innerText = "Attributes";
+        }
+        const empty = document.createElement("div");
+        empty.className = "editor-empty";
+        empty.innerText = "Select an object above to view its attributes.";
+        this.attr_list_elem.appendChild(empty);
+      }
+      else
+      {
+        const obj = this.selected_obj;
+        if (this.attr_title_elem)
+        {
+          const label = obj.class_name || obj.constructor?.name || "Object";
+          this.attr_title_elem.innerText = `${label} #${obj.id ?? ""}`;
+        }
+
+        const attrs = typeof obj.Get_Attrs === "function" ? obj.Get_Attrs() : [];
+
+        if (attrs.length === 0)
+        {
+          const empty = document.createElement("div");
+          empty.className = "editor-empty";
+          empty.innerText = "No attributes reported by this object.";
+          this.attr_list_elem.appendChild(empty);
+        }
+
+        for (let i = 0; i < attrs.length; i++)
+        {
+          const attr = attrs[i];
+          const key = attr.key;
+          const value = attr.value;
+          const type = attr.type || (value === null ? "null" : typeof value);
+          const is_readonly = Boolean(attr.readonly) || value === null || (type === "number" && !Number.isFinite(value));
+
+          const row = document.createElement("label");
+          row.className = "editor-attr-row";
+
+          const name_span = document.createElement("span");
+          name_span.className = "editor-attr-key";
+          name_span.innerText = key;
+          row.appendChild(name_span);
+
+          if (is_readonly)
+          {
+            const val_span = document.createElement("span");
+            val_span.className = "editor-attr-readonly";
+            val_span.innerText = String(value);
+            row.appendChild(val_span);
+          }
+          else if (type === "boolean")
+          {
+            const input = document.createElement("input");
+            input.type = "checkbox";
+            input.className = "editor-attr-check";
+            input.checked = Boolean(value);
+            input.addEventListener("change", () => this.On_Change_Attr(obj, key, input.checked));
+            row.appendChild(input);
+          }
+          else if (type === "number")
+          {
+            const input = document.createElement("input");
+            input.type = "number";
+            input.step = attr.step !== undefined ? String(attr.step) : "any";
+            if (typeof attr.min === "number")
+            {
+              input.min = String(attr.min);
+            }
+            if (typeof attr.max === "number")
+            {
+              input.max = String(attr.max);
+            }
+            input.className = "editor-attr-input";
+            input.value = String(Number(value.toFixed(4)));
+            input.addEventListener("change", () => this.On_Change_Number_Attr(obj, key, input));
+            row.appendChild(input);
+          }
+          else
+          {
+            const input = document.createElement("input");
+            input.type = "text";
+            input.className = "editor-attr-input";
+            input.value = String(value);
+            input.addEventListener("change", () => this.On_Change_Attr(obj, key, input.value));
+            row.appendChild(input);
+          }
+
+          this.attr_list_elem.appendChild(row);
+        }
+      }
+    }
+  }
+
+  /**
+   * Parses a numeric attribute edit and forwards valid numbers to `On_Change_Attr`.
+   *
+   * @param {Object} obj - Target game object.
+   * @param {string} key - Attribute key.
+   * @param {HTMLInputElement} input - Numeric input element.
+   */
+  On_Change_Number_Attr(obj, key, input)
+  {
+    const parsed = Number.parseFloat(input.value);
+    if (Number.isFinite(parsed))
+    {
+      this.On_Change_Attr(obj, key, parsed);
+    }
+    else
+    {
+      input.value = String(obj[key]);
+    }
+  }
+
+  /**
+   * Applies an attribute change to `obj`, refreshes solid fluid obstacles if `obj.is_fluid_obstacle`
+   * is set, and redraws the canvas immediately when paused.
+   *
+   * @param {Object} obj - Target game object.
+   * @param {string} key - Attribute key being updated.
+   * @param {*} value - New attribute value.
+   */
+  On_Change_Attr(obj, key, value)
+  {
+    if (typeof obj.Set_Attr === "function")
+    {
+      obj.Set_Attr(key, value);
+    }
+    else
+    {
+      obj[key] = value;
+    }
+
+    if (obj.is_fluid_obstacle)
+    {
+      this.Rebuild_Obstacles();
+    }
+
+    if (!this.running && Array.isArray(this.objs))
+    {
+      this.Render_Objs(0);
+    }
+  }
+
+  /**
+   * Resets fluid obstacle boundary flags and re-stamps all active level obstacles at their current positions.
+   */
+  Rebuild_Obstacles()
+  {
+    if (this.field && Array.isArray(this.objs))
+    {
+      const n = this.field.numY;
+      for (let i = 1; i <= this.field.width; i++)
+      {
+        const col = i * n;
+        for (let j = 1; j <= this.field.height; j++)
+        {
+          this.field.s[col + j] = 1.0;
+        }
+      }
+
+      for (let i = 0; i < this.objs.length; i++)
+      {
+        const obj = this.objs[i];
+        if (obj?.is_fluid_obstacle)
+        {
+          obj.Init?.(this);
+        }
+      }
+    }
+  }
+
+  /**
+   * Reads the resolved `--highlight-colour` CSS custom property from this editor element.
+   *
+   * @returns {string} Resolved CSS color string (defaults to `"#0f0"`).
+   */
+  Get_Highlight_Colour()
+  {
+    const val = getComputedStyle(this).getPropertyValue("--highlight-colour").trim();
+    const res = val || "#0f0";
+
+    return res;
+  }
+
+  /**
+   * Delegates selection highlight rendering to `this.selected_obj.Render_Selection_Highlight(this, timestamp)`
+   * if implemented by the selected object, applying its position, rotation, and non-zero scale transforms.
+   *
+   * @param {DOMHighResTimeStamp} timestamp - Frame timestamp supplied by `requestAnimationFrame` or `0` when paused.
+   */
+  Render_Selection_Highlight(timestamp)
+  {
+    const obj = this.selected_obj;
+    if (obj?.Render_Selection_Highlight)
+    {
+      this.highlight_colour = this.Get_Highlight_Colour();
+
+      const has_pos = typeof obj.x === "number" && typeof obj.y === "number";
+      const angle = this.Get_Obj_Angle(obj);
+      const scale = this.Get_Obj_Scale(obj);
+      const use_scale = scale !== null && scale.x !== 0 && scale.y !== 0;
+      const has_transform = has_pos || angle !== null || use_scale;
+
+      if (has_transform)
+      {
+        this.objs_ctx.save();
+        if (has_pos)
+        {
+          this.objs_ctx.translate(obj.x, obj.y);
+        }
+        if (angle !== null)
+        {
+          this.objs_ctx.rotate(angle);
+        }
+        if (use_scale)
+        {
+          this.objs_ctx.scale(scale.x, scale.y);
+        }
+      }
+
+      obj.Render_Selection_Highlight(this, timestamp);
+
+      if (has_transform)
+      {
+        this.objs_ctx.restore();
+      }
     }
   }
 
@@ -355,31 +731,14 @@ class Fluid_Editor extends HTMLElement
   }
 
   /**
-   * Updates and renders all game objects for the current animation frame.
-   * Automatically applies canvas translation (when numeric `x`/`y` exist),
-   * rotation (when an angle or direction vector exists), and scaling (when a
-   * numeric or `{ x, y }` `scale` exists), restoring the context after each object renders.
+   * Renders all game objects and the active selection highlight onto `objs_canvas`
+   * without stepping physics or object updates (used both by `Process_Objs` and
+   * for static preview rendering while paused).
    *
-   * @param {DOMHighResTimeStamp} timestamp - Frame timestamp supplied by `requestAnimationFrame`.
+   * @param {DOMHighResTimeStamp} timestamp - Frame timestamp supplied by `requestAnimationFrame` or `0` when paused.
    */
-  Process_Objs(timestamp)
+  Render_Objs(timestamp)
   {
-    this.physics.Step(this, timestamp);
-
-    if (this.level?.Update)
-    {
-      this.level.Update(this, timestamp);
-    }
-
-    for (let i = 0; i < this.objs.length; i++)
-    {
-      const obj = this.objs[i];
-      if (obj?.Update)
-      {
-        obj.Update(this, timestamp);
-      }
-    }
-
     this.objs_ctx.clearRect(0, 0, this.objs_canvas.width, this.objs_canvas.height);
     for (let i = 0; i < this.objs.length; i++)
     {
@@ -416,6 +775,37 @@ class Fluid_Editor extends HTMLElement
         }
       }
     }
+
+    this.Render_Selection_Highlight(timestamp);
+  }
+
+  /**
+   * Updates and renders all game objects for the current animation frame.
+   * Automatically applies canvas translation (when numeric `x`/`y` exist),
+   * rotation (when an angle or direction vector exists), and scaling (when a
+   * numeric or `{ x, y }` `scale` exists), restoring the context after each object renders.
+   *
+   * @param {DOMHighResTimeStamp} timestamp - Frame timestamp supplied by `requestAnimationFrame`.
+   */
+  Process_Objs(timestamp)
+  {
+    this.physics.Step(this, timestamp);
+
+    if (this.level?.Update)
+    {
+      this.level.Update(this, timestamp);
+    }
+
+    for (let i = 0; i < this.objs.length; i++)
+    {
+      const obj = this.objs[i];
+      if (obj?.Update)
+      {
+        obj.Update(this, timestamp);
+      }
+    }
+
+    this.Render_Objs(timestamp);
   }
 
   /**
@@ -581,6 +971,7 @@ class Fluid_Editor extends HTMLElement
   On_Load()
   {
     Utils.Set_Id_Shortcuts(this, this);
+    Utils.Set_Id_Shortcuts(this, this, "cid");
 
     this.finish_dlg.style.display = "none";
 
@@ -598,6 +989,20 @@ class Fluid_Editor extends HTMLElement
 
     const level_url = this.getAttribute("level") || "level/level-1a.json?v=1";
     this.level_ready = this.Load_Level(level_url).catch(err => console.error(err));
+
+    this.home_img.addEventListener("load", this.On_Image_Load);
+    this.cat_img.addEventListener("load", this.On_Image_Load);
+  }
+
+  /**
+   * Redraws the paused preview frame once preloaded sprite assets finish loading.
+   */
+  On_Image_Load()
+  {
+    if (!this.running && Array.isArray(this.objs))
+    {
+      this.Render_Objs(0);
+    }
   }
 }
 

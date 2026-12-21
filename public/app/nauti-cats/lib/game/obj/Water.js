@@ -27,6 +27,22 @@ class Water
   }
 
   /**
+   * Reports this water object's inspectable attributes and current values for editor display.
+   *
+   * @returns {Array<{ key: string, value: *, type: string, readonly?: boolean }>} Attribute descriptors.
+   */
+  Get_Attrs()
+  {
+    const attrs =
+    [
+      { key: "id", value: this.id, type: "number", readonly: true },
+      { key: "class_name", value: this.class_name, type: "string", readonly: true }
+    ];
+
+    return attrs;
+  }
+
+  /**
    * Maps a scalar fluid density value to an interpolated RGB color on a cyclic nautical palette.
    *
    * @param {number} value - Scaled fluid density value.

@@ -53,6 +53,32 @@ class Score
   }
 
   /**
+   * Reports this score burst's inspectable attributes and current values for editor display.
+   *
+   * @returns {Array<{ key: string, value: *, type: string, readonly?: boolean }>} Attribute descriptors.
+   */
+  Get_Attrs()
+  {
+    const attrs =
+    [
+      { key: "id", value: this.id, type: "number", readonly: true },
+      { key: "class_name", value: this.class_name, type: "string", readonly: true },
+      { key: "x", value: this.x, type: "number" },
+      { key: "y", value: this.y, type: "number" },
+      { key: "value", value: this.value, type: "number" },
+      { key: "anim_duration", value: this.anim_duration, type: "number" },
+      { key: "min_scale", value: this.min_scale, type: "number" },
+      { key: "max_scale", value: this.max_scale, type: "number" },
+      { key: "max_rotation_deg", value: this.max_rotation_deg, type: "number" },
+      { key: "font_size", value: this.font_size, type: "number" },
+      { key: "font_family", value: this.font_family, type: "string" },
+      { key: "colour", value: this.colour, type: "string" }
+    ];
+
+    return attrs;
+  }
+
+  /**
    * Synchronizes the score tracker with `canvas.score` and clears animation state.
    *
    * @param {HTMLElement} canvas - Host `Fluid_Canvas` component instance.
@@ -166,6 +192,26 @@ class Score
         ctx.restore();
       }
     }
+  }
+
+  /**
+   * Renders a dashed selection highlight marker around the score anchor at local origin `(0, 0)`.
+   *
+   * @param {HTMLElement} canvas - Host `Fluid_Editor` component instance.
+   * @param {DOMHighResTimeStamp} timestamp - Frame timestamp supplied by `requestAnimationFrame`.
+   */
+  Render_Selection_Highlight(canvas, timestamp)
+  {
+    const ctx = canvas.objs_ctx;
+
+    ctx.save();
+    ctx.strokeStyle = canvas.highlight_colour;
+    ctx.lineWidth = 8;
+    ctx.setLineDash([10, 6]);
+    ctx.beginPath();
+    ctx.arc(0, 0, 34, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
   }
 }
 

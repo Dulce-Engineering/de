@@ -67,17 +67,18 @@ class Nc_Btn_Bar extends HTMLElement
   }
 
   /**
-   * Updates button visibility and enabled state after a level resets/starts.
+   * Updates button visibility and enabled state after a level resets.
    *
    * @param {boolean} has_cannon - True if the active level contains a `Cannon` object.
+   * @param {boolean} [running=true] - True if the level starts running immediately; false if starting paused.
    */
-  Set_Reset_State(has_cannon)
+  Set_Reset_State(has_cannon, running = true)
   {
     this.levels_btn.hidden = false;
     this.start_btn.hidden = false;
-    this.start_btn.innerText = "Pause";
+    this.start_btn.innerText = running ? "Pause" : "Start";
     this.fire_btn.hidden = !has_cannon;
-    this.fire_btn.disabled = false;
+    this.fire_btn.disabled = !running;
   }
 
   /**

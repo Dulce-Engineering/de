@@ -57,6 +57,39 @@ class Barrel
   }
 
   /**
+   * Reports this barrel's inspectable attributes and current values for editor display.
+   *
+   * @returns {Array<{ key: string, value: *, type: string, readonly?: boolean }>} Attribute descriptors.
+   */
+  Get_Attrs()
+  {
+    const attrs =
+    [
+      { key: "id", value: this.id, type: "number", readonly: true },
+      { key: "class_name", value: this.class_name, type: "string", readonly: true },
+      { key: "x", value: this.x, type: "number" },
+      { key: "y", value: this.y, type: "number" },
+      { key: "vx", value: this.vx, type: "number" },
+      { key: "vy", value: this.vy, type: "number" },
+      { key: "angle", value: this.angle, type: "number" },
+      { key: "r", value: this.r, type: "number" },
+      { key: "mass", value: this.mass, type: "number" },
+      { key: "mu_static", value: this.mu_static, type: "number" },
+      { key: "mu_kinetic", value: this.mu_kinetic, type: "number" },
+      { key: "linear_drag", value: this.linear_drag, type: "number" },
+      { key: "quad_drag", value: this.quad_drag, type: "number" },
+      { key: "bounce_restitution", value: this.bounce_restitution, type: "number" },
+      { key: "fluid_coupling", value: this.fluid_coupling, type: "number" },
+      { key: "wake_density_scale", value: this.wake_density_scale, type: "number" },
+      { key: "max_wake_density", value: this.max_wake_density, type: "number" },
+      { key: "wake_radius", value: this.wake_radius, type: "number" },
+      { key: "wake_threshold", value: this.wake_threshold, type: "number" }
+    ];
+
+    return attrs;
+  }
+
+  /**
    * Updates visual barrel rotation gently as it moves through the water.
    *
    * @param {HTMLElement} canvas - Host `Fluid_Canvas` component instance.
@@ -148,6 +181,26 @@ class Barrel
     ctx.strokeStyle = "#e2c08d";
     ctx.stroke();
 
+    ctx.restore();
+  }
+
+  /**
+   * Renders a dashed selection highlight ring around the barrel at local origin `(0, 0)`.
+   *
+   * @param {HTMLElement} canvas - Host `Fluid_Editor` component instance.
+   * @param {DOMHighResTimeStamp} timestamp - Frame timestamp supplied by `requestAnimationFrame`.
+   */
+  Render_Selection_Highlight(canvas, timestamp)
+  {
+    const ctx = canvas.objs_ctx;
+
+    ctx.save();
+    ctx.strokeStyle = canvas.highlight_colour;
+    ctx.lineWidth = 8;
+    ctx.setLineDash([10, 6]);
+    ctx.beginPath();
+    ctx.arc(0, 0, this.r + 10, 0, Math.PI * 2);
+    ctx.stroke();
     ctx.restore();
   }
 }

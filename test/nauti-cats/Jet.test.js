@@ -6,6 +6,7 @@ const ctx = new Ctx();
 const { Jet, Level_1a, Physics } = ctx;
 
 test("Jet.constructor()", Test_Constructor);
+test("Jet.Get_Attrs()", Test_Get_Attrs);
 test("Jet.Get_Nozzle_Pos()", Test_Get_Nozzle_Pos);
 test("Jet.Init()", Test_Init);
 test("Jet.Update()", Test_Update);
@@ -23,6 +24,17 @@ function Test_Constructor()
   assert.strictEqual(jet.mass, Infinity);
   assert.strictEqual(Physics.Is_Movable(jet), false);
   assert.strictEqual(Physics.Is_Collider(jet), true);
+}
+
+function Test_Get_Attrs()
+{
+  const jet = new Jet(ctx);
+  const attrs = jet.Get_Attrs();
+  const keys = attrs.map(a => a.key);
+  assert.ok(keys.includes("angle"));
+  assert.ok(keys.includes("strength"));
+  assert.ok(keys.includes("active"));
+  assert.strictEqual(attrs.find(a => a.key === "active").type, "boolean");
 }
 
 function Test_Get_Nozzle_Pos()

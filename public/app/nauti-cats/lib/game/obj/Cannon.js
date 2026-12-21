@@ -46,6 +46,33 @@ class Cannon
   }
 
   /**
+   * Reports this cannon's inspectable attributes and current values for editor display.
+   *
+   * @returns {Array<{ key: string, value: *, type: string, readonly?: boolean }>} Attribute descriptors.
+   */
+  Get_Attrs()
+  {
+    const attrs =
+    [
+      { key: "id", value: this.id, type: "number", readonly: true },
+      { key: "class_name", value: this.class_name, type: "string", readonly: true },
+      { key: "x", value: this.x, type: "number" },
+      { key: "y", value: this.y, type: "number" },
+      { key: "base_angle", value: this.base_angle, type: "number" },
+      { key: "swing_amplitude", value: this.swing_amplitude, type: "number" },
+      { key: "swing_period", value: this.swing_period, type: "number" },
+      { key: "phase_offset", value: this.phase_offset, type: "number" },
+      { key: "angle", value: this.angle, type: "number" },
+      { key: "barrel_length", value: this.barrel_length, type: "number" },
+      { key: "barrel_width", value: this.barrel_width, type: "number" },
+      { key: "base_radius", value: this.base_radius, type: "number" },
+      { key: "launch_speed", value: this.launch_speed, type: "number" }
+    ];
+
+    return attrs;
+  }
+
+  /**
    * Resets the cannon's animation clock and starting angle.
    *
    * @param {HTMLElement} canvas - Host Fluid_Canvas component instance.
@@ -223,6 +250,31 @@ class Cannon
     ctx.lineWidth = 2;
     ctx.strokeStyle = "#4a2508";
     ctx.stroke();
+  }
+
+  /**
+   * Renders a dashed selection highlight enclosing the cannon turret and barrel in local space.
+   *
+   * @param {HTMLElement} canvas - Host `Fluid_Editor` component instance.
+   * @param {DOMHighResTimeStamp} timestamp - Frame timestamp supplied by `requestAnimationFrame`.
+   */
+  Render_Selection_Highlight(canvas, timestamp)
+  {
+    const ctx = canvas.objs_ctx;
+    const pad = 8;
+    const left = -this.base_radius - pad;
+    const top = -this.base_radius - pad;
+    const width = this.base_radius + this.barrel_length + pad * 2;
+    const height = (this.base_radius + pad) * 2;
+
+    ctx.save();
+    ctx.strokeStyle = canvas.highlight_colour;
+    ctx.lineWidth = 8;
+    ctx.setLineDash([10, 6]);
+    ctx.beginPath();
+    ctx.roundRect(left, top, width, height, this.base_radius + pad);
+    ctx.stroke();
+    ctx.restore();
   }
 }
 
