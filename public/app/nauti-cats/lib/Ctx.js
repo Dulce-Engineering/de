@@ -5,6 +5,8 @@ import Water from "./game/obj/Water.js?v=1";
 import Cat from "./game/obj/Cat.js?v=1";
 import Home from "./game/obj/Home.js?v=1";
 import Rock from "./game/obj/Rock.js?v=1";
+import Barrel from "./game/obj/Barrel.js?v=1";
+import Boulder from "./game/obj/Boulder.js?v=1";
 import Cannon from "./game/obj/Cannon.js?v=1";
 import Clock from "./game/obj/Clock.js?v=1";
 import Score from "./game/obj/Score.js?v=1";
@@ -23,6 +25,8 @@ import Level_1a from "./game/level/Level_1a.js?v=1";
  * @property {typeof Cat} Cat - Ballistic floating cat game object class.
  * @property {typeof Home} Home - Central island home game object class.
  * @property {typeof Rock} Rock - Static solid rock obstacle game object class.
+ * @property {typeof Barrel} Barrel - Light movable wooden barrel game object class.
+ * @property {typeof Boulder} Boulder - Heavy movable sea boulder game object class.
  * @property {typeof Cannon} Cannon - Swiveling border cannon game object class.
  * @property {typeof Clock} Clock - In-game countdown clock game object class.
  * @property {typeof Score} Score - Animated score burst game object class.
@@ -43,6 +47,8 @@ class Ctx
     this.Cat = Cat;
     this.Home = Home;
     this.Rock = Rock;
+    this.Barrel = Barrel;
+    this.Boulder = Boulder;
     this.Cannon = Cannon;
     this.Clock = Clock;
     this.Score = Score;

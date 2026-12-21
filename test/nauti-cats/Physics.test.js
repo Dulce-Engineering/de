@@ -3,11 +3,13 @@ import assert from "node:assert/strict";
 import Ctx from "../../public/app/nauti-cats/lib/Ctx.js";
 
 const ctx = new Ctx();
-const { Physics, Cat, Rock } = ctx;
+const { Physics, Cat, Rock, Barrel, Boulder } = ctx;
 
 test("Physics.Is_Movable()", Test_Is_Movable);
 test("Physics.Is_Collider()", Test_Is_Collider);
 test("Physics.Get_Inv_Mass()", Test_Get_Inv_Mass);
+test("Physics.Get_Breakaway_Force()", Test_Get_Breakaway_Force);
+test("Physics.Get_Breakaway_Impulse()", Test_Get_Breakaway_Impulse);
 test("Physics.Step_Body()", Test_Step_Body);
 test("Physics.Handle_Border_Bounce()", Test_Handle_Border_Bounce);
 test("Physics.Resolve_Collision()", Test_Resolve_Collision);
@@ -84,6 +86,38 @@ function Test_Get_Inv_Mass()
   assert.strictEqual(Physics.Get_Inv_Mass({}), 0);
 }
 
+function Test_Get_Breakaway_Force()
+{
+  const physics = new Physics(ctx);
+  const cat = new Cat(ctx);
+  const barrel = new Barrel(ctx);
+  const boulder = new Boulder(ctx);
+  const rock = new Rock(ctx);
+
+  assert.strictEqual(physics.Get_Breakaway_Force(cat), 0);
+  assert.strictEqual(physics.Get_Breakaway_Force(rock), 0);
+  assert.ok(Math.abs(physics.Get_Breakaway_Force(barrel) - (barrel.mu_static * barrel.mass)) < 1e-9);
+  assert.ok(physics.Get_Breakaway_Force(boulder) > physics.Get_Breakaway_Force(barrel));
+}
+
+function Test_Get_Breakaway_Impulse()
+{
+  const physics = new Physics(ctx);
+  const cat = new Cat(ctx);
+  const barrel = new Barrel(ctx);
+  const boulder = new Boulder(ctx);
+  const rock = new Rock(ctx);
+
+  assert.strictEqual(physics.Get_Breakaway_Impulse(cat), 0);
+  assert.strictEqual(physics.Get_Breakaway_Impulse(rock), Infinity);
+  assert.ok(physics.Get_Breakaway_Impulse(barrel) > 0);
+  assert.ok(physics.Get_Breakaway_Impulse(boulder) > physics.Get_Breakaway_Impulse(barrel));
+
+  // Once already moving above sleep speed, static breakaway impulse drops to 0
+  boulder.vx = 2;
+  assert.strictEqual(physics.Get_Breakaway_Impulse(boulder), 0);
+}
+
 function Test_Step_Body()
 {
   const physics = new Physics(ctx);
@@ -131,6 +165,59 @@ function Test_Step_Body()
   const segs_before = drift_canvas.segments.length;
   physics.Step(drift_canvas, 2500);
   assert.strictEqual(drift_canvas.segments.length, segs_before);
+
+  // Static friction: weak current does not budge Barrel or Boulder
+  const barrel_weak = new Barrel(ctx);
+  barrel_weak.x = 400;
+  barrel_weak.y = 500;
+  const boulder_weak = new Boulder(ctx);
+  boulder_weak.x = 600;
+  boulder_weak.y = 500;
+  const weak_canvas = Make_Mock_Canvas([barrel_weak, boulder_weak], 2, 0);
+
+  for (let i = 0; i < 10; i++)
+  {
+    physics.Step(weak_canvas, i * 16.67);
+  }
+
+  assert.strictEqual(barrel_weak.x, 400);
+  assert.strictEqual(barrel_weak.vx, 0);
+  assert.strictEqual(boulder_weak.x, 600);
+  assert.strictEqual(boulder_weak.vx, 0);
+
+  // Moderate current moves Barrel but still leaves Boulder locked
+  const barrel_mod = new Barrel(ctx);
+  barrel_mod.x = 400;
+  barrel_mod.y = 500;
+  const boulder_mod = new Boulder(ctx);
+  boulder_mod.x = 600;
+  boulder_mod.y = 500;
+  const mod_canvas = Make_Mock_Canvas([barrel_mod, boulder_mod], 6, 0);
+
+  physics.Step(mod_canvas, 16.67);
+  assert.ok(barrel_mod.vx > 0 && barrel_mod.x > 400, "Moderate current should move Barrel");
+  assert.strictEqual(boulder_mod.vx, 0, "Moderate current should not budge Boulder");
+  assert.strictEqual(boulder_mod.x, 600);
+
+  // Strong current overcomes Boulder static threshold
+  const boulder_strong = new Boulder(ctx);
+  boulder_strong.x = 600;
+  boulder_strong.y = 500;
+  const strong_canvas = Make_Mock_Canvas([boulder_strong], 30, 0);
+
+  physics.Step(strong_canvas, 16.67);
+  assert.ok(boulder_strong.vx > 0 && boulder_strong.x > 600, "Strong current should budge Boulder");
+
+  // Kinetic friction brings a sliding Boulder cleanly back to 0 in still water
+  boulder_strong.vx = 1.5;
+  boulder_strong.vy = 0;
+  const calm_canvas = Make_Mock_Canvas([boulder_strong], 0, 0);
+  for (let i = 0; i < 20; i++)
+  {
+    physics.Step(calm_canvas, i * 16.67);
+  }
+  assert.strictEqual(boulder_strong.vx, 0);
+  assert.strictEqual(boulder_strong.vy, 0);
 }
 
 function Test_Handle_Border_Bounce()
@@ -201,4 +288,43 @@ function Test_Resolve_Collision()
   // Overlap (5px) split 4:1 by inverse mass
   assert.ok(Math.abs(light_body.x - 96) < 1e-9);
   assert.ok(Math.abs(heavy_body.x - 116) < 1e-9);
+
+  // 3. Slow drifting cat bounces off resting Boulder without budging it (position OR velocity)
+  const boulder = new Boulder(ctx);
+  boulder.x = 500;
+  boulder.y = 500;
+  const slow_cat = new Cat(ctx);
+  slow_cat.x = 500 - (boulder.r + slow_cat.r - 4);
+  slow_cat.y = 500;
+  slow_cat.vx = 6;
+  slow_cat.vy = 0;
+
+  assert.strictEqual(physics.Resolve_Collision(slow_cat, boulder), true);
+  assert.strictEqual(boulder.x, 500, "Locked boulder must not shift position on weak tap");
+  assert.strictEqual(boulder.vx, 0, "Locked boulder must not gain velocity on weak tap");
+  assert.ok(slow_cat.vx < 0, "Slow cat must bounce back off locked boulder");
+
+  // 4. High-speed cannon cat dislodges resting Boulder
+  const fast_cat = new Cat(ctx);
+  fast_cat.x = 500 - (boulder.r + fast_cat.r - 4);
+  fast_cat.y = 500;
+  fast_cat.vx = 40;
+  fast_cat.vy = 0;
+
+  assert.strictEqual(physics.Resolve_Collision(fast_cat, boulder), true);
+  assert.ok(boulder.vx > 0, "High-speed cannon cat must dislodge resting boulder");
+  assert.ok(fast_cat.vx < 0, "Cannon cat rebounds off boulder");
+
+  // 5. Moderate cat bumps resting Barrel loose
+  const barrel = new Barrel(ctx);
+  barrel.x = 400;
+  barrel.y = 500;
+  const med_cat = new Cat(ctx);
+  med_cat.x = 400 - (barrel.r + med_cat.r - 4);
+  med_cat.y = 500;
+  med_cat.vx = 6;
+  med_cat.vy = 0;
+
+  assert.strictEqual(physics.Resolve_Collision(med_cat, barrel), true);
+  assert.ok(barrel.vx > 0, "Moderate cat hit must move resting Barrel");
 }

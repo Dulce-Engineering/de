@@ -2,15 +2,20 @@
  * General 2D fluid-body physics engine for Nauti-Cats.
  *
  * Automatically integrates any game object that declares finite positive `mass`
- * alongside `x`, `y`, `vx`, and `vy` (applying mass-scaled hydrodynamic drag,
- * two-way momentum transfer into the fluid simulation, and border bounce), and
- * resolves pairwise rigid-body collisions across all collidable objects
- * (including immovable static obstacles with `mass = Infinity`).
+ * alongside `x`, `y`, `vx`, and `vy` (applying static/kinetic friction breakaway
+ * thresholds, mass-scaled hydrodynamic drag, two-way momentum transfer into the
+ * fluid simulation, and border bounce), and resolves pairwise rigid-body
+ * collisions across all collidable objects (including immovable static obstacles
+ * with `mass = Infinity`).
  *
  * @property {Object} ctx - Game context containing class references.
  * @property {number} default_linear_drag - Fallback linear drag coefficient per frame.
  * @property {number} default_quad_drag - Fallback quadratic drag coefficient per frame.
  * @property {number} default_restitution - Fallback bounce restitution (0..1).
+ * @property {number} default_mu_static - Fallback static friction coefficient (`0` = pure floater).
+ * @property {number} default_mu_kinetic - Fallback kinetic friction coefficient while sliding.
+ * @property {number} default_sleep_speed - Fallback speed threshold below which a body with static friction is at rest.
+ * @property {number} default_impact_scale - Multiplier converting static force (`mu_static * mass`) into collision breakaway impulse.
  * @property {number} default_fluid_coupling - Fallback multiplier converting lost momentum into fluid velocity impulse.
  * @property {number} default_wake_density_scale - Fallback multiplier converting lost momentum into wake dye density.
  * @property {number} default_max_wake_density - Fallback cap on wake dye density per cell.
@@ -30,6 +35,10 @@ class Physics
     this.default_linear_drag = 0.08;
     this.default_quad_drag = 0.0018;
     this.default_restitution = 0.65;
+    this.default_mu_static = 0;
+    this.default_mu_kinetic = 0;
+    this.default_sleep_speed = 0.05;
+    this.default_impact_scale = 5;
     this.default_fluid_coupling = 6;
     this.default_wake_density_scale = 20;
     this.default_max_wake_density = 120;
@@ -152,9 +161,71 @@ class Physics
   }
 
   /**
+   * Computes the static fluid breakaway force threshold (`mu_static * mass`) for a body.
+   * Returns `0` for freely floating bodies with no static friction.
+   *
+   * @param {Object} obj - Physics body.
+   * @returns {number} Minimum fluid drag force required to start moving from rest.
+   */
+  Get_Breakaway_Force(obj)
+  {
+    let res = 0;
+    const mu_static = typeof obj?.mu_static === "number" && obj.mu_static > 0
+      ? obj.mu_static
+      : this.default_mu_static;
+
+    if (mu_static > 0 && typeof obj?.mass === "number" && Number.isFinite(obj.mass) && obj.mass > 0)
+    {
+      res = mu_static * obj.mass;
+    }
+
+    return res;
+  }
+
+  /**
+   * Computes the collision impulse threshold required to dislodge a body from rest.
+   * Returns `Infinity` for static (`Infinity` mass) bodies, `0` if the body has no static
+   * friction or is already moving above `sleep_speed`, and `mu_static * mass * impact_scale`
+   * when locked at rest.
+   *
+   * @param {Object} obj - Physics body.
+   * @returns {number} Collision breakaway impulse threshold.
+   */
+  Get_Breakaway_Impulse(obj)
+  {
+    let res = 0;
+    const inv_mass = Physics.Get_Inv_Mass(obj);
+
+    if (inv_mass === 0)
+    {
+      res = Infinity;
+    }
+    else
+    {
+      const breakaway_force = this.Get_Breakaway_Force(obj);
+      if (breakaway_force > 0)
+      {
+        const sleep_speed = typeof obj.sleep_speed === "number" ? obj.sleep_speed : this.default_sleep_speed;
+        const vx = typeof obj.vx === "number" ? obj.vx : 0;
+        const vy = typeof obj.vy === "number" ? obj.vy : 0;
+        const speed = Math.hypot(vx, vy);
+
+        if (speed <= sleep_speed)
+        {
+          const impact_scale = typeof obj.impact_scale === "number" ? obj.impact_scale : this.default_impact_scale;
+          res = breakaway_force * impact_scale;
+        }
+      }
+    }
+
+    return res;
+  }
+
+  /**
    * Integrates a single movable floating body against the fluid velocity field,
-   * transfers its dissipated momentum into the fluid along its trajectory segment,
-   * and bounces it off the game borders.
+   * enforces static/kinetic friction breakaway thresholds, transfers dissipated
+   * momentum into the fluid along its trajectory segment, and bounces it off
+   * the game borders.
    *
    * @param {Object} obj - Movable game object with finite `mass`, `x`, `y`, `vx`, `vy`.
    * @param {HTMLElement} canvas - Host `Fluid_Canvas` component instance.
@@ -178,17 +249,71 @@ class Physics
 
     const linear_drag = typeof obj.linear_drag === "number" ? obj.linear_drag : this.default_linear_drag;
     const quad_drag = typeof obj.quad_drag === "number" ? obj.quad_drag : this.default_quad_drag;
+    const mu_kinetic = typeof obj.mu_kinetic === "number" && obj.mu_kinetic > 0
+      ? obj.mu_kinetic
+      : this.default_mu_kinetic;
+    const sleep_speed = typeof obj.sleep_speed === "number" ? obj.sleep_speed : this.default_sleep_speed;
+    const static_force = this.Get_Breakaway_Force(obj);
 
+    const speed = Math.hypot(obj.vx, obj.vy);
     const rel_vx = obj.vx - fluid_vx;
     const rel_vy = obj.vy - fluid_vy;
     const rel_speed = Math.hypot(rel_vx, rel_vy);
 
-    const drag_factor = Math.min(1, ((linear_drag + quad_drag * rel_speed) / obj.mass) * dt_frames);
-    const lost_vx = drag_factor * rel_vx;
-    const lost_vy = drag_factor * rel_vy;
+    const drag_coeff = linear_drag + quad_drag * rel_speed;
+    const drag_factor = Math.min(1, (drag_coeff / obj.mass) * dt_frames);
+    const fluid_force_mag = drag_coeff * rel_speed;
 
-    obj.vx -= lost_vx;
-    obj.vy -= lost_vy;
+    let lost_vx = 0;
+    let lost_vy = 0;
+
+    if (static_force > 0 && speed <= sleep_speed)
+    {
+      if (fluid_force_mag <= static_force)
+      {
+        obj.vx = 0;
+        obj.vy = 0;
+      }
+      else
+      {
+        const excess_ratio = (fluid_force_mag - static_force) / fluid_force_mag;
+        lost_vx = drag_factor * excess_ratio * rel_vx;
+        lost_vy = drag_factor * excess_ratio * rel_vy;
+        obj.vx -= lost_vx;
+        obj.vy -= lost_vy;
+      }
+    }
+    else
+    {
+      lost_vx = drag_factor * rel_vx;
+      lost_vy = drag_factor * rel_vy;
+      obj.vx -= lost_vx;
+      obj.vy -= lost_vy;
+
+      if (mu_kinetic > 0)
+      {
+        const new_speed = Math.hypot(obj.vx, obj.vy);
+        const friction_dv = mu_kinetic * dt_frames;
+
+        if (new_speed <= friction_dv)
+        {
+          obj.vx = 0;
+          obj.vy = 0;
+        }
+        else
+        {
+          const scale = (new_speed - friction_dv) / new_speed;
+          obj.vx *= scale;
+          obj.vy *= scale;
+        }
+      }
+
+      if (static_force > 0 && Math.hypot(obj.vx, obj.vy) <= sleep_speed && fluid_force_mag <= static_force)
+      {
+        obj.vx = 0;
+        obj.vy = 0;
+      }
+    }
 
     const old_x = obj.x;
     const old_y = obj.y;
@@ -309,7 +434,9 @@ class Physics
 
   /**
    * Resolves a single circle-circle collision between bodies `a` and `b` using
-   * inverse-mass positional separation and impulse reflection.
+   * inverse-mass positional separation, static breakaway impulse checks, and
+   * elastic impulse reflection. Bodies locked by static friction act as immovable
+   * until the collision impulse exceeds their breakaway threshold.
    *
    * @param {Object} a - First collidable body.
    * @param {Object} b - Second collidable body.
@@ -336,41 +463,65 @@ class Physics
         const ny = dist > 0 ? dy / dist : 1;
         const overlap = min_dist - dist;
 
-        if (inv_mass_a > 0)
-        {
-          const share_a = inv_mass_a / inv_mass_sum;
-          a.x -= nx * overlap * share_a;
-          a.y -= ny * overlap * share_a;
-        }
-        if (inv_mass_b > 0)
-        {
-          const share_b = inv_mass_b / inv_mass_sum;
-          b.x += nx * overlap * share_b;
-          b.y += ny * overlap * share_b;
-        }
-
         const avx = typeof a.vx === "number" ? a.vx : 0;
         const avy = typeof a.vy === "number" ? a.vy : 0;
         const bvx = typeof b.vx === "number" ? b.vx : 0;
         const bvy = typeof b.vy === "number" ? b.vy : 0;
         const rel_vn = (bvx - avx) * nx + (bvy - avy) * ny;
 
-        if (rel_vn < 0)
-        {
-          const rest_a = typeof a.bounce_restitution === "number" ? a.bounce_restitution : this.default_restitution;
-          const rest_b = typeof b.bounce_restitution === "number" ? b.bounce_restitution : this.default_restitution;
-          const restitution = Math.min(rest_a, rest_b);
-          const impulse = (-(1 + restitution) * rel_vn) / inv_mass_sum;
+        const rest_a = typeof a.bounce_restitution === "number" ? a.bounce_restitution : this.default_restitution;
+        const rest_b = typeof b.bounce_restitution === "number" ? b.bounce_restitution : this.default_restitution;
+        const restitution = Math.min(rest_a, rest_b);
+        const raw_impulse = rel_vn < 0 ? (-(1 + restitution) * rel_vn) / inv_mass_sum : 0;
 
-          if (inv_mass_a > 0)
+        const break_a = this.Get_Breakaway_Impulse(a);
+        const break_b = this.Get_Breakaway_Impulse(b);
+
+        let eff_inv_a = inv_mass_a;
+        let eff_inv_b = inv_mass_b;
+
+        if (eff_inv_a > 0 && break_a > 0 && raw_impulse <= break_a)
+        {
+          eff_inv_a = 0;
+        }
+        if (eff_inv_b > 0 && break_b > 0 && raw_impulse <= break_b)
+        {
+          eff_inv_b = 0;
+        }
+
+        const eff_inv_sum = eff_inv_a + eff_inv_b;
+        const sep_inv_a = eff_inv_sum > 0 ? eff_inv_a : inv_mass_a;
+        const sep_inv_b = eff_inv_sum > 0 ? eff_inv_b : inv_mass_b;
+        const sep_sum = sep_inv_a + sep_inv_b;
+
+        if (sep_inv_a > 0)
+        {
+          const share_a = sep_inv_a / sep_sum;
+          a.x -= nx * overlap * share_a;
+          a.y -= ny * overlap * share_a;
+        }
+        if (sep_inv_b > 0)
+        {
+          const share_b = sep_inv_b / sep_sum;
+          b.x += nx * overlap * share_b;
+          b.y += ny * overlap * share_b;
+        }
+
+        if (rel_vn < 0 && eff_inv_sum > 0)
+        {
+          const impulse = (-(1 + restitution) * rel_vn) / eff_inv_sum;
+
+          if (eff_inv_a > 0)
           {
-            a.vx -= impulse * inv_mass_a * nx;
-            a.vy -= impulse * inv_mass_a * ny;
+            const j_a = break_a > 0 ? Math.max(0, impulse - break_a) : impulse;
+            a.vx -= j_a * eff_inv_a * nx;
+            a.vy -= j_a * eff_inv_a * ny;
           }
-          if (inv_mass_b > 0)
+          if (eff_inv_b > 0)
           {
-            b.vx += impulse * inv_mass_b * nx;
-            b.vy += impulse * inv_mass_b * ny;
+            const j_b = break_b > 0 ? Math.max(0, impulse - break_b) : impulse;
+            b.vx += j_b * eff_inv_b * nx;
+            b.vy += j_b * eff_inv_b * ny;
           }
         }
       }
