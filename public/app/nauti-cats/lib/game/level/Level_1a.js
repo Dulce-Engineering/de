@@ -1,8 +1,9 @@
 /**
  * Defines object layout and initialization for Level 1a of Nauti-Cats,
- * spawning the water surface, the central island home, static rock obstacles,
- * light movable barrel and heavy movable boulder test bodies, the lower-border
- * cannon, the in-game countdown clock, and the animated score burst.
+ * spawning the water surface, the central island home, static rock and wall
+ * obstacles, directional fluid jets, light movable barrel and heavy movable
+ * boulder test bodies, the lower-border cannon, the in-game countdown clock,
+ * and the animated score burst.
  *
  * @property {Object} ctx - Game context containing class references.
  * @property {number} cat_count - Default cat count configuration.
@@ -56,6 +57,42 @@ class Level_1a
     rock_2.r = 44;
     rock_2.angle = 2.1;
     objs.push(rock_2);
+
+    const wall_1 = new this.ctx.Wall(this.ctx);
+    wall_1.id = objs.length;
+    wall_1.Set_Endpoints(
+      canvas.objs_canvas_sw * 0.22,
+      canvas.objs_canvas_sh * 0.40,
+      canvas.objs_canvas_sw * 0.42,
+      canvas.objs_canvas_sh * 0.20
+    );
+    objs.push(wall_1);
+
+    const wall_2 = new this.ctx.Wall(this.ctx);
+    wall_2.id = objs.length;
+    wall_2.Set_Endpoints(
+      canvas.objs_canvas_sw * 0.78,
+      canvas.objs_canvas_sh * 0.38,
+      canvas.objs_canvas_sw * 0.58,
+      canvas.objs_canvas_sh * 0.20
+    );
+    objs.push(wall_2);
+
+    const jet_1 = new this.ctx.Jet(this.ctx);
+    jet_1.id = objs.length;
+    jet_1.x = canvas.objs_canvas_sw * 0.12;
+    jet_1.y = canvas.objs_canvas_sh * 0.48;
+    jet_1.angle = -0.35;
+    jet_1.strength = 0.1;
+    objs.push(jet_1);
+
+    const jet_2 = new this.ctx.Jet(this.ctx);
+    jet_2.id = objs.length;
+    jet_2.x = canvas.objs_canvas_sw * 0.86;
+    jet_2.y = canvas.objs_canvas_sh * 0.28;
+    jet_2.angle = 2.55;
+    jet_2.strength = 0.1;
+    objs.push(jet_2);
 
     const barrel_1 = new this.ctx.Barrel(this.ctx);
     barrel_1.id = objs.length;
