@@ -1,0 +1,124 @@
+<!doctype HTML>
+<html lang="en">
+
+  <head>
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-KMFPTFXKGX"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-KMFPTFXKGX');
+    </script>
+
+    <meta charset="utf-8">
+    <link rel="shortcut icon" href="image/favicon.ico">
+
+    <title>Nauti-Cats - Play</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="Play Nauti-Cats: launch feline sailors across fluid currents and guide them home before time runs out.">
+    <meta name="author" content="Dulce Engineering Pty. Ltd.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Borel&family=Plus+Jakarta+Sans:wght@200;300;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="main.css?v=1">
+    <style>
+      fluid-canvas
+      {
+        display: block;
+        width: 100%;
+        height: 100%;
+        position: relative;
+        font-size: 0;
+      }
+      fluid-canvas[hidden]
+      {
+        display: none;
+      }
+    </style>
+    <script type="module">
+      import "./component/fluid-canvas.js?v=1";
+      import "./component/nc-header.js?v=1";
+      import "./component/nc-btn-bar.js?v=1";
+
+      Main();
+
+      function Main()
+      {
+        btn_bar.addEventListener("fire", On_Click_Fire);
+        btn_bar.addEventListener("toggle-start", On_Click_Start);
+        btn_bar.addEventListener("reset", On_Click_Reset);
+
+        fc.addEventListener("start", On_Game_Start);
+        fc.addEventListener("pause", On_Game_Pause);
+        fc.addEventListener("reset", On_Game_Reset);
+        fc.addEventListener("finish", On_Game_Finish);
+
+        fc.Reset().catch(err => console.error(err));
+      }
+
+      function Update_Header_Level_Name()
+      {
+        header_elem.Set_Level_Name(fc.level?.name || fc.level?.id || "");
+      }
+
+      function On_Click_Fire()
+      {
+        fc.Fire_Cannon();
+      }
+
+      function On_Click_Start()
+      {
+        if (fc.running)
+        {
+          fc.Pause();
+        }
+        else
+        {
+          fc.Start();
+        }
+      }
+
+      function On_Click_Reset()
+      {
+        fc.Reset();
+      }
+
+      function On_Game_Start()
+      {
+        btn_bar.Set_Running(true);
+      }
+
+      function On_Game_Pause()
+      {
+        btn_bar.Set_Running(false);
+      }
+
+      function On_Game_Reset()
+      {
+        Update_Header_Level_Name();
+        btn_bar.Set_Reset_State(fc.Has_Cannon(), fc.running, false);
+      }
+
+      function On_Game_Finish()
+      {
+        btn_bar.Set_Finish_State();
+      }
+    </script>
+  </head>
+
+  <body>
+    <nc-header id="header_elem"></nc-header>
+
+    <main id="center_area">
+      <div id="game_stage">
+        <fluid-canvas id="fc" resolution="128" level="level/level-1.json?v=1"></fluid-canvas>
+      </div>
+    </main>
+
+    <nc-btn-bar id="btn_bar"></nc-btn-bar>
+  </body>
+
+</html>

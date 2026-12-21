@@ -50,7 +50,7 @@ class Nc_Btn_Bar extends HTMLElement
       <button cid="start_btn" type="button" hidden>Pause</button>
       <button cid="details_btn" type="button" hidden>Details</button>
       <button cid="download_btn" type="button" hidden>Download</button>
-      <button cid="upload_btn" type="button">Upload</button>
+      <button cid="upload_btn" type="button" hidden>Upload</button>
       <button cid="reset_btn" type="button" hidden>Restart</button>
     `;
 
@@ -71,7 +71,7 @@ class Nc_Btn_Bar extends HTMLElement
   {
     this.details_btn.hidden = true;
     this.download_btn.hidden = true;
-    this.upload_btn.hidden = false;
+    this.upload_btn.hidden = true;
     this.start_btn.hidden = true;
     this.fire_btn.hidden = true;
     this.reset_btn.hidden = true;
