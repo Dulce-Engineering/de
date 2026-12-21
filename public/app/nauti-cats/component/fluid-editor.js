@@ -40,6 +40,14 @@ import Ctx from "../lib/Ctx.js?v=1";
  * @property {HTMLElement} obj_list_elem - Scrollable container listing the level's game objects.
  * @property {HTMLElement} attr_title_elem - Header text showing the currently selected object's name.
  * @property {HTMLElement} attr_list_elem - Scrollable container listing the selected object's attributes.
+ * @property {HTMLElement} transform_bar - Floating overlay bar holding position, scale, and angle buttons centered on the selected object.
+ * @property {HTMLButtonElement} pos_btn - Transform button indicating/editing object position.
+ * @property {HTMLButtonElement} scale_btn - Transform button indicating/editing object scale.
+ * @property {HTMLButtonElement} angle_btn - Transform button indicating/editing object angle.
+ * @property {string|null} drag_mode - Active transform drag mode (`"pos"`, `"angle"`, `"scale"`, or `null`).
+ * @property {{ x: number, y: number }|null} drag_offset - Offset between object origin and pointer start in canvas pixels.
+ * @property {number|null} drag_angle_offset - Angular offset between object orientation and pointer angle at drag start.
+ * @property {{ sx: number, sy: number, px: number, py: number, ref: number }|null} drag_scale_start - Initial scale and pointer coordinates captured at scale drag start.
  * @fires CustomEvent#start - Dispatched when the game loop starts or resumes.
  * @fires CustomEvent#pause - Dispatched when the game loop is paused.
  * @fires CustomEvent#reset - Dispatched after the fluid, objects, and clock are reset for a new game.
@@ -68,6 +76,10 @@ class Fluid_Editor extends HTMLElement
   level_ready = null;
   selected_obj = null;
   highlight_colour = "#0f0";
+  drag_mode = null;
+  drag_offset = null;
+  drag_angle_offset = null;
+  drag_scale_start = null;
 
   // Lifecycle ====================================================================================
 
@@ -110,6 +122,23 @@ class Fluid_Editor extends HTMLElement
         <div class="editor-canvas-box">
           <canvas id="canvas"></canvas>
           <canvas id="objs_canvas" width="1000" height="1000"></canvas>
+          <div cid="transform_bar" class="editor-transform-bar" hidden>
+            <button cid="pos_btn" type="button" class="transform-btn" title="Position" aria-label="Edit Position">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 2l3 3h-2v6h6V9l3 3-3 3v-2h-6v6h2l-3 3-3-3h2v-6H5v2l-3-3 3-3v2h6V5H9l3-3z"/>
+              </svg>
+            </button>
+            <button cid="scale_btn" type="button" class="transform-btn" title="Scale" aria-label="Edit Scale">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M15 3h6v6l-2.3-2.3-4.6 4.6-1.4-1.4 4.6-4.6L15 3zM9 21H3v-6l2.3 2.3 4.6-4.6 1.4 1.4-4.6 4.6L9 21z"/>
+              </svg>
+            </button>
+            <button cid="angle_btn" type="button" class="transform-btn" title="Angle" aria-label="Edit Angle">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 5V2l4 4-4 4V7a5 5 0 1 0 5 5h2a7 7 0 1 1-7-7z"/>
+              </svg>
+            </button>
+          </div>
           <img id="home_img" src="image/home.png" hidden>
           <img id="cat_img" src="image/cats.png" hidden>
           <div id="finish_dlg" class="msg">
@@ -120,6 +149,18 @@ class Fluid_Editor extends HTMLElement
     `;
 
     this.On_Load();
+  }
+
+  /**
+   * Lifecycle callback invoked when the element is disconnected from the DOM.
+   * Cleans up global pointer listeners and any active animation loop.
+   */
+  disconnectedCallback()
+  {
+    cancelAnimationFrame(this.raf_id);
+    window.removeEventListener("pointermove", this.On_Move_Drag);
+    window.removeEventListener("pointerup", this.On_Up_Drag);
+    window.removeEventListener("pointercancel", this.On_Up_Drag);
   }
 
   // Misc =========================================================================================
@@ -519,6 +560,7 @@ class Fluid_Editor extends HTMLElement
               input.max = String(attr.max);
             }
             input.className = "editor-attr-input";
+            input.dataset.attrKey = key;
             input.value = String(Number(value.toFixed(4)));
             input.addEventListener("change", () => this.On_Change_Number_Attr(obj, key, input));
             row.appendChild(input);
@@ -631,23 +673,327 @@ class Fluid_Editor extends HTMLElement
   }
 
   /**
+   * Converts viewport client coordinates into `objs_canvas` logical coordinates.
+   *
+   * @param {number} client_x - Pointer client X coordinate.
+   * @param {number} client_y - Pointer client Y coordinate.
+   * @returns {{ x: number, y: number }} Logical coordinates in `objs_canvas` space.
+   */
+  Client_To_Canvas_Pos(client_x, client_y)
+  {
+    const rect = this.objs_canvas.getBoundingClientRect();
+    const sw = this.objs_canvas_sw || this.objs_canvas.width || 1000;
+    const sh = this.objs_canvas_sh || this.objs_canvas.height || 1000;
+    const res =
+    {
+      x: rect.width > 0 ? ((client_x - rect.left) / rect.width) * sw : 0,
+      y: rect.height > 0 ? ((client_y - rect.top) / rect.height) * sh : 0
+    };
+
+    return res;
+  }
+
+  /**
+   * Starts dragging the selected object's position on pointer down of `pos_btn`.
+   *
+   * @param {PointerEvent} event - Pointer down event.
+   */
+  On_Down_Pos(event)
+  {
+    const obj = this.selected_obj;
+    if (obj && !this.pos_btn.disabled && typeof obj.x === "number" && typeof obj.y === "number")
+    {
+      event.preventDefault();
+      const pt = this.Client_To_Canvas_Pos(event.clientX, event.clientY);
+      this.drag_mode = "pos";
+      this.drag_offset = { x: obj.x - pt.x, y: obj.y - pt.y };
+      this.pos_btn.classList.add("dragging");
+    }
+  }
+
+  /**
+   * Starts rotating the selected object on pointer down of `angle_btn`, preserving
+   * the initial angular offset so rotation tracks pointer sweep smoothly without jumping.
+   *
+   * @param {PointerEvent} event - Pointer down event.
+   */
+  On_Down_Angle(event)
+  {
+    const obj = this.selected_obj;
+    const curr_angle = obj ? this.Get_Obj_Angle(obj) : null;
+    const has_pos = Boolean(obj) && typeof obj.x === "number" && typeof obj.y === "number";
+
+    if (obj && !this.angle_btn.disabled && has_pos && curr_angle !== null)
+    {
+      event.preventDefault();
+      const pt = this.Client_To_Canvas_Pos(event.clientX, event.clientY);
+      const ptr_angle = Math.atan2(pt.y - obj.y, pt.x - obj.x);
+
+      this.drag_mode = "angle";
+      this.drag_angle_offset = curr_angle - ptr_angle;
+      this.angle_btn.classList.add("dragging");
+    }
+  }
+
+  /**
+   * Applies a new orientation angle in radians back to `obj` according to whichever
+   * rotation property (`angle`, `rotation`, or direction vector) `obj` uses.
+   *
+   * @param {Object} obj - Target game object.
+   * @param {number} next_angle - New orientation angle in radians.
+   */
+  Set_Obj_Angle(obj, next_angle)
+  {
+    if (typeof obj.angle === "number")
+    {
+      obj.angle = next_angle;
+      this.Update_Attr_Input("angle", next_angle);
+    }
+    else if (typeof obj.rotation === "number")
+    {
+      obj.rotation = next_angle;
+      this.Update_Attr_Input("rotation", next_angle);
+    }
+    else
+    {
+      const vec = obj.dir || obj.direction || obj.rotation;
+      if (vec && typeof vec.x === "number" && typeof vec.y === "number")
+      {
+        const mag = Math.hypot(vec.x, vec.y) || 1;
+        vec.x = Math.cos(next_angle) * mag;
+        vec.y = Math.sin(next_angle) * mag;
+      }
+    }
+  }
+
+  /**
+   * Starts scaling the selected object on pointer down of `scale_btn`, capturing
+   * initial horizontal/vertical scale factors and pointer position so scaling grows
+   * or shrinks smoothly without an initial jump.
+   *
+   * @param {PointerEvent} event - Pointer down event.
+   */
+  On_Down_Scale(event)
+  {
+    const obj = this.selected_obj;
+    const curr_scale = obj ? this.Get_Obj_Scale(obj) : null;
+
+    if (obj && !this.scale_btn.disabled && curr_scale !== null)
+    {
+      event.preventDefault();
+      const pt = this.Client_To_Canvas_Pos(event.clientX, event.clientY);
+
+      this.drag_mode = "scale";
+      this.drag_scale_start =
+      {
+        sx: curr_scale.x,
+        sy: curr_scale.y,
+        px: pt.x,
+        py: pt.y,
+        ref: 100
+      };
+      this.scale_btn.classList.add("dragging");
+    }
+  }
+
+  /**
+   * Applies horizontal and vertical scale factors back to `obj` according to its
+   * scale representation (`Set_Scale`, `{ x, y }` vector `scale`, or numeric `scale`).
+   *
+   * @param {Object} obj - Target game object.
+   * @param {number} next_sx - New horizontal scale factor.
+   * @param {number} next_sy - New vertical scale factor.
+   */
+  Set_Obj_Scale(obj, next_sx, next_sy)
+  {
+    if (typeof obj.Set_Scale === "function")
+    {
+      obj.Set_Scale(next_sx, next_sy);
+    }
+    else if (obj.scale && typeof obj.scale === "object" && typeof obj.scale.x === "number" && typeof obj.scale.y === "number")
+    {
+      obj.scale.x = next_sx;
+      obj.scale.y = next_sy;
+    }
+    else if (typeof obj.scale === "number")
+    {
+      const uniform = Number(((next_sx + next_sy) * 0.5).toFixed(4));
+      obj.scale = uniform;
+      this.Update_Attr_Input("scale", uniform);
+    }
+  }
+
+  /**
+   * Updates the selected object's position, angle, or scale as the pointer moves during an active drag.
+   *
+   * @param {PointerEvent} event - Pointer move event.
+   */
+  On_Move_Drag(event)
+  {
+    const obj = this.selected_obj;
+    if (this.drag_mode === "pos" && obj && this.drag_offset)
+    {
+      const sw = this.objs_canvas_sw || this.objs_canvas.width || 1000;
+      const sh = this.objs_canvas_sh || this.objs_canvas.height || 1000;
+      const pt = this.Client_To_Canvas_Pos(event.clientX, event.clientY);
+      const next_x = Math.round(Math.min(sw, Math.max(0, pt.x + this.drag_offset.x)));
+      const next_y = Math.round(Math.min(sh, Math.max(0, pt.y + this.drag_offset.y)));
+
+      obj.x = next_x;
+      obj.y = next_y;
+
+      this.Update_Attr_Input("x", next_x);
+      this.Update_Attr_Input("y", next_y);
+
+      if (!this.running && Array.isArray(this.objs))
+      {
+        this.Render_Objs(0);
+      }
+    }
+    else if (this.drag_mode === "angle" && obj && this.drag_angle_offset !== null)
+    {
+      const pt = this.Client_To_Canvas_Pos(event.clientX, event.clientY);
+      const dx = pt.x - obj.x;
+      const dy = pt.y - obj.y;
+
+      if (Math.hypot(dx, dy) >= 2)
+      {
+        const ptr_angle = Math.atan2(dy, dx);
+        const raw_angle = ptr_angle + this.drag_angle_offset;
+        const norm_angle = Math.atan2(Math.sin(raw_angle), Math.cos(raw_angle));
+        const rounded = Number(norm_angle.toFixed(4));
+
+        this.Set_Obj_Angle(obj, rounded);
+
+        if (!this.running && Array.isArray(this.objs))
+        {
+          this.Render_Objs(0);
+        }
+      }
+    }
+    else if (this.drag_mode === "scale" && obj && this.drag_scale_start)
+    {
+      const pt = this.Client_To_Canvas_Pos(event.clientX, event.clientY);
+      const start = this.drag_scale_start;
+      const next_sx = Math.max(0.1, Number((start.sx + (pt.x - start.px) / start.ref).toFixed(4)));
+      const next_sy = Math.max(0.1, Number((start.sy + (pt.y - start.py) / start.ref).toFixed(4)));
+
+      this.Set_Obj_Scale(obj, next_sx, next_sy);
+
+      if (!this.running && Array.isArray(this.objs))
+      {
+        this.Render_Objs(0);
+      }
+    }
+  }
+
+  /**
+   * Ends an active transform drag on pointer release and refreshes fluid obstacles if needed.
+   */
+  On_Up_Drag()
+  {
+    if (this.drag_mode !== null)
+    {
+      const obj = this.selected_obj;
+      this.drag_mode = null;
+      this.drag_offset = null;
+      this.drag_angle_offset = null;
+      this.drag_scale_start = null;
+      this.pos_btn?.classList.remove("dragging");
+      this.scale_btn?.classList.remove("dragging");
+      this.angle_btn?.classList.remove("dragging");
+
+      if (obj?.is_fluid_obstacle)
+      {
+        this.Rebuild_Obstacles();
+      }
+
+      if (!this.running)
+      {
+        this.Render_Attr_Panel();
+        if (Array.isArray(this.objs))
+        {
+          this.Render_Objs(0);
+        }
+      }
+    }
+  }
+
+  /**
+   * Updates a single numeric attribute input in the Attributes panel without rebuilding the panel DOM.
+   *
+   * @param {string} key - Attribute key name.
+   * @param {number} value - Updated numeric value.
+   */
+  Update_Attr_Input(key, value)
+  {
+    if (this.attr_list_elem)
+    {
+      const input = this.attr_list_elem.querySelector(`input[data-attr-key="${key}"]`);
+      if (input)
+      {
+        input.value = String(value);
+      }
+    }
+  }
+
+  /**
+   * Updates the transparent transform button overlay (position, scale, angle) centered
+   * on the selected object, disabling and greying out buttons not applicable to `obj`.
+   *
+   * @param {Object|null} obj - Currently selected game object.
+   * @param {boolean} has_pos - True if `obj` supports `x`/`y` positioning.
+   * @param {boolean} has_scale - True if `obj` supports scaling.
+   * @param {boolean} has_angle - True if `obj` supports rotation/angle.
+   */
+  Update_Transform_Buttons(obj, has_pos, has_scale, has_angle)
+  {
+    if (this.transform_bar)
+    {
+      const has_any = Boolean(obj) && (has_pos || has_scale || has_angle);
+      this.transform_bar.hidden = !has_any;
+
+      if (has_any)
+      {
+        const sw = this.objs_canvas_sw || this.objs_canvas?.width || 1000;
+        const sh = this.objs_canvas_sh || this.objs_canvas?.height || 1000;
+        const pct_x = has_pos ? (obj.x / sw) * 100 : 50;
+        const pct_y = has_pos ? (obj.y / sh) * 100 : 50;
+
+        this.transform_bar.style.left = `clamp(56px, ${pct_x}%, calc(100% - 56px))`;
+        this.transform_bar.style.top = `clamp(20px, ${pct_y}%, calc(100% - 20px))`;
+
+        this.pos_btn.disabled = !has_pos;
+        this.scale_btn.disabled = !has_scale;
+        this.angle_btn.disabled = !has_angle;
+      }
+    }
+  }
+
+  /**
    * Delegates selection highlight rendering to `this.selected_obj.Render_Selection_Highlight(this, timestamp)`
-   * if implemented by the selected object, applying its position, rotation, and non-zero scale transforms.
+   * if implemented by the selected object, applying its position, rotation, and non-zero scale transforms,
+   * and updates the floating position/scale/angle transform buttons centered on the object.
    *
    * @param {DOMHighResTimeStamp} timestamp - Frame timestamp supplied by `requestAnimationFrame` or `0` when paused.
    */
   Render_Selection_Highlight(timestamp)
   {
     const obj = this.selected_obj;
+    const has_pos = Boolean(obj) && typeof obj.x === "number" && typeof obj.y === "number";
+    const angle = obj ? this.Get_Obj_Angle(obj) : null;
+    const scale = obj ? this.Get_Obj_Scale(obj) : null;
+    const has_angle = angle !== null;
+    const has_scale = scale !== null;
+
+    this.Update_Transform_Buttons(obj, has_pos, has_scale, has_angle);
+
     if (obj?.Render_Selection_Highlight)
     {
       this.highlight_colour = this.Get_Highlight_Colour();
 
-      const has_pos = typeof obj.x === "number" && typeof obj.y === "number";
-      const angle = this.Get_Obj_Angle(obj);
-      const scale = this.Get_Obj_Scale(obj);
-      const use_scale = scale !== null && scale.x !== 0 && scale.y !== 0;
-      const has_transform = has_pos || angle !== null || use_scale;
+      const use_scale = has_scale && scale.x !== 0 && scale.y !== 0;
+      const has_transform = has_pos || has_angle || use_scale;
 
       if (has_transform)
       {
@@ -656,7 +1002,7 @@ class Fluid_Editor extends HTMLElement
         {
           this.objs_ctx.translate(obj.x, obj.y);
         }
-        if (angle !== null)
+        if (has_angle)
         {
           this.objs_ctx.rotate(angle);
         }
@@ -992,6 +1338,12 @@ class Fluid_Editor extends HTMLElement
 
     this.home_img.addEventListener("load", this.On_Image_Load);
     this.cat_img.addEventListener("load", this.On_Image_Load);
+    this.pos_btn.addEventListener("pointerdown", this.On_Down_Pos);
+    this.scale_btn.addEventListener("pointerdown", this.On_Down_Scale);
+    this.angle_btn.addEventListener("pointerdown", this.On_Down_Angle);
+    window.addEventListener("pointermove", this.On_Move_Drag);
+    window.addEventListener("pointerup", this.On_Up_Drag);
+    window.addEventListener("pointercancel", this.On_Up_Drag);
   }
 
   /**

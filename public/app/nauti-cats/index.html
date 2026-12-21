@@ -305,6 +305,66 @@
         position: relative;
         font-size: 0;
       }
+      fluid-editor .editor-transform-bar
+      {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px;
+        z-index: 2;
+      }
+      fluid-editor .editor-transform-bar[hidden]
+      {
+        display: none;
+      }
+      fluid-editor .transform-btn
+      {
+        width: 30px;
+        height: 30px;
+        padding: 4px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid var(--highlight-colour);
+        border-radius: 50%;
+        background: rgba(14, 23, 32, 0.32);
+        color: var(--highlight-colour);
+        cursor: pointer;
+        box-sizing: border-box;
+        transition: transform 140ms, background-color 140ms;
+      }
+      fluid-editor .transform-btn svg
+      {
+        width: 100%;
+        height: 100%;
+        fill: currentColor;
+        display: block;
+      }
+      fluid-editor .transform-btn:hover:not(:disabled)
+      {
+        transform: scale(1.12);
+        background: rgba(14, 23, 32, 0.55);
+      }
+      fluid-editor .transform-btn.dragging
+      {
+        cursor: grabbing;
+        transform: scale(1.15);
+        background: rgba(14, 23, 32, 0.65);
+      }
+      fluid-editor .transform-btn:disabled
+      {
+        border-color: rgba(155, 165, 175, 0.55);
+        background: rgba(90, 98, 106, 0.22);
+        color: rgba(175, 185, 195, 0.55);
+        cursor: not-allowed;
+        opacity: 0.65;
+      }
+      fluid-editor #finish_dlg
+      {
+        z-index: 5;
+      }
       fluid-canvas #canvas,
       fluid-editor #canvas
       {
