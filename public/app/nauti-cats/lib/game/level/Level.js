@@ -7,6 +7,8 @@
  * @property {string|null} id - Level identifier from JSON config.
  * @property {string} name - Human-readable level title from JSON config.
  * @property {string} description - Human-readable level description from JSON config.
+ * @property {string} next_level_id - Identifier of the next level to load after completing this level.
+ * @property {number} min_score - Minimum score required to progress to the next level.
  * @property {string} coord_space - Coordinate space for `objs` (`"normalized"` or `"pixels"`).
  * @property {Object|null} config - Loaded JSON level configuration object.
  */
@@ -24,6 +26,8 @@ class Level
     this.id = null;
     this.name = "";
     this.description = "";
+    this.next_level_id = "";
+    this.min_score = 0;
     this.coord_space = "normalized";
     this.config = null;
   }

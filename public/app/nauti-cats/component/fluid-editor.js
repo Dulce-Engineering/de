@@ -49,13 +49,15 @@ import Ctx from "../lib/Ctx.js?v=1";
  * @property {HTMLElement} attr_info_title - Heading inside `attr_info_dlg` showing the attribute name.
  * @property {HTMLElement} attr_info_desc - Paragraph inside `attr_info_dlg` showing the attribute description.
  * @property {HTMLButtonElement} attr_info_close_btn - Close ("OK") button inside `attr_info_dlg`.
- * @property {HTMLDialogElement} level_details_dlg - Modal dialog for editing level `id`, `name`, and `description`.
+ * @property {HTMLDialogElement} level_details_dlg - Modal dialog for editing level metadata (`id`, `name`, `description`, `next_level_id`, `min_score`).
  * @property {HTMLInputElement} level_id_input - Text input for level `id`.
  * @property {HTMLInputElement} level_name_input - Text input for level `name`.
  * @property {HTMLTextAreaElement} level_desc_input - Textarea for level `description`.
+ * @property {HTMLInputElement} level_next_id_input - Text input for `next_level_id`.
+ * @property {HTMLInputElement} level_min_score_input - Number input for `min_score`.
  * @property {HTMLButtonElement} level_details_save_btn - Save button inside `level_details_dlg`.
  * @property {HTMLButtonElement} level_details_cancel_btn - Cancel button inside `level_details_dlg`.
- * @fires CustomEvent#level-change - Dispatched when level metadata (`id`, `name`, `description`) is updated.
+ * @fires CustomEvent#level-change - Dispatched when level metadata is updated.
  * @property {HTMLElement} attr_title_elem - Header text showing the currently selected object's name.
  * @property {HTMLElement} attr_list_elem - Scrollable container listing the selected object's attributes.
  * @property {HTMLElement} transform_bar - Floating overlay bar holding position, scale, and angle buttons centered on the selected object.
@@ -205,6 +207,14 @@ class Fluid_Editor extends HTMLElement
           <label class="editor-dlg-field">
             <span>Description</span>
             <textarea cid="level_desc_input" rows="3" class="editor-dlg-textarea" placeholder="Describe this level..."></textarea>
+          </label>
+          <label class="editor-dlg-field">
+            <span>Next Level ID</span>
+            <input cid="level_next_id_input" type="text" class="editor-dlg-input" placeholder="level-2">
+          </label>
+          <label class="editor-dlg-field">
+            <span>Min Score</span>
+            <input cid="level_min_score_input" type="number" step="1" class="editor-dlg-input" placeholder="0">
           </label>
         </div>
         <div class="editor-dlg-actions">
@@ -781,6 +791,8 @@ class Fluid_Editor extends HTMLElement
       id: has_custom_id ? this.level.id.trim() : `level-${seq}`,
       name: has_custom_name ? this.level.name.trim() : `Level ${seq}`,
       description: typeof this.level?.description === "string" ? this.level.description : "",
+      next_level_id: typeof this.level?.next_level_id === "string" ? this.level.next_level_id.trim() : "",
+      min_score: typeof this.level?.min_score === "number" && Number.isFinite(this.level.min_score) ? this.level.min_score : 0,
       class_name: level_class,
       coord_space: "normalized"
     };
@@ -838,7 +850,7 @@ class Fluid_Editor extends HTMLElement
 
   /**
    * Opens the Level Details modal dialog pre-populated with the active level's
-   * `id`, `name`, and `description`.
+   * `id`, `name`, `description`, `next_level_id`, and `min_score`.
    */
   Edit_Level_Details()
   {
@@ -852,21 +864,30 @@ class Fluid_Editor extends HTMLElement
       this.level_id_input.value = this.level.id || "";
       this.level_name_input.value = this.level.name || "";
       this.level_desc_input.value = this.level.description || "";
+      this.level_next_id_input.value = this.level.next_level_id || "";
+      this.level_min_score_input.value =
+        typeof this.level.min_score === "number" && Number.isFinite(this.level.min_score)
+          ? String(this.level.min_score)
+          : "0";
       this.level_details_dlg.showModal();
     }
   }
 
   /**
-   * Applies edited `id`, `name`, and `description` from `level_details_dlg` onto
-   * `this.level`, dispatches a `"level-change"` event, and closes the dialog.
+   * Applies edited level metadata (`id`, `name`, `description`, `next_level_id`, `min_score`)
+   * from `level_details_dlg` onto `this.level`, dispatches a `"level-change"` event,
+   * and closes the dialog.
    */
   On_Save_Level_Details()
   {
     if (this.level)
     {
+      const parsed_min = Number(this.level_min_score_input.value);
       this.level.id = this.level_id_input.value.trim();
       this.level.name = this.level_name_input.value.trim();
       this.level.description = this.level_desc_input.value.trim();
+      this.level.next_level_id = this.level_next_id_input.value.trim();
+      this.level.min_score = Number.isFinite(parsed_min) ? parsed_min : 0;
       this.dispatchEvent(new CustomEvent("level-change", { detail: this.level }));
     }
 
