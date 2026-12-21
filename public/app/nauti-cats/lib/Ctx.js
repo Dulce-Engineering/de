@@ -1,5 +1,6 @@
 import Utils from "../../../lib/Utils.js?v=1";
 import Fluid_MM2 from "./Fluid_MM2.js?v=1";
+import Physics from "./game/Physics.js?v=1";
 import Water from "./game/obj/Water.js?v=1";
 import Cat from "./game/obj/Cat.js?v=1";
 import Home from "./game/obj/Home.js?v=1";
@@ -17,6 +18,7 @@ import Level_1a from "./game/level/Level_1a.js?v=1";
  *
  * @property {typeof Utils} Utils - Shared Dulce Engineering utility class.
  * @property {typeof Fluid_MM2} Fluid_MM2 - 2D MAC-grid fluid solver class.
+ * @property {typeof Physics} Physics - General 2D fluid-body physics system class.
  * @property {typeof Water} Water - Water density renderer game object class.
  * @property {typeof Cat} Cat - Ballistic floating cat game object class.
  * @property {typeof Home} Home - Central island home game object class.
@@ -36,6 +38,7 @@ class Ctx
   {
     this.Utils = Utils;
     this.Fluid_MM2 = Fluid_MM2;
+    this.Physics = Physics;
     this.Water = Water;
     this.Cat = Cat;
     this.Home = Home;

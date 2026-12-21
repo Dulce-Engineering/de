@@ -30,6 +30,7 @@ import Ctx from "../lib/Ctx.js?v=1";
  * @property {number} score - Number of cats rescued during the current game.
  * @property {Array<Object|null>} objs - Active game object instances for the current level.
  * @property {Array<Object>} fluid_boosts - Queued directional fluid boost impulses applied during `Callback_UI`.
+ * @property {Physics} physics - General fluid-body physics solver stepping all objects with `mass`.
  * @property {Level_1} level - Current level definition responsible for creating game objects.
  * @fires CustomEvent#start - Dispatched when the game loop starts or resumes.
  * @fires CustomEvent#pause - Dispatched when the game loop is paused.
@@ -54,6 +55,7 @@ class Fluid_Canvas extends HTMLElement
   objs;
   fluid_boosts = [];
   ctx = new Ctx();
+  physics = null;
   level = null;
 
   // Lifecycle ====================================================================================
@@ -66,6 +68,7 @@ class Fluid_Canvas extends HTMLElement
     super();
     Utils.Bind(this, "On_");
     Utils.Bind(this, "Callback_");
+    this.physics = new this.ctx.Physics(this.ctx);
     this.level = new this.ctx.Level_1a(this.ctx);
   }
 
@@ -333,6 +336,8 @@ class Fluid_Canvas extends HTMLElement
    */
   Process_Objs(timestamp)
   {
+    this.physics.Step(this, timestamp);
+
     for (let i = 0; i < this.objs.length; i++)
     {
       const obj = this.objs[i];

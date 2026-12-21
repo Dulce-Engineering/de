@@ -3,11 +3,10 @@ import assert from "node:assert/strict";
 import Ctx from "../../public/app/nauti-cats/lib/Ctx.js";
 
 const ctx = new Ctx();
-const { Rock, Cat, Level_1a } = ctx;
+const { Rock, Level_1a } = ctx;
 
 test("Rock.constructor()", Test_Constructor);
 test("Rock.Init()", Test_Init);
-test("Rock.Update()", Test_Update);
 test("Rock.Render()", Test_Render);
 test("Level_1a.Init_Objs() includes Rocks", Test_Level_1a_Rocks);
 
@@ -21,6 +20,7 @@ function Test_Constructor()
   assert.strictEqual(rock.y, 0);
   assert.strictEqual(rock.angle, 0);
   assert.strictEqual(rock.r, 48);
+  assert.strictEqual(rock.mass, Infinity);
   assert.strictEqual(rock.obstacle_r, null);
 }
 
@@ -59,30 +59,6 @@ function Test_Init()
   assert.strictEqual(obstacle_call.cx, 32);
   assert.strictEqual(obstacle_call.cy, 64);
   assert.strictEqual(obstacle_call.radius, 6.4);
-}
-
-function Test_Update()
-{
-  const rock = new Rock(ctx);
-  rock.x = 300;
-  rock.y = 600;
-  rock.r = 50;
-
-  const cat = new Cat(ctx);
-  cat.x = 300;
-  cat.y = 640; // overlapping bottom of rock (dist 40 < 50 + 8)
-  cat.vx = 0;
-  cat.vy = -20; // moving upward into rock
-  cat.r = 8;
-  cat.bounce_restitution = 0.5;
-
-  rock.Update({ objs: [rock, cat] }, 1000);
-
-  // Cat pushed out to perimeter (y = 600 + 58 = 658) and velocity reflected downward (+10)
-  assert.strictEqual(cat.x, 300);
-  assert.strictEqual(cat.y, 658);
-  assert.strictEqual(cat.vx, 0);
-  assert.strictEqual(cat.vy, 10);
 }
 
 function Test_Render()

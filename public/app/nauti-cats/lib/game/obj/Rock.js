@@ -1,17 +1,19 @@
 /**
  * Represents a static solid rock obstacle in Nauti-Cats.
  * Registers solid boundary cells in the fluid simulation so currents deflect and
- * form eddies around it, and rebounds colliding cats off its perimeter.
+ * form eddies around it, and declares `mass = Infinity` so `Physics` automatically
+ * rebounds any colliding movable bodies off its perimeter.
  *
- * @property {Object} ctx - Game context containing class references (e.g. `Utils`).
+ * @property {Object} ctx - Game context containing class references.
  * @property {number|string|null} id - Unique object identifier within the level.
  * @property {string} class_name - Object type tag (`"rock"`).
  * @property {number} x - Horizontal center position in `objs_canvas` coordinates.
  * @property {number} y - Vertical center position in `objs_canvas` coordinates.
  * @property {number} angle - Static orientation angle in radians (applied by `Fluid_Canvas.Process_Objs`).
  * @property {number} r - Collision and rendered rock radius in `objs_canvas` pixels.
- * @property {number} obstacle_r - Solid circular obstacle radius registered with the fluid solver (defaults to `r`).
- * @property {number} bounce_restitution - Velocity retention factor (0..1) when a cat rebounds off this rock.
+ * @property {number} mass - Immovable infinite mass (`Infinity`) for static rigid-body collisions.
+ * @property {number|null} obstacle_r - Solid circular obstacle radius registered with the fluid solver (defaults to `r`).
+ * @property {number} bounce_restitution - Velocity retention factor (0..1) for collisions against this rock.
  */
 class Rock
 {
@@ -29,6 +31,7 @@ class Rock
     this.y = 0;
     this.angle = 0;
     this.r = 48;
+    this.mass = Infinity;
     this.obstacle_r = null;
     this.bounce_restitution = 0.7;
   }
@@ -47,49 +50,6 @@ class Rock
     const radius = base_r * (dst_size.x / src_size.x);
 
     canvas.field.setCircleObstacle?.(pos.x, pos.y, radius);
-  }
-
-  /**
-   * Detects collisions with floating cats, pushing them outside the rock perimeter
-   * and reflecting any inward velocity component.
-   *
-   * @param {HTMLElement} canvas - Host `Fluid_Canvas` component instance.
-   * @param {DOMHighResTimeStamp} timestamp - Frame timestamp supplied by `requestAnimationFrame`.
-   */
-  Update(canvas, timestamp)
-  {
-    const objs = canvas.objs;
-
-    for (let i = 0; i < objs.length; i++)
-    {
-      const obj = objs[i];
-      if (obj?.class_name === "cat")
-      {
-        const is_hit = this.ctx.Utils.Is_Circle_Circle_Collision(this.x, this.y, this.r, obj.x, obj.y, obj.r);
-        if (is_hit)
-        {
-          const dx = obj.x - this.x;
-          const dy = obj.y - this.y;
-          const dist = Math.hypot(dx, dy);
-          const nx = dist > 0 ? dx / dist : 0;
-          const ny = dist > 0 ? dy / dist : -1;
-          const min_dist = this.r + obj.r;
-
-          obj.x = this.x + nx * min_dist;
-          obj.y = this.y + ny * min_dist;
-
-          const vn = obj.vx * nx + obj.vy * ny;
-          if (vn < 0)
-          {
-            const restitution = typeof obj.bounce_restitution === "number"
-              ? obj.bounce_restitution
-              : this.bounce_restitution;
-            obj.vx -= (1 + restitution) * vn * nx;
-            obj.vy -= (1 + restitution) * vn * ny;
-          }
-        }
-      }
-    }
   }
 
   /**
