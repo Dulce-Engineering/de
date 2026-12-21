@@ -41,24 +41,34 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Borel&family=Plus+Jakarta+Sans:wght@200;300&display=swap" rel="stylesheet">
     <style>
-      body 
+      html,
+      body
+      {
+        height: 100%;
+        height: 100dvh;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+      }
+
+      body
       {
         background: #000;
         color: white;
         font-family: 'Borel', cursive;
-        font-size: 24px;
-        padding: 0;
-        margin: 24px;
+        font-size: 20px;
+        padding: 10px 16px;
+        box-sizing: border-box;
         display: flex;
         flex-direction: column;
         align-items: stretch;
-        gap: 20px;
+        gap: 10px;
       }
 
       header
       {
+        flex: 0 0 auto;
         display: flex;
-        flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
         gap: 10px;
@@ -66,39 +76,11 @@
       }
       header span
       {
-        font-size: 2.5rem;
+        font-size: 1.5rem;
+        line-height: 1.2;
+        padding-top: 6px;
         white-space: nowrap;
         flex-shrink: 0;
-      }
-      header div
-      {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: flex-start;
-        align-items: center;
-        gap: 10px;
-      }
-      header button
-      {
-        border: 8px solid rgb(134 155 183);
-        border-radius: 100px;
-        background-color: #fff;
-        font-family: 'Borel', cursive;
-        padding: 10px 10px 0 10px;
-        vertical-align: middle;
-        text-align: center;
-        font-size: 1rem;
-        cursor: pointer;
-        transition: all 250ms;
-        white-space: nowrap;
-      }
-      header button:hover
-      {
-        transform: scale(1.2);
-      }
-      header button:active
-      {
-        transform: scale(0.8);
       }
       .kofi-button
       {
@@ -106,42 +88,65 @@
         display: inline-flex;
         align-items: center;
         border-radius: 10px;
-        padding: 4px;
+        padding: 2px;
+        flex-shrink: 0;
       }
       .kofi-button img
       {
-        height: 38px;
+        height: 30px;
         width: auto;
         display: block;
       }
 
+      #center_area
+      {
+        flex: 1 1 auto;
+        min-height: 0;
+        width: 100%;
+        overflow: auto;
+        container-type: size;
+        display: flex;
+      }
+
       #game_stage
       {
-        display: inline-block;
-        width: min(calc(100vw - 65px), calc(100vh - 148px));
+        margin: auto;
+        box-sizing: border-box;
+        width: min(100cqw, 100cqh);
+        height: min(100cqw, 100cqh);
         position: relative;
         font-size: 0;
         border: 10px solid rgb(134 155 183);
         border-radius: 10px;
         overflow: hidden;
-        align-self: center;
+        flex-shrink: 0;
       }
-      fluid-canvas
+      fluid-canvas,
+      fluid-editor
       {
         display: block;
         width: 100%;
+        height: 100%;
         position: relative;
         font-size: 0;
       }
-      fluid-canvas #canvas
+      fluid-canvas[hidden],
+      fluid-editor[hidden]
+      {
+        display: none;
+      }
+      fluid-canvas #canvas,
+      fluid-editor #canvas
       {
         width: 100%;
         height: 100%;
         touch-action: none;
       }
-      fluid-canvas #objs_canvas
+      fluid-canvas #objs_canvas,
+      fluid-editor #objs_canvas
       {
         width: 100%;
+        height: 100%;
         position: absolute;
         top: 0;
         left: 0;
@@ -150,24 +155,27 @@
       #game_stage .msg
       {
         position: absolute;
-        top: 0;
-        left: 0;
-        width: 84%;
-        height: 84%;
+        inset: 0;
+        box-sizing: border-box;
+        width: 100%;
+        height: 100%;
         color: #000;
-        font-size: 2.5vmin;
+        font-size: clamp(14px, 2.4vmin, 22px);
         display: flex;
         align-items: center;
         justify-content: center;
         text-align: center;
-        padding: 8%;
+        padding: 6%;
         background-color: #fff;
         flex-direction: column;
-        gap: 20px;
+        gap: 12px;
+        overflow-y: auto;
 
         img
         {
-          width: 80%;
+          width: 65%;
+          max-height: 50%;
+          object-fit: contain;
         }
 
         p
@@ -178,60 +186,140 @@
       #game_stage .level-list
       {
         display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 12px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        width: min(100%, 460px);
+        max-height: 38%;
+        overflow-y: auto;
+      }
+      #game_stage .level-row
+      {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 4px 12px;
+        border: 4px solid rgb(134 155 183);
+        border-radius: 999px;
+        background-color: rgb(244 249 252);
+      }
+      #game_stage .level-name
+      {
+        font-size: clamp(13px, 2vmin, 19px);
+        padding-top: 6px;
+        text-align: left;
+        flex: 1;
+      }
+      #game_stage .level-actions
+      {
+        display: flex;
+        gap: 8px;
+        flex-shrink: 0;
       }
       #game_stage .level-btn
       {
-        border: 6px solid rgb(134 155 183);
+        border: 4px solid rgb(134 155 183);
         border-radius: 100px;
         background-color: #fff;
         color: #000;
         font-family: 'Borel', cursive;
-        padding: 10px 20px 2px 20px;
-        font-size: 2.2vmin;
+        padding: 6px 14px 0 14px;
+        font-size: clamp(12px, 1.8vmin, 17px);
         cursor: pointer;
         transition: transform 200ms, background-color 200ms;
+      }
+      #game_stage .level-btn.edit-btn
+      {
+        border-color: rgb(202 146 68);
       }
       #game_stage .level-btn:hover
       {
         transform: scale(1.08);
         background-color: rgb(232 243 248);
       }
+      #game_stage .level-btn.edit-btn:hover
+      {
+        background-color: rgb(252 243 226);
+      }
       #game_stage .level-btn:active
       {
         transform: scale(0.95);
       }
-      fluid-canvas #cat_count
+      fluid-canvas #cat_count,
+      fluid-editor #cat_count
       {
         margin: 0 10px;
       }
 
-      #ads_elem
+      nc-btn-bar
       {
-        height: 80px;
-        overflow: hidden;
+        flex: 0 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        padding: 2px 0;
+      }
+      nc-btn-bar button
+      {
+        border: 6px solid rgb(134 155 183);
+        border-radius: 100px;
+        background-color: #fff;
+        color: #000;
+        font-family: 'Borel', cursive;
+        padding: 8px 14px 0 14px;
+        vertical-align: middle;
+        text-align: center;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: transform 200ms;
+        white-space: nowrap;
+      }
+      nc-btn-bar button[hidden]
+      {
+        display: none;
+      }
+      nc-btn-bar button:hover
+      {
+        transform: scale(1.1);
+      }
+      nc-btn-bar button:active
+      {
+        transform: scale(0.9);
       }
 
     </style>
     <script type="module">
       import "./component/fluid-canvas.js?v=1";
+      import "./component/fluid-editor.js?v=1";
+      import "./component/nc-btn-bar.js?v=1";
+
+      let active_stage = fc;
 
       Main();
 
       function Main()
       {
-        fire_btn.addEventListener("click", () => On_Click_Fire(fc));
-        start_btn.addEventListener("click", () => On_Click_Start(fc));
-        reset_btn.addEventListener("click", () => On_Click_Reset(fc));
-        levels_btn.addEventListener("click", () => On_Click_Levels(fc));
-        fc.addEventListener("start", () => On_Game_Start(start_btn, fire_btn));
-        fc.addEventListener("pause", () => On_Game_Pause(start_btn, fire_btn));
-        fc.addEventListener("reset", () => On_Game_Reset(start_btn, fire_btn));
-        fc.addEventListener("finish", () => On_Game_Finish(start_btn, fire_btn));
+        btn_bar.addEventListener("fire", On_Click_Fire);
+        btn_bar.addEventListener("toggle-start", On_Click_Start);
+        btn_bar.addEventListener("reset", On_Click_Reset);
+        btn_bar.addEventListener("levels", On_Click_Levels);
+
+        Bind_Stage_Events(fc);
+        Bind_Stage_Events(fe);
 
         Load_Level_List("level/levels.json?v=1").catch(err => console.error(err));
+      }
+
+      function Bind_Stage_Events(stage)
+      {
+        stage.addEventListener("start", () => On_Game_Start(stage));
+        stage.addEventListener("pause", () => On_Game_Pause(stage));
+        stage.addEventListener("reset", () => On_Game_Reset(stage));
+        stage.addEventListener("finish", () => On_Game_Finish(stage));
       }
 
       async function Load_Level_List(url)
@@ -259,84 +347,132 @@
         for (let i = 0; i < entries.length; i++)
         {
           const entry = entries[i];
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "level-btn";
-          btn.dataset.levelId = entry.id || "";
-          btn.innerText = entry.name || entry.id || `Level ${i + 1}`;
-          btn.addEventListener("click", () => On_Click_Level(fc, entry));
-          level_list.appendChild(btn);
+          const row = document.createElement("div");
+          row.className = "level-row";
+          row.dataset.levelId = entry.id || "";
+
+          const label = document.createElement("span");
+          label.className = "level-name";
+          label.innerText = entry.name || entry.id || `Level ${i + 1}`;
+
+          const actions = document.createElement("div");
+          actions.className = "level-actions";
+
+          const play_btn = document.createElement("button");
+          play_btn.type = "button";
+          play_btn.className = "level-btn play-btn";
+          play_btn.dataset.levelId = entry.id || "";
+          play_btn.dataset.action = "play";
+          play_btn.innerText = "Play";
+          play_btn.addEventListener("click", () => On_Click_Level(entry, "play"));
+
+          const edit_btn = document.createElement("button");
+          edit_btn.type = "button";
+          edit_btn.className = "level-btn edit-btn";
+          edit_btn.dataset.levelId = entry.id || "";
+          edit_btn.dataset.action = "edit";
+          edit_btn.innerText = "Edit";
+          edit_btn.addEventListener("click", () => On_Click_Level(entry, "edit"));
+
+          actions.appendChild(play_btn);
+          actions.appendChild(edit_btn);
+          row.appendChild(label);
+          row.appendChild(actions);
+          level_list.appendChild(row);
         }
       }
 
-      async function On_Click_Level(fc, entry)
+      function Set_Active_Stage(mode)
+      {
+        const is_edit = mode === "edit";
+        const prev_stage = active_stage;
+        const next_stage = is_edit ? fe : fc;
+
+        if (prev_stage !== next_stage)
+        {
+          prev_stage.Pause();
+          prev_stage.finish_dlg.style.display = "none";
+        }
+
+        fc.hidden = is_edit;
+        fe.hidden = !is_edit;
+        active_stage = next_stage;
+
+        return active_stage;
+      }
+
+      async function On_Click_Level(entry, mode)
       {
         if (entry?.url)
         {
-          fc.level_ready = fc.Load_Level(entry.url);
-          await fc.Reset();
+          const stage = Set_Active_Stage(mode);
+          stage.level_ready = stage.Load_Level(entry.url);
+          await stage.Reset();
         }
       }
 
-      function On_Click_Levels(fc)
+      function On_Click_Levels()
       {
-        fc.Pause();
-        fc.finish_dlg.style.display = "none";
+        active_stage.Pause();
+        active_stage.finish_dlg.style.display = "none";
         level_dlg.style.display = "flex";
-        levels_btn.hidden = true;
-        start_btn.hidden = true;
-        fire_btn.hidden = true;
+        btn_bar.Set_Picker_State();
       }
 
-      function On_Click_Fire(fc)
+      function On_Click_Fire()
       {
-        fc.Fire_Cannon();
+        active_stage.Fire_Cannon();
       }
 
-      function On_Click_Start(fc)
+      function On_Click_Start()
       {
-        if (fc.running)
+        if (active_stage.running)
         {
-          fc.Pause();
+          active_stage.Pause();
         }
         else
         {
-          fc.Start();
+          active_stage.Start();
         }
       }
 
-      function On_Click_Reset(fc)
+      function On_Click_Reset()
       {
-        fc.Reset();
+        active_stage.Reset();
       }
 
-      function On_Game_Start(start_btn, fire_btn)
+      function On_Game_Start(stage)
       {
-        level_dlg.style.display = "none";
-        start_btn.innerText = "Pause";
-        fire_btn.disabled = false;
+        if (stage === active_stage)
+        {
+          level_dlg.style.display = "none";
+          btn_bar.Set_Running(true);
+        }
       }
 
-      function On_Game_Pause(start_btn, fire_btn)
+      function On_Game_Pause(stage)
       {
-        start_btn.innerText = "Start";
-        fire_btn.disabled = true;
+        if (stage === active_stage)
+        {
+          btn_bar.Set_Running(false);
+        }
       }
 
-      function On_Game_Reset(start_btn, fire_btn)
+      function On_Game_Reset(stage)
       {
-        level_dlg.style.display = "none";
-        levels_btn.hidden = false;
-        start_btn.hidden = false;
-        fire_btn.hidden = !fc.Has_Cannon();
-        fire_btn.disabled = false;
+        if (stage === active_stage)
+        {
+          level_dlg.style.display = "none";
+          btn_bar.Set_Reset_State(stage.Has_Cannon());
+        }
       }
 
-      function On_Game_Finish(start_btn, fire_btn)
+      function On_Game_Finish(stage)
       {
-        start_btn.hidden = true;
-        fire_btn.hidden = true;
-        levels_btn.hidden = false;
+        if (stage === active_stage)
+        {
+          btn_bar.Set_Finish_State();
+        }
       }
     </script>
   </head>
@@ -344,31 +480,30 @@
   <body>
     <header>
       <span>Nauti-Cats</span>
-      <div>
-        <button id="fire_btn" hidden>Fire!</button>
-        <button id="start_btn" hidden>Pause</button>
-        <button id="levels_btn" hidden>Levels</button>
-        <button id="reset_btn">New Game</button>
-        <a
-          title="Support me on ko-fi.com"
-          class="kofi-button"
-          href="https://ko-fi.com/Q8R825A1ZQ"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="/images-de/ko-fi/blue.webp" alt="Ko-fi support">
-        </a>
-      </div>
+      <a
+        title="Support me on ko-fi.com"
+        class="kofi-button"
+        href="https://ko-fi.com/Q8R825A1ZQ"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <img src="/images-de/ko-fi/blue.webp" alt="Ko-fi support">
+      </a>
     </header>
 
-    <div id="game_stage">
-      <fluid-canvas id="fc" resolution="128" level="level/level-1a.json?v=1"></fluid-canvas>
-      <div id="level_dlg" class="msg">
-        <img src="image/title2.jpg">
-        <p>Select a level to play:</p>
-        <div id="level_list" class="level-list"></div>
+    <main id="center_area">
+      <div id="game_stage">
+        <fluid-canvas id="fc" resolution="128" level="level/level-1a.json?v=1"></fluid-canvas>
+        <fluid-editor id="fe" resolution="128" level="level/level-1a.json?v=1" hidden></fluid-editor>
+        <div id="level_dlg" class="msg">
+          <img src="image/title2.jpg">
+          <p>Select a level to play or edit:</p>
+          <div id="level_list" class="level-list"></div>
+        </div>
       </div>
-    </div>
+    </main>
+
+    <nc-btn-bar id="btn_bar"></nc-btn-bar>
   </body>
 
 </html>
