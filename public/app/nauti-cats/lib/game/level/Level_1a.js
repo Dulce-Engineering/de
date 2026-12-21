@@ -1,7 +1,7 @@
 /**
  * Defines object layout and initialization for Level 1a of Nauti-Cats,
- * spawning the water surface, the central island home, the lower-border cannon,
- * the in-game countdown clock, and the animated score burst.
+ * spawning the water surface, the central island home, static rock obstacles,
+ * the lower-border cannon, the in-game countdown clock, and the animated score burst.
  *
  * @property {Object} ctx - Game context containing class references.
  * @property {number} cat_count - Default cat count configuration.
@@ -39,6 +39,22 @@ class Level_1a
     home_obj.y = canvas.objs_canvas_sh / 2;
     home_obj.img = canvas.home_img;
     objs.push(home_obj);
+
+    const rock_1 = new this.ctx.Rock(this.ctx);
+    rock_1.id = objs.length;
+    rock_1.x = canvas.objs_canvas_sw * 0.28;
+    rock_1.y = canvas.objs_canvas_sh * 0.66;
+    rock_1.r = 52;
+    rock_1.angle = 0.4;
+    objs.push(rock_1);
+
+    const rock_2 = new this.ctx.Rock(this.ctx);
+    rock_2.id = objs.length;
+    rock_2.x = canvas.objs_canvas_sw * 0.73;
+    rock_2.y = canvas.objs_canvas_sh * 0.58;
+    rock_2.r = 44;
+    rock_2.angle = 2.1;
+    objs.push(rock_2);
 
     const cannon_obj = new this.ctx.Cannon(this.ctx);
     cannon_obj.id = objs.length;

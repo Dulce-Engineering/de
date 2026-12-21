@@ -3,6 +3,7 @@ import Fluid_MM2 from "./Fluid_MM2.js?v=1";
 import Water from "./game/obj/Water.js?v=1";
 import Cat from "./game/obj/Cat.js?v=1";
 import Home from "./game/obj/Home.js?v=1";
+import Rock from "./game/obj/Rock.js?v=1";
 import Cannon from "./game/obj/Cannon.js?v=1";
 import Clock from "./game/obj/Clock.js?v=1";
 import Score from "./game/obj/Score.js?v=1";
@@ -19,6 +20,7 @@ import Level_1a from "./game/level/Level_1a.js?v=1";
  * @property {typeof Water} Water - Water density renderer game object class.
  * @property {typeof Cat} Cat - Ballistic floating cat game object class.
  * @property {typeof Home} Home - Central island home game object class.
+ * @property {typeof Rock} Rock - Static solid rock obstacle game object class.
  * @property {typeof Cannon} Cannon - Swiveling border cannon game object class.
  * @property {typeof Clock} Clock - In-game countdown clock game object class.
  * @property {typeof Score} Score - Animated score burst game object class.
@@ -37,6 +39,7 @@ class Ctx
     this.Water = Water;
     this.Cat = Cat;
     this.Home = Home;
+    this.Rock = Rock;
     this.Cannon = Cannon;
     this.Clock = Clock;
     this.Score = Score;
