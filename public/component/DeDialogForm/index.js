@@ -1,24 +1,32 @@
 import Utils from "../../lib/Utils.js";
 
 /**
- * A custom dialog form component that extends HTMLElement.
- * This component provides a modal dialog with form fields, allowing users to input data
- * and submit or cancel the form. It supports asynchronous operations and custom event handling.
+ * DeDialogForm is a custom HTML element that renders a modal `<dialog>` containing
+ * a `<form method="dialog">` with automatic two-way object-to-input binding by `name`
+ * attribute via `Utils.From_Obj_To_Elements` and `Utils.From_Elements_To_Obj`.
+ * Supports both event-driven (`Show_Modal`) and Promise-based (`Show_Async`) usage.
  *
+ * @customElement de-dialog-form
  * @class DeDialogForm
  * @extends HTMLElement
- *
- * @property {Object} value - Gets or sets the form data as an object. Setting this populates the form inputs,
- *                            and getting it collects the current input values into an object.
- *
- * @attribute {string} label-ok - Custom label for the OK button. Defaults to "OK".
- * @attribute {string} label-cancel - Custom label for the Cancel button. Defaults to "Cancel".
- * @attribute {string} label-clr - Custom label for the Clear button. Defaults to "Clear".
- * @attribute {boolean} hide-clr - If present, hides the Clear button.
- *
- * @fires ok - Emitted when the OK button is clicked and no promise resolver is set.
- *             Event detail: none (standard Event).
- *
+ * @slot header - Optional dialog header content.
+ * @slot fields - Form field elements containing inputs with `name` attributes.
+ * @slot footer - Optional extra footer content rendered before the action buttons.
+ * @attribute {string} [label-ok="OK"] - Custom text label for the OK button.
+ * @attribute {string} [label-cancel="Cancel"] - Custom text label for the Cancel button.
+ * @attribute {string} [label-clr="Clear"] - Custom text label for the Clear button.
+ * @attribute {boolean} [hide-clr] - When present, hides the Clear (`type="reset"`) button.
+ * @attribute {boolean} [hide-cancel] - When present, hides the Cancel button.
+ * @property {Object|null} value - Gets or sets the form data object bound to named elements inside `main_elem`.
+ * @property {Object|null} obj - Backing object reference passed to `set value(obj)`.
+ * @property {HTMLDialogElement} dlg - Native `<dialog>` element (`cid="dlg"`).
+ * @property {HTMLElement} main_elem - Form `<main>` container holding projected field elements (`cid="main_elem"`).
+ * @property {HTMLButtonElement} ok_btn - Submit/OK button (`cid="ok_btn"`).
+ * @property {HTMLButtonElement} clr_btn - Reset/Clear button (`cid="clr_btn"`).
+ * @property {HTMLButtonElement} cancel_btn - Cancel button (`cid="cancel_btn"`).
+ * @property {Function|null} resolve - Active promise resolver when opened via `Show_Async()`.
+ * @property {Function|null} reject - Active promise rejecter when opened via `Show_Async()`.
+ * @fires Event#ok - Dispatched when OK is clicked while opened in non-async mode (`this.resolve` is falsy).
  * @example
  * <de-dialog-form label-ok="Submit" label-cancel="Close">
  *   <div slot="header">Form Title</div>
@@ -30,14 +38,26 @@ import Utils from "../../lib/Utils.js";
  */
 class DeDialogForm extends HTMLElement
 {
+  /**
+   * Custom element tag name registered with `customElements`.
+   *
+   * @type {string}
+   */
   static tname = "de-dialog-form";
 
+  /**
+   * Creates a new DeDialogForm instance and binds all `On_` event handlers to `this`.
+   */
   constructor()
   {
     super();
     Utils.Bind(this, "On_");
   }
 
+  /**
+   * Lifecycle callback invoked when the element is inserted into the DOM.
+   * Renders the dialog and form markup and attaches button event listeners.
+   */
   connectedCallback()
   {
     this.Render();
@@ -45,12 +65,24 @@ class DeDialogForm extends HTMLElement
 
   // properties ====================================================================
 
+  /**
+   * Populates all named form controls inside `this.main_elem` from `obj`
+   * using `Utils.From_Obj_To_Elements()`.
+   *
+   * @param {Object|null|undefined} obj - Source data object whose keys match input `name` attributes.
+   */
   set value(obj)
   {
     this.obj = obj;
     Utils.From_Obj_To_Elements(this.obj, this.main_elem);
   }
 
+  /**
+   * Collects current values from all named form controls inside `this.main_elem`
+   * into `this.obj` using `Utils.From_Elements_To_Obj()`.
+   *
+   * @returns {Object} Updated form data object.
+   */
   get value()
   {
     const obj = Utils.From_Elements_To_Obj(this.obj, this.main_elem);
@@ -59,6 +91,11 @@ class DeDialogForm extends HTMLElement
 
   // events ========================================================================
 
+  /**
+   * Handles keydown events by triggering a click on the OK button when Enter (`keyCode === 13`) is pressed.
+   *
+   * @param {KeyboardEvent} event - Keyboard event object.
+   */
   On_KeyDown(event)
   {
     if (event.keyCode == 13)
@@ -68,6 +105,9 @@ class DeDialogForm extends HTMLElement
     }
   }
 
+  /**
+   * Handles clicks on the Cancel button by resolving any active `Show_Async()` promise with `null`.
+   */
   On_Click_Cancel_Btn()
   {
     if (this.resolve)
@@ -76,6 +116,10 @@ class DeDialogForm extends HTMLElement
     }
   }
 
+  /**
+   * Handles clicks on the OK button. Resolves the active `Show_Async()` promise with
+   * `this.value` if present; otherwise dispatches an `"ok"` `Event`.
+   */
   On_Click_OK_Btn()
   {
     if (this.resolve)
@@ -92,8 +136,7 @@ class DeDialogForm extends HTMLElement
   // public methods ================================================================
 
   /**
-   * Closes the modal dialog and removes the 'hydrated' class.
-   * @public
+   * Closes the modal dialog and removes the `"hydrated"` CSS class.
    */
   Close()
   {
@@ -102,8 +145,10 @@ class DeDialogForm extends HTMLElement
   }
 
   /**
-   * Shows the modal dialog without any initial value or promise handling.
-   * @public
+   * Opens the modal dialog in event-driven mode (clears any prior promise resolvers),
+   * adds the `"hydrated"` class, and populates fields from `value`.
+   *
+   * @param {Object|null} [value] - Optional initial form data object.
    */
   Show_Modal(value)
   {
@@ -115,11 +160,11 @@ class DeDialogForm extends HTMLElement
   }
 
   /**
-   * Shows the modal dialog asynchronously, setting an initial value and returning a promise
-   * that resolves with the form data when OK is clicked or null when canceled.
-   * @public
-   * @param {Object} value - The initial form data object.
-   * @returns {Promise<Object|null>} A promise that resolves to the form data or null.
+   * Opens the modal dialog asynchronously, populating fields from `value` and returning
+   * a Promise that resolves with the updated form object on OK or `null` on Cancel.
+   *
+   * @param {Object|null} [value] - Optional initial form data object.
+   * @returns {Promise<Object|null>} Resolves to the form data object on OK or `null` on Cancel.
    */
   Show_Async(value)
   {
@@ -138,6 +183,12 @@ class DeDialogForm extends HTMLElement
 
   // rendering =====================================================================
 
+  /**
+   * Returns the inner `<form method="dialog">` HTML markup with `header`, `fields`,
+   * and `footer` slots and OK / Clear / Cancel buttons.
+   *
+   * @returns {string} HTML string for the form inside `<dialog>`.
+   */
   HTML_Form()
   {
     const html = `
@@ -159,6 +210,11 @@ class DeDialogForm extends HTMLElement
     return html;
   }
 
+  /**
+   * Renders the `<dialog>` Light DOM template, projects named slots, binds `cid` shortcuts,
+   * applies `label-ok`, `label-cancel`, `label-clr`, `hide-clr`, and `hide-cancel` attributes,
+   * and wires OK and Cancel button click listeners.
+   */
   Render()
   {
     const html = `

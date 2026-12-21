@@ -1,20 +1,65 @@
 import Utils from "../../lib/Utils.js";
 
+/**
+ * DeDialogConfirm is a custom HTML element that displays an asynchronous modal
+ * confirmation dialog with OK and Cancel buttons returning a `Promise<boolean>`.
+ *
+ * @customElement de-dialog-confirm
+ * @class DeDialogConfirm
+ * @extends HTMLElement
+ * @slot header - Optional dialog header content.
+ * @slot body - Optional dialog body/message content.
+ * @slot footer - Optional extra footer content rendered before the action buttons.
+ * @slot label-ok - Optional slot placeholder inside the OK button (overwritten by `label-ok` attribute or default `"OK"`).
+ * @slot label-cancel - Optional slot placeholder inside the Cancel button (overwritten by `label-cancel` attribute or default `"Cancel"`).
+ * @attribute {string} [label-ok="OK"] - Custom text label for the OK button.
+ * @attribute {string} [label-cancel="Cancel"] - Custom text label for the Cancel button.
+ * @property {HTMLDialogElement} dlg - Native `<dialog>` element (`cid="dlg"`).
+ * @property {HTMLElement} main_elem - Dialog `<main>` body container (`cid="main_elem"`).
+ * @property {HTMLButtonElement} ok_btn - Confirmation OK button (`cid="ok_btn"`).
+ * @property {HTMLButtonElement} cancel_btn - Cancellation button (`cid="cancel_btn"`).
+ * @property {Function|undefined} resolve - Active promise resolver set by `Confirm()`.
+ * @property {Function|undefined} reject - Active promise rejecter set by `Confirm()`.
+ * @example
+ * <de-dialog-confirm id="confirm_dlg" label-ok="Delete" label-cancel="Keep">
+ *   <h2 slot="header">Confirm Action</h2>
+ *   <p slot="body">Are you sure you want to proceed?</p>
+ * </de-dialog-confirm>
+ */
 class DeDialogConfirm extends HTMLElement
 {
+  /**
+   * Custom element tag name registered with `customElements`.
+   *
+   * @type {string}
+   */
   static tname = "de-dialog-confirm";
 
+  /**
+   * Creates a new DeDialogConfirm instance and binds all `On_` event handlers to `this`.
+   */
   constructor()
   {
     super();
     Utils.Bind(this, "On_");
   }
 
+  /**
+   * Lifecycle callback invoked when the element is inserted into the DOM.
+   * Renders the dialog markup and attaches button event listeners.
+   */
   connectedCallback()
   {
     this.Render();
   }
   
+  /**
+   * Checks whether `inputString` contains at least one printable character
+   * (printable ASCII or common emoji/Unicode ranges).
+   *
+   * @param {string} inputString - String to inspect.
+   * @returns {boolean} True if a printable character is found, false otherwise.
+   */
   Has_Text(inputString) 
   {
     if (typeof inputString !== 'string') {
@@ -58,6 +103,14 @@ class DeDialogConfirm extends HTMLElement
     return false;
   }
 
+  /**
+   * Opens the confirmation modal dialog and returns a Promise that resolves to
+   * `true` when the user clicks OK or `false` when the user clicks Cancel.
+   * If `msg` is provided, sets `this.main_elem.innerText` before opening.
+   *
+   * @param {string} [msg] - Optional confirmation message text to display.
+   * @returns {Promise<boolean>} Resolves to `true` on OK or `false` on Cancel.
+   */
   Confirm(msg)
   {
     if (msg)
@@ -76,18 +129,31 @@ class DeDialogConfirm extends HTMLElement
     return promise;
   }
 
+  /**
+   * Handles clicks on the Cancel button by closing the dialog and resolving
+   * the active `Confirm()` promise with `false`.
+   */
   On_Click_Cancel_Btn()
   {
     this.dlg.close();
     this.resolve(false);
   }
 
+  /**
+   * Handles clicks on the OK button by closing the dialog and resolving
+   * the active `Confirm()` promise with `true`.
+   */
   On_Click_OK_Btn()
   {
     this.dlg.close();
     this.resolve(true);
   }
 
+  /**
+   * Renders the `<dialog>` Light DOM template, projects named slots, binds `cid`
+   * shortcuts, applies `label-ok` / `label-cancel` attributes (defaulting to `"OK"`
+   * and `"Cancel"`), and attaches click listeners.
+   */
   Render()
   {
     const html = `

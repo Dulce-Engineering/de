@@ -1,14 +1,18 @@
 import Utils from "../../lib/Utils.js";
 
 /**
- * DeDialogAlert is a custom HTML element that displays an alert dialog box.
- * It provides a simple modal dialog with a message and an OK button.
- * 
+ * DeDialogAlert is a custom HTML element that displays a modal alert dialog box
+ * with optional header and body slots and an OK button.
+ *
+ * @customElement de-dialog-alert
  * @class DeDialogAlert
  * @extends HTMLElement
- * @slot {HTMLElement} header - The dialog header content (optional)
- * @slot {HTMLElement} body - The dialog body/message content (optional)
- * @attr {string} label-ok - Custom label for the OK button (default: "OK")
+ * @slot header - Optional dialog header content.
+ * @slot body - Optional dialog body/message content.
+ * @attribute {string} [label-ok="OK"] - Custom label text for the OK button.
+ * @property {HTMLDialogElement} dlg - Native `<dialog>` element (`cid="dlg"`).
+ * @property {HTMLElement} main_elem - Dialog `<main>` body container (`cid="main_elem"`).
+ * @property {HTMLButtonElement} ok_btn - OK action button (`cid="ok_btn"`).
  * @example
  * <de-dialog-alert label-ok="Accept">
  *   <h2 slot="header">Alert Title</h2>
@@ -17,11 +21,15 @@ import Utils from "../../lib/Utils.js";
  */
 class DeDialogAlert extends HTMLElement
 {
+  /**
+   * Custom element tag name registered with `customElements`.
+   *
+   * @type {string}
+   */
   static tname = "de-dialog-alert";
 
   /**
-   * Creates a new DeDialogAlert instance.
-   * Initializes the component and binds event handlers.
+   * Creates a new DeDialogAlert instance and binds all `On_` event handlers to `this`.
    */
   constructor()
   {
@@ -29,6 +37,10 @@ class DeDialogAlert extends HTMLElement
     Utils.Bind(this, "On_");
   }
 
+  /**
+   * Lifecycle callback invoked when the element is inserted into the DOM.
+   * Renders the dialog template and attaches event listeners.
+   */
   connectedCallback()
   {
     this.Render();
@@ -37,8 +49,8 @@ class DeDialogAlert extends HTMLElement
   // methods ======================================================================
 
   /**
-   * Shows the alert dialog.
-   * This is an alias for the Alert() method.
+   * Shows the alert dialog using its slotted body content.
+   * Convenience alias for `Alert()` with no message argument.
    */
   Show()
   {
@@ -46,10 +58,10 @@ class DeDialogAlert extends HTMLElement
   }
 
   /**
-   * Displays an alert dialog with the specified message.
-   * If no message is provided, displays the content from the slot.
-   * 
-   * @param {string} [msg] - Optional message to display in the alert
+   * Displays the modal alert dialog. If `msg` is provided, replaces the dialog's
+   * `<main>` inner text with `msg` before opening; otherwise displays existing slot content.
+   *
+   * @param {string} [msg] - Optional message text to display in the dialog body.
    */
   Alert(msg)
   {
@@ -63,9 +75,7 @@ class DeDialogAlert extends HTMLElement
   // events =======================================================================
 
   /**
-   * Handles the click event for the OK button.
-   * Closes the dialog when the OK button is clicked.
-   * @private
+   * Handles clicks on the OK button by closing the modal dialog.
    */
   On_Click_OK_Btn()
   {
@@ -75,10 +85,9 @@ class DeDialogAlert extends HTMLElement
   // rendering ====================================================================
 
   /**
-   * Renders the dialog component's HTML structure.
-   * Creates the dialog element with slots for header and body content,
-   * sets up the OK button, and attaches event listeners.
-   * @private
+   * Renders the `<dialog>` Light DOM template, projects `header` and `body` slots,
+   * binds `cid` element shortcuts, applies the `label-ok` attribute if set, and
+   * wires the OK button click handler.
    */
   Render()
   {
