@@ -15,7 +15,7 @@ function Test_Constructor()
   const rock = new Rock(ctx);
   assert.strictEqual(rock.ctx, ctx);
   assert.strictEqual(rock.id, null);
-  assert.strictEqual(rock.class_name, "rock");
+  assert.strictEqual(rock.class_name, "Rock");
   assert.strictEqual(rock.x, 0);
   assert.strictEqual(rock.y, 0);
   assert.strictEqual(rock.angle, 0);
@@ -109,7 +109,7 @@ function Test_Level_1a_Rocks()
   };
 
   const objs = level.Init_Objs(mock_canvas);
-  const rocks = objs.filter(o => o.class_name === "rock");
+  const rocks = objs.filter(o => o.class_name === "Rock");
 
   assert.strictEqual(rocks.length, 2);
   assert.ok(rocks[0] instanceof Rock);

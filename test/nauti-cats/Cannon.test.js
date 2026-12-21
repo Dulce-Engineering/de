@@ -26,7 +26,7 @@ function Test_Constructor()
   const cannon = new Cannon(ctx);
   assert.strictEqual(cannon.ctx, ctx);
   assert.strictEqual(cannon.id, null);
-  assert.strictEqual(cannon.class_name, "cannon");
+  assert.strictEqual(cannon.class_name, "Cannon");
   assert.strictEqual(cannon.x, 0);
   assert.strictEqual(cannon.y, 0);
   Assert_Close(cannon.base_angle, -Math.PI / 2);
@@ -134,7 +134,7 @@ function Test_Level_1a_Init_Objs()
   };
 
   const objs = level.Init_Objs(mock_canvas);
-  const cannon = objs.find(o => o.class_name === "cannon");
+  const cannon = objs.find(o => o.class_name === "Cannon");
 
   assert.ok(cannon instanceof Cannon);
   assert.strictEqual(cannon.x, 500);

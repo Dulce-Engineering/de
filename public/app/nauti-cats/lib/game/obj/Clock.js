@@ -5,7 +5,7 @@
  *
  * @property {Object} ctx - Game context containing class references.
  * @property {number|string|null} id - Unique object identifier within the level.
- * @property {string} class_name - Object type tag (`"clock"`).
+ * @property {string} class_name - Exact JavaScript class name (`"Clock"`).
  * @property {number} x - Horizontal center position in `objs_canvas` coordinates.
  * @property {number} y - Vertical center position in `objs_canvas` coordinates.
  * @property {number} r - Outer circle radius in `objs_canvas` pixels.
@@ -26,7 +26,7 @@ class Clock
   {
     this.ctx = ctx;
     this.id = null;
-    this.class_name = "clock";
+    this.class_name = "Clock";
     this.x = 0;
     this.y = 0;
     this.r = 50;

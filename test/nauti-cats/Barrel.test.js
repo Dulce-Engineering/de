@@ -14,7 +14,7 @@ function Test_Constructor()
 {
   const barrel = new Barrel(ctx);
   assert.strictEqual(barrel.ctx, ctx);
-  assert.strictEqual(barrel.class_name, "barrel");
+  assert.strictEqual(barrel.class_name, "Barrel");
   assert.strictEqual(barrel.r, 22);
   assert.strictEqual(barrel.mass, 3);
   assert.ok(barrel.mu_static > 0);
@@ -75,5 +75,5 @@ function Test_Level_1a_Includes_Barrel()
   const barrels = objs.filter((o) => o instanceof Barrel);
 
   assert.strictEqual(barrels.length, 1);
-  assert.strictEqual(barrels[0].class_name, "barrel");
+  assert.strictEqual(barrels[0].class_name, "Barrel");
 }

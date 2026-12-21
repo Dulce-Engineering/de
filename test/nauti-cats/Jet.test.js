@@ -16,7 +16,7 @@ function Test_Constructor()
 {
   const jet = new Jet(ctx);
   assert.strictEqual(jet.ctx, ctx);
-  assert.strictEqual(jet.class_name, "jet");
+  assert.strictEqual(jet.class_name, "Jet");
   assert.strictEqual(jet.angle, 0);
   assert.strictEqual(jet.strength, 12);
   assert.strictEqual(jet.active, true);

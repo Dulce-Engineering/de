@@ -16,7 +16,7 @@ function Test_Constructor()
   const water = new Water(ctx);
   assert.strictEqual(water.ctx, ctx);
   assert.strictEqual(water.id, null);
-  assert.strictEqual(water.class_name, "water");
+  assert.strictEqual(water.class_name, "Water");
   assert.strictEqual(water.buffer, null);
   assert.strictEqual(water.buffer_data, null);
   assert.strictEqual(water.clamp_data, false);
@@ -104,7 +104,7 @@ function Test_Level_1_Water()
   };
 
   const objs = level.Init_Objs(mock_canvas);
-  const water = objs.find(o => o.class_name === "water");
+  const water = objs.find(o => o.class_name === "Water");
 
   assert.ok(water instanceof Water);
   assert.strictEqual(objs[0], water);

@@ -17,7 +17,7 @@ function Test_Constructor()
   const score = new Score(ctx);
   assert.strictEqual(score.ctx, ctx);
   assert.strictEqual(score.id, null);
-  assert.strictEqual(score.class_name, "score");
+  assert.strictEqual(score.class_name, "Score");
   assert.strictEqual(score.x, 0);
   assert.strictEqual(score.y, 0);
   assert.strictEqual(score.value, 0);
@@ -131,7 +131,7 @@ function Test_Level_1_Score()
   };
 
   const objs = level.Init_Objs(mock_canvas);
-  const score = objs.find(o => o.class_name === "score");
+  const score = objs.find(o => o.class_name === "Score");
 
   assert.ok(score instanceof Score);
   assert.strictEqual(score.x, 500);

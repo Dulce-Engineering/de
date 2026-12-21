@@ -1,0 +1,44 @@
+/**
+ * Generic data-driven level class for Nauti-Cats JSON levels that require no
+ * custom scripted behavior beyond instantiating the objects declared in `this.config.objs`.
+ *
+ * @property {Object} ctx - Game context containing class references.
+ * @property {string} class_name - Exact JavaScript class name (`"Level"`).
+ * @property {string|null} id - Level identifier from JSON config.
+ * @property {string} name - Human-readable level title from JSON config.
+ * @property {string} coord_space - Coordinate space for `objs` (`"normalized"` or `"pixels"`).
+ * @property {Object|null} config - Loaded JSON level configuration object.
+ */
+class Level
+{
+  /**
+   * Initializes a generic Level with the given game context.
+   *
+   * @param {Object} ctx - Game context containing class references.
+   */
+  constructor(ctx)
+  {
+    this.ctx = ctx;
+    this.class_name = "Level";
+    this.id = null;
+    this.name = "";
+    this.coord_space = "normalized";
+    this.config = null;
+  }
+
+  /**
+   * Builds all game objects declared in `this.config.objs` using `ctx.Level_Loader`.
+   *
+   * @param {HTMLElement} canvas - Host `Fluid_Canvas` component instance.
+   * @returns {Array<Object>} Array of instantiated game objects for this level.
+   */
+  Init_Objs(canvas)
+  {
+    const coord_space = this.config?.coord_space || this.coord_space;
+    const objs = this.ctx.Level_Loader.Build_Objs(this.ctx, canvas, this.config?.objs, coord_space);
+
+    return objs;
+  }
+}
+
+export default Level;

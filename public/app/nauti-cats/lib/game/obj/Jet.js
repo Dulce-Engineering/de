@@ -6,7 +6,7 @@
  *
  * @property {Object} ctx - Game context containing class references.
  * @property {number|string|null} id - Unique object identifier within the level.
- * @property {string} class_name - Object type tag (`"jet"`).
+ * @property {string} class_name - Exact JavaScript class name (`"Jet"`).
  * @property {number} x - Horizontal center position in `objs_canvas` coordinates.
  * @property {number} y - Vertical center position in `objs_canvas` coordinates.
  * @property {number} angle - Discharge direction in radians (applied by `Fluid_Canvas.Process_Objs`).
@@ -30,7 +30,7 @@ class Jet
   {
     this.ctx = ctx;
     this.id = null;
-    this.class_name = "jet";
+    this.class_name = "Jet";
     this.x = 0;
     this.y = 0;
     this.angle = 0;

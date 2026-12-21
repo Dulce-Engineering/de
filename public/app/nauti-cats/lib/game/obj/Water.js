@@ -4,7 +4,7 @@
  *
  * @property {Object} ctx - Game context containing class references (e.g. `Utils`).
  * @property {number|string|null} id - Unique object identifier within the level.
- * @property {string} class_name - Object type tag (`"water"`).
+ * @property {string} class_name - Exact JavaScript class name (`"Water"`).
  * @property {HTMLCanvasElement|null} buffer - Offscreen scratch canvas used to allocate `ImageData`.
  * @property {ImageData|null} buffer_data - Reusable RGBA pixel buffer matching the fluid grid dimensions.
  * @property {boolean} clamp_data - True if `ImageData` values require manual clamping.
@@ -20,7 +20,7 @@ class Water
   {
     this.ctx = ctx;
     this.id = null;
-    this.class_name = "water";
+    this.class_name = "Water";
     this.buffer = null;
     this.buffer_data = null;
     this.clamp_data = false;

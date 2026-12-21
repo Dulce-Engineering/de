@@ -1,0 +1,87 @@
+{
+  "id": "level-1a",
+  "name": "Harbor Sandbox",
+  "class_name": "Level_1a",
+  "coord_space": "normalized",
+  "objs": [
+    {
+      "class_name": "Water"
+    },
+    {
+      "class_name": "Home",
+      "x": 0.5,
+      "y": 0.5
+    },
+    {
+      "class_name": "Rock",
+      "x": 0.28,
+      "y": 0.66,
+      "r": 52,
+      "angle": 0.4
+    },
+    {
+      "class_name": "Rock",
+      "x": 0.73,
+      "y": 0.58,
+      "r": 44,
+      "angle": 2.1
+    },
+    {
+      "class_name": "Wall",
+      "x1": 0.22,
+      "y1": 0.40,
+      "x2": 0.42,
+      "y2": 0.20
+    },
+    {
+      "class_name": "Wall",
+      "x1": 0.78,
+      "y1": 0.38,
+      "x2": 0.58,
+      "y2": 0.20
+    },
+    {
+      "class_name": "Jet",
+      "x": 0.12,
+      "y": 0.48,
+      "angle": -0.35,
+      "strength": 0.1
+    },
+    {
+      "class_name": "Jet",
+      "x": 0.86,
+      "y": 0.28,
+      "angle": 2.55,
+      "strength": 0.1
+    },
+    {
+      "class_name": "Barrel",
+      "x": 0.42,
+      "y": 0.74,
+      "angle": 0.3
+    },
+    {
+      "class_name": "Boulder",
+      "x": 0.58,
+      "y": 0.72,
+      "angle": 1.1
+    },
+    {
+      "class_name": "Cannon",
+      "x": 0.5,
+      "y": 1.0
+    },
+    {
+      "class_name": "Clock",
+      "x": 0.935,
+      "y": 0.065,
+      "r": 50,
+      "inner_r": 40
+    },
+    {
+      "class_name": "Score",
+      "x": 0.5,
+      "y": 0.564
+    }
+  ]
+}

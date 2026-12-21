@@ -5,7 +5,7 @@
  *
  * @property {Object} ctx - Game context containing class references (e.g. `Utils`).
  * @property {number|string|null} id - Unique object identifier within the level.
- * @property {string} class_name - Object type tag (`"cat"`).
+ * @property {string} class_name - Exact JavaScript class name (`"Cat"`).
  * @property {number} x - Horizontal position in `objs_canvas` coordinates.
  * @property {number} y - Vertical position in `objs_canvas` coordinates.
  * @property {number} vx - Current horizontal velocity in `objs_canvas` pixels per 60 FPS frame.
@@ -33,7 +33,7 @@ class Cat
   {
     this.ctx = ctx;
     this.id = null;
-    this.class_name = "cat";
+    this.class_name = "Cat";
     this.x = 0;
     this.y = 0;
     this.vx = 0;
@@ -49,6 +49,19 @@ class Cat
     this.wake_radius = 1;
     this.wake_threshold = 0.15;
     this.img = null;
+  }
+
+  /**
+   * Binds the default cat sprite sheet from `canvas.cat_img` if no custom image is set.
+   *
+   * @param {HTMLElement} canvas - Host `Fluid_Canvas` component instance.
+   */
+  Init(canvas)
+  {
+    if (!this.img && canvas?.cat_img)
+    {
+      this.img = canvas.cat_img;
+    }
   }
 
   /**

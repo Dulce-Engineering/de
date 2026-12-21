@@ -16,7 +16,7 @@ function Test_Constructor()
   const barrel = new Barrel(ctx);
 
   assert.strictEqual(boulder.ctx, ctx);
-  assert.strictEqual(boulder.class_name, "boulder");
+  assert.strictEqual(boulder.class_name, "Boulder");
   assert.strictEqual(boulder.r, 38);
   assert.ok(boulder.mass > barrel.mass, "Boulder must be heavier than Barrel");
   assert.ok(boulder.mu_static > barrel.mu_static, "Boulder must have higher static friction than Barrel");
@@ -78,5 +78,5 @@ function Test_Level_1a_Includes_Boulder()
   const boulders = objs.filter((o) => o instanceof Boulder);
 
   assert.strictEqual(boulders.length, 1);
-  assert.strictEqual(boulders[0].class_name, "boulder");
+  assert.strictEqual(boulders[0].class_name, "Boulder");
 }

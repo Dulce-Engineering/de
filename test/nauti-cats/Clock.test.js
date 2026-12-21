@@ -16,7 +16,7 @@ function Test_Constructor()
   const clock = new Clock(ctx);
   assert.strictEqual(clock.ctx, ctx);
   assert.strictEqual(clock.id, null);
-  assert.strictEqual(clock.class_name, "clock");
+  assert.strictEqual(clock.class_name, "Clock");
   assert.strictEqual(clock.x, 0);
   assert.strictEqual(clock.y, 0);
   assert.strictEqual(clock.r, 50);
@@ -123,7 +123,7 @@ function Test_Level_1_Clock()
   };
 
   const objs = level.Init_Objs(mock_canvas);
-  const clock = objs.find(o => o.class_name === "clock");
+  const clock = objs.find(o => o.class_name === "Clock");
 
   assert.ok(clock instanceof Clock);
   assert.strictEqual(clock.r, 50);

@@ -6,7 +6,7 @@
  *
  * @property {Object} ctx - Game context containing class references.
  * @property {number|string|null} id - Unique object identifier within the level.
- * @property {string} class_name - Object type tag (`"boulder"`).
+ * @property {string} class_name - Exact JavaScript class name (`"Boulder"`).
  * @property {number} x - Horizontal center position in `objs_canvas` coordinates.
  * @property {number} y - Vertical center position in `objs_canvas` coordinates.
  * @property {number} vx - Current horizontal velocity in `objs_canvas` pixels per 60 FPS frame.
@@ -36,7 +36,7 @@ class Boulder
   {
     this.ctx = ctx;
     this.id = null;
-    this.class_name = "boulder";
+    this.class_name = "Boulder";
     this.x = 0;
     this.y = 0;
     this.vx = 0;

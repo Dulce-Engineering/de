@@ -1,6 +1,7 @@
 import Utils from "../../../lib/Utils.js?v=1";
 import Fluid_MM2 from "./Fluid_MM2.js?v=1";
 import Physics from "./game/Physics.js?v=1";
+import Level_Loader from "./game/Level_Loader.js?v=1";
 import Water from "./game/obj/Water.js?v=1";
 import Cat from "./game/obj/Cat.js?v=1";
 import Home from "./game/obj/Home.js?v=1";
@@ -12,6 +13,7 @@ import Boulder from "./game/obj/Boulder.js?v=1";
 import Cannon from "./game/obj/Cannon.js?v=1";
 import Clock from "./game/obj/Clock.js?v=1";
 import Score from "./game/obj/Score.js?v=1";
+import Level from "./game/level/Level.js?v=1";
 import Level_1 from "./game/level/Level_1.js?v=1";
 import Level_1a from "./game/level/Level_1a.js?v=1";
 
@@ -23,6 +25,7 @@ import Level_1a from "./game/level/Level_1a.js?v=1";
  * @property {typeof Utils} Utils - Shared Dulce Engineering utility class.
  * @property {typeof Fluid_MM2} Fluid_MM2 - 2D MAC-grid fluid solver class.
  * @property {typeof Physics} Physics - General 2D fluid-body physics system class.
+ * @property {typeof Level_Loader} Level_Loader - Declarative JSON level loader class.
  * @property {typeof Water} Water - Water density renderer game object class.
  * @property {typeof Cat} Cat - Ballistic floating cat game object class.
  * @property {typeof Home} Home - Central island home game object class.
@@ -34,6 +37,7 @@ import Level_1a from "./game/level/Level_1a.js?v=1";
  * @property {typeof Cannon} Cannon - Swiveling border cannon game object class.
  * @property {typeof Clock} Clock - In-game countdown clock game object class.
  * @property {typeof Score} Score - Animated score burst game object class.
+ * @property {typeof Level} Level - Generic data-driven level class.
  * @property {typeof Level_1} Level_1 - Level 1 definition class.
  * @property {typeof Level_1a} Level_1a - Level 1a definition class.
  */
@@ -47,6 +51,7 @@ class Ctx
     this.Utils = Utils;
     this.Fluid_MM2 = Fluid_MM2;
     this.Physics = Physics;
+    this.Level_Loader = Level_Loader;
     this.Water = Water;
     this.Cat = Cat;
     this.Home = Home;
@@ -58,6 +63,7 @@ class Ctx
     this.Cannon = Cannon;
     this.Clock = Clock;
     this.Score = Score;
+    this.Level = Level;
     this.Level_1 = Level_1;
     this.Level_1a = Level_1a;
   }

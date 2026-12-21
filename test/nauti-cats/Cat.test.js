@@ -12,7 +12,7 @@ function Test_Constructor()
 {
   const cat = new Cat(ctx);
   assert.strictEqual(cat.ctx, ctx);
-  assert.strictEqual(cat.class_name, "cat");
+  assert.strictEqual(cat.class_name, "Cat");
   assert.strictEqual(cat.mass, 1);
   assert.strictEqual(cat.vx, 0);
   assert.strictEqual(cat.vy, 0);

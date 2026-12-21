@@ -7,6 +7,7 @@ import Ctx from "../lib/Ctx.js?v=1";
  *
  * @customElement fluid-canvas
  * @attribute {number} [resolution=128] - Square grid resolution of the fluid simulation.
+ * @attribute {string} [level="level/level-1a.json?v=1"] - URL of the JSON level configuration to load.
  * @property {Ctx} ctx - Dependency container holding class references for levels and game objects.
  * @property {HTMLCanvasElement} canvas - Fluid density rendering canvas element.
  * @property {CanvasRenderingContext2D} canvas_ctx - 2D context for `canvas`.
@@ -31,7 +32,9 @@ import Ctx from "../lib/Ctx.js?v=1";
  * @property {Array<Object|null>} objs - Active game object instances for the current level.
  * @property {Array<Object>} fluid_boosts - Queued directional fluid boost impulses applied during `Callback_UI`.
  * @property {Physics} physics - General fluid-body physics solver stepping all objects with `mass`.
- * @property {Level_1} level - Current level definition responsible for creating game objects.
+ * @property {Level_Loader} level_loader - Declarative JSON level loader instantiating levels and objects from `ctx`.
+ * @property {Object|null} level - Current level instance responsible for creating game objects and optional level scripts.
+ * @property {Promise<Object>|null} level_ready - Pending promise while an async JSON level load is in flight.
  * @fires CustomEvent#start - Dispatched when the game loop starts or resumes.
  * @fires CustomEvent#pause - Dispatched when the game loop is paused.
  * @fires CustomEvent#reset - Dispatched after the fluid, objects, and clock are reset for a new game.
@@ -56,7 +59,9 @@ class Fluid_Canvas extends HTMLElement
   fluid_boosts = [];
   ctx = new Ctx();
   physics = null;
+  level_loader = null;
   level = null;
+  level_ready = null;
 
   // Lifecycle ====================================================================================
 
@@ -69,6 +74,7 @@ class Fluid_Canvas extends HTMLElement
     Utils.Bind(this, "On_");
     Utils.Bind(this, "Callback_");
     this.physics = new this.ctx.Physics(this.ctx);
+    this.level_loader = new this.ctx.Level_Loader(this.ctx);
     this.level = new this.ctx.Level_1a(this.ctx);
   }
 
@@ -215,10 +221,40 @@ class Fluid_Canvas extends HTMLElement
   }
 
   /**
-   * Resets the fluid solver, score, and level objects, then starts a new round.
+   * Loads a level from a JSON URL string or an in-memory level config object
+   * using `this.level_loader`, assigning the instantiated level class to `this.level`.
+   *
+   * @param {string|Object} source - Level JSON URL or parsed level config object.
+   * @returns {Promise<Object>} Resolves to the instantiated level instance.
    */
-  Reset()
+  async Load_Level(source)
   {
+    let level = null;
+    if (typeof source === "string")
+    {
+      level = await this.level_loader.Load_Url(source);
+    }
+    else
+    {
+      level = this.level_loader.Create_Level(source);
+    }
+
+    this.level = level;
+
+    return level;
+  }
+
+  /**
+   * Resets the fluid solver, score, and level objects, then starts a new round.
+   * Awaits any in-flight JSON level load before initializing objects.
+   */
+  async Reset()
+  {
+    if (this.level_ready)
+    {
+      await this.level_ready;
+    }
+
     this.score = 0;
     this.fluid_boosts = [];
     this.field.reset();
@@ -337,6 +373,11 @@ class Fluid_Canvas extends HTMLElement
   Process_Objs(timestamp)
   {
     this.physics.Step(this, timestamp);
+
+    if (this.level?.Update)
+    {
+      this.level.Update(this, timestamp);
+    }
 
     for (let i = 0; i < this.objs.length; i++)
     {
@@ -495,7 +536,7 @@ class Fluid_Canvas extends HTMLElement
     let res = null;
     if (this.running && Array.isArray(this.objs))
     {
-      const cannon = this.objs.find(obj => obj?.class_name === "cannon");
+      const cannon = this.objs.find(obj => obj?.class_name === "Cannon");
       if (cannon?.Fire)
       {
         res = cannon.Fire(this);
@@ -588,6 +629,9 @@ class Fluid_Canvas extends HTMLElement
 
     const r = this.Get_Attribute_Int("resolution", 128);
     this.Set_Resolution(r);
+
+    const level_url = this.getAttribute("level") || "level/level-1a.json?v=1";
+    this.level_ready = this.Load_Level(level_url).catch(err => console.error(err));
 
     this.canvas.addEventListener("pointerdown", this.On_Mouse_Down);
     this.canvas.addEventListener("pointermove", this.On_Mouse_Move);

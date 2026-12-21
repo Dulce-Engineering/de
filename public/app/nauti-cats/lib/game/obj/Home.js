@@ -3,7 +3,7 @@
  *
  * @property {Object} ctx - Game context containing class references (e.g. `Utils`).
  * @property {number|string|null} id - Unique object identifier within the level.
- * @property {string} class_name - Object type tag (`"home"`).
+ * @property {string} class_name - Exact JavaScript class name (`"Home"`).
  * @property {number} x - Horizontal center position in `objs_canvas` coordinates.
  * @property {number} y - Vertical center position in `objs_canvas` coordinates.
  * @property {number} r - Cat rescue collision radius in `objs_canvas` pixels.
@@ -21,7 +21,7 @@ class Home
   {
     this.ctx = ctx;
     this.id = null;
-    this.class_name = "home";
+    this.class_name = "Home";
     this.x = 0;
     this.y = 0;
     this.r = 75;
@@ -36,6 +36,11 @@ class Home
    */
   Init(canvas)
   {
+    if (!this.img && canvas?.home_img)
+    {
+      this.img = canvas.home_img;
+    }
+
     const src_size = { x: canvas.objs_canvas_sw, y: canvas.objs_canvas_sh };
     const dst_size = { x: canvas.field.width, y: canvas.field.height };
     const pos = canvas.Scale_Pos(this, src_size, dst_size, false);
@@ -57,7 +62,7 @@ class Home
     for (let i = 0; i < objs.length; i++)
     {
       const obj = objs[i];
-      if (obj?.class_name === "cat")
+      if (obj?.class_name === "Cat")
       {
         const is_home = this.ctx.Utils.Is_Circle_Circle_Collision(this.x, this.y, this.r, obj.x, obj.y, obj.r);
         if (is_home)

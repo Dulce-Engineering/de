@@ -5,7 +5,7 @@
  *
  * @property {Object} ctx - Game context containing class references (e.g. `Cat`).
  * @property {number|string|null} id - Unique object identifier within the level.
- * @property {string} class_name - Object type tag (`"cannon"`).
+ * @property {string} class_name - Exact JavaScript class name (`"Cannon"`).
  * @property {number} x - Horizontal pivot position in `objs_canvas` coordinates.
  * @property {number} y - Vertical pivot position in `objs_canvas` coordinates.
  * @property {number} base_angle - Center aim angle in radians (defaults to `-Math.PI / 2`, facing upward).
@@ -30,7 +30,7 @@ class Cannon
   {
     this.ctx = ctx;
     this.id = null;
-    this.class_name = "cannon";
+    this.class_name = "Cannon";
     this.x = 0;
     this.y = 0;
     this.base_angle = -Math.PI / 2;

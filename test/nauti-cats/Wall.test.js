@@ -15,7 +15,7 @@ function Test_Constructor()
 {
   const wall = new Wall(ctx);
   assert.strictEqual(wall.ctx, ctx);
-  assert.strictEqual(wall.class_name, "wall");
+  assert.strictEqual(wall.class_name, "Wall");
   assert.strictEqual(wall.length, 200);
   assert.strictEqual(wall.thickness, 16);
   assert.strictEqual(wall.angle, 0);
