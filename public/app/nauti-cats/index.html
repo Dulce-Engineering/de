@@ -192,6 +192,135 @@
         text-transform: uppercase;
         color: #c8dced;
       }
+      fluid-editor .panel-title-group,
+      fluid-editor .panel-actions
+      {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      fluid-editor .panel-icon-btn
+      {
+        width: 24px;
+        height: 24px;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid rgba(134, 155, 183, 0.55);
+        border-radius: 5px;
+        background: rgba(255, 255, 255, 0.07);
+        color: #e6eef5;
+        font-family: inherit;
+        font-size: 16px;
+        line-height: 1;
+        cursor: pointer;
+        transition: background-color 140ms, border-color 140ms;
+      }
+      fluid-editor .panel-icon-btn:hover:not(:disabled)
+      {
+        background: rgba(134, 155, 183, 0.3);
+        border-color: #c8dced;
+      }
+      fluid-editor .panel-icon-btn.danger:hover:not(:disabled)
+      {
+        background: rgba(220, 68, 68, 0.32);
+        border-color: #f07171;
+      }
+      fluid-editor .panel-icon-btn:disabled
+      {
+        opacity: 0.35;
+        cursor: not-allowed;
+      }
+      fluid-editor .editor-dlg
+      {
+        padding: 18px 20px;
+        border: 3px solid rgb(134 155 183);
+        border-radius: 12px;
+        background: #14212e;
+        color: #e6eef5;
+        font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+        font-size: 14px;
+        min-width: 260px;
+        max-width: min(360px, 90vw);
+        box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65);
+      }
+      fluid-editor .editor-dlg::backdrop
+      {
+        background: rgba(0, 0, 0, 0.58);
+      }
+      fluid-editor .editor-dlg-title
+      {
+        margin: 0 0 12px 0;
+        font-size: 15px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #c8dced;
+      }
+      fluid-editor .editor-dlg-msg
+      {
+        margin: 0 0 16px 0;
+        line-height: 1.4;
+      }
+      fluid-editor .editor-dlg-list
+      {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        max-height: 280px;
+        overflow-y: auto;
+        margin-bottom: 14px;
+      }
+      fluid-editor .editor-dlg-item
+      {
+        width: 100%;
+        text-align: left;
+        padding: 8px 12px;
+        border: 1px solid rgba(134, 155, 183, 0.35);
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.05);
+        color: #e6eef5;
+        font-family: inherit;
+        font-size: 14px;
+        cursor: pointer;
+        transition: background-color 140ms, border-color 140ms;
+      }
+      fluid-editor .editor-dlg-item:hover
+      {
+        background: rgba(134, 155, 183, 0.25);
+        border-color: #c8dced;
+      }
+      fluid-editor .editor-dlg-actions
+      {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+      }
+      fluid-editor .editor-dlg-btn
+      {
+        padding: 6px 16px;
+        border: 1px solid rgba(134, 155, 183, 0.55);
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.08);
+        color: #e6eef5;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      fluid-editor .editor-dlg-btn:hover
+      {
+        background: rgba(134, 155, 183, 0.3);
+      }
+      fluid-editor .editor-dlg-btn.danger
+      {
+        border-color: #e05252;
+        background: rgba(224, 82, 82, 0.25);
+      }
+      fluid-editor .editor-dlg-btn.danger:hover
+      {
+        background: rgba(224, 82, 82, 0.45);
+      }
       fluid-editor .panel-badge
       {
         background: rgba(134, 155, 183, 0.25);
@@ -386,6 +515,7 @@
       {
         position: absolute;
         inset: 0;
+        z-index: 10;
         box-sizing: border-box;
         width: 100%;
         height: 100%;
@@ -537,6 +667,7 @@
         btn_bar.addEventListener("toggle-start", On_Click_Start);
         btn_bar.addEventListener("reset", On_Click_Reset);
         btn_bar.addEventListener("levels", On_Click_Levels);
+        btn_bar.addEventListener("download", On_Click_Download);
 
         Bind_Stage_Events(fc);
         Bind_Stage_Events(fe);
@@ -646,6 +777,12 @@
       {
         active_stage.Pause();
         active_stage.finish_dlg.style.display = "none";
+        if (fe.transform_bar)
+        {
+          fe.transform_bar.hidden = true;
+        }
+        fe.hidden = true;
+        fc.hidden = false;
         game_stage.classList.remove("edit-mode");
         level_dlg.style.display = "flex";
         btn_bar.Set_Picker_State();
@@ -673,6 +810,11 @@
         active_stage.Reset();
       }
 
+      function On_Click_Download()
+      {
+        active_stage.Download_Level?.();
+      }
+
       function On_Game_Start(stage)
       {
         if (stage === active_stage)
@@ -695,7 +837,8 @@
         if (stage === active_stage)
         {
           level_dlg.style.display = "none";
-          btn_bar.Set_Reset_State(stage.Has_Cannon(), stage.running);
+          const can_download = typeof stage.Download_Level === "function";
+          btn_bar.Set_Reset_State(stage.Has_Cannon(), stage.running, can_download);
         }
       }
 

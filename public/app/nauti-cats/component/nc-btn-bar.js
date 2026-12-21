@@ -8,10 +8,12 @@ import Utils from "../../../lib/Utils.js?v=1";
  * @property {HTMLButtonElement} fire_btn - Button to fire a cat from the active cannon.
  * @property {HTMLButtonElement} start_btn - Button to pause or resume the simulation.
  * @property {HTMLButtonElement} levels_btn - Button to return to the level selection screen.
+ * @property {HTMLButtonElement} download_btn - Button to download the active level as a JSON file.
  * @property {HTMLButtonElement} reset_btn - Button to restart the current level.
  * @fires CustomEvent#fire - Dispatched when the `Fire!` button is clicked.
  * @fires CustomEvent#toggle-start - Dispatched when the `Pause`/`Start` button is clicked.
  * @fires CustomEvent#levels - Dispatched when the `Levels` button is clicked.
+ * @fires CustomEvent#download - Dispatched when the `Download` button is clicked.
  * @fires CustomEvent#reset - Dispatched when the `New Game` button is clicked.
  */
 class Nc_Btn_Bar extends HTMLElement
@@ -45,6 +47,7 @@ class Nc_Btn_Bar extends HTMLElement
       <button cid="fire_btn" type="button" hidden>Fire!</button>
       <button cid="start_btn" type="button" hidden>Pause</button>
       <button cid="levels_btn" type="button" hidden>Levels</button>
+      <button cid="download_btn" type="button" hidden>Download</button>
       <button cid="reset_btn" type="button">New Game</button>
     `;
 
@@ -53,6 +56,7 @@ class Nc_Btn_Bar extends HTMLElement
     this.fire_btn.addEventListener("click", this.On_Click_Fire);
     this.start_btn.addEventListener("click", this.On_Click_Start);
     this.levels_btn.addEventListener("click", this.On_Click_Levels);
+    this.download_btn.addEventListener("click", this.On_Click_Download);
     this.reset_btn.addEventListener("click", this.On_Click_Reset);
   }
 
@@ -62,6 +66,7 @@ class Nc_Btn_Bar extends HTMLElement
   Set_Picker_State()
   {
     this.levels_btn.hidden = true;
+    this.download_btn.hidden = true;
     this.start_btn.hidden = true;
     this.fire_btn.hidden = true;
   }
@@ -71,10 +76,12 @@ class Nc_Btn_Bar extends HTMLElement
    *
    * @param {boolean} has_cannon - True if the active level contains a `Cannon` object.
    * @param {boolean} [running=true] - True if the level starts running immediately; false if starting paused.
+   * @param {boolean} [can_download=false] - True when the active stage supports downloading level JSON.
    */
-  Set_Reset_State(has_cannon, running = true)
+  Set_Reset_State(has_cannon, running = true, can_download = false)
   {
     this.levels_btn.hidden = false;
+    this.download_btn.hidden = !can_download;
     this.start_btn.hidden = false;
     this.start_btn.innerText = running ? "Pause" : "Start";
     this.fire_btn.hidden = !has_cannon;
@@ -124,6 +131,14 @@ class Nc_Btn_Bar extends HTMLElement
   On_Click_Levels()
   {
     this.dispatchEvent(new CustomEvent("levels"));
+  }
+
+  /**
+   * Handles clicks on the `Download` button and dispatches a `download` event.
+   */
+  On_Click_Download()
+  {
+    this.dispatchEvent(new CustomEvent("download"));
   }
 
   /**

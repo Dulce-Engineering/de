@@ -37,7 +37,16 @@ import Ctx from "../lib/Ctx.js?v=1";
  * @property {string} highlight_colour - Resolved CSS `--highlight-colour` value used for selection highlights.
  * @property {HTMLElement} side_panel - Left-hand editor sidebar split into objects and attributes panes.
  * @property {HTMLElement} obj_count_elem - Badge showing the number of active game objects in the level.
+ * @property {HTMLButtonElement} add_obj_btn - Header button opening the add-object dialog.
+ * @property {HTMLButtonElement} del_obj_btn - Header button opening the delete-confirmation dialog.
  * @property {HTMLElement} obj_list_elem - Scrollable container listing the level's game objects.
+ * @property {HTMLDialogElement} del_obj_dlg - Yes/No modal dialog confirming deletion of the selected object.
+ * @property {HTMLElement} del_obj_msg - Message text inside `del_obj_dlg`.
+ * @property {HTMLButtonElement} del_yes_btn - Confirm deletion ("Yes") button inside `del_obj_dlg`.
+ * @property {HTMLButtonElement} del_no_btn - Cancel deletion ("No") button inside `del_obj_dlg`.
+ * @property {HTMLDialogElement} add_obj_dlg - Modal dialog listing available game object classes to add.
+ * @property {HTMLElement} add_obj_list_elem - Scrollable list container inside `add_obj_dlg`.
+ * @property {HTMLButtonElement} add_cancel_btn - Cancel button inside `add_obj_dlg`.
  * @property {HTMLElement} attr_title_elem - Header text showing the currently selected object's name.
  * @property {HTMLElement} attr_list_elem - Scrollable container listing the selected object's attributes.
  * @property {HTMLElement} transform_bar - Floating overlay bar holding position, scale, and angle buttons centered on the selected object.
@@ -48,6 +57,7 @@ import Ctx from "../lib/Ctx.js?v=1";
  * @property {{ x: number, y: number }|null} drag_offset - Offset between object origin and pointer start in canvas pixels.
  * @property {number|null} drag_angle_offset - Angular offset between object orientation and pointer angle at drag start.
  * @property {{ sx: number, sy: number, px: number, py: number, ref: number }|null} drag_scale_start - Initial scale and pointer coordinates captured at scale drag start.
+ * @property {number} next_export_id - Autoincrementing counter used to generate exported level IDs and generic names.
  * @fires CustomEvent#start - Dispatched when the game loop starts or resumes.
  * @fires CustomEvent#pause - Dispatched when the game loop is paused.
  * @fires CustomEvent#reset - Dispatched after the fluid, objects, and clock are reset for a new game.
@@ -80,6 +90,7 @@ class Fluid_Editor extends HTMLElement
   drag_offset = null;
   drag_angle_offset = null;
   drag_scale_start = null;
+  next_export_id = 1;
 
   // Lifecycle ====================================================================================
 
@@ -106,8 +117,14 @@ class Fluid_Editor extends HTMLElement
       <aside cid="side_panel" class="editor-panel">
         <section class="panel-section objects-section">
           <div class="panel-header">
-            <span>Objects</span>
-            <span cid="obj_count_elem" class="panel-badge">0</span>
+            <div class="panel-title-group">
+              <span>Objects</span>
+              <span cid="obj_count_elem" class="panel-badge">0</span>
+            </div>
+            <div class="panel-actions">
+              <button cid="add_obj_btn" type="button" class="panel-icon-btn" title="Add object" aria-label="Add object">+</button>
+              <button cid="del_obj_btn" type="button" class="panel-icon-btn danger" title="Delete selected object" aria-label="Delete selected object">−</button>
+            </div>
           </div>
           <div cid="obj_list_elem" class="section-scroll"></div>
         </section>
@@ -146,6 +163,21 @@ class Fluid_Editor extends HTMLElement
           </div>
         </div>
       </div>
+      <dialog cid="del_obj_dlg" class="editor-dlg">
+        <h3 class="editor-dlg-title">Delete Object</h3>
+        <p cid="del_obj_msg" class="editor-dlg-msg">Delete this object?</p>
+        <div class="editor-dlg-actions">
+          <button cid="del_yes_btn" type="button" class="editor-dlg-btn danger">Yes</button>
+          <button cid="del_no_btn" type="button" class="editor-dlg-btn">No</button>
+        </div>
+      </dialog>
+      <dialog cid="add_obj_dlg" class="editor-dlg">
+        <h3 class="editor-dlg-title">Add Object</h3>
+        <div cid="add_obj_list_elem" class="editor-dlg-list"></div>
+        <div class="editor-dlg-actions">
+          <button cid="add_cancel_btn" type="button" class="editor-dlg-btn">Cancel</button>
+        </div>
+      </dialog>
     `;
 
     this.On_Load();
@@ -405,6 +437,10 @@ class Fluid_Editor extends HTMLElement
 
       this.Render_Obj_List();
       this.Render_Attr_Panel();
+      if (this.del_obj_btn)
+      {
+        this.del_obj_btn.disabled = !this.selected_obj;
+      }
     }
   }
 
@@ -458,10 +494,294 @@ class Fluid_Editor extends HTMLElement
 
     this.Render_Attr_Panel();
 
+    if (this.del_obj_btn)
+    {
+      this.del_obj_btn.disabled = !this.selected_obj;
+    }
+
     if (!this.running && Array.isArray(this.objs))
     {
       this.Render_Objs(0);
     }
+  }
+
+  /**
+   * Discovers all instantiable game object classes registered on `this.ctx`
+   * (any class whose prototype implements `Render`).
+   *
+   * @returns {Array<string>} Sorted list of available game object class names.
+   */
+  Get_Available_Obj_Classes()
+  {
+    const names = [];
+    if (this.ctx)
+    {
+      for (const [key, value] of Object.entries(this.ctx))
+      {
+        if (typeof value === "function" && typeof value.prototype?.Render === "function")
+        {
+          names.push(key);
+        }
+      }
+      names.sort();
+    }
+
+    return names;
+  }
+
+  /**
+   * Computes the next unused numeric object ID across `this.objs`.
+   *
+   * @returns {number} Next unique numeric ID.
+   */
+  Get_Next_Obj_Id()
+  {
+    let max_id = -1;
+    if (Array.isArray(this.objs))
+    {
+      for (let i = 0; i < this.objs.length; i++)
+      {
+        const id = this.objs[i]?.id;
+        if (typeof id === "number" && Number.isFinite(id) && id > max_id)
+        {
+          max_id = id;
+        }
+      }
+    }
+
+    const res = max_id + 1;
+
+    return res;
+  }
+
+  /**
+   * Opens the Yes/No confirmation dialog for deleting `this.selected_obj`.
+   */
+  On_Click_Del_Obj()
+  {
+    if (this.selected_obj && this.del_obj_dlg)
+    {
+      if (this.running)
+      {
+        this.Pause();
+      }
+      const label = this.selected_obj.class_name || this.selected_obj.constructor?.name || "Object";
+      if (this.del_obj_msg)
+      {
+        this.del_obj_msg.innerText = `Delete ${label} #${this.selected_obj.id ?? ""}?`;
+      }
+      this.del_obj_dlg.showModal();
+    }
+  }
+
+  /**
+   * Confirms deletion of `this.selected_obj`, removes it from `this.objs`, rebuilds
+   * fluid obstacles if required, and refreshes the editor panels and canvas.
+   */
+  On_Confirm_Del_Obj()
+  {
+    const obj = this.selected_obj;
+    if (obj && Array.isArray(this.objs))
+    {
+      const idx = this.objs.indexOf(obj);
+      if (idx >= 0)
+      {
+        this.objs.splice(idx, 1);
+      }
+
+      if (obj.is_fluid_obstacle)
+      {
+        this.Rebuild_Obstacles();
+      }
+
+      const active_objs = this.objs.filter(Boolean);
+      this.selected_obj = active_objs[Math.min(idx, active_objs.length - 1)] || null;
+      this.Sync_Panels();
+      this.Render_Objs(0);
+    }
+
+    this.del_obj_dlg?.close();
+  }
+
+  /**
+   * Closes the delete confirmation dialog without modifying `this.objs`.
+   */
+  On_Cancel_Del_Obj()
+  {
+    this.del_obj_dlg?.close();
+  }
+
+  /**
+   * Populates and opens the modal dialog listing available game object types to add.
+   */
+  On_Click_Add_Obj()
+  {
+    if (this.add_obj_dlg && this.add_obj_list_elem)
+    {
+      if (this.running)
+      {
+        this.Pause();
+      }
+
+      this.add_obj_list_elem.innerHTML = "";
+      const class_names = this.Get_Available_Obj_Classes();
+
+      for (let i = 0; i < class_names.length; i++)
+      {
+        const class_name = class_names[i];
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "editor-dlg-item";
+        btn.dataset.className = class_name;
+        btn.innerText = class_name;
+        btn.addEventListener("click", () => this.On_Select_Add_Obj(class_name));
+        this.add_obj_list_elem.appendChild(btn);
+      }
+
+      this.add_obj_dlg.showModal();
+    }
+  }
+
+  /**
+   * Instantiates a new game object of type `class_name`, places it at the center of
+   * the canvas if it supports positioning, initializes it, selects it, and closes the dialog.
+   *
+   * @param {string} class_name - Exact JavaScript class name registered on `this.ctx`.
+   * @returns {Object|null} Newly created object instance, or `null` if class not found.
+   */
+  On_Select_Add_Obj(class_name)
+  {
+    let obj = null;
+    const Obj_Class = this.ctx?.[class_name];
+
+    if (typeof Obj_Class === "function" && Array.isArray(this.objs))
+    {
+      obj = new Obj_Class(this.ctx);
+      obj.id = this.Get_Next_Obj_Id();
+
+      if (typeof obj.x === "number" && typeof obj.y === "number")
+      {
+        obj.x = Math.round((this.objs_canvas_sw || this.objs_canvas.width || 1000) * 0.5);
+        obj.y = Math.round((this.objs_canvas_sh || this.objs_canvas.height || 1000) * 0.5);
+      }
+
+      this.objs.push(obj);
+      obj.Init?.(this);
+
+      this.selected_obj = obj;
+      this.Sync_Panels();
+      this.Render_Objs(0);
+    }
+
+    this.add_obj_dlg?.close();
+
+    return obj;
+  }
+
+  /**
+   * Serializes a single game object into a compact, `Level_Loader`-compatible JSON
+   * descriptor using normalized (`0..1`) coordinates and omitting unchanged defaults.
+   *
+   * @param {Object} obj - Active game object instance to serialize.
+   * @returns {Object} Plain JSON-serializable object definition.
+   */
+  Serialize_Obj(obj)
+  {
+    const class_name = obj.class_name || obj.constructor?.name;
+    const def = { class_name };
+    const Obj_Class = this.ctx?.[class_name];
+    const defaults = typeof Obj_Class === "function" ? new Obj_Class(this.ctx) : null;
+    const sw = this.objs_canvas_sw || this.objs_canvas?.width || 1000;
+    const sh = this.objs_canvas_sh || this.objs_canvas?.height || 1000;
+    const attrs = typeof obj.Get_Attrs === "function" ? obj.Get_Attrs() : [];
+
+    for (let i = 0; i < attrs.length; i++)
+    {
+      const attr = attrs[i];
+      const key = attr.key;
+      const value = attr.value;
+      const is_valid = !attr.readonly && value !== null && (typeof value !== "number" || Number.isFinite(value));
+
+      if (is_valid && key !== "id" && key !== "class_name")
+      {
+        if (key === "x")
+        {
+          def.x = Number((value / sw).toFixed(4));
+        }
+        else if (key === "y")
+        {
+          def.y = Number((value / sh).toFixed(4));
+        }
+        else if (!defaults || defaults[key] !== value)
+        {
+          def[key] = typeof value === "number" ? Number(value.toFixed(4)) : value;
+        }
+      }
+    }
+
+    return def;
+  }
+
+  /**
+   * Builds a `Level_Loader`-compatible JSON configuration object for the current
+   * edited level, injecting an autoincremented `id` and generic `name`.
+   *
+   * @returns {Object} Exportable level configuration object.
+   */
+  Export_Level_Config()
+  {
+    const seq = this.next_export_id++;
+    const level_class = this.level?.class_name || "Level";
+    const config =
+    {
+      id: `level-${seq}`,
+      name: `Level ${seq}`,
+      class_name: level_class,
+      coord_space: "normalized"
+    };
+
+    if (this.level && "cat_count" in this.level && typeof this.level.cat_count === "number")
+    {
+      config.cat_count = this.level.cat_count;
+    }
+
+    const active_objs = Array.isArray(this.objs) ? this.objs.filter(Boolean) : [];
+    const serialized = [];
+
+    for (let i = 0; i < active_objs.length; i++)
+    {
+      serialized.push(this.Serialize_Obj(active_objs[i]));
+    }
+
+    config.objs = serialized;
+
+    return config;
+  }
+
+  /**
+   * Exports the current edited level as a formatted JSON file and triggers a browser
+   * download via `Utils.Download_File()`.
+   *
+   * @returns {Object} The exported level configuration object.
+   */
+  Download_Level()
+  {
+    const config = this.Export_Level_Config();
+    const json_text = JSON.stringify(config, null, 2);
+    const blob = new Blob([json_text], { type: "application/json" });
+    const filename = `${config.id}.json`;
+
+    Utils.Download_File(blob, filename);
+
+    return config;
+  }
+
+  /**
+   * Closes the add-object dialog without creating a new object.
+   */
+  On_Cancel_Add_Obj()
+  {
+    this.add_obj_dlg?.close();
   }
 
   /**
@@ -1338,6 +1658,11 @@ class Fluid_Editor extends HTMLElement
 
     this.home_img.addEventListener("load", this.On_Image_Load);
     this.cat_img.addEventListener("load", this.On_Image_Load);
+    this.add_obj_btn.addEventListener("click", this.On_Click_Add_Obj);
+    this.del_obj_btn.addEventListener("click", this.On_Click_Del_Obj);
+    this.del_yes_btn.addEventListener("click", this.On_Confirm_Del_Obj);
+    this.del_no_btn.addEventListener("click", this.On_Cancel_Del_Obj);
+    this.add_cancel_btn.addEventListener("click", this.On_Cancel_Add_Obj);
     this.pos_btn.addEventListener("pointerdown", this.On_Down_Pos);
     this.scale_btn.addEventListener("pointerdown", this.On_Down_Scale);
     this.angle_btn.addEventListener("pointerdown", this.On_Down_Angle);
