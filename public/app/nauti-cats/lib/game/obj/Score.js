@@ -7,6 +7,8 @@
  * @property {string} class_name - Object type tag (`"score"`).
  * @property {number} x - Horizontal center position in `objs_canvas` coordinates.
  * @property {number} y - Vertical center position in `objs_canvas` coordinates.
+ * @property {number} angle - Current animation rotation angle in radians (applied by `Fluid_Canvas.Process_Objs`).
+ * @property {number} scale - Current uniform animation scale factor (applied by `Fluid_Canvas.Process_Objs`).
  * @property {number} value - Current score value being displayed.
  * @property {number} last_score - Last observed `canvas.score` value used to detect increments.
  * @property {boolean} animating - True while the zoom/rotate/fade animation is playing.
@@ -34,6 +36,8 @@ class Score
     this.class_name = "score";
     this.x = 0;
     this.y = 0;
+    this.angle = 0;
+    this.scale = 0;
     this.value = 0;
     this.last_score = 0;
     this.animating = false;
@@ -58,6 +62,8 @@ class Score
     const initial_score = typeof canvas?.score === "number" ? canvas.score : 0;
     this.value = initial_score;
     this.last_score = initial_score;
+    this.angle = 0;
+    this.scale = 0;
     this.animating = false;
     this.anim_elapsed = 0;
     this.last_timestamp = null;
@@ -72,6 +78,8 @@ class Score
   {
     this.value = score_value;
     this.last_score = score_value;
+    this.angle = 0;
+    this.scale = this.min_scale;
     this.anim_elapsed = 0;
     this.animating = true;
   }
@@ -105,6 +113,8 @@ class Score
       {
         this.value = canvas.score;
         this.last_score = canvas.score;
+        this.angle = 0;
+        this.scale = 0;
         this.animating = false;
         this.anim_elapsed = 0;
       }
@@ -116,32 +126,37 @@ class Score
       {
         this.animating = false;
         this.anim_elapsed = this.anim_duration;
+        this.angle = 0;
+        this.scale = 0;
+      }
+      else if (this.anim_duration > 0)
+      {
+        const progress = Math.min(1, Math.max(0, this.anim_elapsed / this.anim_duration));
+        this.angle = (this.max_rotation_deg * progress * Math.PI) / 180;
+        this.scale = this.min_scale + (this.max_scale - this.min_scale) * progress;
       }
     }
   }
 
   /**
-   * Renders the animated score burst onto `canvas.objs_ctx` while `this.animating` is true.
+   * Renders the animated score burst at local origin `(0, 0)` onto `canvas.objs_ctx`
+   * while `this.animating` is true (translation, rotation, and scaling are applied
+   * by `Fluid_Canvas.Process_Objs`).
    *
    * @param {HTMLElement} canvas - Host `Fluid_Canvas` component instance.
    * @param {DOMHighResTimeStamp} timestamp - Frame timestamp supplied by `requestAnimationFrame`.
    */
   Render(canvas, timestamp)
   {
-    if (this.animating && this.anim_duration > 0)
+    if (this.animating && this.anim_duration > 0 && this.scale > 0)
     {
       const ctx = canvas.objs_ctx;
       const progress = Math.min(1, Math.max(0, this.anim_elapsed / this.anim_duration));
-      const scale = this.min_scale + (this.max_scale - this.min_scale) * progress;
-      const rotation = (this.max_rotation_deg * progress * Math.PI) / 180;
       const alpha = 1 - progress;
 
-      if (scale > 0 && alpha > 0)
+      if (alpha > 0)
       {
         ctx.save();
-        ctx.translate(this.x, this.y);
-        ctx.rotate(rotation);
-        ctx.scale(scale, scale);
         ctx.globalAlpha = alpha;
         ctx.fillStyle = this.colour;
         ctx.font = `${this.font_size}px ${this.font_family}`;

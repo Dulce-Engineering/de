@@ -70,7 +70,7 @@ class Home
   }
 
   /**
-   * Renders the island home image onto the object canvas.
+   * Renders the island home image centered around local origin `(0, 0)`.
    *
    * @param {HTMLElement} canvas - Host Fluid_Canvas component instance.
    * @param {DOMHighResTimeStamp} timestamp - Frame timestamp supplied by `requestAnimationFrame`.
@@ -78,7 +78,7 @@ class Home
   Render(canvas, timestamp)
   {
     const ctx = canvas.objs_ctx;
-    ctx.drawImage(this.img, this.x - 70, this.y - 94);
+    ctx.drawImage(this.img, -70, -94);
   }
 }
 

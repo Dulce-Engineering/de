@@ -159,7 +159,7 @@ class Cat
   }
 
   /**
-   * Renders the cat sprite oriented along its current velocity vector.
+   * Renders the cat sprite at local origin `(0, 0)` oriented along its current velocity vector.
    *
    * @param {HTMLElement} canvas - Host `Fluid_Canvas` component instance.
    * @param {DOMHighResTimeStamp} timestamp - Frame timestamp supplied by `requestAnimationFrame`.
@@ -169,7 +169,7 @@ class Cat
     const ctx = canvas.objs_ctx;
     const dir = this.ctx.Utils.Calc_Direction(this.vx, -this.vy);
     const frame_dy = dir * 32 + 1;
-    ctx.drawImage(this.img, 0, frame_dy, 32, 32, this.x - 16, this.y - 22, 64, 64);
+    ctx.drawImage(this.img, 0, frame_dy, 32, 32, -16, -22, 64, 64);
   }
 
   /**

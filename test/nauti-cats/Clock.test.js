@@ -101,9 +101,12 @@ function Test_Render()
   clock.Render({ objs_ctx: mock_ctx }, 1000);
 
   const fills = calls.filter(c => Array.isArray(c) && c[0] === "fill");
+  const arcs = calls.filter(c => Array.isArray(c) && c[0] === "arc");
   assert.strictEqual(fills.length, 2);
   assert.deepStrictEqual(fills[0], ["fill", "#f00", 0.5]);
   assert.deepStrictEqual(fills[1], ["fill", "#f88", 0.5]);
+  assert.strictEqual(arcs[0][1], 0);
+  assert.strictEqual(arcs[0][2], 0);
   assert.strictEqual(calls[0], "save");
   assert.strictEqual(calls[calls.length - 1], "restore");
 }

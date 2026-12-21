@@ -77,7 +77,7 @@ class Clock
   }
 
   /**
-   * Renders the circular countdown wedge onto `canvas.objs_ctx`.
+   * Renders the circular countdown wedge centered at local origin `(0, 0)` onto `canvas.objs_ctx`.
    *
    * @param {HTMLElement} canvas - Host `Fluid_Canvas` component instance.
    * @param {DOMHighResTimeStamp} timestamp - Frame timestamp supplied by `requestAnimationFrame`.
@@ -96,15 +96,15 @@ class Clock
     {
       ctx.fillStyle = "#f00";
       ctx.beginPath();
-      ctx.moveTo(this.x, this.y);
-      ctx.arc(this.x, this.y, this.r, start_angle, end_angle, true);
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, this.r, start_angle, end_angle, true);
       ctx.closePath();
       ctx.fill();
 
       ctx.fillStyle = "#f88";
       ctx.beginPath();
-      ctx.moveTo(this.x, this.y);
-      ctx.arc(this.x, this.y, this.inner_r, start_angle, end_angle, true);
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, this.inner_r, start_angle, end_angle, true);
       ctx.closePath();
       ctx.fill();
     }

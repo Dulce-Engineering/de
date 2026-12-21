@@ -269,7 +269,65 @@ class Fluid_Canvas extends HTMLElement
   }
 
   /**
+   * Resolves an object's render rotation angle in radians from either a numeric
+   * angle (`obj.angle` or `obj.rotation`) or a 2D direction vector (`obj.dir`,
+   * `obj.direction`, or `obj.rotation` with numeric `{ x, y }`).
+   *
+   * @param {Object} obj - Game object to inspect.
+   * @returns {number|null} Rotation angle in radians, or `null` if the object does not support rotation.
+   */
+  Get_Obj_Angle(obj)
+  {
+    let res = null;
+
+    if (typeof obj.angle === "number")
+    {
+      res = obj.angle;
+    }
+    else if (typeof obj.rotation === "number")
+    {
+      res = obj.rotation;
+    }
+    else
+    {
+      const vec = obj.dir || obj.direction || obj.rotation;
+      if (vec && typeof vec.x === "number" && typeof vec.y === "number")
+      {
+        res = (vec.x !== 0 || vec.y !== 0) ? Math.atan2(vec.y, vec.x) : 0;
+      }
+    }
+
+    return res;
+  }
+
+  /**
+   * Resolves an object's render scale factors from either a uniform numeric `obj.scale`
+   * or a 2D vector `obj.scale` (`{ x, y }`).
+   *
+   * @param {Object} obj - Game object to inspect.
+   * @returns {{ x: number, y: number }|null} Scale factors, or `null` if the object does not support scaling.
+   */
+  Get_Obj_Scale(obj)
+  {
+    let res = null;
+
+    if (typeof obj.scale === "number")
+    {
+      res = { x: obj.scale, y: obj.scale };
+    }
+    else if (obj.scale && typeof obj.scale.x === "number" && typeof obj.scale.y === "number")
+    {
+      res = { x: obj.scale.x, y: obj.scale.y };
+    }
+
+    return res;
+  }
+
+  /**
    * Updates and renders all game objects for the current animation frame.
+   * Automatically applies canvas translation (when numeric `x`/`y` exist),
+   * rotation (when an angle or direction vector exists), and scaling (when a
+   * numeric or `{ x, y }` `scale` exists), restoring the context after each object renders.
    *
    * @param {DOMHighResTimeStamp} timestamp - Frame timestamp supplied by `requestAnimationFrame`.
    */
@@ -284,13 +342,40 @@ class Fluid_Canvas extends HTMLElement
       }
     }
 
-    this.objs_ctx.clearRect(0, 0, this.objs_canvas.width, this.objs_canvas.height); 
+    this.objs_ctx.clearRect(0, 0, this.objs_canvas.width, this.objs_canvas.height);
     for (let i = 0; i < this.objs.length; i++)
     {
       const obj = this.objs[i];
       if (obj?.Render)
       {
+        const has_pos = typeof obj.x === "number" && typeof obj.y === "number";
+        const angle = this.Get_Obj_Angle(obj);
+        const scale = this.Get_Obj_Scale(obj);
+        const has_transform = has_pos || angle !== null || scale !== null;
+
+        if (has_transform)
+        {
+          this.objs_ctx.save();
+          if (has_pos)
+          {
+            this.objs_ctx.translate(obj.x, obj.y);
+          }
+          if (angle !== null)
+          {
+            this.objs_ctx.rotate(angle);
+          }
+          if (scale !== null)
+          {
+            this.objs_ctx.scale(scale.x, scale.y);
+          }
+        }
+
         obj.Render(this, timestamp);
+
+        if (has_transform)
+        {
+          this.objs_ctx.restore();
+        }
       }
     }
   }

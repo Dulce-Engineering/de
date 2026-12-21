@@ -67,15 +67,19 @@ function Test_Update()
   assert.strictEqual(score.value, 1);
   assert.strictEqual(score.anim_elapsed, 0);
 
-  // Advances elapsed time and ends after anim_duration (3s)
+  // Advances elapsed time, updates rotation angle & scale, and ends after anim_duration (3s)
   score.Update(canvas, 3000);
   assert.strictEqual(score.animating, true);
   assert.strictEqual(score.anim_elapsed, 1);
+  assert.ok(score.angle > 0, "Expected angle to advance during animation");
+  assert.ok(score.scale > 0, "Expected scale to advance during animation");
 
   canvas.delta_sec = 2;
   score.Update(canvas, 5000);
   assert.strictEqual(score.animating, false);
   assert.strictEqual(score.anim_elapsed, 3);
+  assert.strictEqual(score.angle, 0);
+  assert.strictEqual(score.scale, 0);
 }
 
 function Test_Render()
@@ -104,15 +108,14 @@ function Test_Render()
   score.Render({ objs_ctx: mock_ctx }, 1000);
   assert.strictEqual(calls.length, 0);
 
-  // Mid-animation (50% progress) -> draws scaled, rotated, translucent score text
+  // Mid-animation (50% progress) -> draws translucent score at local origin (translate/rotate/scale handled by Process_Objs)
   score.Trigger(4);
   score.anim_elapsed = 1.5;
+  score.scale = 5;
   score.Render({ objs_ctx: mock_ctx }, 2500);
 
   assert.strictEqual(calls[0], "save");
-  assert.deepStrictEqual(calls[1], ["translate", 500, 564]);
-  assert.deepStrictEqual(calls[3], ["scale", 5, 5]);
-  assert.deepStrictEqual(calls[4], ["fillText", "4", 0, 0, 0.5]);
+  assert.deepStrictEqual(calls[1], ["fillText", "4", 0, 0, 0.5]);
   assert.strictEqual(calls[calls.length - 1], "restore");
 }
 

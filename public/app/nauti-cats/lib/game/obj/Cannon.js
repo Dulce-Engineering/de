@@ -152,7 +152,8 @@ class Cannon
   }
 
   /**
-   * Renders the swiveling cannon barrel and border turret base onto the object canvas.
+   * Renders the cannon barrel and border turret base in local space (position and
+   * rotation transforms are applied by `Fluid_Canvas.Process_Objs`).
    *
    * @param {HTMLElement} canvas - Host Fluid_Canvas component instance.
    * @param {DOMHighResTimeStamp} timestamp - Frame timestamp supplied by `requestAnimationFrame`.
@@ -164,13 +165,6 @@ class Cannon
     const half_front = half_back * 0.72;
     const muzzle_start = this.barrel_length - 10;
     const muzzle_half = half_front + 3.5;
-
-    ctx.save();
-    ctx.translate(this.x, this.y);
-
-    // Draw rotated cannon barrel
-    ctx.save();
-    ctx.rotate(this.angle);
 
     const barrel_grad = ctx.createLinearGradient(0, -half_back, 0, half_back);
     barrel_grad.addColorStop(0, "#4a5568");
@@ -212,9 +206,7 @@ class Cannon
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    ctx.restore();
-
-    // Wooden / brass swivel turret mount anchored on the border
+    // Wooden / brass swivel turret mount anchored at local origin
     ctx.beginPath();
     ctx.arc(0, 0, this.base_radius, 0, Math.PI * 2);
     ctx.fillStyle = "#744210";
@@ -231,8 +223,6 @@ class Cannon
     ctx.lineWidth = 2;
     ctx.strokeStyle = "#4a2508";
     ctx.stroke();
-
-    ctx.restore();
   }
 }
 
