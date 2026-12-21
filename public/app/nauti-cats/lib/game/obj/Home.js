@@ -31,20 +31,20 @@ class Home
   }
 
   /**
-   * Reports this home island's inspectable attributes and current values for editor display.
+   * Reports this home island's inspectable attributes, values, and descriptions for editor display.
    *
-   * @returns {Array<{ key: string, value: *, type: string, readonly?: boolean }>} Attribute descriptors.
+   * @returns {Array<{ key: string, value: *, type: string, readonly?: boolean, description: string }>} Attribute descriptors.
    */
   Get_Attrs()
   {
     const attrs =
     [
-      { key: "id", value: this.id, type: "number", readonly: true },
-      { key: "class_name", value: this.class_name, type: "string", readonly: true },
-      { key: "x", value: this.x, type: "number" },
-      { key: "y", value: this.y, type: "number" },
-      { key: "r", value: this.r, type: "number" },
-      { key: "obstacle_r", value: this.obstacle_r, type: "number" }
+      { key: "id", value: this.id, type: "number", readonly: true, description: "Unique object identifier within the level." },
+      { key: "class_name", value: this.class_name, type: "string", readonly: true, description: "Exact JavaScript class name used by Level_Loader." },
+      { key: "x", value: this.x, type: "number", description: "Horizontal center position in canvas pixels." },
+      { key: "y", value: this.y, type: "number", description: "Vertical center position in canvas pixels." },
+      { key: "r", value: this.r, type: "number", description: "Cat rescue collision radius in canvas pixels." },
+      { key: "obstacle_r", value: this.obstacle_r, type: "number", description: "Solid circular obstacle radius registered with the fluid solver." }
     ];
 
     return attrs;

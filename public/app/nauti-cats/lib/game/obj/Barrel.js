@@ -57,33 +57,33 @@ class Barrel
   }
 
   /**
-   * Reports this barrel's inspectable attributes and current values for editor display.
+   * Reports this barrel's inspectable attributes, values, and descriptions for editor display.
    *
-   * @returns {Array<{ key: string, value: *, type: string, readonly?: boolean }>} Attribute descriptors.
+   * @returns {Array<{ key: string, value: *, type: string, readonly?: boolean, description: string }>} Attribute descriptors.
    */
   Get_Attrs()
   {
     const attrs =
     [
-      { key: "id", value: this.id, type: "number", readonly: true },
-      { key: "class_name", value: this.class_name, type: "string", readonly: true },
-      { key: "x", value: this.x, type: "number" },
-      { key: "y", value: this.y, type: "number" },
-      { key: "vx", value: this.vx, type: "number" },
-      { key: "vy", value: this.vy, type: "number" },
-      { key: "angle", value: this.angle, type: "number" },
-      { key: "r", value: this.r, type: "number" },
-      { key: "mass", value: this.mass, type: "number" },
-      { key: "mu_static", value: this.mu_static, type: "number" },
-      { key: "mu_kinetic", value: this.mu_kinetic, type: "number" },
-      { key: "linear_drag", value: this.linear_drag, type: "number" },
-      { key: "quad_drag", value: this.quad_drag, type: "number" },
-      { key: "bounce_restitution", value: this.bounce_restitution, type: "number" },
-      { key: "fluid_coupling", value: this.fluid_coupling, type: "number" },
-      { key: "wake_density_scale", value: this.wake_density_scale, type: "number" },
-      { key: "max_wake_density", value: this.max_wake_density, type: "number" },
-      { key: "wake_radius", value: this.wake_radius, type: "number" },
-      { key: "wake_threshold", value: this.wake_threshold, type: "number" }
+      { key: "id", value: this.id, type: "number", readonly: true, description: "Unique object identifier within the level." },
+      { key: "class_name", value: this.class_name, type: "string", readonly: true, description: "Exact JavaScript class name used by Level_Loader." },
+      { key: "x", value: this.x, type: "number", description: "Horizontal center position in canvas pixels." },
+      { key: "y", value: this.y, type: "number", description: "Vertical center position in canvas pixels." },
+      { key: "vx", value: this.vx, type: "number", description: "Horizontal velocity in canvas pixels per 60 FPS frame." },
+      { key: "vy", value: this.vy, type: "number", description: "Vertical velocity in canvas pixels per 60 FPS frame." },
+      { key: "angle", value: this.angle, type: "number", description: "Visual rotation angle in radians." },
+      { key: "r", value: this.r, type: "number", description: "Collision and rendered barrel radius in canvas pixels." },
+      { key: "mass", value: this.mass, type: "number", description: "Inertial mass governing fluid drag response, breakaway force, and collisions." },
+      { key: "mu_static", value: this.mu_static, type: "number", description: "Static friction coefficient (breakaway force equals mu_static * mass)." },
+      { key: "mu_kinetic", value: this.mu_kinetic, type: "number", description: "Kinetic friction deceleration bringing the barrel cleanly to rest." },
+      { key: "linear_drag", value: this.linear_drag, type: "number", description: "Linear hydrodynamic drag coefficient against water currents." },
+      { key: "quad_drag", value: this.quad_drag, type: "number", description: "Quadratic hydrodynamic drag coefficient at higher relative speeds." },
+      { key: "bounce_restitution", value: this.bounce_restitution, type: "number", description: "Velocity retention factor (0 to 1) on border and obstacle rebounds." },
+      { key: "fluid_coupling", value: this.fluid_coupling, type: "number", description: "Multiplier converting dissipated momentum into wake velocity in the fluid." },
+      { key: "wake_density_scale", value: this.wake_density_scale, type: "number", description: "Multiplier converting dissipated momentum into visible wake dye." },
+      { key: "max_wake_density", value: this.max_wake_density, type: "number", description: "Upper cap on wake dye density stamped per fluid cell." },
+      { key: "wake_radius", value: this.wake_radius, type: "number", description: "Brush radius in fluid grid cells for stamped wakes." },
+      { key: "wake_threshold", value: this.wake_threshold, type: "number", description: "Minimum lost momentum per frame required to disturb the fluid." }
     ];
 
     return attrs;

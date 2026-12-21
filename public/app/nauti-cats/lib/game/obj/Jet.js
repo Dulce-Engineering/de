@@ -46,26 +46,26 @@ class Jet
   }
 
   /**
-   * Reports this jet's inspectable attributes and current values for editor display.
+   * Reports this jet's inspectable attributes, values, and descriptions for editor display.
    *
-   * @returns {Array<{ key: string, value: *, type: string, readonly?: boolean }>} Attribute descriptors.
+   * @returns {Array<{ key: string, value: *, type: string, readonly?: boolean, description: string }>} Attribute descriptors.
    */
   Get_Attrs()
   {
     const attrs =
     [
-      { key: "id", value: this.id, type: "number", readonly: true },
-      { key: "class_name", value: this.class_name, type: "string", readonly: true },
-      { key: "x", value: this.x, type: "number" },
-      { key: "y", value: this.y, type: "number" },
-      { key: "angle", value: this.angle, type: "number" },
-      { key: "strength", value: this.strength, type: "number" },
-      { key: "density", value: this.density, type: "number" },
-      { key: "r", value: this.r, type: "number" },
-      { key: "nozzle_offset", value: this.nozzle_offset, type: "number" },
-      { key: "nozzle_radius", value: this.nozzle_radius, type: "number" },
-      { key: "active", value: this.active, type: "boolean" },
-      { key: "bounce_restitution", value: this.bounce_restitution, type: "number" }
+      { key: "id", value: this.id, type: "number", readonly: true, description: "Unique object identifier within the level." },
+      { key: "class_name", value: this.class_name, type: "string", readonly: true, description: "Exact JavaScript class name used by Level_Loader." },
+      { key: "x", value: this.x, type: "number", description: "Horizontal center position of the jet housing in canvas pixels." },
+      { key: "y", value: this.y, type: "number", description: "Vertical center position of the jet housing in canvas pixels." },
+      { key: "angle", value: this.angle, type: "number", description: "Fluid discharge direction in radians (0 points right)." },
+      { key: "strength", value: this.strength, type: "number", description: "Fluid velocity impulse magnitude injected per frame along angle." },
+      { key: "density", value: this.density, type: "number", description: "Dye density injected per frame to visualize the jet stream (0 for invisible flow)." },
+      { key: "r", value: this.r, type: "number", description: "Solid turbine housing collision and render radius in canvas pixels." },
+      { key: "nozzle_offset", value: this.nozzle_offset, type: "number", description: "Distance ahead of the housing center where fluid velocity is injected." },
+      { key: "nozzle_radius", value: this.nozzle_radius, type: "number", description: "Radius of the fluid injection brush in fluid grid cells." },
+      { key: "active", value: this.active, type: "boolean", description: "Controls whether the jet is currently emitting fluid flow." },
+      { key: "bounce_restitution", value: this.bounce_restitution, type: "number", description: "Velocity retention factor (0 to 1) for bodies bouncing off the jet housing." }
     ];
 
     return attrs;

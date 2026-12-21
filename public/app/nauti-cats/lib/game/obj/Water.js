@@ -27,16 +27,16 @@ class Water
   }
 
   /**
-   * Reports this water object's inspectable attributes and current values for editor display.
+   * Reports this water object's inspectable attributes, values, and descriptions for editor display.
    *
-   * @returns {Array<{ key: string, value: *, type: string, readonly?: boolean }>} Attribute descriptors.
+   * @returns {Array<{ key: string, value: *, type: string, readonly?: boolean, description: string }>} Attribute descriptors.
    */
   Get_Attrs()
   {
     const attrs =
     [
-      { key: "id", value: this.id, type: "number", readonly: true },
-      { key: "class_name", value: this.class_name, type: "string", readonly: true }
+      { key: "id", value: this.id, type: "number", readonly: true, description: "Unique object identifier within the level." },
+      { key: "class_name", value: this.class_name, type: "string", readonly: true, description: "Exact JavaScript class name used by Level_Loader." }
     ];
 
     return attrs;

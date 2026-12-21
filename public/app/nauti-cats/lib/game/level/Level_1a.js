@@ -8,6 +8,7 @@
  * @property {string} class_name - Exact JavaScript class name (`"Level_1a"`).
  * @property {string|null} id - Level identifier from JSON config.
  * @property {string} name - Human-readable level title from JSON config.
+ * @property {string} description - Human-readable level description from JSON config.
  * @property {string} coord_space - Coordinate space for `objs` (`"normalized"` or `"pixels"`).
  * @property {Object|null} config - Optional loaded JSON level configuration.
  */
@@ -24,6 +25,7 @@ class Level_1a
     this.class_name = "Level_1a";
     this.id = null;
     this.name = "";
+    this.description = "";
     this.coord_space = "normalized";
     this.config = null;
   }

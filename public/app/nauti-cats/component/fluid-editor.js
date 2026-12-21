@@ -47,6 +47,17 @@ import Ctx from "../lib/Ctx.js?v=1";
  * @property {HTMLDialogElement} add_obj_dlg - Modal dialog listing available game object classes to add.
  * @property {HTMLElement} add_obj_list_elem - Scrollable list container inside `add_obj_dlg`.
  * @property {HTMLButtonElement} add_cancel_btn - Cancel button inside `add_obj_dlg`.
+ * @property {HTMLDialogElement} attr_info_dlg - Modal dialog displaying an attribute's name and description.
+ * @property {HTMLElement} attr_info_title - Heading inside `attr_info_dlg` showing the attribute name.
+ * @property {HTMLElement} attr_info_desc - Paragraph inside `attr_info_dlg` showing the attribute description.
+ * @property {HTMLButtonElement} attr_info_close_btn - Close ("OK") button inside `attr_info_dlg`.
+ * @property {HTMLDialogElement} level_details_dlg - Modal dialog for editing level `id`, `name`, and `description`.
+ * @property {HTMLInputElement} level_id_input - Text input for level `id`.
+ * @property {HTMLInputElement} level_name_input - Text input for level `name`.
+ * @property {HTMLTextAreaElement} level_desc_input - Textarea for level `description`.
+ * @property {HTMLButtonElement} level_details_save_btn - Save button inside `level_details_dlg`.
+ * @property {HTMLButtonElement} level_details_cancel_btn - Cancel button inside `level_details_dlg`.
+ * @fires CustomEvent#level-change - Dispatched when level metadata (`id`, `name`, `description`) is updated.
  * @property {HTMLElement} attr_title_elem - Header text showing the currently selected object's name.
  * @property {HTMLElement} attr_list_elem - Scrollable container listing the selected object's attributes.
  * @property {HTMLElement} transform_bar - Floating overlay bar holding position, scale, and angle buttons centered on the selected object.
@@ -176,6 +187,34 @@ class Fluid_Editor extends HTMLElement
         <div cid="add_obj_list_elem" class="editor-dlg-list"></div>
         <div class="editor-dlg-actions">
           <button cid="add_cancel_btn" type="button" class="editor-dlg-btn">Cancel</button>
+        </div>
+      </dialog>
+      <dialog cid="attr_info_dlg" class="editor-dlg">
+        <h3 cid="attr_info_title" class="editor-dlg-title">Attribute</h3>
+        <p cid="attr_info_desc" class="editor-dlg-msg"></p>
+        <div class="editor-dlg-actions">
+          <button cid="attr_info_close_btn" type="button" class="editor-dlg-btn">OK</button>
+        </div>
+      </dialog>
+      <dialog cid="level_details_dlg" class="editor-dlg">
+        <h3 class="editor-dlg-title">Level Details</h3>
+        <div class="editor-dlg-fields">
+          <label class="editor-dlg-field">
+            <span>ID</span>
+            <input cid="level_id_input" type="text" class="editor-dlg-input" placeholder="level-1">
+          </label>
+          <label class="editor-dlg-field">
+            <span>Name</span>
+            <input cid="level_name_input" type="text" class="editor-dlg-input" placeholder="Level Name">
+          </label>
+          <label class="editor-dlg-field">
+            <span>Description</span>
+            <textarea cid="level_desc_input" rows="3" class="editor-dlg-textarea" placeholder="Describe this level..."></textarea>
+          </label>
+        </div>
+        <div class="editor-dlg-actions">
+          <button cid="level_details_save_btn" type="button" class="editor-dlg-btn primary">Save</button>
+          <button cid="level_details_cancel_btn" type="button" class="editor-dlg-btn">Cancel</button>
         </div>
       </dialog>
     `;
@@ -724,18 +763,27 @@ class Fluid_Editor extends HTMLElement
 
   /**
    * Builds a `Level_Loader`-compatible JSON configuration object for the current
-   * edited level, injecting an autoincremented `id` and generic `name`.
+   * edited level, using the level's configured `id`, `name`, and `description` when
+   * present or falling back to an autoincremented `id` and generic `name`.
    *
    * @returns {Object} Exportable level configuration object.
    */
   Export_Level_Config()
   {
-    const seq = this.next_export_id++;
+    const has_custom_id = typeof this.level?.id === "string" && this.level.id.trim().length > 0;
+    const has_custom_name = typeof this.level?.name === "string" && this.level.name.trim().length > 0;
+    let seq = null;
+    if (!has_custom_id || !has_custom_name)
+    {
+      seq = this.next_export_id++;
+    }
+
     const level_class = this.level?.class_name || "Level";
     const config =
     {
-      id: `level-${seq}`,
-      name: `Level ${seq}`,
+      id: has_custom_id ? this.level.id.trim() : `level-${seq}`,
+      name: has_custom_name ? this.level.name.trim() : `Level ${seq}`,
+      description: typeof this.level?.description === "string" ? this.level.description : "",
       class_name: level_class,
       coord_space: "normalized"
     };
@@ -759,21 +807,81 @@ class Fluid_Editor extends HTMLElement
   }
 
   /**
-   * Exports the current edited level as a formatted JSON file and triggers a browser
-   * download via `Utils.Download_File()`.
+   * Exports the current edited level as a formatted JSON file and opens the native
+   * Save File dialog via `Utils.Save_File()` (falling back to `Utils.Download_File()`
+   * if unsupported). Rolls back `next_export_id` if the user cancels the dialog.
    *
-   * @returns {Object} The exported level configuration object.
+   * @returns {Promise<Object|null>} Exported level config if saved, or `null` if cancelled.
    */
-  Download_Level()
+  async Download_Level()
   {
+    const prev_seq = this.next_export_id;
     const config = this.Export_Level_Config();
     const json_text = JSON.stringify(config, null, 2);
     const blob = new Blob([json_text], { type: "application/json" });
     const filename = `${config.id}.json`;
+    const types =
+    [
+      {
+        description: "Nauti-Cats Level JSON",
+        accept: { "application/json": [".json"] }
+      }
+    ];
 
-    Utils.Download_File(blob, filename);
+    const saved = await Utils.Save_File(blob, filename, types);
+    if (!saved)
+    {
+      this.next_export_id = prev_seq;
+    }
 
-    return config;
+    const res = saved ? config : null;
+
+    return res;
+  }
+
+  /**
+   * Opens the Level Details modal dialog pre-populated with the active level's
+   * `id`, `name`, and `description`.
+   */
+  Edit_Level_Details()
+  {
+    if (this.level && this.level_details_dlg)
+    {
+      if (this.running)
+      {
+        this.Pause();
+      }
+
+      this.level_id_input.value = this.level.id || "";
+      this.level_name_input.value = this.level.name || "";
+      this.level_desc_input.value = this.level.description || "";
+      this.level_details_dlg.showModal();
+    }
+  }
+
+  /**
+   * Applies edited `id`, `name`, and `description` from `level_details_dlg` onto
+   * `this.level`, dispatches a `"level-change"` event, and closes the dialog.
+   */
+  On_Save_Level_Details()
+  {
+    if (this.level)
+    {
+      this.level.id = this.level_id_input.value.trim();
+      this.level.name = this.level_name_input.value.trim();
+      this.level.description = this.level_desc_input.value.trim();
+      this.dispatchEvent(new CustomEvent("level-change", { detail: this.level }));
+    }
+
+    this.level_details_dlg?.close();
+  }
+
+  /**
+   * Closes the Level Details dialog without saving changes.
+   */
+  On_Cancel_Level_Details()
+  {
+    this.level_details_dlg?.close();
   }
 
   /**
@@ -816,6 +924,36 @@ class Fluid_Editor extends HTMLElement
   On_Click_Obj(obj)
   {
     this.Select_Obj(obj);
+  }
+
+  /**
+   * Opens the attribute info dialog displaying the attribute's name and description
+   * provided by the selected object's `Get_Attrs()` descriptor.
+   *
+   * @param {{ key: string, description?: string }} attr - Attribute descriptor from `obj.Get_Attrs()`.
+   */
+  On_Click_Attr_Info(attr)
+  {
+    if (attr && this.attr_info_dlg)
+    {
+      if (this.attr_info_title)
+      {
+        this.attr_info_title.innerText = attr.key || "Attribute";
+      }
+      if (this.attr_info_desc)
+      {
+        this.attr_info_desc.innerText = attr.description || "No description available.";
+      }
+      this.attr_info_dlg.showModal();
+    }
+  }
+
+  /**
+   * Closes the attribute info dialog.
+   */
+  On_Close_Attr_Info()
+  {
+    this.attr_info_dlg?.close();
   }
 
   /**
@@ -866,8 +1004,18 @@ class Fluid_Editor extends HTMLElement
           const type = attr.type || (value === null ? "null" : typeof value);
           const is_readonly = Boolean(attr.readonly) || value === null || (type === "number" && !Number.isFinite(value));
 
-          const row = document.createElement("label");
+          const row = document.createElement("div");
           row.className = "editor-attr-row";
+
+          const info_btn = document.createElement("button");
+          info_btn.type = "button";
+          info_btn.className = "editor-attr-info-btn";
+          info_btn.dataset.attrKey = key;
+          info_btn.title = `Info for ${key}`;
+          info_btn.setAttribute("aria-label", `Info for ${key}`);
+          info_btn.innerText = "i";
+          info_btn.addEventListener("click", () => this.On_Click_Attr_Info(attr));
+          row.appendChild(info_btn);
 
           const name_span = document.createElement("span");
           name_span.className = "editor-attr-key";
@@ -1687,6 +1835,9 @@ class Fluid_Editor extends HTMLElement
     this.del_yes_btn.addEventListener("click", this.On_Confirm_Del_Obj);
     this.del_no_btn.addEventListener("click", this.On_Cancel_Del_Obj);
     this.add_cancel_btn.addEventListener("click", this.On_Cancel_Add_Obj);
+    this.attr_info_close_btn.addEventListener("click", this.On_Close_Attr_Info);
+    this.level_details_save_btn.addEventListener("click", this.On_Save_Level_Details);
+    this.level_details_cancel_btn.addEventListener("click", this.On_Cancel_Level_Details);
     this.pos_btn.addEventListener("pointerdown", this.On_Down_Pos);
     this.scale_btn.addEventListener("pointerdown", this.On_Down_Scale);
     this.angle_btn.addEventListener("pointerdown", this.On_Down_Angle);

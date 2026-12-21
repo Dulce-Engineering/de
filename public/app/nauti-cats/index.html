@@ -74,13 +74,34 @@
         gap: 10px;
         width: 100%;
       }
-      header span
+      header .header-title
+      {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        min-width: 0;
+      }
+      header .app-title
       {
         font-size: 1.5rem;
         line-height: 1.2;
         padding-top: 6px;
         white-space: nowrap;
         flex-shrink: 0;
+      }
+      header #level_name_elem
+      {
+        font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+        font-size: 1rem;
+        font-weight: 600;
+        color: #9dc3e2;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      header #level_name_elem[hidden]
+      {
+        display: none;
       }
       .kofi-button
       {
@@ -257,6 +278,13 @@
         text-transform: uppercase;
         color: #c8dced;
       }
+      fluid-editor [cid="attr_info_title"]
+      {
+        text-transform: none;
+        letter-spacing: 0;
+        font-family: monospace;
+        font-size: 16px;
+      }
       fluid-editor .editor-dlg-msg
       {
         margin: 0 0 16px 0;
@@ -321,6 +349,48 @@
       {
         background: rgba(224, 82, 82, 0.45);
       }
+      fluid-editor .editor-dlg-btn.primary
+      {
+        border-color: rgb(134 155 183);
+        background: rgba(79, 155, 210, 0.35);
+      }
+      fluid-editor .editor-dlg-btn.primary:hover
+      {
+        background: rgba(79, 155, 210, 0.55);
+      }
+      fluid-editor .editor-dlg-fields
+      {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+      fluid-editor .editor-dlg-field
+      {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 12.5px;
+        color: #a9c1d6;
+      }
+      fluid-editor .editor-dlg-input,
+      fluid-editor .editor-dlg-textarea
+      {
+        width: 100%;
+        padding: 7px 10px;
+        border: 1px solid rgba(134, 155, 183, 0.5);
+        border-radius: 6px;
+        background: #0c151e;
+        color: #ffffff;
+        font-family: inherit;
+        font-size: 13.5px;
+        box-sizing: border-box;
+      }
+      fluid-editor .editor-dlg-textarea
+      {
+        resize: vertical;
+        min-height: 64px;
+      }
       fluid-editor .panel-badge
       {
         background: rgba(134, 155, 183, 0.25);
@@ -368,11 +438,38 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 8px;
+        gap: 6px;
         padding: 4px 6px;
         border-radius: 5px;
         background: rgba(255, 255, 255, 0.03);
         font-size: 12.5px;
+      }
+      fluid-editor .editor-attr-info-btn
+      {
+        width: 18px;
+        height: 18px;
+        flex: 0 0 18px;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid rgba(134, 155, 183, 0.5);
+        border-radius: 50%;
+        background: rgba(134, 155, 183, 0.14);
+        color: #b7d0e6;
+        font-family: Georgia, serif;
+        font-style: italic;
+        font-weight: 700;
+        font-size: 11px;
+        line-height: 1;
+        cursor: pointer;
+        transition: background-color 140ms, border-color 140ms, color 140ms;
+      }
+      fluid-editor .editor-attr-info-btn:hover
+      {
+        background: rgba(134, 155, 183, 0.35);
+        border-color: #d8e9f8;
+        color: #ffffff;
       }
       fluid-editor .editor-attr-key
       {
@@ -667,11 +764,13 @@
         btn_bar.addEventListener("toggle-start", On_Click_Start);
         btn_bar.addEventListener("reset", On_Click_Reset);
         btn_bar.addEventListener("levels", On_Click_Levels);
+        btn_bar.addEventListener("details", On_Click_Details);
         btn_bar.addEventListener("download", On_Click_Download);
         btn_bar.addEventListener("upload", On_Click_Upload);
 
         Bind_Stage_Events(fc);
         Bind_Stage_Events(fe);
+        fe.addEventListener("level-change", () => Update_Header_Level_Name(fe));
 
         Load_Level_List("level/levels.json?v=1").catch(err => console.error(err));
       }
@@ -774,6 +873,13 @@
         }
       }
 
+      function Update_Header_Level_Name(stage)
+      {
+        const label = stage?.level?.name || stage?.level?.id || "";
+        level_name_elem.innerText = label;
+        level_name_elem.hidden = label.length === 0;
+      }
+
       function On_Click_Levels()
       {
         active_stage.Pause();
@@ -785,8 +891,15 @@
         fe.hidden = true;
         fc.hidden = false;
         game_stage.classList.remove("edit-mode");
+        level_name_elem.innerText = "";
+        level_name_elem.hidden = true;
         level_dlg.style.display = "flex";
         btn_bar.Set_Picker_State();
+      }
+
+      function On_Click_Details()
+      {
+        active_stage.Edit_Level_Details?.();
       }
 
       function On_Click_Fire()
@@ -811,9 +924,17 @@
         active_stage.Reset();
       }
 
-      function On_Click_Download()
+      async function On_Click_Download()
       {
-        active_stage.Download_Level?.();
+        try
+        {
+          await active_stage.Download_Level?.();
+        }
+        catch (err)
+        {
+          console.error(err);
+          alert(`Unable to save level file: ${err.message}`);
+        }
       }
 
       async function On_Click_Upload()
@@ -856,6 +977,7 @@
         if (stage === active_stage)
         {
           level_dlg.style.display = "none";
+          Update_Header_Level_Name(stage);
           const can_download = typeof stage.Download_Level === "function";
           btn_bar.Set_Reset_State(stage.Has_Cannon(), stage.running, can_download);
         }
@@ -873,7 +995,10 @@
 
   <body>
     <header>
-      <span>Nauti-Cats</span>
+      <div class="header-title">
+        <span class="app-title">Nauti-Cats</span>
+        <span id="level_name_elem" hidden></span>
+      </div>
       <a
         title="Support me on ko-fi.com"
         class="kofi-button"

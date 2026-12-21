@@ -1,6 +1,7 @@
 {
   "id": "level-1a",
   "name": "Harbor Sandbox",
+  "description": "A harbor testbed featuring rocks, angled breakwater walls, directional jets, a barrel, a heavy boulder, and a cannon.",
   "class_name": "Level_1a",
   "coord_space": "normalized",
   "objs": [

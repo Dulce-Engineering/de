@@ -46,27 +46,27 @@ class Cannon
   }
 
   /**
-   * Reports this cannon's inspectable attributes and current values for editor display.
+   * Reports this cannon's inspectable attributes, values, and descriptions for editor display.
    *
-   * @returns {Array<{ key: string, value: *, type: string, readonly?: boolean }>} Attribute descriptors.
+   * @returns {Array<{ key: string, value: *, type: string, readonly?: boolean, description: string }>} Attribute descriptors.
    */
   Get_Attrs()
   {
     const attrs =
     [
-      { key: "id", value: this.id, type: "number", readonly: true },
-      { key: "class_name", value: this.class_name, type: "string", readonly: true },
-      { key: "x", value: this.x, type: "number" },
-      { key: "y", value: this.y, type: "number" },
-      { key: "base_angle", value: this.base_angle, type: "number" },
-      { key: "swing_amplitude", value: this.swing_amplitude, type: "number" },
-      { key: "swing_period", value: this.swing_period, type: "number" },
-      { key: "phase_offset", value: this.phase_offset, type: "number" },
-      { key: "angle", value: this.angle, type: "number" },
-      { key: "barrel_length", value: this.barrel_length, type: "number" },
-      { key: "barrel_width", value: this.barrel_width, type: "number" },
-      { key: "base_radius", value: this.base_radius, type: "number" },
-      { key: "launch_speed", value: this.launch_speed, type: "number" }
+      { key: "id", value: this.id, type: "number", readonly: true, description: "Unique object identifier within the level." },
+      { key: "class_name", value: this.class_name, type: "string", readonly: true, description: "Exact JavaScript class name used by Level_Loader." },
+      { key: "x", value: this.x, type: "number", description: "Horizontal turret pivot position in canvas pixels." },
+      { key: "y", value: this.y, type: "number", description: "Vertical turret pivot position in canvas pixels." },
+      { key: "base_angle", value: this.base_angle, type: "number", description: "Center aim angle in radians around which the barrel oscillates." },
+      { key: "swing_amplitude", value: this.swing_amplitude, type: "number", description: "Maximum angular deflection in radians to each side of base_angle." },
+      { key: "swing_period", value: this.swing_period, type: "number", description: "Duration in milliseconds of one full left-right-left swing cycle." },
+      { key: "phase_offset", value: this.phase_offset, type: "number", description: "Initial sinusoidal phase shift in radians at round start." },
+      { key: "angle", value: this.angle, type: "number", description: "Current barrel aim angle in radians." },
+      { key: "barrel_length", value: this.barrel_length, type: "number", description: "Rendered barrel length from pivot to muzzle tip in canvas pixels." },
+      { key: "barrel_width", value: this.barrel_width, type: "number", description: "Rendered breech width of the cannon barrel in canvas pixels." },
+      { key: "base_radius", value: this.base_radius, type: "number", description: "Rendered radius of the circular swivel turret mount in canvas pixels." },
+      { key: "launch_speed", value: this.launch_speed, type: "number", description: "Initial ballistic speed of fired cats in canvas pixels per 60 FPS frame." }
     ];
 
     return attrs;

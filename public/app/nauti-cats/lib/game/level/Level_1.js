@@ -7,6 +7,7 @@
  * @property {string} class_name - Exact JavaScript class name (`"Level_1"`).
  * @property {string|null} id - Level identifier from JSON config.
  * @property {string} name - Human-readable level title from JSON config.
+ * @property {string} description - Human-readable level description from JSON config.
  * @property {string} coord_space - Coordinate space for `objs` (`"normalized"` or `"pixels"`).
  * @property {Object|null} config - Optional loaded JSON level configuration.
  * @property {number} cat_count - Number of floating `Cat` objects spawned at the start of the level.
@@ -24,6 +25,7 @@ class Level_1
     this.class_name = "Level_1";
     this.id = null;
     this.name = "";
+    this.description = "";
     this.coord_space = "normalized";
     this.config = null;
     this.cat_count = 100;

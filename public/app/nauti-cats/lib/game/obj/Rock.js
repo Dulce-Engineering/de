@@ -38,23 +38,23 @@ class Rock
   }
 
   /**
-   * Reports this rock's inspectable attributes and current values for editor display.
+   * Reports this rock's inspectable attributes, values, and descriptions for editor display.
    *
-   * @returns {Array<{ key: string, value: *, type: string, readonly?: boolean }>} Attribute descriptors.
+   * @returns {Array<{ key: string, value: *, type: string, readonly?: boolean, description: string }>} Attribute descriptors.
    */
   Get_Attrs()
   {
     const attrs =
     [
-      { key: "id", value: this.id, type: "number", readonly: true },
-      { key: "class_name", value: this.class_name, type: "string", readonly: true },
-      { key: "x", value: this.x, type: "number" },
-      { key: "y", value: this.y, type: "number" },
-      { key: "r", value: this.r, type: "number" },
-      { key: "angle", value: this.angle, type: "number" },
-      { key: "obstacle_r", value: this.obstacle_r, type: "number" },
-      { key: "mass", value: this.mass, type: "number", readonly: true },
-      { key: "bounce_restitution", value: this.bounce_restitution, type: "number" }
+      { key: "id", value: this.id, type: "number", readonly: true, description: "Unique object identifier within the level." },
+      { key: "class_name", value: this.class_name, type: "string", readonly: true, description: "Exact JavaScript class name used by Level_Loader." },
+      { key: "x", value: this.x, type: "number", description: "Horizontal center position in canvas pixels." },
+      { key: "y", value: this.y, type: "number", description: "Vertical center position in canvas pixels." },
+      { key: "r", value: this.r, type: "number", description: "Collision and rendered rock radius in canvas pixels." },
+      { key: "angle", value: this.angle, type: "number", description: "Static orientation angle in radians." },
+      { key: "obstacle_r", value: this.obstacle_r, type: "number", description: "Optional override for the solid circular fluid obstacle radius (defaults to r when null)." },
+      { key: "mass", value: this.mass, type: "number", readonly: true, description: "Immovable infinite mass for static rigid-body collisions." },
+      { key: "bounce_restitution", value: this.bounce_restitution, type: "number", description: "Velocity retention factor (0 to 1) when moving bodies rebound off this rock." }
     ];
 
     return attrs;

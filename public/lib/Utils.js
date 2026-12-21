@@ -843,6 +843,53 @@ class Utils
     URL.revokeObjectURL(url);
   }
 
+  /**
+   * Saves a Blob using the native File System Access `showSaveFilePicker` dialog
+   * so the user can choose a folder, change the filename, or overwrite existing files.
+   * Falls back to `Utils.Download_File()` on browsers without `showSaveFilePicker`.
+   *
+   * @param {Blob} blob - File content to save.
+   * @param {string} filename - Suggested default filename.
+   * @param {Array<Object>} [types] - Optional `showSaveFilePicker` file type filters.
+   * @returns {Promise<boolean>} True if saved/downloaded, false if the user cancelled the picker.
+   */
+  static async Save_File(blob, filename, types)
+  {
+    let saved = false;
+
+    if (typeof window !== "undefined" && typeof window.showSaveFilePicker === "function")
+    {
+      try
+      {
+        const options = { suggestedName: filename };
+        if (Array.isArray(types) && types.length > 0)
+        {
+          options.types = types;
+        }
+
+        const handle = await window.showSaveFilePicker(options);
+        const writable = await handle.createWritable();
+        await writable.write(blob);
+        await writable.close();
+        saved = true;
+      }
+      catch (err)
+      {
+        if (err?.name !== "AbortError")
+        {
+          throw err;
+        }
+      }
+    }
+    else
+    {
+      Utils.Download_File(blob, filename);
+      saved = true;
+    }
+
+    return saved;
+  }
+
   static Find_Parents(element, tagName) 
   {
     const matchingParents = [];

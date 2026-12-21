@@ -1,6 +1,7 @@
 {
   "id": "level-1",
   "name": "Open Lake",
+  "description": "An open lake filled with floating nauti-cats drifting around the central island.",
   "class_name": "Level_1",
   "coord_space": "normalized",
   "cat_count": 100,

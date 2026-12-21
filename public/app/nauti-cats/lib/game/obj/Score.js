@@ -53,26 +53,26 @@ class Score
   }
 
   /**
-   * Reports this score burst's inspectable attributes and current values for editor display.
+   * Reports this score burst's inspectable attributes, values, and descriptions for editor display.
    *
-   * @returns {Array<{ key: string, value: *, type: string, readonly?: boolean }>} Attribute descriptors.
+   * @returns {Array<{ key: string, value: *, type: string, readonly?: boolean, description: string }>} Attribute descriptors.
    */
   Get_Attrs()
   {
     const attrs =
     [
-      { key: "id", value: this.id, type: "number", readonly: true },
-      { key: "class_name", value: this.class_name, type: "string", readonly: true },
-      { key: "x", value: this.x, type: "number" },
-      { key: "y", value: this.y, type: "number" },
-      { key: "value", value: this.value, type: "number" },
-      { key: "anim_duration", value: this.anim_duration, type: "number" },
-      { key: "min_scale", value: this.min_scale, type: "number" },
-      { key: "max_scale", value: this.max_scale, type: "number" },
-      { key: "max_rotation_deg", value: this.max_rotation_deg, type: "number" },
-      { key: "font_size", value: this.font_size, type: "number" },
-      { key: "font_family", value: this.font_family, type: "string" },
-      { key: "colour", value: this.colour, type: "string" }
+      { key: "id", value: this.id, type: "number", readonly: true, description: "Unique object identifier within the level." },
+      { key: "class_name", value: this.class_name, type: "string", readonly: true, description: "Exact JavaScript class name used by Level_Loader." },
+      { key: "x", value: this.x, type: "number", description: "Horizontal anchor position for the score burst in canvas pixels." },
+      { key: "y", value: this.y, type: "number", description: "Vertical anchor position for the score burst in canvas pixels." },
+      { key: "value", value: this.value, type: "number", description: "Current score number displayed by the burst." },
+      { key: "anim_duration", value: this.anim_duration, type: "number", description: "Total duration in seconds of the zoom, spin, and fade animation." },
+      { key: "min_scale", value: this.min_scale, type: "number", description: "Starting scale factor at the beginning of the animation." },
+      { key: "max_scale", value: this.max_scale, type: "number", description: "Ending scale factor at the completion of the animation." },
+      { key: "max_rotation_deg", value: this.max_rotation_deg, type: "number", description: "Total clockwise rotation in degrees over the animation." },
+      { key: "font_size", value: this.font_size, type: "number", description: "Base font size in canvas pixels." },
+      { key: "font_family", value: this.font_family, type: "string", description: "CSS font family used when drawing the score text." },
+      { key: "colour", value: this.colour, type: "string", description: "CSS fill color used for the score text." }
     ];
 
     return attrs;
