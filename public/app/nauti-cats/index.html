@@ -640,66 +640,41 @@
           margin: 0;
         }
       }
-      #game_stage .level-list
+      #game_stage .start-actions
       {
         display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 8px;
-        width: min(100%, 460px);
-        max-height: 38%;
-        overflow-y: auto;
-      }
-      #game_stage .level-row
-      {
-        display: flex;
+        flex-wrap: wrap;
         align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        padding: 4px 12px;
-        border: 4px solid rgb(134 155 183);
-        border-radius: 999px;
-        background-color: rgb(244 249 252);
+        justify-content: center;
+        gap: 16px;
+        margin-top: 8px;
       }
-      #game_stage .level-name
+      #game_stage .start-btn
       {
-        font-size: clamp(13px, 2vmin, 19px);
-        padding-top: 6px;
-        text-align: left;
-        flex: 1;
-      }
-      #game_stage .level-actions
-      {
-        display: flex;
-        gap: 8px;
-        flex-shrink: 0;
-      }
-      #game_stage .level-btn
-      {
-        border: 4px solid rgb(134 155 183);
+        border: 6px solid rgb(134 155 183);
         border-radius: 100px;
         background-color: #fff;
         color: #000;
         font-family: 'Borel', cursive;
-        padding: 6px 14px 0 14px;
-        font-size: clamp(12px, 1.8vmin, 17px);
+        padding: 10px 24px 2px 24px;
+        font-size: clamp(16px, 2.4vmin, 24px);
         cursor: pointer;
         transition: transform 200ms, background-color 200ms;
       }
-      #game_stage .level-btn.edit-btn
+      #game_stage .start-btn.edit-btn
       {
         border-color: rgb(202 146 68);
       }
-      #game_stage .level-btn:hover
+      #game_stage .start-btn:hover
       {
         transform: scale(1.08);
         background-color: rgb(232 243 248);
       }
-      #game_stage .level-btn.edit-btn:hover
+      #game_stage .start-btn.edit-btn:hover
       {
         background-color: rgb(252 243 226);
       }
-      #game_stage .level-btn:active
+      #game_stage .start-btn:active
       {
         transform: scale(0.95);
       }
@@ -760,10 +735,12 @@
 
       function Main()
       {
+        play_btn.addEventListener("click", On_Click_Play);
+        editor_btn.addEventListener("click", On_Click_Editor);
+
         btn_bar.addEventListener("fire", On_Click_Fire);
         btn_bar.addEventListener("toggle-start", On_Click_Start);
         btn_bar.addEventListener("reset", On_Click_Reset);
-        btn_bar.addEventListener("levels", On_Click_Levels);
         btn_bar.addEventListener("details", On_Click_Details);
         btn_bar.addEventListener("download", On_Click_Download);
         btn_bar.addEventListener("upload", On_Click_Upload);
@@ -771,8 +748,6 @@
         Bind_Stage_Events(fc);
         Bind_Stage_Events(fe);
         fe.addEventListener("level-change", () => Update_Header_Level_Name(fe));
-
-        Load_Level_List("level/levels.json?v=1").catch(err => console.error(err));
       }
 
       function Bind_Stage_Events(stage)
@@ -781,66 +756,6 @@
         stage.addEventListener("pause", () => On_Game_Pause(stage));
         stage.addEventListener("reset", () => On_Game_Reset(stage));
         stage.addEventListener("finish", () => On_Game_Finish(stage));
-      }
-
-      async function Load_Level_List(url)
-      {
-        let entries = [];
-        const response = await fetch(url);
-        if (response.ok)
-        {
-          const data = await response.json();
-          if (Array.isArray(data))
-          {
-            entries = data;
-          }
-        }
-
-        Render_Level_List(entries);
-
-        return entries;
-      }
-
-      function Render_Level_List(entries)
-      {
-        level_list.innerHTML = "";
-
-        for (let i = 0; i < entries.length; i++)
-        {
-          const entry = entries[i];
-          const row = document.createElement("div");
-          row.className = "level-row";
-          row.dataset.levelId = entry.id || "";
-
-          const label = document.createElement("span");
-          label.className = "level-name";
-          label.innerText = entry.name || entry.id || `Level ${i + 1}`;
-
-          const actions = document.createElement("div");
-          actions.className = "level-actions";
-
-          const play_btn = document.createElement("button");
-          play_btn.type = "button";
-          play_btn.className = "level-btn play-btn";
-          play_btn.dataset.levelId = entry.id || "";
-          play_btn.dataset.action = "play";
-          play_btn.innerText = "Play";
-          play_btn.addEventListener("click", () => On_Click_Level(entry, "play"));
-
-          const edit_btn = document.createElement("button");
-          edit_btn.type = "button";
-          edit_btn.className = "level-btn edit-btn";
-          edit_btn.dataset.levelId = entry.id || "";
-          edit_btn.dataset.action = "edit";
-          edit_btn.innerText = "Edit";
-          edit_btn.addEventListener("click", () => On_Click_Level(entry, "edit"));
-
-          actions.appendChild(play_btn);
-          actions.appendChild(edit_btn);
-          row.appendChild(label);
-          row.appendChild(actions);
-          level_list.appendChild(row);
-        }
       }
 
       function Set_Active_Stage(mode)
@@ -863,14 +778,16 @@
         return active_stage;
       }
 
-      async function On_Click_Level(entry, mode)
+      async function On_Click_Play()
       {
-        if (entry?.url)
-        {
-          const stage = Set_Active_Stage(mode);
-          stage.level_ready = stage.Load_Level(entry.url);
-          await stage.Reset();
-        }
+        const stage = Set_Active_Stage("play");
+        await stage.Reset();
+      }
+
+      async function On_Click_Editor()
+      {
+        const stage = Set_Active_Stage("edit");
+        await stage.Reset();
       }
 
       function Update_Header_Level_Name(stage)
@@ -878,23 +795,6 @@
         const label = stage?.level?.name || stage?.level?.id || "";
         level_name_elem.innerText = label;
         level_name_elem.hidden = label.length === 0;
-      }
-
-      function On_Click_Levels()
-      {
-        active_stage.Pause();
-        active_stage.finish_dlg.style.display = "none";
-        if (fe.transform_bar)
-        {
-          fe.transform_bar.hidden = true;
-        }
-        fe.hidden = true;
-        fc.hidden = false;
-        game_stage.classList.remove("edit-mode");
-        level_name_elem.innerText = "";
-        level_name_elem.hidden = true;
-        level_dlg.style.display = "flex";
-        btn_bar.Set_Picker_State();
       }
 
       function On_Click_Details()
@@ -959,7 +859,7 @@
       {
         if (stage === active_stage)
         {
-          level_dlg.style.display = "none";
+          start_dlg.style.display = "none";
           btn_bar.Set_Running(true);
         }
       }
@@ -976,7 +876,7 @@
       {
         if (stage === active_stage)
         {
-          level_dlg.style.display = "none";
+          start_dlg.style.display = "none";
           Update_Header_Level_Name(stage);
           const can_download = typeof stage.Download_Level === "function";
           btn_bar.Set_Reset_State(stage.Has_Cannon(), stage.running, can_download);
@@ -1012,12 +912,14 @@
 
     <main id="center_area">
       <div id="game_stage">
-        <fluid-canvas id="fc" resolution="128" level="level/level-1a.json?v=1"></fluid-canvas>
-        <fluid-editor id="fe" resolution="128" level="level/level-1a.json?v=1" hidden></fluid-editor>
-        <div id="level_dlg" class="msg">
+        <fluid-canvas id="fc" resolution="128" level="level/level-1.json?v=1"></fluid-canvas>
+        <fluid-editor id="fe" resolution="128" level="level/level-1.json?v=1" hidden></fluid-editor>
+        <div id="start_dlg" class="msg">
           <img src="image/title2.jpg">
-          <p>Select a level to play or edit:</p>
-          <div id="level_list" class="level-list"></div>
+          <div class="start-actions">
+            <button id="play_btn" type="button" class="start-btn play-btn">Play</button>
+            <button id="editor_btn" type="button" class="start-btn edit-btn">Editor</button>
+          </div>
         </div>
       </div>
     </main>

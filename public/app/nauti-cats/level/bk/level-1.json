@@ -1,0 +1,30 @@
+{
+  "id": "level-1",
+  "name": "Open Lake",
+  "description": "An open lake filled with floating nauti-cats drifting around the central island.",
+  "class_name": "Level_1",
+  "coord_space": "normalized",
+  "cat_count": 100,
+  "objs": [
+    {
+      "class_name": "Water"
+    },
+    {
+      "class_name": "Home",
+      "x": 0.5,
+      "y": 0.5
+    },
+    {
+      "class_name": "Clock",
+      "x": 0.935,
+      "y": 0.065,
+      "r": 50,
+      "inner_r": 40
+    },
+    {
+      "class_name": "Score",
+      "x": 0.5,
+      "y": 0.564
+    }
+  ]
+}

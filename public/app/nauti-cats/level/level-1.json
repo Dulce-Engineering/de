@@ -1,25 +1,33 @@
 {
   "id": "level-1",
-  "name": "Open Lake",
-  "description": "An open lake filled with floating nauti-cats drifting around the central island.",
-  "class_name": "Level_1",
+  "name": "Tutorial 1",
+  "description": "Just get the cats home. Press the \"fire\" button when the cannon points at the tower.",
+  "class_name": "Level_1a",
   "coord_space": "normalized",
-  "cat_count": 100,
   "objs": [
     {
       "class_name": "Water"
     },
     {
       "class_name": "Home",
-      "x": 0.5,
-      "y": 0.5
+      "x": 0.091,
+      "y": 0.097
+    },
+    {
+      "class_name": "Cannon",
+      "x": 0.953,
+      "y": 0.957,
+      "base_angle": 3.927,
+      "swing_amplitude": 0.78,
+      "phase_offset": 0,
+      "angle": 3.927
     },
     {
       "class_name": "Clock",
       "x": 0.935,
       "y": 0.065,
-      "r": 50,
-      "inner_r": 40
+      "max_clock": 120,
+      "clock": 120
     },
     {
       "class_name": "Score",

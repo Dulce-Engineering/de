@@ -2,23 +2,21 @@ import Utils from "../../../lib/Utils.js?v=1";
 
 /**
  * Nc_Btn_Bar is a Nauti-Cats bottom action button bar component housing the
- * gameplay and navigation controls (`Fire!`, `Pause`/`Start`, `Levels`, `New Game`).
+ * gameplay and editor controls (`Fire!`, `Pause`/`Start`, `Details`, `Download`, `Upload`, `Restart`).
  *
  * @customElement nc-btn-bar
  * @property {HTMLButtonElement} fire_btn - Button to fire a cat from the active cannon.
  * @property {HTMLButtonElement} start_btn - Button to pause or resume the simulation.
- * @property {HTMLButtonElement} levels_btn - Button to return to the level selection screen.
  * @property {HTMLButtonElement} details_btn - Button to open the level details editor dialog.
  * @property {HTMLButtonElement} download_btn - Button to download the active level as a JSON file.
  * @property {HTMLButtonElement} upload_btn - Button to upload a level JSON file.
  * @property {HTMLButtonElement} reset_btn - Button to restart the current level.
  * @fires CustomEvent#fire - Dispatched when the `Fire!` button is clicked.
  * @fires CustomEvent#toggle-start - Dispatched when the `Pause`/`Start` button is clicked.
- * @fires CustomEvent#levels - Dispatched when the `Levels` button is clicked.
  * @fires CustomEvent#details - Dispatched when the `Details` button is clicked.
  * @fires CustomEvent#download - Dispatched when the `Download` button is clicked.
  * @fires CustomEvent#upload - Dispatched when the `Upload` button is clicked.
- * @fires CustomEvent#reset - Dispatched when the `New Game` button is clicked.
+ * @fires CustomEvent#reset - Dispatched when the `Restart` button is clicked.
  */
 class Nc_Btn_Bar extends HTMLElement
 {
@@ -50,18 +48,16 @@ class Nc_Btn_Bar extends HTMLElement
     this.innerHTML = `
       <button cid="fire_btn" type="button" hidden>Fire!</button>
       <button cid="start_btn" type="button" hidden>Pause</button>
-      <button cid="levels_btn" type="button" hidden>Levels</button>
       <button cid="details_btn" type="button" hidden>Details</button>
       <button cid="download_btn" type="button" hidden>Download</button>
       <button cid="upload_btn" type="button">Upload</button>
-      <button cid="reset_btn" type="button">New Game</button>
+      <button cid="reset_btn" type="button" hidden>Restart</button>
     `;
 
     Utils.Set_Id_Shortcuts(this, this, "cid");
 
     this.fire_btn.addEventListener("click", this.On_Click_Fire);
     this.start_btn.addEventListener("click", this.On_Click_Start);
-    this.levels_btn.addEventListener("click", this.On_Click_Levels);
     this.details_btn.addEventListener("click", this.On_Click_Details);
     this.download_btn.addEventListener("click", this.On_Click_Download);
     this.upload_btn.addEventListener("click", this.On_Click_Upload);
@@ -69,16 +65,16 @@ class Nc_Btn_Bar extends HTMLElement
   }
 
   /**
-   * Updates button visibility for the initial level-picker state.
+   * Updates button visibility for the initial start screen state.
    */
   Set_Picker_State()
   {
-    this.levels_btn.hidden = true;
     this.details_btn.hidden = true;
     this.download_btn.hidden = true;
     this.upload_btn.hidden = false;
     this.start_btn.hidden = true;
     this.fire_btn.hidden = true;
+    this.reset_btn.hidden = true;
   }
 
   /**
@@ -90,7 +86,6 @@ class Nc_Btn_Bar extends HTMLElement
    */
   Set_Reset_State(has_cannon, running = true, is_editor = false)
   {
-    this.levels_btn.hidden = false;
     this.details_btn.hidden = !is_editor;
     this.download_btn.hidden = !is_editor;
     this.upload_btn.hidden = !is_editor;
@@ -98,10 +93,11 @@ class Nc_Btn_Bar extends HTMLElement
     this.start_btn.innerText = running ? "Pause" : "Start";
     this.fire_btn.hidden = !has_cannon;
     this.fire_btn.disabled = !running;
+    this.reset_btn.hidden = running;
   }
 
   /**
-   * Updates `Pause`/`Start` label and `Fire!` enabled state based on running status.
+   * Updates `Pause`/`Start` label, `Fire!` enabled state, and `Restart` visibility based on running status.
    *
    * @param {boolean} running - True when the active simulation is running.
    */
@@ -109,6 +105,7 @@ class Nc_Btn_Bar extends HTMLElement
   {
     this.start_btn.innerText = running ? "Pause" : "Start";
     this.fire_btn.disabled = !running;
+    this.reset_btn.hidden = running;
   }
 
   /**
@@ -118,7 +115,7 @@ class Nc_Btn_Bar extends HTMLElement
   {
     this.start_btn.hidden = true;
     this.fire_btn.hidden = true;
-    this.levels_btn.hidden = false;
+    this.reset_btn.hidden = false;
   }
 
   /**
@@ -135,14 +132,6 @@ class Nc_Btn_Bar extends HTMLElement
   On_Click_Start()
   {
     this.dispatchEvent(new CustomEvent("toggle-start"));
-  }
-
-  /**
-   * Handles clicks on the `Levels` button and dispatches a `levels` event.
-   */
-  On_Click_Levels()
-  {
-    this.dispatchEvent(new CustomEvent("levels"));
   }
 
   /**
@@ -170,7 +159,7 @@ class Nc_Btn_Bar extends HTMLElement
   }
 
   /**
-   * Handles clicks on the `New Game` button and dispatches a `reset` event.
+   * Handles clicks on the `Restart` button and dispatches a `reset` event.
    */
   On_Click_Reset()
   {
