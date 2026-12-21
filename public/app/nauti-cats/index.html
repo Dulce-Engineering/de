@@ -115,7 +115,7 @@
         display: block;
       }
 
-      fluid-canvas
+      #game_stage
       {
         display: inline-block;
         width: min(calc(100vw - 65px), calc(100vh - 148px));
@@ -125,6 +125,13 @@
         border-radius: 10px;
         overflow: hidden;
         align-self: center;
+      }
+      fluid-canvas
+      {
+        display: block;
+        width: 100%;
+        position: relative;
+        font-size: 0;
       }
       fluid-canvas #canvas
       {
@@ -140,7 +147,7 @@
         left: 0;
         pointer-events: none;
       }
-      fluid-canvas .msg
+      #game_stage .msg
       {
         position: absolute;
         top: 0;
@@ -162,6 +169,39 @@
         {
           width: 80%;
         }
+
+        p
+        {
+          margin: 0;
+        }
+      }
+      #game_stage .level-list
+      {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+      }
+      #game_stage .level-btn
+      {
+        border: 6px solid rgb(134 155 183);
+        border-radius: 100px;
+        background-color: #fff;
+        color: #000;
+        font-family: 'Borel', cursive;
+        padding: 10px 20px 2px 20px;
+        font-size: 2.2vmin;
+        cursor: pointer;
+        transition: transform 200ms, background-color 200ms;
+      }
+      #game_stage .level-btn:hover
+      {
+        transform: scale(1.08);
+        background-color: rgb(232 243 248);
+      }
+      #game_stage .level-btn:active
+      {
+        transform: scale(0.95);
       }
       fluid-canvas #cat_count
       {
@@ -185,10 +225,67 @@
         fire_btn.addEventListener("click", () => On_Click_Fire(fc));
         start_btn.addEventListener("click", () => On_Click_Start(fc));
         reset_btn.addEventListener("click", () => On_Click_Reset(fc));
+        levels_btn.addEventListener("click", () => On_Click_Levels(fc));
         fc.addEventListener("start", () => On_Game_Start(start_btn, fire_btn));
         fc.addEventListener("pause", () => On_Game_Pause(start_btn, fire_btn));
         fc.addEventListener("reset", () => On_Game_Reset(start_btn, fire_btn));
         fc.addEventListener("finish", () => On_Game_Finish(start_btn, fire_btn));
+
+        Load_Level_List("level/levels.json?v=1").catch(err => console.error(err));
+      }
+
+      async function Load_Level_List(url)
+      {
+        let entries = [];
+        const response = await fetch(url);
+        if (response.ok)
+        {
+          const data = await response.json();
+          if (Array.isArray(data))
+          {
+            entries = data;
+          }
+        }
+
+        Render_Level_List(entries);
+
+        return entries;
+      }
+
+      function Render_Level_List(entries)
+      {
+        level_list.innerHTML = "";
+
+        for (let i = 0; i < entries.length; i++)
+        {
+          const entry = entries[i];
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "level-btn";
+          btn.dataset.levelId = entry.id || "";
+          btn.innerText = entry.name || entry.id || `Level ${i + 1}`;
+          btn.addEventListener("click", () => On_Click_Level(fc, entry));
+          level_list.appendChild(btn);
+        }
+      }
+
+      async function On_Click_Level(fc, entry)
+      {
+        if (entry?.url)
+        {
+          fc.level_ready = fc.Load_Level(entry.url);
+          await fc.Reset();
+        }
+      }
+
+      function On_Click_Levels(fc)
+      {
+        fc.Pause();
+        fc.finish_dlg.style.display = "none";
+        level_dlg.style.display = "flex";
+        levels_btn.hidden = true;
+        start_btn.hidden = true;
+        fire_btn.hidden = true;
       }
 
       function On_Click_Fire(fc)
@@ -215,6 +312,7 @@
 
       function On_Game_Start(start_btn, fire_btn)
       {
+        level_dlg.style.display = "none";
         start_btn.innerText = "Pause";
         fire_btn.disabled = false;
       }
@@ -227,8 +325,10 @@
 
       function On_Game_Reset(start_btn, fire_btn)
       {
+        level_dlg.style.display = "none";
+        levels_btn.hidden = false;
         start_btn.hidden = false;
-        fire_btn.hidden = false;
+        fire_btn.hidden = !fc.Has_Cannon();
         fire_btn.disabled = false;
       }
 
@@ -236,6 +336,7 @@
       {
         start_btn.hidden = true;
         fire_btn.hidden = true;
+        levels_btn.hidden = false;
       }
     </script>
   </head>
@@ -246,6 +347,7 @@
       <div>
         <button id="fire_btn" hidden>Fire!</button>
         <button id="start_btn" hidden>Pause</button>
+        <button id="levels_btn" hidden>Levels</button>
         <button id="reset_btn">New Game</button>
         <a
           title="Support me on ko-fi.com"
@@ -259,7 +361,14 @@
       </div>
     </header>
 
-    <fluid-canvas id="fc" resolution="128" level="level/level-1a.json?v=1"></fluid-canvas>
+    <div id="game_stage">
+      <fluid-canvas id="fc" resolution="128" level="level/level-1a.json?v=1"></fluid-canvas>
+      <div id="level_dlg" class="msg">
+        <img src="image/title2.jpg">
+        <p>Select a level to play:</p>
+        <div id="level_list" class="level-list"></div>
+      </div>
+    </div>
   </body>
 
 </html>

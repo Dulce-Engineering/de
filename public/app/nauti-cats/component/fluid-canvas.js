@@ -3,11 +3,11 @@ import Ctx from "../lib/Ctx.js?v=1";
 
 /**
  * Fluid_Canvas is a Web Component that hosts the Nauti-Cats fluid simulation,
- * game object engine, countdown clock, score display, and pointer input handling.
+ * game object engine, countdown clock, and score display.
  *
  * @customElement fluid-canvas
  * @attribute {number} [resolution=128] - Square grid resolution of the fluid simulation.
- * @attribute {string} [level="level/level-1a.json?v=1"] - URL of the JSON level configuration to load.
+ * @attribute {string} [level="level/level-1a.json?v=1"] - URL of the default JSON level configuration to load.
  * @property {Ctx} ctx - Dependency container holding class references for levels and game objects.
  * @property {HTMLCanvasElement} canvas - Fluid density rendering canvas element.
  * @property {CanvasRenderingContext2D} canvas_ctx - 2D context for `canvas`.
@@ -17,7 +17,6 @@ import Ctx from "../lib/Ctx.js?v=1";
  * @property {number} objs_canvas_sh - Logical height of `objs_canvas`.
  * @property {HTMLImageElement} home_img - Preloaded sprite image for the island home.
  * @property {HTMLImageElement} cat_img - Preloaded sprite sheet for floating cats.
- * @property {HTMLElement} intro_dlg - Introductory overlay shown before a round starts.
  * @property {HTMLElement} finish_dlg - End-of-round summary overlay.
  * @property {HTMLElement} cat_count - Element inside `finish_dlg` displaying final score.
  * @property {Fluid_MM2|null} field - Active 2D fluid solver instance.
@@ -26,7 +25,6 @@ import Ctx from "../lib/Ctx.js?v=1";
  * @property {number|null} raf_id - Active `requestAnimationFrame` handle.
  * @property {DOMHighResTimeStamp|null} last_frame_time - Timestamp of the previous animation frame.
  * @property {number} delta_sec - Elapsed time in seconds between the previous and current animation frame.
- * @property {boolean} mouseIsDown - True while a pointer drag is injecting fluid force.
  * @property {Date} start - Component instantiation timestamp.
  * @property {number} score - Number of cats rescued during the current game.
  * @property {Array<Object|null>} objs - Active game object instances for the current level.
@@ -51,7 +49,6 @@ class Fluid_Canvas extends HTMLElement
   raf_id = null;
   last_frame_time = null;
   delta_sec = 0;
-  mouseIsDown = false;
   start = new Date;
   score = 0;
   objs_canvas;
@@ -89,11 +86,6 @@ class Fluid_Canvas extends HTMLElement
       <canvas id="objs_canvas" width="1000" height="1000"></canvas>
       <img id="home_img" src="image/home.png" hidden>
       <img id="cat_img" src="image/cats.png" hidden>  
-      <div id="intro_dlg" class="msg">
-        <img src="image/title2.jpg">
-        Use touch or the mouse to guide these floating nauti-cats to their island home, in the middle
-        of the lake, before time runs out! Press "New Game", above, to begin.
-      </div>
       <div id="finish_dlg" class="msg">
         You're out of time. You saved <span id="cat_count">0</span> nauti-cats!
       </div>
@@ -200,7 +192,6 @@ class Fluid_Canvas extends HTMLElement
   Start()
   {
     this.running = true;
-    this.intro_dlg.style.display = "none";
     this.finish_dlg.style.display = "none";
     cancelAnimationFrame(this.raf_id);
     this.last_frame_time = null;
@@ -245,6 +236,18 @@ class Fluid_Canvas extends HTMLElement
   }
 
   /**
+   * Returns true if the active level currently contains a `Cannon` game object.
+   *
+   * @returns {boolean} True when a cannon is present in `this.objs`.
+   */
+  Has_Cannon()
+  {
+    const res = Boolean(Array.isArray(this.objs) && this.objs.some(obj => obj?.class_name === "Cannon"));
+
+    return res;
+  }
+
+  /**
    * Resets the fluid solver, score, and level objects, then starts a new round.
    * Awaits any in-flight JSON level load before initializing objects.
    */
@@ -275,17 +278,6 @@ class Fluid_Canvas extends HTMLElement
     this.finish_dlg.style.display = "flex";
     this.cat_count.innerText = this.score;
     this.dispatchEvent(new CustomEvent("finish"));
-  }
-
-  /**
-   * Extracts pointer coordinates relative to the target canvas element.
-   *
-   * @param {PointerEvent|MouseEvent} event - Pointer or mouse event.
-   * @returns {{ x: number, y: number }} Local offset coordinates.
-   */
-  Get_Event_Pos(event)
-  {
-    return {x: event.offsetX, y: event.offsetY};
   }
 
   // Obj Processing ===============================================================================
@@ -549,39 +541,13 @@ class Fluid_Canvas extends HTMLElement
   // Callbacks & Events ===========================================================================
 
   /**
-   * Injects pointer drag velocity and dye density into the fluid solver input view.
+   * Injects queued fluid boost impulses (such as jets and wakes) into the fluid solver input view.
    *
    * @param {Object} field - Fluid input view exposing `width()`, `height()`, `setVelocity()`, and `setDensity()`.
    */
   Callback_UI(field)
   {
     this.Apply_Fluid_Boosts(field);
-
-    if (this.mouseIsDown)
-    {
-      var dx = this.m_pos.x - this.o_pos.x;
-      var dy = this.m_pos.y - this.o_pos.y;
-      var length = (Math.sqrt(dx * dx + dy * dy) + 0.5) | 0;
-      if (length < 1) length = 1;
-
-      for (var i = 0; i < length; i++)
-      {
-        const src_pos =
-        {
-          x: i / length * dx + this.o_pos.x,
-          y: i / length * dy + this.o_pos.y
-        };
-        const rect = this.canvas.getBoundingClientRect();
-        const src_size = {x: rect.width, y: rect.height};
-        const dst_size = {x: field.width(), y: field.height()};
-        const dst_pos = this.Scale_Pos(src_pos, src_size, dst_size, true);
-
-        field.setVelocity(dst_pos.x, dst_pos.y, dx, dy);
-        field.setDensity(dst_pos.x, dst_pos.y, 50);
-      }
-
-      this.o_pos = this.m_pos;
-    }
   }
 
   /**
@@ -610,7 +576,7 @@ class Fluid_Canvas extends HTMLElement
   }
 
   /**
-   * Initializes DOM shortcuts, 2D canvas contexts, fluid solver instance, and pointer listeners.
+   * Initializes DOM shortcuts, 2D canvas contexts, fluid solver instance, and initial level load.
    */
   On_Load()
   {
@@ -632,44 +598,6 @@ class Fluid_Canvas extends HTMLElement
 
     const level_url = this.getAttribute("level") || "level/level-1a.json?v=1";
     this.level_ready = this.Load_Level(level_url).catch(err => console.error(err));
-
-    this.canvas.addEventListener("pointerdown", this.On_Mouse_Down);
-    this.canvas.addEventListener("pointermove", this.On_Mouse_Move);
-    window.addEventListener("pointerup", this.On_Mouse_Up);
-  }
-
-  /**
-   * Tracks the latest pointer position over the fluid canvas.
-   *
-   * @param {PointerEvent} event - Pointer move event.
-   */
-  On_Mouse_Move(event)
-  {
-    this.m_pos = this.Get_Event_Pos(event);
-  }
-
-  /**
-   * Begins pointer drag tracking for fluid current injection.
-   *
-   * @param {PointerEvent} event - Pointer down event.
-   * @returns {boolean} Always returns `false`.
-   */
-  On_Mouse_Down(event)
-  {
-    event.preventDefault();
-    this.mouseIsDown = true;
-    this.m_pos = this.Get_Event_Pos(event);
-    this.o_pos = this.m_pos;
-
-    return false;
-  }
-
-  /**
-   * Ends pointer drag tracking when the pointer is released.
-   */
-  On_Mouse_Up() 
-  { 
-    this.mouseIsDown = false; 
   }
 }
 

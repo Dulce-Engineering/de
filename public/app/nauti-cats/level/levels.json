@@ -1,0 +1,12 @@
+[
+  {
+    "id": "level-1",
+    "name": "Open Lake",
+    "url": "level/level-1.json?v=1"
+  },
+  {
+    "id": "level-1a",
+    "name": "Harbor Sandbox",
+    "url": "level/level-1a.json?v=1"
+  }
+]
