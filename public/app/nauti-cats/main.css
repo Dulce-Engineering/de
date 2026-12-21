@@ -147,10 +147,65 @@ fluid-editor #objs_canvas
   pointer-events: none;
 }
 
-fluid-canvas #cat_count,
-fluid-editor #cat_count
+.finish-title
 {
-  margin: 0 10px;
+  margin: 0 0 8px 0;
+  font-family: 'Borel', cursive;
+  font-size: clamp(22px, 3.6vmin, 34px);
+  color: #14212e;
+}
+.finish-summary
+{
+  width: min(100%, 380px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-size: clamp(14px, 2.1vmin, 19px);
+  color: #1c2e40;
+}
+.finish-row
+{
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: rgb(242 247 251);
+}
+.finish-label
+{
+  text-align: left;
+  font-weight: 600;
+}
+.finish-count
+{
+  min-width: 2.5ch;
+  text-align: right;
+  font-weight: 700;
+  color: #14212e;
+}
+.finish-pts
+{
+  min-width: 6.5ch;
+  text-align: right;
+  font-weight: 700;
+}
+.finish-pts.positive
+{
+  color: #15803d;
+}
+.finish-pts.negative
+{
+  color: #b91c1c;
+}
+.finish-row.finish-total
+{
+  margin-top: 4px;
+  border-top: 3px solid rgb(134 155 183);
+  background: rgb(228 238 247);
+  font-size: clamp(16px, 2.3vmin, 21px);
 }
 
 /* Bottom Button Bar ============================================================================ */
@@ -185,11 +240,39 @@ nc-btn-bar button[hidden]
 {
   display: none;
 }
-nc-btn-bar button:hover
+nc-btn-bar button:hover:not(:disabled)
 {
   transform: scale(1.1);
 }
-nc-btn-bar button:active
+nc-btn-bar button:active:not(:disabled)
 {
   transform: scale(0.9);
+}
+nc-btn-bar button:disabled
+{
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+nc-btn-bar button.fire-btn
+{
+  background-color: #d92d20;
+  border-color: #ff9a92;
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 700;
+  padding: 12px 30px 2px 30px;
+  box-shadow: 0 0 14px rgba(217, 45, 32, 0.55);
+}
+nc-btn-bar button.fire-btn:hover:not(:disabled)
+{
+  background-color: #ef3b2d;
+  box-shadow: 0 0 20px rgba(239, 59, 45, 0.75);
+}
+nc-btn-bar button.fire-btn:disabled
+{
+  background-color: #7a2d28;
+  border-color: #8f6460;
+  color: rgba(255, 255, 255, 0.6);
+  box-shadow: none;
+  opacity: 0.7;
 }

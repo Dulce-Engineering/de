@@ -17,8 +17,6 @@ import Ctx from "../lib/Ctx.js?v=1";
  * @property {number} objs_canvas_sh - Logical height of `objs_canvas`.
  * @property {HTMLImageElement} home_img - Preloaded sprite image for the island home.
  * @property {HTMLImageElement} cat_img - Preloaded sprite sheet for floating cats.
- * @property {HTMLElement} finish_dlg - End-of-round summary overlay.
- * @property {HTMLElement} cat_count - Element inside `finish_dlg` displaying final score.
  * @property {Fluid_MM2|null} field - Active 2D fluid solver instance.
  * @property {number} fieldRes - Current fluid grid resolution (width and height).
  * @property {boolean} running - True while the main animation loop is active.
@@ -169,9 +167,6 @@ class Fluid_Editor extends HTMLElement
           </div>
           <img id="home_img" src="image/home.png" hidden>
           <img id="cat_img" src="image/cats.png" hidden>
-          <div id="finish_dlg" class="msg">
-            You're out of time. You saved <span id="cat_count">0</span> nauti-cats!
-          </div>
         </div>
       </div>
       <dialog cid="del_obj_dlg" class="editor-dlg">
@@ -334,7 +329,6 @@ class Fluid_Editor extends HTMLElement
   {
     this.Sync_Panels();
     this.running = true;
-    this.finish_dlg.style.display = "none";
     cancelAnimationFrame(this.raf_id);
     this.last_frame_time = null;
     this.raf_id = requestAnimationFrame(this.Callback_Update_Frame);
@@ -411,7 +405,6 @@ class Fluid_Editor extends HTMLElement
     cancelAnimationFrame(this.raf_id);
     this.raf_id = null;
     this.last_frame_time = null;
-    this.finish_dlg.style.display = "none";
 
     this.score = 0;
     this.fluid_boosts = [];
@@ -422,7 +415,8 @@ class Fluid_Editor extends HTMLElement
   }
 
   /**
-   * Ends the current round, stops the animation loop, and displays the final score dialog.
+   * Stops the animation loop and object processing without showing an endgame overlay,
+   * then syncs the editor panels to the final state.
    */
   Finish()
   {
@@ -430,8 +424,11 @@ class Fluid_Editor extends HTMLElement
     cancelAnimationFrame(this.raf_id);
     this.raf_id = null;
     this.last_frame_time = null;
-    this.finish_dlg.style.display = "flex";
-    this.cat_count.innerText = this.score;
+    this.Sync_Panels();
+    if (Array.isArray(this.objs))
+    {
+      this.Render_Objs(0);
+    }
     this.dispatchEvent(new CustomEvent("finish"));
   }
 
@@ -1634,7 +1631,7 @@ class Fluid_Editor extends HTMLElement
       this.level.Update(this, timestamp);
     }
 
-    for (let i = 0; i < this.objs.length; i++)
+    for (let i = 0; i < this.objs.length && this.running; i++)
     {
       const obj = this.objs[i];
       if (obj?.Update)
@@ -1810,8 +1807,6 @@ class Fluid_Editor extends HTMLElement
   {
     Utils.Set_Id_Shortcuts(this, this);
     Utils.Set_Id_Shortcuts(this, this, "cid");
-
-    this.finish_dlg.style.display = "none";
 
     this.objs_ctx = this.objs_canvas.getContext("2d");
     this.canvas_ctx = this.canvas.getContext("2d");

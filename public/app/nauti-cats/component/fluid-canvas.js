@@ -18,7 +18,11 @@ import Ctx from "../lib/Ctx.js?v=1";
  * @property {HTMLImageElement} home_img - Preloaded sprite image for the island home.
  * @property {HTMLImageElement} cat_img - Preloaded sprite sheet for floating cats.
  * @property {HTMLElement} finish_dlg - End-of-round summary overlay.
- * @property {HTMLElement} cat_count - Element inside `finish_dlg` displaying final score.
+ * @property {HTMLElement} cat_count - Element inside `finish_dlg` displaying saved cats count.
+ * @property {HTMLElement} saved_pts - Element inside `finish_dlg` displaying points earned from saved cats.
+ * @property {HTMLElement} unsaved_count - Element inside `finish_dlg` displaying unsaved cats count.
+ * @property {HTMLElement} unsaved_pts - Element inside `finish_dlg` displaying points lost from unsaved cats.
+ * @property {HTMLElement} total_pts - Element inside `finish_dlg` displaying net total points.
  * @property {Fluid_MM2|null} field - Active 2D fluid solver instance.
  * @property {number} fieldRes - Current fluid grid resolution (width and height).
  * @property {boolean} running - True while the main animation loop is active.
@@ -87,7 +91,24 @@ class Fluid_Canvas extends HTMLElement
       <img id="home_img" src="image/home.png" hidden>
       <img id="cat_img" src="image/cats.png" hidden>  
       <div id="finish_dlg" class="msg">
-        You're out of time. You saved <span id="cat_count">0</span> nauti-cats!
+        <h2 class="finish-title">Time's Up!</h2>
+        <div class="finish-summary">
+          <div class="finish-row">
+            <span class="finish-label">Cats saved</span>
+            <span id="cat_count" class="finish-count">0</span>
+            <span id="saved_pts" class="finish-pts positive">0 pts</span>
+          </div>
+          <div class="finish-row">
+            <span class="finish-label">Cats not saved</span>
+            <span id="unsaved_count" class="finish-count">0</span>
+            <span id="unsaved_pts" class="finish-pts negative">0 pts</span>
+          </div>
+          <div class="finish-row finish-total">
+            <span class="finish-label">Total points</span>
+            <span class="finish-count"></span>
+            <span id="total_pts" class="finish-pts">0 pts</span>
+          </div>
+        </div>
       </div>
     `;
 
@@ -248,26 +269,82 @@ class Fluid_Canvas extends HTMLElement
   }
 
   /**
-   * Resets the fluid solver, score, and level objects, then starts a new round.
+   * Resets the fluid solver, score, and level objects, optionally starting the round immediately.
+   * When `auto_start` is `false`, stays paused and renders an initial static preview frame.
    * Awaits any in-flight JSON level load before initializing objects.
+   *
+   * @param {boolean} [auto_start=true] - Whether to start the animation loop immediately after reset.
    */
-  async Reset()
+  async Reset(auto_start = true)
   {
     if (this.level_ready)
     {
       await this.level_ready;
     }
 
+    this.running = false;
+    cancelAnimationFrame(this.raf_id);
+    this.raf_id = null;
+    this.last_frame_time = null;
+    this.finish_dlg.style.display = "none";
+
     this.score = 0;
     this.fluid_boosts = [];
     this.field.reset();
     this.Init_Objs();
-    this.Start();
+
+    if (auto_start)
+    {
+      this.Start();
+    }
+    else
+    {
+      this.Render_Objs(0);
+    }
+
     this.dispatchEvent(new CustomEvent("reset"));
   }
 
   /**
-   * Ends the current round, stops the animation loop, and displays the final score dialog.
+   * Counts the number of floating `Cat` objects still active (not yet rescued) in `this.objs`.
+   *
+   * @returns {number} Count of unsaved cats remaining on the playfield.
+   */
+  Get_Unsaved_Cat_Count()
+  {
+    let res = 0;
+    if (Array.isArray(this.objs))
+    {
+      for (let i = 0; i < this.objs.length; i++)
+      {
+        if (this.objs[i]?.class_name === "Cat")
+        {
+          res++;
+        }
+      }
+    }
+
+    return res;
+  }
+
+  /**
+   * Formats a numeric point total with singular/plural unit and optional leading `+` sign.
+   *
+   * @param {number} pts - Numeric points value.
+   * @param {boolean} [show_plus=false] - Whether to prepend `+` for positive values.
+   * @returns {string} Formatted points string (e.g. `"+3 pts"`, `"-1 pt"`, `"0 pts"`).
+   */
+  Format_Points(pts, show_plus = false)
+  {
+    const prefix = show_plus && pts > 0 ? "+" : "";
+    const unit = Math.abs(pts) === 1 ? "pt" : "pts";
+    const res = `${prefix}${pts} ${unit}`;
+
+    return res;
+  }
+
+  /**
+   * Ends the current round, stops the animation loop, and displays the final score breakdown dialog.
    */
   Finish()
   {
@@ -275,8 +352,19 @@ class Fluid_Canvas extends HTMLElement
     cancelAnimationFrame(this.raf_id);
     this.raf_id = null;
     this.last_frame_time = null;
+
+    const saved_count = this.score;
+    const saved_pts = saved_count;
+    const unsaved_count = this.Get_Unsaved_Cat_Count();
+    const unsaved_pts = -unsaved_count;
+    const total_pts = saved_pts + unsaved_pts;
+
+    this.cat_count.innerText = String(saved_count);
+    this.saved_pts.innerText = this.Format_Points(saved_pts, true);
+    this.unsaved_count.innerText = String(unsaved_count);
+    this.unsaved_pts.innerText = this.Format_Points(unsaved_pts, false);
+    this.total_pts.innerText = this.Format_Points(total_pts, false);
     this.finish_dlg.style.display = "flex";
-    this.cat_count.innerText = this.score;
     this.dispatchEvent(new CustomEvent("finish"));
   }
 
@@ -355,31 +443,15 @@ class Fluid_Canvas extends HTMLElement
   }
 
   /**
-   * Updates and renders all game objects for the current animation frame.
-   * Automatically applies canvas translation (when numeric `x`/`y` exist),
-   * rotation (when an angle or direction vector exists), and scaling (when a
+   * Renders all game objects onto `this.objs_canvas` without advancing physics
+   * or update logic. Automatically applies canvas translation (when numeric `x`/`y`
+   * exist), rotation (when an angle or direction vector exists), and scaling (when a
    * numeric or `{ x, y }` `scale` exists), restoring the context after each object renders.
    *
-   * @param {DOMHighResTimeStamp} timestamp - Frame timestamp supplied by `requestAnimationFrame`.
+   * @param {DOMHighResTimeStamp} [timestamp=0] - Frame timestamp supplied to each object's `Render()`.
    */
-  Process_Objs(timestamp)
+  Render_Objs(timestamp = 0)
   {
-    this.physics.Step(this, timestamp);
-
-    if (this.level?.Update)
-    {
-      this.level.Update(this, timestamp);
-    }
-
-    for (let i = 0; i < this.objs.length; i++)
-    {
-      const obj = this.objs[i];
-      if (obj?.Update)
-      {
-        obj.Update(this, timestamp);
-      }
-    }
-
     this.objs_ctx.clearRect(0, 0, this.objs_canvas.width, this.objs_canvas.height);
     for (let i = 0; i < this.objs.length; i++)
     {
@@ -416,6 +488,32 @@ class Fluid_Canvas extends HTMLElement
         }
       }
     }
+  }
+
+  /**
+   * Updates and renders all game objects for the current animation frame.
+   *
+   * @param {DOMHighResTimeStamp} timestamp - Frame timestamp supplied by `requestAnimationFrame`.
+   */
+  Process_Objs(timestamp)
+  {
+    this.physics.Step(this, timestamp);
+
+    if (this.level?.Update)
+    {
+      this.level.Update(this, timestamp);
+    }
+
+    for (let i = 0; i < this.objs.length; i++)
+    {
+      const obj = this.objs[i];
+      if (obj?.Update)
+      {
+        obj.Update(this, timestamp);
+      }
+    }
+
+    this.Render_Objs(timestamp);
   }
 
   /**
@@ -595,6 +693,14 @@ class Fluid_Canvas extends HTMLElement
 
     const r = this.Get_Attribute_Int("resolution", 128);
     this.Set_Resolution(r);
+
+    this.home_img.addEventListener("load", () =>
+    {
+      if (!this.running && Array.isArray(this.objs))
+      {
+        this.Render_Objs(0);
+      }
+    });
 
     const level_url = this.getAttribute("level") || "level/level-1a.json?v=1";
     this.level_ready = this.Load_Level(level_url).catch(err => console.error(err));

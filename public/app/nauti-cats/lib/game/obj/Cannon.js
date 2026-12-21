@@ -13,7 +13,8 @@
  * @property {number} swing_period - Duration in milliseconds of one full left-right-left oscillation cycle.
  * @property {number} phase_offset - Initial phase shift in radians (defaults to `-Math.PI / 2` to start aimed left).
  * @property {number} angle - Current barrel aim angle in radians.
- * @property {DOMHighResTimeStamp|null} start_time - Reference animation timestamp captured on the first `Update()`.
+ * @property {number} elapsed_ms - Accumulated active simulation time in milliseconds.
+ * @property {DOMHighResTimeStamp|null} last_timestamp - Previous frame timestamp used when `canvas.delta_sec` is not provided.
  * @property {number} barrel_length - Rendered length of the cannon barrel in `objs_canvas` pixels.
  * @property {number} barrel_width - Rendered breech width of the cannon barrel in `objs_canvas` pixels.
  * @property {number} base_radius - Rendered radius of the border turret mount in `objs_canvas` pixels.
@@ -38,7 +39,8 @@ class Cannon
     this.swing_period = 6000;
     this.phase_offset = -Math.PI / 2;
     this.angle = this.base_angle - this.swing_amplitude;
-    this.start_time = null;
+    this.elapsed_ms = 0;
+    this.last_timestamp = null;
     this.barrel_length = 74;
     this.barrel_width = 26;
     this.base_radius = 30;
@@ -79,7 +81,8 @@ class Cannon
    */
   Init(canvas)
   {
-    this.start_time = null;
+    this.elapsed_ms = 0;
+    this.last_timestamp = null;
     this.angle = this.Angle_At(0);
   }
 
@@ -162,20 +165,28 @@ class Cannon
   }
 
   /**
-   * Updates the cannon's current aim angle based on the `requestAnimationFrame` timestamp.
+   * Advances the cannon's accumulated swing time and updates its aim angle.
+   * Uses `canvas.delta_sec` when available so pausing and continuing never causes
+   * the swing angle to jump; falls back to frame `timestamp` deltas otherwise.
    *
    * @param {HTMLElement} canvas - Host Fluid_Canvas component instance.
    * @param {DOMHighResTimeStamp} timestamp - Frame timestamp supplied by `requestAnimationFrame`.
    */
   Update(canvas, timestamp)
   {
-    if (this.start_time === null)
+    let delta_ms = 0;
+    if (typeof canvas?.delta_sec === "number")
     {
-      this.start_time = timestamp;
+      delta_ms = canvas.delta_sec * 1000;
+    }
+    else if (this.last_timestamp !== null)
+    {
+      delta_ms = timestamp - this.last_timestamp;
     }
 
-    const elapsed_ms = timestamp - this.start_time;
-    this.angle = this.Angle_At(elapsed_ms);
+    this.last_timestamp = timestamp;
+    this.elapsed_ms += delta_ms;
+    this.angle = this.Angle_At(this.elapsed_ms);
   }
 
   /**

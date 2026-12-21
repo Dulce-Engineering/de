@@ -32,15 +32,18 @@ function Test_Constructor()
   Assert_Close(cannon.base_angle, -Math.PI / 2);
   assert.ok(cannon.swing_amplitude > 0);
   assert.ok(cannon.swing_period > 0);
-  assert.strictEqual(cannon.start_time, null);
+  assert.strictEqual(cannon.elapsed_ms, 0);
+  assert.strictEqual(cannon.last_timestamp, null);
 }
 
 function Test_Init()
 {
   const cannon = new Cannon(ctx);
-  cannon.start_time = 5000;
+  cannon.elapsed_ms = 5000;
+  cannon.last_timestamp = 9000;
   cannon.Init({});
-  assert.strictEqual(cannon.start_time, null);
+  assert.strictEqual(cannon.elapsed_ms, 0);
+  assert.strictEqual(cannon.last_timestamp, null);
   Assert_Close(cannon.angle, cannon.base_angle - cannon.swing_amplitude);
 }
 
@@ -109,16 +112,33 @@ function Test_Fire()
 
 function Test_Update()
 {
-  const cannon = new Cannon(ctx);
-  cannon.start_time = 1000;
+  // Fallback mode without canvas.delta_sec
+  const fallback_cannon = new Cannon(ctx);
+  fallback_cannon.Update({}, 1000);
+  Assert_Close(fallback_cannon.angle, fallback_cannon.base_angle - fallback_cannon.swing_amplitude);
 
-  cannon.Update({}, 1000);
+  fallback_cannon.Update({}, 1000 + fallback_cannon.swing_period / 4);
+  Assert_Close(fallback_cannon.angle, fallback_cannon.base_angle);
+
+  fallback_cannon.Update({}, 1000 + fallback_cannon.swing_period / 2);
+  Assert_Close(fallback_cannon.angle, fallback_cannon.base_angle + fallback_cannon.swing_amplitude);
+
+  // Active delta_sec mode with a long pause where timestamp jumps forward
+  const cannon = new Cannon(ctx);
+  const T = cannon.swing_period;
+
+  cannon.Update({ delta_sec: 0 }, 1000);
   Assert_Close(cannon.angle, cannon.base_angle - cannon.swing_amplitude);
 
-  cannon.Update({}, 1000 + cannon.swing_period / 4);
+  cannon.Update({ delta_sec: (T / 4) / 1000 }, 1000 + T / 4);
   Assert_Close(cannon.angle, cannon.base_angle);
 
-  cannon.Update({}, 1000 + cannon.swing_period / 2);
+  // Simulate pausing for 4.5 seconds; first resumed frame supplies delta_sec = 0
+  cannon.Update({ delta_sec: 0 }, 1000 + T / 4 + 4500);
+  Assert_Close(cannon.angle, cannon.base_angle);
+
+  // Next active frame continues smoothly from the paused angle
+  cannon.Update({ delta_sec: (T / 4) / 1000 }, 1000 + T / 2 + 4500);
   Assert_Close(cannon.angle, cannon.base_angle + cannon.swing_amplitude);
 }
 

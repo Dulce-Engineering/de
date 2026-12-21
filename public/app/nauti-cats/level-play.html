@@ -37,6 +37,44 @@
       {
         display: none;
       }
+      #level_desc_elem
+      {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 8;
+        box-sizing: border-box;
+        width: min(82%, 440px);
+        padding: 20px 24px;
+        border: 6px solid rgb(134 155 183);
+        border-radius: 18px;
+        background-color: rgba(255, 255, 255, 0.94);
+        color: #14212e;
+        text-align: center;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+      }
+      #level_desc_elem[hidden]
+      {
+        display: none;
+      }
+      #level_desc_title
+      {
+        margin: 0 0 8px 0;
+        font-family: 'Borel', cursive;
+        font-size: clamp(18px, 2.8vmin, 26px);
+        line-height: 1.3;
+        color: #14212e;
+      }
+      #level_desc_text
+      {
+        margin: 0;
+        font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+        font-size: clamp(14px, 2vmin, 18px);
+        font-weight: 600;
+        line-height: 1.45;
+        color: #1c2e40;
+      }
     </style>
     <script type="module">
       import "./component/fluid-canvas.js?v=1";
@@ -56,12 +94,30 @@
         fc.addEventListener("reset", On_Game_Reset);
         fc.addEventListener("finish", On_Game_Finish);
 
-        fc.Reset().catch(err => console.error(err));
+        fc.Reset(false).catch(err => console.error(err));
       }
 
       function Update_Header_Level_Name()
       {
         header_elem.Set_Level_Name(fc.level?.name || fc.level?.id || "");
+      }
+
+      function Show_Level_Description()
+      {
+        const desc = typeof fc.level?.description === "string" ? fc.level.description.trim() : "";
+        const title = fc.level?.name || fc.level?.id || "";
+
+        if (desc.length > 0)
+        {
+          level_desc_title.innerText = title;
+          level_desc_title.hidden = title.length === 0;
+          level_desc_text.innerText = desc;
+          level_desc_elem.hidden = false;
+        }
+        else
+        {
+          level_desc_elem.hidden = true;
+        }
       }
 
       function On_Click_Fire()
@@ -88,6 +144,7 @@
 
       function On_Game_Start()
       {
+        level_desc_elem.hidden = true;
         btn_bar.Set_Running(true);
       }
 
@@ -99,6 +156,14 @@
       function On_Game_Reset()
       {
         Update_Header_Level_Name();
+        if (fc.running)
+        {
+          level_desc_elem.hidden = true;
+        }
+        else
+        {
+          Show_Level_Description();
+        }
         btn_bar.Set_Reset_State(fc.Has_Cannon(), fc.running, false);
       }
 
@@ -115,6 +180,10 @@
     <main id="center_area">
       <div id="game_stage">
         <fluid-canvas id="fc" resolution="128" level="level/level-1.json?v=1"></fluid-canvas>
+        <div id="level_desc_elem" hidden>
+          <h2 id="level_desc_title"></h2>
+          <p id="level_desc_text"></p>
+        </div>
       </div>
     </main>
 
