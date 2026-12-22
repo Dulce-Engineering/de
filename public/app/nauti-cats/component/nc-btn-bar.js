@@ -51,10 +51,10 @@ class Nc_Btn_Bar extends HTMLElement
   Render()
   {
     this.innerHTML = `
-      <button cid="start_btn" type="button" hidden>Pause</button>
       <button cid="details_btn" type="button" hidden>Details</button>
-      <button cid="download_btn" type="button" hidden>Download</button>
-      <button cid="upload_btn" type="button" hidden>Upload</button>
+      <button cid="upload_btn" type="button" hidden>Load</button>
+      <button cid="download_btn" type="button" hidden>Save</button>
+      <button cid="start_btn" type="button" hidden>Pause</button>
       <button cid="reset_btn" type="button" hidden>Restart</button>
       <button cid="next_level_btn" type="button" hidden>Next Level</button>
       <button cid="fire_btn" type="button" class="fire-btn" hidden>Fire!</button>

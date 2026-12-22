@@ -1,0 +1,76 @@
+{
+  "id": "level-5",
+  "name": "Tutorial 5: Break the Blockade",
+  "description": "Floating barrels are clogging the harbor mouth! Fire cats to knock the barrels aside and clear a lane to the tower.",
+  "next_level_id": "",
+  "min_score": 15,
+  "class_name": "Level",
+  "coord_space": "normalized",
+  "objs": [
+    {
+      "class_name": "Water"
+    },
+    {
+      "class_name": "Home",
+      "x": 0.5,
+      "y": 0.14
+    },
+    {
+      "class_name": "Wall",
+      "x": 0.19,
+      "y": 0.45,
+      "length": 360,
+      "angle": -0.18
+    },
+    {
+      "class_name": "Wall",
+      "x": 0.81,
+      "y": 0.45,
+      "length": 360,
+      "angle": 0.18
+    },
+    {
+      "class_name": "Barrel",
+      "x": 0.445,
+      "y": 0.43,
+      "r": 24,
+      "angle": 0.2
+    },
+    {
+      "class_name": "Barrel",
+      "x": 0.5,
+      "y": 0.4,
+      "r": 24,
+      "angle": -0.4
+    },
+    {
+      "class_name": "Barrel",
+      "x": 0.555,
+      "y": 0.43,
+      "r": 24,
+      "angle": 0.7
+    },
+    {
+      "class_name": "Cannon",
+      "x": 0.5,
+      "y": 0.95,
+      "base_angle": -1.5708,
+      "swing_amplitude": 0.65,
+      "phase_offset": -1.5708,
+      "angle": -2.2208,
+      "launch_speed": 18
+    },
+    {
+      "class_name": "Clock",
+      "x": 0.935,
+      "y": 0.065,
+      "max_clock": 120,
+      "clock": 120
+    },
+    {
+      "class_name": "Score",
+      "x": 0.5,
+      "y": 0.74
+    }
+  ]
+}
