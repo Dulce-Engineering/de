@@ -1229,9 +1229,38 @@ class Physics
           }
         }
 
-        this.Resolve_Collisions(canvas.objs);
+        this.Resolve_Collisions(canvas.objs, canvas);
       }
     }
+  }
+
+  /**
+   * Selects the collision sound effect name based on the materials of two colliding bodies.
+   *
+   * @param {Object} a - First colliding body.
+   * @param {Object} b - Second colliding body.
+   * @returns {string} Sound effect name (`"bounce_wood"`, `"bounce_rock"`, or `"bounce_wall"`).
+   */
+  static Get_Collision_Sfx(a, b)
+  {
+    const name_a = a?.class_name || "";
+    const name_b = b?.class_name || "";
+    let res = "bounce_wall";
+
+    if (name_a === "Barrel" || name_b === "Barrel")
+    {
+      res = "bounce_wood";
+    }
+    else if (
+      name_a === "Rock" || name_b === "Rock" ||
+      name_a === "Boulder" || name_b === "Boulder" ||
+      name_a === "Jet" || name_b === "Jet"
+    )
+    {
+      res = "bounce_rock";
+    }
+
+    return res;
   }
 
   /**
@@ -1392,7 +1421,13 @@ class Physics
     obj.x += obj.vx * dt_frames;
     obj.y += obj.vy * dt_frames;
 
-    this.Handle_Border_Bounce(obj, world_w, world_h);
+    const pre_bounce_speed = Math.hypot(obj.vx, obj.vy);
+    const bounced = this.Handle_Border_Bounce(obj, world_w, world_h);
+    if (bounced && pre_bounce_speed >= 1.5)
+    {
+      const intensity = Physics.Clamp((pre_bounce_speed - 1.2) / 14, 0.18, 1.0);
+      canvas?.sfx?.Play?.("bounce_wall", { intensity });
+    }
 
     const momentum_vx = lost_vx * obj.mass;
     const momentum_vy = lost_vy * obj.mass;
@@ -1475,9 +1510,10 @@ class Physics
    * Resolves all pairwise collisions among collidable objects in `objs`.
    *
    * @param {Array<Object|null>} objs - Active level game objects array.
+   * @param {HTMLElement|null} [canvas=null] - Optional host canvas for collision sound effects.
    * @returns {number} Number of collisions resolved.
    */
-  Resolve_Collisions(objs)
+  Resolve_Collisions(objs, canvas = null)
   {
     let count = 0;
 
@@ -1491,7 +1527,7 @@ class Physics
           const b = objs[j];
           if (Physics.Is_Collider(b))
           {
-            if (this.Resolve_Collision(a, b))
+            if (this.Resolve_Collision(a, b, canvas))
             {
               count++;
             }
@@ -1634,9 +1670,10 @@ class Physics
    *
    * @param {Object} a - First collidable body.
    * @param {Object} b - Second collidable body.
+   * @param {HTMLElement|null} [canvas=null] - Optional host canvas for collision sound effects.
    * @returns {boolean} True if `a` and `b` overlapped and were resolved.
    */
-  Resolve_Collision(a, b)
+  Resolve_Collision(a, b, canvas = null)
   {
     let collided = false;
     const inv_mass_a = Physics.Get_Inv_Mass(a);
@@ -1711,6 +1748,14 @@ class Physics
             const j_b = break_b > 0 ? Math.max(0, impulse - break_b) : impulse;
             b.vx += j_b * eff_inv_b * nx;
             b.vy += j_b * eff_inv_b * ny;
+          }
+
+          const impact_speed = -rel_vn;
+          if (impact_speed >= 1.2)
+          {
+            const sfx_name = Physics.Get_Collision_Sfx(a, b);
+            const intensity = Physics.Clamp((impact_speed - 1.2) / 14, 0.18, 1.0);
+            canvas?.sfx?.Play?.(sfx_name, { intensity });
           }
         }
       }

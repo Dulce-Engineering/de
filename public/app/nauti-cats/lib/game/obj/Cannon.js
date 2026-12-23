@@ -159,6 +159,7 @@ class Cannon
       }
 
       cat.Init?.(canvas);
+      canvas.sfx?.Play?.("cannon_fire");
     }
 
     return cat;

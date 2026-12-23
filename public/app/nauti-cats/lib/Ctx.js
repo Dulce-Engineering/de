@@ -1,5 +1,6 @@
 import Utils from "../../../lib/Utils.js?v=1";
 import Music_Player from "./Music_Player.js?v=1";
+import Sfx_Player from "./Sfx_Player.js?v=1";
 import Physics from "./game/Physics.js?v=1";
 import Level_Loader from "./game/Level_Loader.js?v=1";
 import Water from "./game/obj/Water.js?v=1";
@@ -26,6 +27,7 @@ import Level_1a from "./game/level/Level_1a.js?v=1";
  *
  * @property {typeof Utils} Utils - Shared Dulce Engineering utility class.
  * @property {typeof Music_Player} Music_Player - Background music player managing looping per-level audio tracks.
+ * @property {typeof Sfx_Player} Sfx_Player - Procedural Web Audio sound effects player.
  * @property {typeof Physics} Physics - Unified 2D fluid dynamics and rigid-body physics engine class.
  * @property {typeof Level_Loader} Level_Loader - Declarative JSON level loader class.
  * @property {typeof Water} Water - Water density renderer game object class.
@@ -44,16 +46,18 @@ import Level_1a from "./game/level/Level_1a.js?v=1";
  * @property {typeof Level_1a} Level_1a - Level 1a definition class.
  * @property {string} storage_key - `localStorage` key storing the serialized Nauti-Cats state object.
  * @property {Storage|null} custom_storage - Optional injected Storage implementation (primarily for testing).
- * @property {{ volume: number, muted: boolean, current_level: string }} state - Latest loaded game state snapshot.
+ * @property {{ music_volume: number, sfx_volume: number, muted: boolean, current_level: string }} state - Latest loaded game state snapshot.
  */
 class Ctx
 {
   static STORAGE_KEY = "nauti-cats";
-  static DEFAULT_VOLUME = 0.5;
+  static DEFAULT_MUSIC_VOLUME = 0.4;
+  static DEFAULT_SFX_VOLUME = 0.7;
   static DEFAULT_LEVEL_ID = "level-1";
 
   static Utils = Utils;
   static Music_Player = Music_Player;
+  static Sfx_Player = Sfx_Player;
 
   /**
    * Initializes the Nauti-Cats context with class references required by levels and
@@ -67,6 +71,7 @@ class Ctx
   {
     this.Utils = Utils;
     this.Music_Player = Music_Player;
+    this.Sfx_Player = Sfx_Player;
     this.Physics = Physics;
     this.Level_Loader = Level_Loader;
     this.Water = Water;
@@ -119,15 +124,42 @@ class Ctx
   }
 
   /**
+   * Clamps a numeric volume value into `[0, 1]`, falling back to `fallback` when non-finite.
+   *
+   * @param {*} value - Candidate volume value.
+   * @param {number} fallback - Default value when `value` is not a finite number.
+   * @returns {number} Clamped volume in `[0, 1]`.
+   */
+  static Clamp_Volume(value, fallback)
+  {
+    let res = fallback;
+    if (typeof value === "number" && Number.isFinite(value))
+    {
+      res = value;
+      if (res < 0)
+      {
+        res = 0;
+      }
+      else if (res > 1)
+      {
+        res = 1;
+      }
+    }
+
+    return res;
+  }
+
+  /**
    * Creates a fresh copy of the default persisted game state.
    *
-   * @returns {{ volume: number, muted: boolean, current_level: string }} Default game state object.
+   * @returns {{ music_volume: number, sfx_volume: number, muted: boolean, current_level: string }} Default game state object.
    */
   Get_Default_State()
   {
     const res =
     {
-      volume: Ctx.DEFAULT_VOLUME,
+      music_volume: Ctx.DEFAULT_MUSIC_VOLUME,
+      sfx_volume: Ctx.DEFAULT_SFX_VOLUME,
       muted: false,
       current_level: Ctx.DEFAULT_LEVEL_ID
     };
@@ -137,34 +169,30 @@ class Ctx
 
   /**
    * Validates and normalizes a raw state object onto default values while preserving
-   * any extra custom properties.
+   * any extra custom properties. Migrates legacy single `volume` field when present.
    *
    * @param {Object|null|undefined} raw - Raw parsed state object to sanitize.
-   * @returns {{ volume: number, muted: boolean, current_level: string }} Sanitized state object.
+   * @returns {{ music_volume: number, sfx_volume: number, muted: boolean, current_level: string }} Sanitized state object.
    */
   Sanitize_State(raw)
   {
     const defaults = this.Get_Default_State();
     const src = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
     const res = { ...defaults, ...src };
+    delete res.volume;
 
-    if (typeof src.volume === "number" && Number.isFinite(src.volume))
-    {
-      let clamped = src.volume;
-      if (clamped < 0)
-      {
-        clamped = 0;
-      }
-      else if (clamped > 1)
-      {
-        clamped = 1;
-      }
-      res.volume = clamped;
-    }
-    else
-    {
-      res.volume = defaults.volume;
-    }
+    const legacy_vol = typeof src.volume === "number" && Number.isFinite(src.volume)
+      ? src.volume
+      : null;
+
+    res.music_volume = Ctx.Clamp_Volume(
+      src.music_volume !== undefined ? src.music_volume : legacy_vol,
+      defaults.music_volume
+    );
+    res.sfx_volume = Ctx.Clamp_Volume(
+      src.sfx_volume !== undefined ? src.sfx_volume : legacy_vol,
+      defaults.sfx_volume
+    );
 
     res.muted = typeof src.muted === "boolean" ? src.muted : defaults.muted;
 
@@ -268,11 +296,11 @@ class Ctx
   /**
    * Returns the persisted music volume in `[0, 1]`.
    *
-   * @returns {number} Persisted volume level.
+   * @returns {number} Persisted music volume level.
    */
-  Get_Volume()
+  Get_Music_Volume()
   {
-    const res = this.Get_State().volume;
+    const res = this.Get_State().music_volume;
 
     return res;
   }
@@ -280,16 +308,46 @@ class Ctx
   /**
    * Persists the music volume (clamped to `[0, 1]`) inside the `"nauti-cats"` state object.
    *
-   * @param {number} volume - Desired playback volume between `0` and `1`.
-   * @returns {number} Resulting sanitized volume value.
+   * @param {number} volume - Desired music playback volume between `0` and `1`.
+   * @returns {number} Resulting sanitized music volume value.
    */
-  Set_Volume(volume)
+  Set_Music_Volume(volume)
   {
-    let res = this.Get_Volume();
+    let res = this.Get_Music_Volume();
     if (typeof volume === "number" && Number.isFinite(volume))
     {
-      const saved = this.Save_State({ volume });
-      res = saved.volume;
+      const saved = this.Save_State({ music_volume: volume });
+      res = saved.music_volume;
+    }
+
+    return res;
+  }
+
+  /**
+   * Returns the persisted sound effects volume in `[0, 1]`.
+   *
+   * @returns {number} Persisted SFX volume level.
+   */
+  Get_Sfx_Volume()
+  {
+    const res = this.Get_State().sfx_volume;
+
+    return res;
+  }
+
+  /**
+   * Persists the sound effects volume (clamped to `[0, 1]`) inside the `"nauti-cats"` state object.
+   *
+   * @param {number} volume - Desired SFX volume between `0` and `1`.
+   * @returns {number} Resulting sanitized SFX volume value.
+   */
+  Set_Sfx_Volume(volume)
+  {
+    let res = this.Get_Sfx_Volume();
+    if (typeof volume === "number" && Number.isFinite(volume))
+    {
+      const saved = this.Save_State({ sfx_volume: volume });
+      res = saved.sfx_volume;
     }
 
     return res;

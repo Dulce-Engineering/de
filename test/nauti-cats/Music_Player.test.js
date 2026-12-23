@@ -67,7 +67,7 @@ function Make_Mock_Storage(initial = {})
 function Test_Constructor()
 {
   const storage = Make_Mock_Storage({
-    "nauti-cats": JSON.stringify({ volume: 0.7, muted: true, current_level: "level-2" })
+    "nauti-cats": JSON.stringify({ music_volume: 0.7, muted: true, current_level: "level-2" })
   });
   const persisted_ctx = new Ctx({ storage });
   const player = new Music_Player(persisted_ctx, { create_audio: Make_Mock_Audio_Factory() });
@@ -181,15 +181,15 @@ function Test_Set_Volume()
   player.Set_Volume(0.8);
   assert.strictEqual(player.volume, 0.8);
   assert.strictEqual(player.audio.volume, 0.8);
-  assert.strictEqual(JSON.parse(storage.getItem("nauti-cats")).volume, 0.8);
+  assert.strictEqual(JSON.parse(storage.getItem("nauti-cats")).music_volume, 0.8);
 
   player.Set_Volume(-2);
   assert.strictEqual(player.volume, 0);
-  assert.strictEqual(JSON.parse(storage.getItem("nauti-cats")).volume, 0);
+  assert.strictEqual(JSON.parse(storage.getItem("nauti-cats")).music_volume, 0);
 
   player.Set_Volume(5);
   assert.strictEqual(player.volume, 1);
-  assert.strictEqual(JSON.parse(storage.getItem("nauti-cats")).volume, 1);
+  assert.strictEqual(JSON.parse(storage.getItem("nauti-cats")).music_volume, 1);
 }
 
 async function Test_Set_Muted()

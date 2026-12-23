@@ -8,8 +8,10 @@ test("Ctx.Sanitize_State()", Test_Sanitize_State);
 test("Ctx.Load_State()", Test_Load_State);
 test("Ctx.Save_State()", Test_Save_State);
 test("Ctx.Get_State()", Test_Get_State);
-test("Ctx.Get_Volume()", Test_Get_Volume);
-test("Ctx.Set_Volume()", Test_Set_Volume);
+test("Ctx.Get_Music_Volume()", Test_Get_Music_Volume);
+test("Ctx.Set_Music_Volume()", Test_Set_Music_Volume);
+test("Ctx.Get_Sfx_Volume()", Test_Get_Sfx_Volume);
+test("Ctx.Set_Sfx_Volume()", Test_Set_Sfx_Volume);
 test("Ctx.Get_Muted()", Test_Get_Muted);
 test("Ctx.Set_Muted()", Test_Set_Muted);
 test("Ctx.Get_Current_Level()", Test_Get_Current_Level);
@@ -51,20 +53,23 @@ function Test_Constructor()
   assert.strictEqual(ctx.storage_key, "nauti-cats");
   assert.strictEqual(typeof ctx.Utils, "function");
   assert.strictEqual(typeof ctx.Music_Player, "function");
+  assert.strictEqual(typeof ctx.Sfx_Player, "function");
   assert.strictEqual(typeof ctx.Physics, "function");
   assert.deepStrictEqual(ctx.state, {
-    volume: 0.5,
+    music_volume: 0.4,
+    sfx_volume: 0.7,
     muted: false,
     current_level: "level-1"
   });
 
   // Restores existing state on construction
   const seeded = Make_Mock_Storage({
-    "nauti-cats": JSON.stringify({ volume: 0.8, muted: true, current_level: "level-3" })
+    "nauti-cats": JSON.stringify({ music_volume: 0.25, sfx_volume: 0.85, muted: true, current_level: "level-3" })
   });
   const restored = new Ctx({ storage: seeded });
   assert.deepStrictEqual(restored.state, {
-    volume: 0.8,
+    music_volume: 0.25,
+    sfx_volume: 0.85,
     muted: true,
     current_level: "level-3"
   });
@@ -75,14 +80,15 @@ function Test_Get_Default_State()
   const ctx = new Ctx({ storage: Make_Mock_Storage() });
   const def = ctx.Get_Default_State();
   assert.deepStrictEqual(def, {
-    volume: 0.5,
+    music_volume: 0.4,
+    sfx_volume: 0.7,
     muted: false,
     current_level: "level-1"
   });
 
   // Returns a fresh copy each time
-  def.volume = 0.1;
-  assert.strictEqual(ctx.Get_Default_State().volume, 0.5);
+  def.music_volume = 0.1;
+  assert.strictEqual(ctx.Get_Default_State().music_volume, 0.4);
 }
 
 function Test_Sanitize_State()
@@ -90,42 +96,48 @@ function Test_Sanitize_State()
   const ctx = new Ctx({ storage: Make_Mock_Storage() });
 
   assert.deepStrictEqual(ctx.Sanitize_State(null), {
-    volume: 0.5,
+    music_volume: 0.4,
+    sfx_volume: 0.7,
     muted: false,
     current_level: "level-1"
   });
 
+  // Migrates legacy single "volume" field to both music_volume and sfx_volume
   assert.deepStrictEqual(ctx.Sanitize_State({
-    volume: 2.5,
+    volume: 0.6,
+    muted: false,
+    current_level: "level-2"
+  }), {
+    music_volume: 0.6,
+    sfx_volume: 0.6,
+    muted: false,
+    current_level: "level-2"
+  });
+
+  assert.deepStrictEqual(ctx.Sanitize_State({
+    music_volume: 2.5,
+    sfx_volume: -0.5,
     muted: "yes",
     current_level: "  level-4  ",
     extra_flag: 42
   }), {
-    volume: 1,
+    music_volume: 1,
+    sfx_volume: 0,
     muted: false,
     current_level: "level-4",
     extra_flag: 42
-  });
-
-  assert.deepStrictEqual(ctx.Sanitize_State({
-    volume: -0.5,
-    muted: true,
-    current_level: "   "
-  }), {
-    volume: 0,
-    muted: true,
-    current_level: "level-1"
   });
 }
 
 function Test_Load_State()
 {
   const storage = Make_Mock_Storage({
-    "nauti-cats": JSON.stringify({ volume: 0.25, muted: true, current_level: "level-2" })
+    "nauti-cats": JSON.stringify({ music_volume: 0.25, sfx_volume: 0.9, muted: true, current_level: "level-2" })
   });
   const ctx = new Ctx({ storage });
   assert.deepStrictEqual(ctx.Load_State(), {
-    volume: 0.25,
+    music_volume: 0.25,
+    sfx_volume: 0.9,
     muted: true,
     current_level: "level-2"
   });
@@ -133,7 +145,8 @@ function Test_Load_State()
   // Recovers gracefully from malformed JSON
   storage.setItem("nauti-cats", "{bad json");
   assert.deepStrictEqual(ctx.Load_State(), {
-    volume: 0.5,
+    music_volume: 0.4,
+    sfx_volume: 0.7,
     muted: false,
     current_level: "level-1"
   });
@@ -144,9 +157,10 @@ function Test_Save_State()
   const storage = Make_Mock_Storage();
   const ctx = new Ctx({ storage });
 
-  const saved = ctx.Save_State({ volume: 0.75, current_level: "level-3" });
+  const saved = ctx.Save_State({ music_volume: 0.3, sfx_volume: 0.85, current_level: "level-3" });
   assert.deepStrictEqual(saved, {
-    volume: 0.75,
+    music_volume: 0.3,
+    sfx_volume: 0.85,
     muted: false,
     current_level: "level-3"
   });
@@ -154,7 +168,8 @@ function Test_Save_State()
   // Writes a single object under the "nauti-cats" key
   assert.deepStrictEqual(storage.keys(), ["nauti-cats"]);
   assert.deepStrictEqual(JSON.parse(storage.getItem("nauti-cats")), {
-    volume: 0.75,
+    music_volume: 0.3,
+    sfx_volume: 0.85,
     muted: false,
     current_level: "level-3"
   });
@@ -162,7 +177,8 @@ function Test_Save_State()
   // Partial update preserves existing fields
   ctx.Save_State({ muted: true });
   assert.deepStrictEqual(JSON.parse(storage.getItem("nauti-cats")), {
-    volume: 0.75,
+    music_volume: 0.3,
+    sfx_volume: 0.85,
     muted: true,
     current_level: "level-3"
   });
@@ -178,28 +194,52 @@ function Test_Get_State()
   assert.strictEqual(ctx_b.Get_State().current_level, "level-5");
 }
 
-function Test_Get_Volume()
+function Test_Get_Music_Volume()
 {
   const storage = Make_Mock_Storage({
-    "nauti-cats": JSON.stringify({ volume: 0.35 })
+    "nauti-cats": JSON.stringify({ music_volume: 0.35 })
   });
   const ctx = new Ctx({ storage });
-  assert.strictEqual(ctx.Get_Volume(), 0.35);
+  assert.strictEqual(ctx.Get_Music_Volume(), 0.35);
 }
 
-function Test_Set_Volume()
+function Test_Set_Music_Volume()
 {
   const storage = Make_Mock_Storage();
   const ctx = new Ctx({ storage });
 
-  assert.strictEqual(ctx.Set_Volume(0.9), 0.9);
-  assert.strictEqual(JSON.parse(storage.getItem("nauti-cats")).volume, 0.9);
+  assert.strictEqual(ctx.Set_Music_Volume(0.9), 0.9);
+  assert.strictEqual(JSON.parse(storage.getItem("nauti-cats")).music_volume, 0.9);
 
-  assert.strictEqual(ctx.Set_Volume(-1), 0);
-  assert.strictEqual(ctx.Set_Volume(5), 1);
+  assert.strictEqual(ctx.Set_Music_Volume(-1), 0);
+  assert.strictEqual(ctx.Set_Music_Volume(5), 1);
 
   // Ignores non-finite values
-  assert.strictEqual(ctx.Set_Volume(NaN), 1);
+  assert.strictEqual(ctx.Set_Music_Volume(NaN), 1);
+}
+
+function Test_Get_Sfx_Volume()
+{
+  const storage = Make_Mock_Storage({
+    "nauti-cats": JSON.stringify({ sfx_volume: 0.55 })
+  });
+  const ctx = new Ctx({ storage });
+  assert.strictEqual(ctx.Get_Sfx_Volume(), 0.55);
+}
+
+function Test_Set_Sfx_Volume()
+{
+  const storage = Make_Mock_Storage();
+  const ctx = new Ctx({ storage });
+
+  assert.strictEqual(ctx.Set_Sfx_Volume(0.8), 0.8);
+  assert.strictEqual(JSON.parse(storage.getItem("nauti-cats")).sfx_volume, 0.8);
+
+  assert.strictEqual(ctx.Set_Sfx_Volume(-1), 0);
+  assert.strictEqual(ctx.Set_Sfx_Volume(3), 1);
+
+  // Ignores non-finite values
+  assert.strictEqual(ctx.Set_Sfx_Volume(NaN), 1);
 }
 
 function Test_Get_Muted()

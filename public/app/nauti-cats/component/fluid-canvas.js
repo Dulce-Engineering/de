@@ -31,6 +31,7 @@ import Ctx from "../lib/Ctx.js?v=1";
  * @property {number} score - Number of cats rescued during the current game.
  * @property {Array<Object|null>} objs - Active game object instances for the current level.
  * @property {Physics} physics - Unified 2D fluid dynamics and rigid-body physics engine.
+ * @property {Sfx_Player} sfx - Procedural Web Audio sound effects player.
  * @property {Level_Loader} level_loader - Declarative JSON level loader instantiating levels and objects from `ctx`.
  * @property {Object|null} level - Current level instance responsible for creating game objects and optional level scripts.
  * @property {Promise<Object>|null} level_ready - Pending promise while an async JSON level load is in flight.
@@ -55,6 +56,7 @@ class Fluid_Canvas extends HTMLElement
   objs;
   ctx = new Ctx();
   physics = null;
+  sfx = null;
   level_loader = null;
   level = null;
   level_ready = null;
@@ -70,6 +72,7 @@ class Fluid_Canvas extends HTMLElement
     this.ctx.Utils.Bind(this, "On_");
     this.ctx.Utils.Bind(this, "Callback_");
     this.physics = new this.ctx.Physics(this.ctx);
+    this.sfx = new this.ctx.Sfx_Player(this.ctx);
     this.level_loader = new this.ctx.Level_Loader(this.ctx);
     this.level = new this.ctx.Level_1a(this.ctx);
   }

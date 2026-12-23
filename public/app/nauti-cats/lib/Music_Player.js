@@ -36,7 +36,7 @@ class Music_Player
       : (src) => new Audio(src);
 
     const saved_state = this.ctx ? this.ctx.Get_State() : null;
-    this.volume = saved_state ? saved_state.volume : 0.5;
+    this.volume = saved_state ? saved_state.music_volume : 0.4;
     this.muted = saved_state ? saved_state.muted : false;
 
     if (typeof cfg.volume === "number" && Number.isFinite(cfg.volume))
@@ -187,8 +187,8 @@ class Music_Player
     if (typeof value === "number" && Number.isFinite(value))
     {
       const clamped = this.Clamp_Volume(value);
-      this.volume = this.ctx && typeof this.ctx.Set_Volume === "function"
-        ? this.ctx.Set_Volume(clamped)
+      this.volume = this.ctx && typeof this.ctx.Set_Music_Volume === "function"
+        ? this.ctx.Set_Music_Volume(clamped)
         : clamped;
 
       if (this.audio)

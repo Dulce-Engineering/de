@@ -87,8 +87,7 @@
 
       function Main()
       {
-        header_elem.Set_Muted(music.muted);
-        header_elem.addEventListener("toggle-mute", On_Toggle_Mute);
+        header_elem.addEventListener("settings-change", On_Settings_Change);
 
         btn_bar.addEventListener("fire", On_Click_Fire);
         btn_bar.addEventListener("toggle-start", On_Click_Start);
@@ -103,10 +102,25 @@
         fc.Reset(false).catch(err => console.error(err));
       }
 
-      function On_Toggle_Mute()
+      function On_Settings_Change(event)
       {
-        const muted = music.Toggle_Muted();
-        header_elem.Set_Muted(muted);
+        const detail = event?.detail;
+        if (detail)
+        {
+          if (typeof detail.music_volume === "number")
+          {
+            music.Set_Volume(detail.music_volume);
+          }
+          if (typeof detail.muted === "boolean")
+          {
+            music.Set_Muted(detail.muted);
+          }
+          if (detail.preview && !detail.muted)
+          {
+            fc.sfx?.Unlock();
+            fc.sfx?.Play("ui_click");
+          }
+        }
       }
 
       function Update_Header_Level_Name()
@@ -134,11 +148,14 @@
 
       function On_Click_Fire()
       {
+        fc.sfx?.Unlock();
         fc.Fire_Cannon();
       }
 
       function On_Click_Start()
       {
+        fc.sfx?.Unlock();
+        fc.sfx?.Play("ui_click");
         if (fc.running)
         {
           fc.Pause();
@@ -151,11 +168,15 @@
 
       function On_Click_Reset()
       {
+        fc.sfx?.Unlock();
+        fc.sfx?.Play("ui_click");
         fc.Reset(false);
       }
 
       async function On_Click_Next_Level()
       {
+        fc.sfx?.Unlock();
+        fc.sfx?.Play("ui_click");
         const next_id = typeof fc.level?.next_level_id === "string"
           ? fc.level.next_level_id.trim()
           : "";
@@ -229,13 +250,14 @@
           fc.ctx.Set_Current_Level(next_id);
         }
 
+        fc.sfx?.Play(met_min_score ? "level_win" : "level_fail");
         btn_bar.Set_Finish_State(can_advance, show_reset);
       }
     </script>
   </head>
 
   <body>
-    <nc-header id="header_elem" show-mute></nc-header>
+    <nc-header id="header_elem"></nc-header>
 
     <main id="center_area">
       <div id="game_stage">

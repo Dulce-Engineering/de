@@ -85,6 +85,7 @@ class Home
         {
           objs[i] = null;
           canvas.score++;
+          canvas.sfx?.Play?.("cat_rescue", { streak: canvas.score - 1 });
         }
       }
     }

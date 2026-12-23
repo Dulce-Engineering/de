@@ -35,6 +35,7 @@ class Clock
     this.max_clock = 60;
     this.clock = 60;
     this.last_timestamp = null;
+    this.last_tick_sec = null;
   }
 
   /**
@@ -69,11 +70,12 @@ class Clock
   {
     this.clock = this.max_clock;
     this.last_timestamp = null;
+    this.last_tick_sec = Math.ceil(this.clock);
   }
 
   /**
-   * Advances the countdown timer for the current frame and calls `canvas.Finish()`
-   * when remaining time reaches zero.
+   * Advances the countdown timer for the current frame, plays a countdown tick
+   * during the final 10 seconds, and calls `canvas.Finish()` when time reaches zero.
    *
    * @param {HTMLElement} canvas - Host `Fluid_Canvas` component instance.
    * @param {DOMHighResTimeStamp} timestamp - Frame timestamp supplied by `requestAnimationFrame`.
@@ -96,6 +98,15 @@ class Clock
     if (this.clock <= 0)
     {
       canvas.Finish?.();
+    }
+    else
+    {
+      const tick_sec = Math.ceil(this.clock);
+      if (this.last_tick_sec !== null && tick_sec < this.last_tick_sec && tick_sec <= 10)
+      {
+        canvas.sfx?.Play?.("clock_tick", { urgent: tick_sec <= 3 });
+      }
+      this.last_tick_sec = tick_sec;
     }
   }
 
