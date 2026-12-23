@@ -139,12 +139,13 @@ class Nc_Btn_Bar extends HTMLElement
    * Updates button visibility when a round finishes.
    *
    * @param {boolean} [show_next_level=false] - True when the player met the minimum score and a next level is available.
+   * @param {boolean} [show_reset=false] - True when the restart button should be shown in play mode (e.g. score below minimum).
    */
-  Set_Finish_State(show_next_level = false)
+  Set_Finish_State(show_next_level = false, show_reset = false)
   {
     this.start_btn.hidden = true;
     this.fire_btn.hidden = true;
-    this.reset_btn.hidden = !this.is_editor;
+    this.reset_btn.hidden = !this.is_editor && !show_reset;
     this.next_level_btn.hidden = this.is_editor || !show_next_level;
   }
 

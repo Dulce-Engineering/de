@@ -4,6 +4,7 @@
   "description": "Strong jets blow across the harbor! Aim upstream into the current so the drift curves your cats straight into the tower.",
   "next_level_id": "level-5",
   "min_score": 15,
+  "music": "audio/bachata.webm",
   "class_name": "Level",
   "coord_space": "normalized",
   "objs": [

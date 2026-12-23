@@ -4,6 +4,7 @@
   "description": "A rocky reef blocks the straight path! Bounce cats off the angled side walls to bank them into the tower.",
   "next_level_id": "level-3",
   "min_score": 15,
+  "music": "audio/salsa.webm",
   "class_name": "Level",
   "coord_space": "normalized",
   "objs": [

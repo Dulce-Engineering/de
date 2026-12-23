@@ -151,7 +151,7 @@
 
       function On_Click_Reset()
       {
-        fc.Reset();
+        fc.Reset(false);
       }
 
       async function On_Click_Next_Level()
@@ -220,14 +220,16 @@
         const next_id = typeof fc.level?.next_level_id === "string"
           ? fc.level.next_level_id.trim()
           : "";
-        const can_advance = next_id.length > 0 && total_pts >= min_score;
+        const met_min_score = total_pts >= min_score;
+        const can_advance = next_id.length > 0 && met_min_score;
+        const show_reset = !met_min_score;
 
         if (can_advance)
         {
           fc.ctx.Set_Current_Level(next_id);
         }
 
-        btn_bar.Set_Finish_State(can_advance);
+        btn_bar.Set_Finish_State(can_advance, show_reset);
       }
     </script>
   </head>

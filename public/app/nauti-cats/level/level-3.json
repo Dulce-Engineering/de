@@ -4,6 +4,7 @@
   "description": "A rocky breakwater hides the tower! Fire cats up the left channel into the top jet stream and let the current sweep them home.",
   "next_level_id": "level-4",
   "min_score": 15,
+  "music": "audio/tango.webm",
   "class_name": "Level",
   "coord_space": "normalized",
   "objs": [
