@@ -1,26 +1,38 @@
 [
   {
-    "speaker": "Captain Carina",
-    "image": "image/character/captain-carina.jpg",
+    "speaker": "Celestial Cat",
+    "image": "image/character/celestial-cat.jpg",
     "side": "left",
-    "text": "Attention, Nauti-Cats! The warm northern currents have arrived, and our yearly northward migration begins today!"
-  },
-  {
-    "speaker": "Moco Loca",
-    "image": "image/character/moco-loca.jpg",
-    "side": "right",
-    "text": "Heheheh! Not so fast, fuzzballs! I've rigged every harbor along your route with reefs, jets, and blockades!"
+    "text": "My children, Nauti-Cats, winter is upon you and the yearly flooding has begun. You must begin your northen migration."
   },
   {
     "speaker": "Generalissimo Bernie",
     "image": "image/character/generalissimo-bernie.jpg",
-    "side": "left",
-    "text": "Blast that scoundrel! Ready the harbor cannon—we shall return every last Nauti-Cat safely to the tower!"
+    "side": "right",
+    "text": "Damned! Someone has sabotaged our launch systems! We can't control their aiming and there's no time to fix them!"
   },
   {
     "speaker": "Captain Carina",
     "image": "image/character/captain-carina.jpg",
     "side": "left",
-    "text": "Wait until the cannon lines up with the tower, then press Fire! Let's show Moco Loca what we're made of!"
+    "text": "Generalissimo, I'm no dropout-instagram-bimbo-with-daddy-issues! I can do the the manual aiming myself!"
+  },
+  {
+    "speaker": "Generalissimo Bernie",
+    "image": "image/character/generalissimo-bernie.jpg",
+    "side": "right",
+    "text": "Thank you Captain! You've got balls bigger than the bloke deploying to AWS production at 4:55 PM on a Friday!"
+  },
+  {
+    "speaker": "Moco Loca",
+    "image": "image/character/moco-loca.jpg",
+    "side": "left",
+    "text": "Not so fast! Who do think sabotaged your systems!? I'll make sure none of you make it home!! Wuahahaha!"
+  },
+  {
+    "speaker": "Generalissimo Bernie",
+    "image": "image/character/generalissimo-bernie.jpg",
+    "side": "right",
+    "text": "Dam that bitch! I hope she gets run over by a truck! Captain, it's your time to shine!"
   }
 ]
