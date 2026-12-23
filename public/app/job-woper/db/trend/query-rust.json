@@ -298,5 +298,11 @@
     "datetime": 1797668041378,
     "id": "eb0ffddc-c20a-46bf-9660-724dc9a4d4c9",
     "query_id": "-rust"
+  },
+  {
+    "count": 22,
+    "datetime": 1798024169065,
+    "id": "b4834bc1-9576-448b-b801-7172bf7e66cc",
+    "query_id": "-rust"
   }
 ]

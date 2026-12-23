@@ -820,5 +820,11 @@
     "datetime": 1797668273922,
     "id": "412ca44f-b845-4009-ad55-0dae0241b5bf",
     "query_id": "-kafka"
+  },
+  {
+    "count": 77,
+    "datetime": 1798024396934,
+    "id": "2bff7e52-932f-4a62-8c90-f737a4910599",
+    "query_id": "-kafka"
   }
 ]
