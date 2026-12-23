@@ -1,4 +1,5 @@
 import Utils from "../../../lib/Utils.js?v=1";
+import Music_Player from "./Music_Player.js?v=1";
 import Physics from "./game/Physics.js?v=1";
 import Level_Loader from "./game/Level_Loader.js?v=1";
 import Water from "./game/obj/Water.js?v=1";
@@ -22,6 +23,7 @@ import Level_1a from "./game/level/Level_1a.js?v=1";
  * modules require zero direct `import` statements.
  *
  * @property {typeof Utils} Utils - Shared Dulce Engineering utility class.
+ * @property {typeof Music_Player} Music_Player - Background music player managing looping per-level audio tracks.
  * @property {typeof Physics} Physics - Unified 2D fluid dynamics and rigid-body physics engine class.
  * @property {typeof Level_Loader} Level_Loader - Declarative JSON level loader class.
  * @property {typeof Water} Water - Water density renderer game object class.
@@ -42,6 +44,7 @@ import Level_1a from "./game/level/Level_1a.js?v=1";
 class Ctx
 {
   static Utils = Utils;
+  static Music_Player = Music_Player;
 
   /**
    * Initializes the Nauti-Cats context with class references required by levels and game objects.
@@ -49,6 +52,7 @@ class Ctx
   constructor()
   {
     this.Utils = Utils;
+    this.Music_Player = Music_Player;
     this.Physics = Physics;
     this.Level_Loader = Level_Loader;
     this.Water = Water;

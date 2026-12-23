@@ -46,12 +46,13 @@ import Ctx from "../lib/Ctx.js?v=1";
  * @property {HTMLElement} attr_info_title - Heading inside `attr_info_dlg` showing the attribute name.
  * @property {HTMLElement} attr_info_desc - Paragraph inside `attr_info_dlg` showing the attribute description.
  * @property {HTMLButtonElement} attr_info_close_btn - Close ("OK") button inside `attr_info_dlg`.
- * @property {HTMLDialogElement} level_details_dlg - Modal dialog for editing level metadata (`id`, `name`, `description`, `next_level_id`, `min_score`).
+ * @property {HTMLDialogElement} level_details_dlg - Modal dialog for editing level metadata (`id`, `name`, `description`, `next_level_id`, `min_score`, `music`).
  * @property {HTMLInputElement} level_id_input - Text input for level `id`.
  * @property {HTMLInputElement} level_name_input - Text input for level `name`.
  * @property {HTMLTextAreaElement} level_desc_input - Textarea for level `description`.
  * @property {HTMLInputElement} level_next_id_input - Text input for `next_level_id`.
  * @property {HTMLInputElement} level_min_score_input - Number input for `min_score`.
+ * @property {HTMLInputElement} level_music_input - Text input for background `music` audio path.
  * @property {HTMLButtonElement} level_details_save_btn - Save button inside `level_details_dlg`.
  * @property {HTMLButtonElement} level_details_cancel_btn - Cancel button inside `level_details_dlg`.
  * @fires CustomEvent#level-change - Dispatched when level metadata is updated.
@@ -210,6 +211,10 @@ class Fluid_Editor extends HTMLElement
           <label class="editor-dlg-field">
             <span>Min Score</span>
             <input cid="level_min_score_input" type="number" step="1" class="editor-dlg-input" placeholder="0">
+          </label>
+          <label class="editor-dlg-field">
+            <span>Music</span>
+            <input cid="level_music_input" type="text" class="editor-dlg-input" placeholder="audio/theme.mp3">
           </label>
         </div>
         <div class="editor-dlg-actions">
@@ -787,6 +792,7 @@ class Fluid_Editor extends HTMLElement
       description: typeof this.level?.description === "string" ? this.level.description : "",
       next_level_id: typeof this.level?.next_level_id === "string" ? this.level.next_level_id.trim() : "",
       min_score: typeof this.level?.min_score === "number" && Number.isFinite(this.level.min_score) ? this.level.min_score : 0,
+      music: typeof this.level?.music === "string" ? this.level.music.trim() : "",
       class_name: level_class,
       coord_space: "normalized"
     };
@@ -863,12 +869,13 @@ class Fluid_Editor extends HTMLElement
         typeof this.level.min_score === "number" && Number.isFinite(this.level.min_score)
           ? String(this.level.min_score)
           : "0";
+      this.level_music_input.value = this.level.music || "";
       this.level_details_dlg.showModal();
     }
   }
 
   /**
-   * Applies edited level metadata (`id`, `name`, `description`, `next_level_id`, `min_score`)
+   * Applies edited level metadata (`id`, `name`, `description`, `next_level_id`, `min_score`, `music`)
    * from `level_details_dlg` onto `this.level`, dispatches a `"level-change"` event,
    * and closes the dialog.
    */
@@ -882,6 +889,7 @@ class Fluid_Editor extends HTMLElement
       this.level.description = this.level_desc_input.value.trim();
       this.level.next_level_id = this.level_next_id_input.value.trim();
       this.level.min_score = Number.isFinite(parsed_min) ? parsed_min : 0;
+      this.level.music = this.level_music_input.value.trim();
       this.dispatchEvent(new CustomEvent("level-change", { detail: this.level }));
     }
 

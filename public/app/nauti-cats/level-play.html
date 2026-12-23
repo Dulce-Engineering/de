@@ -80,11 +80,17 @@
       import "./component/fluid-canvas.js?v=1";
       import "./component/nc-header.js?v=1";
       import "./component/nc-btn-bar.js?v=1";
+      import Music_Player from "./lib/Music_Player.js?v=1";
+
+      const music = new Music_Player();
 
       Main();
 
       function Main()
       {
+        header_elem.Set_Muted(music.muted);
+        header_elem.addEventListener("toggle-mute", On_Toggle_Mute);
+
         btn_bar.addEventListener("fire", On_Click_Fire);
         btn_bar.addEventListener("toggle-start", On_Click_Start);
         btn_bar.addEventListener("reset", On_Click_Reset);
@@ -96,6 +102,12 @@
         fc.addEventListener("finish", On_Game_Finish);
 
         fc.Reset(false).catch(err => console.error(err));
+      }
+
+      function On_Toggle_Mute()
+      {
+        const muted = music.Toggle_Muted();
+        header_elem.Set_Muted(muted);
       }
 
       function Update_Header_Level_Name()
@@ -168,19 +180,23 @@
       {
         level_desc_elem.hidden = true;
         btn_bar.Set_Running(true);
+        music.Play(fc.level?.music || "");
       }
 
       function On_Game_Pause()
       {
         btn_bar.Set_Running(false);
+        music.Pause();
       }
 
       function On_Game_Reset()
       {
         Update_Header_Level_Name();
+        music.Load(fc.level?.music || "");
         if (fc.running)
         {
           level_desc_elem.hidden = true;
+          music.Play();
         }
         else
         {
@@ -191,6 +207,7 @@
 
       function On_Game_Finish(event)
       {
+        music.Stop();
         const total_pts = typeof event?.detail?.total_pts === "number"
           ? event.detail.total_pts
           : fc.Get_Total_Points();
@@ -208,7 +225,7 @@
   </head>
 
   <body>
-    <nc-header id="header_elem"></nc-header>
+    <nc-header id="header_elem" show-mute></nc-header>
 
     <main id="center_area">
       <div id="game_stage">

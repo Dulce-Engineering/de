@@ -64,6 +64,54 @@ nc-header .level-name[hidden]
 {
   display: none;
 }
+nc-header .header-actions
+{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+nc-header .mute-btn
+{
+  width: 34px;
+  height: 34px;
+  padding: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid rgb(134 155 183);
+  border-radius: 999px;
+  background: #14212e;
+  color: #e6eef5;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background-color 140ms, border-color 140ms, color 140ms;
+}
+nc-header .mute-btn[hidden]
+{
+  display: none;
+}
+nc-header .mute-btn:hover
+{
+  background: #1f3347;
+  border-color: #c8dced;
+}
+nc-header .mute-btn.muted
+{
+  color: #8aa3b8;
+  border-color: rgba(134, 155, 183, 0.45);
+}
+nc-header .mute-btn svg
+{
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+  display: block;
+}
+nc-header .mute-btn svg[hidden]
+{
+  display: none;
+}
 nc-header .kofi-button
 {
   font-size: 0;
