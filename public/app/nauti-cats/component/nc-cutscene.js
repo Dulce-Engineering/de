@@ -16,11 +16,15 @@ import "../../../component/DeTextAnims/de-text-typewriter/index.js?v=1";
  * @customElement nc-cutscene
  * @property {Ctx} ctx - Shared Nauti-Cats context handle.
  * @property {Sfx_Player} sfx - Sound effects player used for new-dialog frame cues.
- * @property {boolean} active - True while a cutscene sequence is currently playing.
+ * @property {boolean} active - True while a cutscene sequence is loading or playing.
+ * @property {boolean} loading - True while character portraits are preloading prior to frame 0.
  * @property {Array<Object>} frames - Active sequence of cutscene frames.
  * @property {number} curr_index - Zero-based index of the currently displayed frame.
  * @property {number|null} timer_id - Active auto-advance timeout handle.
+ * @property {number} play_token - Monotonic token used to cancel stale async preload completions.
+ * @property {Map<string, HTMLImageElement>} preloaded_imgs - Decoded `<img>` cache keyed by image URL.
  * @property {Function|null} resolve_play - Pending Promise resolver for the active `Play()` call.
+ * @property {HTMLElement} loading_elem - Loading indicator shown while portraits preload (`cid="loading_elem"`).
  * @property {HTMLElement} card_elem - Main cutscene dialog card (`cid="card_elem"`).
  * @property {HTMLElement} portrait_wrap - Container aligning the portrait (`cid="portrait_wrap"`).
  * @property {HTMLImageElement} portrait_img - Character portrait image element (`cid="portrait_img"`).
@@ -67,9 +71,12 @@ class Nc_Cutscene extends HTMLElement
     this.sfx = new this.ctx.Sfx_Player(this.ctx);
     this.ctx.Utils.Bind(this, "On_");
     this.active = false;
+    this.loading = false;
     this.frames = [];
     this.curr_index = -1;
     this.timer_id = null;
+    this.play_token = 0;
+    this.preloaded_imgs = new Map();
     this.resolve_play = null;
     this.rendered = false;
   }
@@ -98,6 +105,7 @@ class Nc_Cutscene extends HTMLElement
   Render()
   {
     this.innerHTML = `
+      <div cid="loading_elem" class="nc-cutscene-loading" role="status" aria-live="polite" hidden>Loading story...</div>
       <div cid="card_elem" class="nc-cutscene-card" role="dialog" aria-live="polite" aria-label="Story cutscene">
         <div cid="portrait_wrap" class="nc-cutscene-portrait-wrap side-left">
           <img cid="portrait_img" class="nc-cutscene-portrait" alt="">
@@ -147,7 +155,105 @@ class Nc_Cutscene extends HTMLElement
   }
 
   /**
-   * Plays an ordered array of cutscene frames from start to finish.
+   * Preloads and decodes a single portrait image URL, caching the ready `HTMLImageElement`
+   * in `this.preloaded_imgs` so frame swaps never re-fetch or display a stale character.
+   *
+   * @param {string} url - Portrait image URL/path.
+   * @returns {Promise<HTMLImageElement|null>} Resolves to the cached image element once loaded/decoded (or settled on error).
+   */
+  Preload_Image(url)
+  {
+    let promise = Promise.resolve(null);
+    const clean_url = typeof url === "string" ? url.trim() : "";
+
+    if (clean_url.length > 0)
+    {
+      if (this.preloaded_imgs.has(clean_url))
+      {
+        promise = Promise.resolve(this.preloaded_imgs.get(clean_url));
+      }
+      else
+      {
+        const img = new Image();
+        img.className = "nc-cutscene-portrait";
+        img.decoding = "async";
+        img.alt = "";
+
+        promise = new Promise((resolve) =>
+        {
+          const on_done = () =>
+          {
+            img.removeEventListener("load", on_load);
+            img.removeEventListener("error", on_error);
+            this.preloaded_imgs.set(clean_url, img);
+            resolve(img);
+          };
+          const on_load = () =>
+          {
+            if (typeof img.decode === "function")
+            {
+              img.decode().catch(() => {}).finally(on_done);
+            }
+            else
+            {
+              on_done();
+            }
+          };
+          const on_error = () =>
+          {
+            img.removeEventListener("load", on_load);
+            img.removeEventListener("error", on_error);
+            resolve(null);
+          };
+
+          img.addEventListener("load", on_load, { once: true });
+          img.addEventListener("error", on_error, { once: true });
+          img.src = clean_url;
+
+          if (img.complete && img.naturalWidth > 0)
+          {
+            on_load();
+          }
+        });
+      }
+    }
+
+    return promise;
+  }
+
+  /**
+   * Preloads and decodes every unique portrait image referenced by `frames` in parallel.
+   *
+   * @param {Array<Object>} frames - Cutscene frames to preload images for.
+   * @returns {Promise<Array<HTMLImageElement|null>>} Resolves once all unique images have settled.
+   */
+  Preload_Images(frames)
+  {
+    const seen = new Set();
+    const tasks = [];
+
+    if (Array.isArray(frames))
+    {
+      for (let i = 0; i < frames.length; i++)
+      {
+        const raw = frames[i]?.image;
+        const url = typeof raw === "string" ? raw.trim() : "";
+        if (url.length > 0 && !seen.has(url))
+        {
+          seen.add(url);
+          tasks.push(this.Preload_Image(url));
+        }
+      }
+    }
+
+    const res = Promise.all(tasks);
+
+    return res;
+  }
+
+  /**
+   * Preloads all frame portraits and plays an ordered array of cutscene frames
+   * from start to finish.
    *
    * @param {Array<Object>} frames - Ordered list of cutscene frame objects.
    * @returns {Promise<boolean>} Resolves to `true` on completion, `false` if stopped early or empty.
@@ -164,16 +270,29 @@ class Nc_Cutscene extends HTMLElement
         this.Render();
       }
 
+      const token = ++this.play_token;
       this.frames = frames;
       this.curr_index = -1;
       this.active = true;
+      this.loading = true;
       this.hidden = false;
+      this.card_elem.hidden = true;
+      this.loading_elem.hidden = false;
       window.addEventListener("keydown", this.On_Keydown);
 
       promise = new Promise((resolve) =>
       {
         this.resolve_play = resolve;
-        this.Show_Frame(0);
+        this.Preload_Images(frames).then(() =>
+        {
+          if (this.active && token === this.play_token)
+          {
+            this.loading = false;
+            this.loading_elem.hidden = true;
+            this.card_elem.hidden = false;
+            this.Show_Frame(0);
+          }
+        });
       });
     }
 
@@ -213,13 +332,23 @@ class Nc_Cutscene extends HTMLElement
 
       if (image.length > 0)
       {
-        this.portrait_img.src = image;
-        this.portrait_img.alt = speaker || "Character portrait";
+        let img = this.preloaded_imgs.get(image);
+        if (!img)
+        {
+          img = new Image();
+          img.className = "nc-cutscene-portrait";
+          img.src = image;
+          this.preloaded_imgs.set(image, img);
+        }
+        img.alt = speaker || "Character portrait";
+        this.portrait_img = img;
+        this.portrait_wrap.replaceChildren(img);
         this.portrait_wrap.hidden = false;
       }
       else
       {
-        this.portrait_img.removeAttribute("src");
+        this.portrait_wrap.replaceChildren();
+        this.portrait_img = null;
         this.portrait_wrap.hidden = true;
       }
 
@@ -291,7 +420,7 @@ class Nc_Cutscene extends HTMLElement
    */
   Next()
   {
-    if (this.active)
+    if (this.active && !this.loading)
     {
       this.sfx?.Unlock?.();
       this.typewriter_elem?.Unlock_Audio?.();
@@ -325,14 +454,24 @@ class Nc_Cutscene extends HTMLElement
    */
   Finish(completed)
   {
+    this.play_token++;
     this.Clear_Timer();
     this.typewriter_elem?.Stop?.();
     window.removeEventListener("keydown", this.On_Keydown);
 
     this.active = false;
+    this.loading = false;
     this.frames = [];
     this.curr_index = -1;
     this.hidden = true;
+    if (this.loading_elem)
+    {
+      this.loading_elem.hidden = true;
+    }
+    if (this.card_elem)
+    {
+      this.card_elem.hidden = false;
+    }
 
     const resolve = this.resolve_play;
     this.resolve_play = null;

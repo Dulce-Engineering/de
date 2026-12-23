@@ -13,7 +13,7 @@
 - silver tabby
 - styled after che guevara
 
-### Moco Loca
+### Moco Coomaho
 - female villian
 - dog (bitch)
 - ugly
@@ -28,10 +28,10 @@
 - styled with 1920s shanghai qipao
 - glamorous
 
-### agent esteban
+### Agent Esteban
 - male cat
 - intelligence operative
 - styled like a latino james bond (or men-in-black) with a tan suit and hat.
 
-### Ceiling Cat
+### Celestial Cat
 - styled after the jade emperor
