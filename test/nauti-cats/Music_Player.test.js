@@ -45,14 +45,44 @@ function Make_Mock_Audio_Factory(log = [])
   };
 }
 
+function Make_Mock_Storage(initial = {})
+{
+  const map = new Map(Object.entries(initial));
+  const storage =
+  {
+    getItem(key)
+    {
+      const res = map.has(key) ? map.get(key) : null;
+      return res;
+    },
+    setItem(key, value)
+    {
+      map.set(key, String(value));
+    }
+  };
+
+  return storage;
+}
+
 function Test_Constructor()
 {
-  const player = new Music_Player({ volume: 0.7, create_audio: Make_Mock_Audio_Factory() });
+  const storage = Make_Mock_Storage({
+    "nauti-cats": JSON.stringify({ volume: 0.7, muted: true, current_level: "level-2" })
+  });
+  const persisted_ctx = new Ctx({ storage });
+  const player = new Music_Player(persisted_ctx, { create_audio: Make_Mock_Audio_Factory() });
+  assert.strictEqual(player.ctx, persisted_ctx);
   assert.strictEqual(player.audio, null);
   assert.strictEqual(player.curr_src, "");
   assert.strictEqual(player.volume, 0.7);
-  assert.strictEqual(player.muted, false);
+  assert.strictEqual(player.muted, true);
   assert.strictEqual(player.playing, false);
+
+  // Also works when constructed with options only
+  const standalone = new Music_Player({ volume: 0.3, create_audio: Make_Mock_Audio_Factory() });
+  assert.strictEqual(standalone.ctx, null);
+  assert.strictEqual(standalone.volume, 0.3);
+  assert.strictEqual(standalone.muted, false);
 }
 
 function Test_Load()
@@ -143,32 +173,41 @@ async function Test_Stop()
 
 function Test_Set_Volume()
 {
-  const player = new Music_Player({ create_audio: Make_Mock_Audio_Factory() });
+  const storage = Make_Mock_Storage();
+  const persisted_ctx = new Ctx({ storage });
+  const player = new Music_Player(persisted_ctx, { create_audio: Make_Mock_Audio_Factory() });
   player.Load("audio/harbor.mp3");
 
   player.Set_Volume(0.8);
   assert.strictEqual(player.volume, 0.8);
   assert.strictEqual(player.audio.volume, 0.8);
+  assert.strictEqual(JSON.parse(storage.getItem("nauti-cats")).volume, 0.8);
 
   player.Set_Volume(-2);
   assert.strictEqual(player.volume, 0);
+  assert.strictEqual(JSON.parse(storage.getItem("nauti-cats")).volume, 0);
 
   player.Set_Volume(5);
   assert.strictEqual(player.volume, 1);
+  assert.strictEqual(JSON.parse(storage.getItem("nauti-cats")).volume, 1);
 }
 
 async function Test_Set_Muted()
 {
-  const player = new Music_Player({ create_audio: Make_Mock_Audio_Factory() });
+  const storage = Make_Mock_Storage();
+  const persisted_ctx = new Ctx({ storage });
+  const player = new Music_Player(persisted_ctx, { create_audio: Make_Mock_Audio_Factory() });
   await player.Play("audio/harbor.mp3");
 
   assert.strictEqual(player.Set_Muted(true), true);
   assert.strictEqual(player.muted, true);
   assert.strictEqual(player.audio.muted, true);
+  assert.strictEqual(JSON.parse(storage.getItem("nauti-cats")).muted, true);
 
   assert.strictEqual(player.Set_Muted(false), false);
   assert.strictEqual(player.muted, false);
   assert.strictEqual(player.audio.muted, false);
+  assert.strictEqual(JSON.parse(storage.getItem("nauti-cats")).muted, false);
 }
 
 function Test_Toggle_Muted()

@@ -6,7 +6,7 @@ import Ctx from "../lib/Ctx.js?v=1";
  *
  * @customElement fluid-canvas
  * @attribute {number} [resolution=128] - Square grid resolution of the fluid simulation.
- * @attribute {string} [level="level/level-1a.json?v=1"] - URL of the default JSON level configuration to load.
+ * @attribute {string} [level] - URL of the JSON level configuration to load (defaults to `ctx.Get_Current_Level_Url()`).
  * @property {Ctx} ctx - Dependency container holding class references for levels and game objects.
  * @property {HTMLCanvasElement} canvas - Fluid density rendering canvas element.
  * @property {CanvasRenderingContext2D} canvas_ctx - 2D context for `canvas`.
@@ -579,6 +579,41 @@ class Fluid_Canvas extends HTMLElement
   }
 
   /**
+   * Loads the initial level URL, falling back to the default level if a persisted
+   * level identifier cannot be fetched.
+   *
+   * @param {string} level_url - Primary JSON level URL to load.
+   * @returns {Promise<Object|null>} Resolves to the instantiated level instance, or `null` on failure.
+   */
+  async Load_Initial_Level(level_url)
+  {
+    let res = null;
+    try
+    {
+      res = await this.Load_Level(level_url);
+    }
+    catch (err)
+    {
+      console.error(err);
+      const fallback_url = `level/${Ctx.DEFAULT_LEVEL_ID}.json?v=1`;
+      if (level_url !== fallback_url)
+      {
+        this.ctx.Set_Current_Level(Ctx.DEFAULT_LEVEL_ID);
+        try
+        {
+          res = await this.Load_Level(fallback_url);
+        }
+        catch (fallback_err)
+        {
+          console.error(fallback_err);
+        }
+      }
+    }
+
+    return res;
+  }
+
+  /**
    * Initializes DOM shortcuts, 2D canvas contexts, physics fluid grid, and initial level load.
    */
   On_Load()
@@ -603,8 +638,8 @@ class Fluid_Canvas extends HTMLElement
       }
     });
 
-    const level_url = this.getAttribute("level") || "level/level-1a.json?v=1";
-    this.level_ready = this.Load_Level(level_url).catch(err => console.error(err));
+    const level_url = this.getAttribute("level") || this.ctx.Get_Current_Level_Url();
+    this.level_ready = this.Load_Initial_Level(level_url);
   }
 }
 

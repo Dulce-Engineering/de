@@ -80,9 +80,8 @@
       import "./component/fluid-canvas.js?v=1";
       import "./component/nc-header.js?v=1";
       import "./component/nc-btn-bar.js?v=1";
-      import Music_Player from "./lib/Music_Player.js?v=1";
 
-      const music = new Music_Player();
+      const music = new fc.ctx.Music_Player(fc.ctx);
 
       Main();
 
@@ -191,6 +190,10 @@
 
       function On_Game_Reset()
       {
+        if (typeof fc.level?.id === "string" && fc.level.id.trim().length > 0)
+        {
+          fc.ctx.Set_Current_Level(fc.level.id);
+        }
         Update_Header_Level_Name();
         music.Load(fc.level?.music || "");
         if (fc.running)
@@ -219,6 +222,11 @@
           : "";
         const can_advance = next_id.length > 0 && total_pts >= min_score;
 
+        if (can_advance)
+        {
+          fc.ctx.Set_Current_Level(next_id);
+        }
+
         btn_bar.Set_Finish_State(can_advance);
       }
     </script>
@@ -229,7 +237,7 @@
 
     <main id="center_area">
       <div id="game_stage">
-        <fluid-canvas id="fc" resolution="128" level="level/level-1.json?v=1"></fluid-canvas>
+        <fluid-canvas id="fc" resolution="128"></fluid-canvas>
         <div id="level_desc_elem" hidden>
           <h2 id="level_desc_title"></h2>
           <p id="level_desc_text"></p>

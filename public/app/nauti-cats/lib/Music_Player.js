@@ -1,84 +1,69 @@
 /**
  * Music_Player manages looping per-level background music using the standard
- * `HTMLAudioElement` API, persisting mute state in `localStorage` and preserving
- * uninterrupted playback when consecutive levels share the same track.
+ * `HTMLAudioElement` API, persisting volume and mute preferences through `Ctx`
+ * and preserving uninterrupted playback when consecutive levels share the same track.
  *
+ * @property {Ctx|null} ctx - Shared Nauti-Cats context handling persisted game state.
  * @property {HTMLAudioElement|null} audio - Active audio element for the loaded track.
  * @property {string} curr_src - Currently loaded track URL/path (empty when silent).
  * @property {number} volume - Playback volume in `[0, 1]`.
  * @property {boolean} muted - True when background music is muted by the user.
  * @property {boolean} playing - True while playback is logically active (not paused/stopped).
- * @property {string} storage_key - `localStorage` key used to persist mute preference.
  * @property {Function} create_audio - Factory function creating an audio element for a URL.
  */
 class Music_Player
 {
   /**
-   * Initializes a Music_Player instance and restores any saved mute preference.
+   * Initializes a Music_Player instance and restores saved volume and mute preferences
+   * from `ctx` when provided.
    *
+   * @param {Ctx|Object|null} [ctx=null] - Shared `Ctx` instance (or options object if `ctx` is omitted).
    * @param {Object} [options] - Optional configuration.
-   * @param {number} [options.volume=0.5] - Initial playback volume in `[0, 1]`.
-   * @param {string} [options.storage_key="nauti_cats_muted"] - `localStorage` key for mute state.
+   * @param {number} [options.volume] - Optional initial playback volume in `[0, 1]`.
    * @param {Function} [options.create_audio] - Custom audio factory `(src) => audio` (useful for tests).
    */
-  constructor(options = {})
+  constructor(ctx = null, options = {})
   {
+    const has_ctx = Boolean(ctx && typeof ctx.Get_State === "function");
+    const cfg = has_ctx ? (options || {}) : (ctx && typeof ctx === "object" ? ctx : {});
+
+    this.ctx = has_ctx ? ctx : null;
     this.audio = null;
     this.curr_src = "";
-    this.volume = 0.5;
     this.playing = false;
-    this.storage_key = options.storage_key ?? "nauti_cats_muted";
-    this.create_audio = typeof options.create_audio === "function"
-      ? options.create_audio
+    this.create_audio = typeof cfg.create_audio === "function"
+      ? cfg.create_audio
       : (src) => new Audio(src);
 
-    if (typeof options.volume === "number")
-    {
-      this.Set_Volume(options.volume);
-    }
+    const saved_state = this.ctx ? this.ctx.Get_State() : null;
+    this.volume = saved_state ? saved_state.volume : 0.5;
+    this.muted = saved_state ? saved_state.muted : false;
 
-    this.muted = this.Load_Muted_State();
+    if (typeof cfg.volume === "number" && Number.isFinite(cfg.volume))
+    {
+      this.volume = this.Clamp_Volume(cfg.volume);
+    }
   }
 
   /**
-   * Reads the persisted mute preference from `localStorage`, defaulting to `false`.
+   * Clamps a numeric volume value into the valid `[0, 1]` range.
    *
-   * @returns {boolean} Stored mute preference.
+   * @param {number} value - Raw volume value.
+   * @returns {number} Clamped volume between `0` and `1`.
    */
-  Load_Muted_State()
+  Clamp_Volume(value)
   {
-    let res = false;
-    try
+    let res = value;
+    if (res < 0)
     {
-      if (typeof localStorage !== "undefined")
-      {
-        res = localStorage.getItem(this.storage_key) === "true";
-      }
+      res = 0;
     }
-    catch (err)
+    else if (res > 1)
     {
-      res = false;
+      res = 1;
     }
 
     return res;
-  }
-
-  /**
-   * Persists the current mute preference to `localStorage`.
-   */
-  Save_Muted_State()
-  {
-    try
-    {
-      if (typeof localStorage !== "undefined")
-      {
-        localStorage.setItem(this.storage_key, String(this.muted));
-      }
-    }
-    catch (err)
-    {
-      // Ignore storage access restrictions
-    }
   }
 
   /**
@@ -193,25 +178,19 @@ class Music_Player
   }
 
   /**
-   * Sets the playback volume, clamped to `[0, 1]`.
+   * Sets the playback volume, clamped to `[0, 1]`, and persists it via `this.ctx` when available.
    *
    * @param {number} value - Target volume between `0` (silent) and `1` (full).
    */
   Set_Volume(value)
   {
-    if (Number.isFinite(value))
+    if (typeof value === "number" && Number.isFinite(value))
     {
-      let clamped = value;
-      if (clamped < 0)
-      {
-        clamped = 0;
-      }
-      else if (clamped > 1)
-      {
-        clamped = 1;
-      }
+      const clamped = this.Clamp_Volume(value);
+      this.volume = this.ctx && typeof this.ctx.Set_Volume === "function"
+        ? this.ctx.Set_Volume(clamped)
+        : clamped;
 
-      this.volume = clamped;
       if (this.audio)
       {
         this.audio.volume = this.volume;
@@ -220,7 +199,7 @@ class Music_Player
   }
 
   /**
-   * Sets the muted state, updates the active audio element, and persists to `localStorage`.
+   * Sets the muted state, updates the active audio element, and persists via `this.ctx` when available.
    * If unmuting while playback is active and the element was paused, resumes playback.
    *
    * @param {boolean} muted - True to mute, false to unmute.
@@ -228,8 +207,10 @@ class Music_Player
    */
   Set_Muted(muted)
   {
-    this.muted = Boolean(muted);
-    this.Save_Muted_State();
+    const next_muted = Boolean(muted);
+    this.muted = this.ctx && typeof this.ctx.Set_Muted === "function"
+      ? this.ctx.Set_Muted(next_muted)
+      : next_muted;
 
     if (this.audio)
     {
