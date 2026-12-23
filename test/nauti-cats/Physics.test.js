@@ -5,6 +5,12 @@ import Ctx from "../../public/app/nauti-cats/lib/Ctx.js";
 const ctx = new Ctx();
 const { Physics, Cat, Rock, Wall, Barrel, Boulder } = ctx;
 
+test("Physics.Set_Resolution()", Test_Set_Resolution);
+test("Physics.Reset_Fluid()", Test_Reset_Fluid);
+test("Physics.Add_Circle_Obstacle()", Test_Add_Circle_Obstacle);
+test("Physics.Add_Rect_Obstacle()", Test_Add_Rect_Obstacle);
+test("Physics.Rebuild_Obstacles()", Test_Rebuild_Obstacles);
+test("Physics.Step_Fluid()", Test_Step_Fluid);
 test("Physics.Is_Movable()", Test_Is_Movable);
 test("Physics.Is_Circle_Collider()", Test_Is_Circle_Collider);
 test("Physics.Is_Box_Collider()", Test_Is_Box_Collider);
@@ -17,44 +23,105 @@ test("Physics.Step_Body()", Test_Step_Body);
 test("Physics.Handle_Border_Bounce()", Test_Handle_Border_Bounce);
 test("Physics.Resolve_Collision()", Test_Resolve_Collision);
 
-function Make_Mock_Canvas(objs = [], fluid_vx = 0, fluid_vy = 0)
+function Make_Uniform_Physics(fluid_vx = 0, fluid_vy = 0)
 {
-  const segments = [];
+  const physics = new Physics(ctx, { width: 16, height: 16 });
+  physics.Sample_Velocity = () => ({ vx: fluid_vx, vy: fluid_vy });
+  physics.Step_Fluid = () => {};
+  return physics;
+}
+
+function Make_Mock_Canvas(objs = [])
+{
   const canvas =
   {
     objs,
     objs_canvas_sw: 1000,
     objs_canvas_sh: 1000,
-    delta_sec: 1 / 60,
-    field:
-    {
-      output_view:
-      {
-        width: () => 128,
-        height: () => 128,
-        getXVelocity: () => fluid_vx / 100,
-        getYVelocity: () => fluid_vy / 100
-      }
-    },
-    Scale_Pos(pos, src_size, dest_size, as_int)
-    {
-      let x = pos.x * (dest_size.x / src_size.x);
-      let y = pos.y * (dest_size.y / src_size.y);
-      if (as_int)
-      {
-        x = Math.trunc(x);
-        y = Math.trunc(y);
-      }
-      return { x, y };
-    },
-    Add_Fluid_Segment(x0, y0, x1, y1, vx, vy, density, radius, frames)
-    {
-      segments.push({ x0, y0, x1, y1, vx, vy, density, radius, frames });
-    },
-    segments
+    delta_sec: 1 / 60
   };
 
   return canvas;
+}
+
+function Test_Set_Resolution()
+{
+  const physics = new Physics(ctx, { width: 16, height: 16 });
+  assert.strictEqual(physics.grid_width, 16);
+  assert.strictEqual(physics.grid_height, 16);
+  assert.strictEqual(physics.Set_Resolution(32, 24), true);
+  assert.strictEqual(physics.grid_width, 32);
+  assert.strictEqual(physics.grid_height, 24);
+  assert.strictEqual(physics.Set_Resolution(32, 24), false);
+  assert.strictEqual(physics.Set_Resolution(0, 16), false);
+  assert.strictEqual(physics.Set_Resolution(-4, 16), false);
+}
+
+function Test_Reset_Fluid()
+{
+  const physics = new Physics(ctx, { width: 8, height: 8 });
+  physics.Add_Fluid_Boost(500, 500, 10, 0, 50, 1, 3);
+  physics.Step_Fluid();
+  assert.ok(physics.Get_Density(4, 4) > 0);
+  assert.strictEqual(physics.fluid_boosts.length, 1);
+
+  physics.Reset_Fluid();
+  assert.strictEqual(physics.Get_Density(4, 4), 0);
+  assert.strictEqual(physics.fluid_boosts.length, 0);
+  assert.strictEqual(physics.s[0], 0);
+  assert.strictEqual(physics.s[1 * physics.num_y + 1], 1);
+}
+
+function Test_Add_Circle_Obstacle()
+{
+  const physics = new Physics(ctx, { width: 20, height: 20, world_width: 1000, world_height: 1000 });
+  physics.Add_Circle_Obstacle(500, 500, 150);
+
+  const center_idx = physics.Get_Cell_Index(10, 10);
+  const corner_idx = physics.Get_Cell_Index(1, 1);
+  assert.strictEqual(physics.s[center_idx], 0);
+  assert.strictEqual(physics.s[corner_idx], 1);
+}
+
+function Test_Add_Rect_Obstacle()
+{
+  const physics = new Physics(ctx, { width: 20, height: 20, world_width: 1000, world_height: 1000 });
+  physics.Add_Rect_Obstacle(500, 500, 800, 40, Math.PI / 2);
+
+  assert.strictEqual(physics.s[physics.Get_Cell_Index(10, 10)], 0);
+  assert.strictEqual(physics.s[physics.Get_Cell_Index(2, 10)], 1);
+}
+
+function Test_Rebuild_Obstacles()
+{
+  const physics = new Physics(ctx, { width: 20, height: 20, world_width: 1000, world_height: 1000 });
+  const rock = new Rock(ctx);
+  rock.x = 500;
+  rock.y = 500;
+  rock.r = 150;
+
+  physics.Rebuild_Obstacles([rock]);
+  assert.strictEqual(physics.s[physics.Get_Cell_Index(10, 10)], 0);
+
+  rock.x = 200;
+  rock.y = 200;
+  physics.Rebuild_Obstacles([rock]);
+  assert.strictEqual(physics.s[physics.Get_Cell_Index(10, 10)], 1);
+  assert.strictEqual(physics.s[physics.Get_Cell_Index(4, 4)], 0);
+}
+
+function Test_Step_Fluid()
+{
+  const physics = new Physics(ctx, { width: 16, height: 16, iterations: 30, dt: 0.1 });
+  physics.Add_Fluid_Boost(500, 500, 12, 0, 80, 1, 2);
+  physics.Step_Fluid();
+
+  assert.ok(physics.Get_Density(8, 8) > 0, "Fluid boost should inject dye density");
+  assert.ok(physics.Get_X_Velocity(8, 8) > 0, "Fluid boost should accelerate horizontal flow");
+  assert.strictEqual(physics.fluid_boosts.length, 1, "Multi-frame boost should retain remaining frames");
+
+  physics.Step_Fluid();
+  assert.strictEqual(physics.fluid_boosts.length, 0, "Expired boost should be retired");
 }
 
 function Test_Is_Movable()
@@ -175,8 +242,6 @@ function Test_Compute_Circle_Box_Contact()
 
 function Test_Step_Body()
 {
-  const physics = new Physics(ctx);
-
   // Heavy body decelerates more slowly than a light body from the same launch speed
   const light = new Cat(ctx);
   light.x = 500;
@@ -190,16 +255,16 @@ function Test_Step_Body()
   heavy.vy = -40;
   heavy.mass = 4;
 
-  const light_canvas = Make_Mock_Canvas([light], 0, 0);
-  const heavy_canvas = Make_Mock_Canvas([heavy], 0, 0);
+  const light_physics = Make_Uniform_Physics(0, 0);
+  const heavy_physics = Make_Uniform_Physics(0, 0);
 
-  physics.Step(light_canvas, 16.67);
-  physics.Step(heavy_canvas, 16.67);
+  light_physics.Step(Make_Mock_Canvas([light]), 16.67);
+  heavy_physics.Step(Make_Mock_Canvas([heavy]), 16.67);
 
   assert.ok(Math.abs(heavy.vy) > Math.abs(light.vy), "Heavier body must retain more speed under drag");
-  assert.strictEqual(light_canvas.segments.length, 1);
-  assert.strictEqual(heavy_canvas.segments.length, 1);
-  assert.ok(light_canvas.segments[0].vy < 0);
+  assert.strictEqual(light_physics.fluid_boosts.length, 1);
+  assert.strictEqual(heavy_physics.fluid_boosts.length, 1);
+  assert.ok(light_physics.fluid_boosts[0].vy < 0);
 
   // Over many frames in a steady current, body converges to drifting with the current
   const drifting = new Cat(ctx);
@@ -207,19 +272,20 @@ function Test_Step_Body()
   drifting.y = 500;
   drifting.vx = 30;
   drifting.vy = -30;
-  const drift_canvas = Make_Mock_Canvas([drifting], 2, -1);
+  const drift_physics = Make_Uniform_Physics(2, -1);
+  const drift_canvas = Make_Mock_Canvas([drifting]);
 
   for (let i = 0; i < 120; i++)
   {
-    physics.Step(drift_canvas, i * 16.67);
+    drift_physics.Step(drift_canvas, i * 16.67);
   }
 
   assert.ok(Math.abs(drifting.vx - 2) < 0.05);
   assert.ok(Math.abs(drifting.vy - (-1)) < 0.05);
 
-  const segs_before = drift_canvas.segments.length;
-  physics.Step(drift_canvas, 2500);
-  assert.strictEqual(drift_canvas.segments.length, segs_before);
+  const segs_before = drift_physics.fluid_boosts.length;
+  drift_physics.Step(drift_canvas, 2500);
+  assert.strictEqual(drift_physics.fluid_boosts.length, segs_before);
 
   // Static friction: weak current does not budge Barrel or Boulder
   const barrel_weak = new Barrel(ctx);
@@ -228,11 +294,12 @@ function Test_Step_Body()
   const boulder_weak = new Boulder(ctx);
   boulder_weak.x = 600;
   boulder_weak.y = 500;
-  const weak_canvas = Make_Mock_Canvas([barrel_weak, boulder_weak], 2, 0);
+  const weak_physics = Make_Uniform_Physics(2, 0);
+  const weak_canvas = Make_Mock_Canvas([barrel_weak, boulder_weak]);
 
   for (let i = 0; i < 10; i++)
   {
-    physics.Step(weak_canvas, i * 16.67);
+    weak_physics.Step(weak_canvas, i * 16.67);
   }
 
   assert.strictEqual(barrel_weak.x, 400);
@@ -247,9 +314,9 @@ function Test_Step_Body()
   const boulder_mod = new Boulder(ctx);
   boulder_mod.x = 600;
   boulder_mod.y = 500;
-  const mod_canvas = Make_Mock_Canvas([barrel_mod, boulder_mod], 6, 0);
+  const mod_physics = Make_Uniform_Physics(6, 0);
 
-  physics.Step(mod_canvas, 16.67);
+  mod_physics.Step(Make_Mock_Canvas([barrel_mod, boulder_mod]), 16.67);
   assert.ok(barrel_mod.vx > 0 && barrel_mod.x > 400, "Moderate current should move Barrel");
   assert.strictEqual(boulder_mod.vx, 0, "Moderate current should not budge Boulder");
   assert.strictEqual(boulder_mod.x, 600);
@@ -258,18 +325,19 @@ function Test_Step_Body()
   const boulder_strong = new Boulder(ctx);
   boulder_strong.x = 600;
   boulder_strong.y = 500;
-  const strong_canvas = Make_Mock_Canvas([boulder_strong], 30, 0);
+  const strong_physics = Make_Uniform_Physics(30, 0);
 
-  physics.Step(strong_canvas, 16.67);
+  strong_physics.Step(Make_Mock_Canvas([boulder_strong]), 16.67);
   assert.ok(boulder_strong.vx > 0 && boulder_strong.x > 600, "Strong current should budge Boulder");
 
   // Kinetic friction brings a sliding Boulder cleanly back to 0 in still water
   boulder_strong.vx = 1.5;
   boulder_strong.vy = 0;
-  const calm_canvas = Make_Mock_Canvas([boulder_strong], 0, 0);
+  const calm_physics = Make_Uniform_Physics(0, 0);
+  const calm_canvas = Make_Mock_Canvas([boulder_strong]);
   for (let i = 0; i < 20; i++)
   {
-    physics.Step(calm_canvas, i * 16.67);
+    calm_physics.Step(calm_canvas, i * 16.67);
   }
   assert.strictEqual(boulder_strong.vx, 0);
   assert.strictEqual(boulder_strong.vy, 0);

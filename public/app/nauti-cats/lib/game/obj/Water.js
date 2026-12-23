@@ -1,6 +1,6 @@
 /**
  * Represents the water surface game object responsible for rendering the fluid
- * simulation's scalar density field (`canvas.field.output_view`) onto `canvas.canvas_ctx`.
+ * simulation's scalar density field (`canvas.physics`) onto `canvas.canvas_ctx`.
  *
  * @property {Object} ctx - Game context containing class references (e.g. `Utils`).
  * @property {number|string|null} id - Unique object identifier within the level.
@@ -79,16 +79,14 @@ class Water
   }
 
   /**
-   * Allocates or resizes the offscreen RGBA `ImageData` buffer to match the fluid field dimensions.
+   * Allocates or resizes the offscreen RGBA `ImageData` buffer to match the fluid grid dimensions.
    *
-   * @param {Object} field - Fluid output view exposing `width()` and `height()`.
+   * @param {number} width - Fluid grid width in cells.
+   * @param {number} height - Fluid grid height in cells.
    * @returns {ImageData|null} Prepared `ImageData` buffer, or `null` if unavailable.
    */
-  Prepare_Buffer(field)
+  Prepare_Buffer(width, height)
   {
-    const width = field.width();
-    const height = field.height();
-
     if (!this.buffer || this.buffer.width !== width || this.buffer.height !== height)
     {
       this.buffer = document.createElement("canvas");
@@ -135,21 +133,22 @@ class Water
   }
 
   /**
-   * Renders the fluid field's scalar density grid onto `canvas.canvas_ctx` using `Water.To_Colour()`.
+   * Renders the fluid field's scalar density grid from `canvas.physics` onto
+   * `canvas.canvas_ctx` using `Water.To_Colour()`.
    *
    * @param {HTMLElement} canvas - Host `Fluid_Canvas` component instance.
    * @param {DOMHighResTimeStamp} timestamp - Frame timestamp supplied by `requestAnimationFrame`.
    */
   Render(canvas, timestamp)
   {
-    const field = canvas.field?.output_view;
+    const physics = canvas.physics;
     const ctx = canvas.canvas_ctx;
 
-    if (field && ctx)
+    if (physics && ctx && physics.grid_width > 0 && physics.grid_height > 0)
     {
-      this.Prepare_Buffer(field);
-      const width = field.width();
-      const height = field.height();
+      const width = physics.grid_width;
+      const height = physics.grid_height;
+      this.Prepare_Buffer(width, height);
 
       if (this.buffer_data)
       {
@@ -158,7 +157,7 @@ class Water
         {
           for (let y = 0; y < height; y++)
           {
-            const d = (field.getDensity(x, y) * 255) / 5;
+            const d = (physics.Get_Density(x, y) * 255) / 5;
             const colour = this.To_Colour(d);
             const pixel_idx = 4 * (y * width + x);
 
@@ -175,7 +174,7 @@ class Water
         {
           for (let y = 0; y < height; y++)
           {
-            const d = field.getDensity(x, y) / 5;
+            const d = physics.Get_Density(x, y) / 5;
             ctx.setFillColor(0, d, 0, 1);
             ctx.fillRect(x, y, 1, 1);
           }

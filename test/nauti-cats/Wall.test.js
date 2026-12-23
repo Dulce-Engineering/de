@@ -61,32 +61,21 @@ function Test_Init()
   const calls = [];
   const canvas =
   {
-    objs_canvas_sw: 1000,
-    objs_canvas_sh: 1000,
-    field:
+    physics:
     {
-      width: 128,
-      height: 128,
-      setRectObstacle(cx, cy, length, thickness, angle)
+      Add_Rect_Obstacle(wx, wy, length, thickness, angle)
       {
-        calls.push({ cx, cy, length, thickness, angle });
+        calls.push({ wx, wy, length, thickness, angle });
       }
-    },
-    Scale_Pos(pos, src_size, dest_size)
-    {
-      return {
-        x: pos.x * (dest_size.x / src_size.x),
-        y: pos.y * (dest_size.y / src_size.y)
-      };
     }
   };
 
   wall.Init(canvas);
   assert.strictEqual(calls.length, 1);
-  assert.ok(Math.abs(calls[0].cx - 64) < 1e-9);
-  assert.ok(Math.abs(calls[0].cy - 51.2) < 1e-9);
-  assert.ok(Math.abs(calls[0].length - 32) < 1e-9);
-  assert.ok(Math.abs(calls[0].thickness - 2.048) < 1e-9);
+  assert.strictEqual(calls[0].wx, 500);
+  assert.strictEqual(calls[0].wy, 400);
+  assert.strictEqual(calls[0].length, 250);
+  assert.strictEqual(calls[0].thickness, 16);
   assert.ok(Math.abs(calls[0].angle - Math.PI / 4) < 1e-9);
 }
 

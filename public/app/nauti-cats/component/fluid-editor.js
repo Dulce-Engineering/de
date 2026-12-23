@@ -1,4 +1,3 @@
-import Utils from "../../../lib/Utils.js?v=1";
 import Ctx from "../lib/Ctx.js?v=1";
 
 /**
@@ -17,7 +16,6 @@ import Ctx from "../lib/Ctx.js?v=1";
  * @property {number} objs_canvas_sh - Logical height of `objs_canvas`.
  * @property {HTMLImageElement} home_img - Preloaded sprite image for the island home.
  * @property {HTMLImageElement} cat_img - Preloaded sprite sheet for floating cats.
- * @property {Fluid_MM2|null} field - Active 2D fluid solver instance.
  * @property {number} fieldRes - Current fluid grid resolution (width and height).
  * @property {boolean} running - True while the main animation loop is active.
  * @property {number|null} raf_id - Active `requestAnimationFrame` handle.
@@ -26,8 +24,7 @@ import Ctx from "../lib/Ctx.js?v=1";
  * @property {Date} start - Component instantiation timestamp.
  * @property {number} score - Number of cats rescued during the current game.
  * @property {Array<Object|null>} objs - Active game object instances for the current level.
- * @property {Array<Object>} fluid_boosts - Queued directional fluid boost impulses applied during `Callback_UI`.
- * @property {Physics} physics - General fluid-body physics solver stepping all objects with `mass`.
+ * @property {Physics} physics - Unified 2D fluid dynamics and rigid-body physics engine.
  * @property {Level_Loader} level_loader - Declarative JSON level loader instantiating levels and objects from `ctx`.
  * @property {Object|null} level - Current level instance responsible for creating game objects and optional level scripts.
  * @property {Promise<Object>|null} level_ready - Pending promise while an async JSON level load is in flight.
@@ -79,7 +76,6 @@ class Fluid_Editor extends HTMLElement
   static tname = "fluid-editor";
 
   canvas;
-  field = null;
   fieldRes;
   running = false;
   raf_id = null;
@@ -89,7 +85,6 @@ class Fluid_Editor extends HTMLElement
   score = 0;
   objs_canvas;
   objs;
-  fluid_boosts = [];
   ctx = new Ctx();
   physics = null;
   level_loader = null;
@@ -111,8 +106,8 @@ class Fluid_Editor extends HTMLElement
   constructor()
   {
     super();
-    Utils.Bind(this, "On_");
-    Utils.Bind(this, "Callback_");
+    this.ctx.Utils.Bind(this, "On_");
+    this.ctx.Utils.Bind(this, "Callback_");
     this.physics = new this.ctx.Physics(this.ctx);
     this.level_loader = new this.ctx.Level_Loader(this.ctx);
     this.level = new this.ctx.Level_1a(this.ctx);
@@ -309,7 +304,7 @@ class Fluid_Editor extends HTMLElement
     this.canvas.width = r;
     this.canvas.height = r;
     this.fieldRes = r;
-    this.field.setResolution(r, r);
+    this.physics.Set_Resolution(r, r);
   }
 
   /**
@@ -417,8 +412,7 @@ class Fluid_Editor extends HTMLElement
     this.last_frame_time = null;
 
     this.score = 0;
-    this.fluid_boosts = [];
-    this.field.reset();
+    this.physics.Reset_Fluid();
     this.Init_Objs();
     this.Render_Objs(0);
     this.dispatchEvent(new CustomEvent("reset"));
@@ -837,7 +831,7 @@ class Fluid_Editor extends HTMLElement
       }
     ];
 
-    const saved = await Utils.Save_File(blob, filename, types);
+    const saved = await this.ctx.Utils.Save_File(blob, filename, types);
     if (!saved)
     {
       this.next_export_id = prev_seq;
@@ -912,7 +906,7 @@ class Fluid_Editor extends HTMLElement
   async Upload_Level()
   {
     let level = null;
-    const files = await Utils.Select_Files();
+    const files = await this.ctx.Utils.Select_Files();
 
     if (files && files.length > 0)
     {
@@ -1146,27 +1140,7 @@ class Fluid_Editor extends HTMLElement
    */
   Rebuild_Obstacles()
   {
-    if (this.field && Array.isArray(this.objs))
-    {
-      const n = this.field.numY;
-      for (let i = 1; i <= this.field.width; i++)
-      {
-        const col = i * n;
-        for (let j = 1; j <= this.field.height; j++)
-        {
-          this.field.s[col + j] = 1.0;
-        }
-      }
-
-      for (let i = 0; i < this.objs.length; i++)
-      {
-        const obj = this.objs[i];
-        if (obj?.is_fluid_obstacle)
-        {
-          obj.Init?.(this);
-        }
-      }
-    }
+    this.physics.Rebuild_Obstacles(this.objs, this);
   }
 
   /**
@@ -1665,106 +1639,6 @@ class Fluid_Editor extends HTMLElement
   }
 
   /**
-   * Queues a directional fluid velocity and dye impulse stamped continuously along
-   * the segment `(x0, y0) -> (x1, y1)` in `objs_canvas` coordinates.
-   *
-   * @param {number} x0 - Segment start X coordinate in `objs_canvas` space.
-   * @param {number} y0 - Segment start Y coordinate in `objs_canvas` space.
-   * @param {number} x1 - Segment end X coordinate in `objs_canvas` space.
-   * @param {number} y1 - Segment end Y coordinate in `objs_canvas` space.
-   * @param {number} vx - Horizontal fluid velocity impulse.
-   * @param {number} vy - Vertical fluid velocity impulse.
-   * @param {number} [density=100] - Dye density injected into the fluid.
-   * @param {number} [radius=1] - Brush radius in fluid grid cells.
-   * @param {number} [frames=1] - Number of simulation frames to sustain the boost.
-   */
-  Add_Fluid_Segment(x0, y0, x1, y1, vx, vy, density = 100, radius = 1, frames = 1)
-  {
-    this.fluid_boosts.push(
-    {
-      x0,
-      y0,
-      x1,
-      y1,
-      vx,
-      vy,
-      density,
-      radius,
-      remaining_frames: frames
-    });
-  }
-
-  /**
-   * Queues a directional fluid velocity and dye impulse centered at `(x, y)` in `objs_canvas` coordinates.
-   *
-   * @param {number} x - Impulse X coordinate in `objs_canvas` space.
-   * @param {number} y - Impulse Y coordinate in `objs_canvas` space.
-   * @param {number} vx - Horizontal fluid velocity impulse.
-   * @param {number} vy - Vertical fluid velocity impulse.
-   * @param {number} [density=100] - Dye density injected into the fluid.
-   * @param {number} [radius=3] - Nozzle radius in fluid grid cells.
-   * @param {number} [frames=6] - Number of simulation frames to sustain the boost.
-   */
-  Add_Fluid_Boost(x, y, vx, vy, density = 100, radius = 3, frames = 6)
-  {
-    this.Add_Fluid_Segment(x, y, x, y, vx, vy, density, radius, frames);
-  }
-
-  /**
-   * Injects all active queued fluid impulses into the solver's input view, sampling
-   * continuously along each impulse's segment, and retires completed boosts.
-   *
-   * @param {Object} field - Fluid input view exposing `width()`, `height()`, `setVelocity()`, and `setDensity()`.
-   */
-  Apply_Fluid_Boosts(field)
-  {
-    if (this.fluid_boosts.length > 0 && this.objs_canvas_sw > 0 && this.objs_canvas_sh > 0)
-    {
-      const src_size = { x: this.objs_canvas_sw, y: this.objs_canvas_sh };
-      const dst_size = { x: field.width(), y: field.height() };
-      const next_boosts = [];
-
-      for (const boost of this.fluid_boosts)
-      {
-        const p0 = this.Scale_Pos({ x: boost.x0, y: boost.y0 }, src_size, dst_size, false);
-        const p1 = this.Scale_Pos({ x: boost.x1, y: boost.y1 }, src_size, dst_size, false);
-        const dx = p1.x - p0.x;
-        const dy = p1.y - p0.y;
-        const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy)));
-        const r = Math.max(0, Math.round(boost.radius));
-        const r2 = r * r;
-
-        for (let s = 0; s <= steps; s++)
-        {
-          const t = s / steps;
-          const cx = Math.trunc(p0.x + dx * t);
-          const cy = Math.trunc(p0.y + dy * t);
-
-          for (let ox = -r; ox <= r; ox++)
-          {
-            for (let oy = -r; oy <= r; oy++)
-            {
-              if (ox * ox + oy * oy <= r2)
-              {
-                field.setVelocity(cx + ox, cy + oy, boost.vx, boost.vy);
-                field.setDensity(cx + ox, cy + oy, boost.density);
-              }
-            }
-          }
-        }
-
-        boost.remaining_frames--;
-        if (boost.remaining_frames > 0)
-        {
-          next_boosts.push(boost);
-        }
-      }
-
-      this.fluid_boosts = next_boosts;
-    }
-  }
-
-  /**
    * Fires a cat from the active level's `Cannon` object if the simulation is running.
    *
    * @returns {Object|null} Newly spawned `Cat` object, or `null` if no cannon can fire.
@@ -1787,18 +1661,8 @@ class Fluid_Editor extends HTMLElement
   // Callbacks & Events ===========================================================================
 
   /**
-   * Injects queued fluid boost impulses (such as jets and wakes) into the fluid solver input view.
-   *
-   * @param {Object} field - Fluid input view exposing `width()`, `height()`, `setVelocity()`, and `setDensity()`.
-   */
-  Callback_UI(field)
-  {
-    this.Apply_Fluid_Boosts(field);
-  }
-
-  /**
-   * Single `requestAnimationFrame` update and render loop that steps the fluid
-   * simulation and updates/renders all game objects.
+   * Single `requestAnimationFrame` update and render loop that steps the coupled
+   * fluid/physics simulation and updates/renders all game objects.
    *
    * @param {DOMHighResTimeStamp} timestamp - Frame timestamp supplied by `requestAnimationFrame`.
    */
@@ -1812,7 +1676,6 @@ class Fluid_Editor extends HTMLElement
     this.delta_sec = (timestamp - this.last_frame_time) / 1000;
     this.last_frame_time = timestamp;
 
-    this.field.update();
     this.Process_Objs(timestamp);
 
     if (this.running)
@@ -1822,21 +1685,17 @@ class Fluid_Editor extends HTMLElement
   }
 
   /**
-   * Initializes DOM shortcuts, 2D canvas contexts, fluid solver instance, and initial level load.
+   * Initializes DOM shortcuts, 2D canvas contexts, physics fluid grid, and initial level load.
    */
   On_Load()
   {
-    Utils.Set_Id_Shortcuts(this, this);
-    Utils.Set_Id_Shortcuts(this, this, "cid");
+    this.ctx.Utils.Set_Id_Shortcuts(this, this);
+    this.ctx.Utils.Set_Id_Shortcuts(this, this, "cid");
 
     this.objs_ctx = this.objs_canvas.getContext("2d");
     this.canvas_ctx = this.canvas.getContext("2d");
 
-    this.field = new this.ctx.Fluid_MM2();
-    this.field.setUICallback(this.Callback_UI);
-
-    this.canvas.width = this.fieldRes;
-    this.canvas.height = this.fieldRes;
+    this.physics.Set_World_Size(this.objs_canvas.width, this.objs_canvas.height);
 
     const r = this.Get_Attribute_Int("resolution", 128);
     this.Set_Resolution(r);
@@ -1874,4 +1733,4 @@ class Fluid_Editor extends HTMLElement
   }
 }
 
-Utils.Register_Element(Fluid_Editor);
+Ctx.Utils.Register_Element(Fluid_Editor);

@@ -92,19 +92,7 @@ class Wall
    */
   Init(canvas)
   {
-    const src_size = { x: canvas.objs_canvas_sw, y: canvas.objs_canvas_sh };
-    const dst_size = { x: canvas.field.width, y: canvas.field.height };
-    const pos = canvas.Scale_Pos(this, src_size, dst_size, false);
-    const scale_x = dst_size.x / src_size.x;
-    const scale_y = dst_size.y / src_size.y;
-    const cos_a = Math.cos(this.angle);
-    const sin_a = Math.sin(this.angle);
-
-    const grid_length = Math.hypot(cos_a * this.length * scale_x, sin_a * this.length * scale_y);
-    const grid_thickness = Math.hypot(-sin_a * this.thickness * scale_x, cos_a * this.thickness * scale_y);
-    const grid_angle = Math.atan2(sin_a * scale_y, cos_a * scale_x);
-
-    canvas.field.setRectObstacle?.(pos.x, pos.y, grid_length, grid_thickness, grid_angle);
+    canvas?.physics?.Add_Rect_Obstacle?.(this.x, this.y, this.length, this.thickness, this.angle);
   }
 
   /**

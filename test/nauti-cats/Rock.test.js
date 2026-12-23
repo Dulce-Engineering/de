@@ -34,31 +34,20 @@ function Test_Init()
   let obstacle_call = null;
   const mock_canvas =
   {
-    objs_canvas_sw: 1000,
-    objs_canvas_sh: 1000,
-    field:
+    physics:
     {
-      width: 128,
-      height: 128,
-      setCircleObstacle(cx, cy, radius)
+      Add_Circle_Obstacle(wx, wy, wr)
       {
-        obstacle_call = { cx, cy, radius };
+        obstacle_call = { wx, wy, wr };
       }
-    },
-    Scale_Pos(pos, src_size, dest_size)
-    {
-      return {
-        x: pos.x * (dest_size.x / src_size.x),
-        y: pos.y * (dest_size.y / src_size.y)
-      };
     }
   };
 
   rock.Init(mock_canvas);
   assert.ok(obstacle_call);
-  assert.strictEqual(obstacle_call.cx, 32);
-  assert.strictEqual(obstacle_call.cy, 64);
-  assert.strictEqual(obstacle_call.radius, 6.4);
+  assert.strictEqual(obstacle_call.wx, 250);
+  assert.strictEqual(obstacle_call.wy, 500);
+  assert.strictEqual(obstacle_call.wr, 50);
 }
 
 function Test_Render()

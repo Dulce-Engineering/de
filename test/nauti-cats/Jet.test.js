@@ -60,31 +60,20 @@ function Test_Init()
   const calls = [];
   const canvas =
   {
-    objs_canvas_sw: 1000,
-    objs_canvas_sh: 1000,
-    field:
+    physics:
     {
-      width: 128,
-      height: 128,
-      setCircleObstacle(cx, cy, radius)
+      Add_Circle_Obstacle(wx, wy, wr)
       {
-        calls.push({ cx, cy, radius });
+        calls.push({ wx, wy, wr });
       }
-    },
-    Scale_Pos(pos, src_size, dest_size)
-    {
-      return {
-        x: pos.x * (dest_size.x / src_size.x),
-        y: pos.y * (dest_size.y / src_size.y)
-      };
     }
   };
 
   jet.Init(canvas);
   assert.strictEqual(calls.length, 1);
-  assert.ok(Math.abs(calls[0].cx - 32) < 1e-9);
-  assert.ok(Math.abs(calls[0].cy - 64) < 1e-9);
-  assert.ok(Math.abs(calls[0].radius - 2.56) < 1e-9);
+  assert.strictEqual(calls[0].wx, 250);
+  assert.strictEqual(calls[0].wy, 500);
+  assert.strictEqual(calls[0].wr, 20);
 }
 
 function Test_Update()
@@ -101,9 +90,12 @@ function Test_Update()
   const boosts = [];
   const canvas =
   {
-    Add_Fluid_Boost(x, y, vx, vy, density, radius, frames)
+    physics:
     {
-      boosts.push({ x, y, vx, vy, density, radius, frames });
+      Add_Fluid_Boost(x, y, vx, vy, density, radius, frames)
+      {
+        boosts.push({ x, y, vx, vy, density, radius, frames });
+      }
     }
   };
 

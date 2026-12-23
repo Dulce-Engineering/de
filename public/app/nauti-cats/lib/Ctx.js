@@ -1,5 +1,4 @@
 import Utils from "../../../lib/Utils.js?v=1";
-import Fluid_MM2 from "./Fluid_MM2.js?v=1";
 import Physics from "./game/Physics.js?v=1";
 import Level_Loader from "./game/Level_Loader.js?v=1";
 import Water from "./game/obj/Water.js?v=1";
@@ -23,8 +22,7 @@ import Level_1a from "./game/level/Level_1a.js?v=1";
  * modules require zero direct `import` statements.
  *
  * @property {typeof Utils} Utils - Shared Dulce Engineering utility class.
- * @property {typeof Fluid_MM2} Fluid_MM2 - 2D MAC-grid fluid solver class.
- * @property {typeof Physics} Physics - General 2D fluid-body physics system class.
+ * @property {typeof Physics} Physics - Unified 2D fluid dynamics and rigid-body physics engine class.
  * @property {typeof Level_Loader} Level_Loader - Declarative JSON level loader class.
  * @property {typeof Water} Water - Water density renderer game object class.
  * @property {typeof Cat} Cat - Ballistic floating cat game object class.
@@ -43,13 +41,14 @@ import Level_1a from "./game/level/Level_1a.js?v=1";
  */
 class Ctx
 {
+  static Utils = Utils;
+
   /**
    * Initializes the Nauti-Cats context with class references required by levels and game objects.
    */
   constructor()
   {
     this.Utils = Utils;
-    this.Fluid_MM2 = Fluid_MM2;
     this.Physics = Physics;
     this.Level_Loader = Level_Loader;
     this.Water = Water;

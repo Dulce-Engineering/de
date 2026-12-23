@@ -62,12 +62,7 @@ class Home
       this.img = canvas.home_img;
     }
 
-    const src_size = { x: canvas.objs_canvas_sw, y: canvas.objs_canvas_sh };
-    const dst_size = { x: canvas.field.width, y: canvas.field.height };
-    const pos = canvas.Scale_Pos(this, src_size, dst_size, false);
-    const radius = this.obstacle_r * (dst_size.x / src_size.x);
-
-    canvas.field.setCircleObstacle?.(pos.x, pos.y, radius);
+    canvas?.physics?.Add_Circle_Obstacle?.(this.x, this.y, this.obstacle_r);
   }
 
   /**

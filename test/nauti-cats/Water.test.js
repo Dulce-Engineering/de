@@ -63,14 +63,11 @@ function Test_Render()
   let put_args = null;
   const mock_canvas =
   {
-    field:
+    physics:
     {
-      output_view:
-      {
-        width: () => 2,
-        height: () => 2,
-        getDensity: (x, y) => (x === 0 && y === 0 ? 0 : (50 * 5) / 255)
-      }
+      grid_width: 2,
+      grid_height: 2,
+      Get_Density: (x, y) => (x === 0 && y === 0 ? 0 : (50 * 5) / 255)
     },
     canvas_ctx:
     {

@@ -96,16 +96,11 @@ class Jet
    */
   Init(canvas)
   {
-    const src_size = { x: canvas.objs_canvas_sw, y: canvas.objs_canvas_sh };
-    const dst_size = { x: canvas.field.width, y: canvas.field.height };
-    const pos = canvas.Scale_Pos(this, src_size, dst_size, false);
-    const radius = this.r * (dst_size.x / src_size.x);
-
-    canvas.field.setCircleObstacle?.(pos.x, pos.y, radius);
+    canvas?.physics?.Add_Circle_Obstacle?.(this.x, this.y, this.r);
   }
 
   /**
-   * Injects a per-frame directional fluid impulse into `Fluid_Canvas` at the jet nozzle
+   * Injects a per-frame directional fluid impulse into `canvas.physics` at the jet nozzle
    * whenever the jet is active and has positive `strength`.
    *
    * @param {HTMLElement} canvas - Host `Fluid_Canvas` component instance.
@@ -113,13 +108,13 @@ class Jet
    */
   Update(canvas, timestamp)
   {
-    if (this.active && this.strength > 0 && canvas?.Add_Fluid_Boost)
+    if (this.active && this.strength > 0 && canvas?.physics?.Add_Fluid_Boost)
     {
       const nozzle = this.Get_Nozzle_Pos();
       const vx = Math.cos(this.angle) * this.strength;
       const vy = Math.sin(this.angle) * this.strength;
 
-      canvas.Add_Fluid_Boost(
+      canvas.physics.Add_Fluid_Boost(
         nozzle.x,
         nozzle.y,
         vx,
