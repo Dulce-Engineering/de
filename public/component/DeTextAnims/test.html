@@ -5,6 +5,7 @@
     <title>DeTextAnims Demo</title>
     <style>
       @import "./de-text-reveal/style.css";
+      @import "./de-text-typewriter/style.css";
 
       body
       {
@@ -44,6 +45,22 @@
         --de-text-reveal-duration: 1.2s;
       }
 
+      de-text-typewriter
+      {
+        max-width: 520px;
+        font-family: monospace;
+        font-size: 18px;
+        line-height: 1.5;
+        --de-typewriter-cursor-color: #6bb5e8;
+      }
+      .tw-controls
+      {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+      }
+
       @keyframes detext-offset
       {
         from
@@ -60,6 +77,24 @@
     <script type="module">
       import "./de-text-snake/index.js";
       import "./de-text-reveal/index.js";
+      import "./de-text-typewriter/index.js";
+
+      tw_replay_btn.addEventListener("click", () =>
+      {
+        tw_demo.speed = Number(tw_speed_input.value);
+        tw_demo.sound = tw_sound_chk.checked;
+        tw_demo.Type();
+      });
+      tw_finish_btn.addEventListener("click", () => tw_demo.Finish());
+      tw_speed_input.addEventListener("input", () =>
+      {
+        tw_speed_val.textContent = `${tw_speed_input.value}ms`;
+        tw_demo.speed = Number(tw_speed_input.value);
+      });
+      tw_sound_chk.addEventListener("change", () =>
+      {
+        tw_demo.sound = tw_sound_chk.checked;
+      });
     </script>
   </head>
 
@@ -79,6 +114,26 @@
     <hr>
     <h1>De-Text-Reveal</h1>
     <de-text-reveal>Cambia lo superficial. Cambia también lo profundo.</de-text-reveal>
+
+    <hr>
+    <h1>De-Text-Typewriter</h1>
+    <de-text-typewriter id="tw_demo" speed="45" sound>Cambia lo superficial.
+Cambia también lo profundo.
+Cambia el modo de pensar.
+Cambia todo en este mundo.</de-text-typewriter>
+    <div class="tw-controls">
+      <button id="tw_replay_btn" type="button">Replay</button>
+      <button id="tw_finish_btn" type="button">Finish</button>
+      <label>
+        Speed:
+        <input id="tw_speed_input" type="range" min="10" max="150" value="45">
+        <span id="tw_speed_val">45ms</span>
+      </label>
+      <label>
+        <input id="tw_sound_chk" type="checkbox" checked>
+        Sound
+      </label>
+    </div>
 
     <hr>
     <h1>De-Counter</h1>

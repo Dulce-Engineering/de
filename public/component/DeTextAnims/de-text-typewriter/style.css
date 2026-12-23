@@ -1,0 +1,39 @@
+de-text-typewriter
+{
+  display: inline-block;
+  white-space: pre-wrap;
+}
+
+de-text-typewriter .cursor
+{
+  display: inline-block;
+  width: var(--de-typewriter-cursor-width, 0.12em);
+  height: 1em;
+  margin-left: 0.08em;
+  vertical-align: -0.12em;
+  background-color: var(--de-typewriter-cursor-color, currentColor);
+  animation: de-typewriter-blink var(--de-typewriter-cursor-blink, 0.8s) steps(1, end) infinite;
+}
+
+de-text-typewriter .cursor[hidden]
+{
+  display: none;
+}
+
+de-text-typewriter.typing .cursor
+{
+  animation: none;
+  opacity: 1;
+}
+
+@keyframes de-typewriter-blink
+{
+  0%, 49%
+  {
+    opacity: 1;
+  }
+  50%, 100%
+  {
+    opacity: 0;
+  }
+}
