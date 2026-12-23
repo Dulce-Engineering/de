@@ -89,6 +89,7 @@
 
       function Main()
       {
+        cutscene_elem.sfx = fc.sfx;
         header_elem.addEventListener("settings-change", On_Settings_Change);
 
         btn_bar.addEventListener("fire", On_Click_Fire);
@@ -118,6 +119,7 @@
           {
             music.Set_Muted(detail.muted);
           }
+          cutscene_elem.Sync_Audio_Settings();
           if (detail.preview && !detail.muted)
           {
             fc.sfx?.Unlock();

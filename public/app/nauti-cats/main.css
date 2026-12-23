@@ -1,3 +1,5 @@
+@import "../../component/DeTextAnims/de-text-typewriter/style.css?v=1";
+
 html,
 body
 {
@@ -543,6 +545,13 @@ nc-cutscene .nc-cutscene-text
   font-size: clamp(14px, 2.1vmin, 16.5px);
   line-height: 1.48;
   color: #e6eef5;
+  min-height: 3.1em;
+}
+nc-cutscene .nc-cutscene-text de-text-typewriter
+{
+  display: block;
+  width: 100%;
+  --de-typewriter-cursor-color: #6bb5e8;
 }
 nc-cutscene .nc-cutscene-hint
 {

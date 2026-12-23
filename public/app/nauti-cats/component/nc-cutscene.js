@@ -1,4 +1,5 @@
 import Ctx from "../lib/Ctx.js?v=1";
+import "../../../component/DeTextAnims/de-text-typewriter/index.js?v=1";
 
 /**
  * Nc_Cutscene is a portrait-based story cutscene overlay Web Component for Nauti-Cats.
@@ -14,6 +15,7 @@ import Ctx from "../lib/Ctx.js?v=1";
  *
  * @customElement nc-cutscene
  * @property {Ctx} ctx - Shared Nauti-Cats context handle.
+ * @property {Sfx_Player} sfx - Sound effects player used for new-dialog frame cues.
  * @property {boolean} active - True while a cutscene sequence is currently playing.
  * @property {Array<Object>} frames - Active sequence of cutscene frames.
  * @property {number} curr_index - Zero-based index of the currently displayed frame.
@@ -24,7 +26,7 @@ import Ctx from "../lib/Ctx.js?v=1";
  * @property {HTMLImageElement} portrait_img - Character portrait image element (`cid="portrait_img"`).
  * @property {HTMLElement} speaker_elem - Speaker name heading (`cid="speaker_elem"`).
  * @property {HTMLElement} counter_elem - Frame counter label (`cid="counter_elem"`).
- * @property {HTMLElement} text_elem - Dialog text paragraph (`cid="text_elem"`).
+ * @property {DeTextTypewriter} typewriter_elem - Typewriter dialog text component (`cid="typewriter_elem"`).
  * @property {HTMLElement} timer_fill_elem - Animated timer progress bar fill (`cid="timer_fill_elem"`).
  * @fires CustomEvent#frame - Dispatched whenever a frame becomes visible (`detail: { index, total, frame, delay_ms }`).
  * @fires CustomEvent#complete - Dispatched when the final frame completes naturally or via advance.
@@ -36,6 +38,7 @@ class Nc_Cutscene extends HTMLElement
   static MIN_DELAY_MS = 2200;
   static BASE_DELAY_MS = 1000;
   static MS_PER_CHAR = 200;
+  static TYPEWRITER_SPEED_MS = 32;
 
   /**
    * Computes the display duration in milliseconds for a frame based on text length.
@@ -61,6 +64,7 @@ class Nc_Cutscene extends HTMLElement
   {
     super();
     this.ctx = new Ctx();
+    this.sfx = new this.ctx.Sfx_Player(this.ctx);
     this.ctx.Utils.Bind(this, "On_");
     this.active = false;
     this.frames = [];
@@ -103,7 +107,9 @@ class Nc_Cutscene extends HTMLElement
             <h2 cid="speaker_elem" class="nc-cutscene-speaker"></h2>
             <span cid="counter_elem" class="nc-cutscene-counter"></span>
           </div>
-          <p cid="text_elem" class="nc-cutscene-text"></p>
+          <div class="nc-cutscene-text">
+            <de-text-typewriter cid="typewriter_elem" auto-start="false" speed="${Nc_Cutscene.TYPEWRITER_SPEED_MS}"></de-text-typewriter>
+          </div>
           <div class="nc-cutscene-hint">Click, Space, or Tab to advance</div>
         </div>
         <div class="nc-cutscene-timer-track">
@@ -201,7 +207,6 @@ class Nc_Cutscene extends HTMLElement
       this.speaker_elem.innerText = speaker;
       this.speaker_elem.hidden = speaker.length === 0;
       this.counter_elem.innerText = `${index + 1} / ${this.frames.length}`;
-      this.text_elem.innerText = text;
 
       this.portrait_wrap.classList.remove("side-left", "side-right", "side-center");
       this.portrait_wrap.classList.add(`side-${side}`);
@@ -217,6 +222,10 @@ class Nc_Cutscene extends HTMLElement
         this.portrait_img.removeAttribute("src");
         this.portrait_wrap.hidden = true;
       }
+
+      this.Sync_Audio_Settings();
+      this.sfx?.Play?.("dialog_next");
+      this.typewriter_elem.Type(text);
 
       this.Start_Timer_Bar(delay_ms);
       this.timer_id = window.setTimeout(this.On_Timer_Elapsed, delay_ms);
@@ -264,13 +273,37 @@ class Nc_Cutscene extends HTMLElement
   }
 
   /**
-   * Immediately advances to the next frame (or finishes playback if on the last frame).
+   * Synchronizes the typewriter component's sound toggle and volume with `this.ctx`.
+   */
+  Sync_Audio_Settings()
+  {
+    if (this.typewriter_elem)
+    {
+      const state = this.ctx.Get_State();
+      this.typewriter_elem.sound = !state.muted && state.sfx_volume > 0;
+      this.typewriter_elem.volume = state.sfx_volume;
+    }
+  }
+
+  /**
+   * Advances cutscene interaction: if the active frame is still typing, reveals
+   * its full text immediately; otherwise advances to the next frame.
    */
   Next()
   {
     if (this.active)
     {
-      this.Show_Frame(this.curr_index + 1);
+      this.sfx?.Unlock?.();
+      this.typewriter_elem?.Unlock_Audio?.();
+
+      if (this.typewriter_elem?.typing)
+      {
+        this.typewriter_elem.Finish();
+      }
+      else
+      {
+        this.Show_Frame(this.curr_index + 1);
+      }
     }
   }
 
@@ -293,6 +326,7 @@ class Nc_Cutscene extends HTMLElement
   Finish(completed)
   {
     this.Clear_Timer();
+    this.typewriter_elem?.Stop?.();
     window.removeEventListener("keydown", this.On_Keydown);
 
     this.active = false;
@@ -316,7 +350,10 @@ class Nc_Cutscene extends HTMLElement
   On_Timer_Elapsed()
   {
     this.timer_id = null;
-    this.Next();
+    if (this.active)
+    {
+      this.Show_Frame(this.curr_index + 1);
+    }
   }
 
   /**

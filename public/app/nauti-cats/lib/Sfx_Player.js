@@ -13,6 +13,7 @@
  * - `"level_win"` — Celebratory major-9th arpeggio fanfare on passing a level.
  * - `"level_fail"` — Playful descending cadence when finishing below minimum score.
  * - `"ui_click"` — Subtle wooden button tap.
+ * - `"dialog_next"` — Warm two-note storybook chime indicating a new cutscene dialog frame.
  *
  * @property {Ctx|null} ctx - Shared Nauti-Cats context managing persisted state.
  * @property {AudioContext|null} audio_ctx - Lazily initialized Web Audio context.
@@ -35,7 +36,8 @@ class Sfx_Player
     clock_tick: 200,
     level_win: 300,
     level_fail: 300,
-    ui_click: 30
+    ui_click: 30,
+    dialog_next: 80
   };
 
   /**
@@ -325,7 +327,8 @@ class Sfx_Player
       clock_tick: this.Synth_Clock_Tick,
       level_win: this.Synth_Level_Win,
       level_fail: this.Synth_Level_Fail,
-      ui_click: this.Synth_Ui_Click
+      ui_click: this.Synth_Ui_Click,
+      dialog_next: this.Synth_Dialog_Next
     };
     const res = recipes[name] || null;
 
@@ -662,6 +665,33 @@ class Sfx_Player
       dur: 0.035,
       gain: gain * 0.22,
       attack: 0.002
+    });
+  }
+
+  /**
+   * Synthesizes a warm, gentle two-note storybook chime to indicate a new dialog frame.
+   *
+   * @param {AudioContext} ac - Active Web Audio context.
+   * @param {number} t - Scheduled start time in seconds.
+   * @param {number} gain - Master scaled gain.
+   */
+  Synth_Dialog_Next(ac, t, gain)
+  {
+    this.Schedule_Tone(ac, t, {
+      type: "sine",
+      freq_start: 440,
+      freq_end: 455,
+      dur: 0.085,
+      gain: gain * 0.24,
+      attack: 0.004
+    });
+    this.Schedule_Tone(ac, t + 0.045, {
+      type: "triangle",
+      freq_start: 659.25,
+      freq_end: 675,
+      dur: 0.13,
+      gain: gain * 0.22,
+      attack: 0.005
     });
   }
 }

@@ -220,7 +220,8 @@ function Test_Play()
     "clock_tick",
     "level_win",
     "level_fail",
-    "ui_click"
+    "ui_click",
+    "dialog_next"
   ];
   for (const name of names)
   {
@@ -234,7 +235,7 @@ function Test_Play()
   assert.strictEqual(sfx.Play("does_not_exist"), false);
 
   // Cooldown blocks rapid duplicate trigger
-  assert.strictEqual(sfx.Play("ui_click"), false);
+  assert.strictEqual(sfx.Play("dialog_next"), false);
   clock_ms += 500;
   assert.strictEqual(sfx.Play("bounce_rock"), true);
   assert.strictEqual(sfx.Play("bounce_rock"), false);
@@ -257,5 +258,6 @@ function Test_Get_Recipe()
   assert.strictEqual(typeof sfx.Get_Recipe("cannon_fire"), "function");
   assert.strictEqual(typeof sfx.Get_Recipe("cat_rescue"), "function");
   assert.strictEqual(typeof sfx.Get_Recipe("level_win"), "function");
+  assert.strictEqual(typeof sfx.Get_Recipe("dialog_next"), "function");
   assert.strictEqual(sfx.Get_Recipe("unknown_sound"), null);
 }
