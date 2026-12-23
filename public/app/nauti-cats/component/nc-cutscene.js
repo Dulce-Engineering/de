@@ -1,0 +1,353 @@
+import Ctx from "../lib/Ctx.js?v=1";
+
+/**
+ * Nc_Cutscene is a portrait-based story cutscene overlay Web Component for Nauti-Cats.
+ * Loads a JSON array of dialog frames (or plays an in-memory array), displays each
+ * character portrait and dialog in sequence with a character-length-based auto-advance
+ * timer bar, and supports click/tap, Space, and Tab to advance early.
+ *
+ * Frame object schema:
+ * - `speaker` {string} — Character display name.
+ * - `image` {string} — Path/URL to character portrait image.
+ * - `text` {string} — Dialog line for this frame.
+ * - `side` {"left"|"right"|"center"} [side="left"] — Portrait alignment.
+ *
+ * @customElement nc-cutscene
+ * @property {Ctx} ctx - Shared Nauti-Cats context handle.
+ * @property {boolean} active - True while a cutscene sequence is currently playing.
+ * @property {Array<Object>} frames - Active sequence of cutscene frames.
+ * @property {number} curr_index - Zero-based index of the currently displayed frame.
+ * @property {number|null} timer_id - Active auto-advance timeout handle.
+ * @property {Function|null} resolve_play - Pending Promise resolver for the active `Play()` call.
+ * @property {HTMLElement} card_elem - Main cutscene dialog card (`cid="card_elem"`).
+ * @property {HTMLElement} portrait_wrap - Container aligning the portrait (`cid="portrait_wrap"`).
+ * @property {HTMLImageElement} portrait_img - Character portrait image element (`cid="portrait_img"`).
+ * @property {HTMLElement} speaker_elem - Speaker name heading (`cid="speaker_elem"`).
+ * @property {HTMLElement} counter_elem - Frame counter label (`cid="counter_elem"`).
+ * @property {HTMLElement} text_elem - Dialog text paragraph (`cid="text_elem"`).
+ * @property {HTMLElement} timer_fill_elem - Animated timer progress bar fill (`cid="timer_fill_elem"`).
+ * @fires CustomEvent#frame - Dispatched whenever a frame becomes visible (`detail: { index, total, frame, delay_ms }`).
+ * @fires CustomEvent#complete - Dispatched when the final frame completes naturally or via advance.
+ * @fires CustomEvent#stop - Dispatched when playback is interrupted via `Stop()`.
+ */
+class Nc_Cutscene extends HTMLElement
+{
+  static tname = "nc-cutscene";
+  static MIN_DELAY_MS = 2200;
+  static BASE_DELAY_MS = 1000;
+  static MS_PER_CHAR = 200;
+
+  /**
+   * Computes the display duration in milliseconds for a frame based on text length.
+   *
+   * @param {string} text - Dialog text of the frame.
+   * @returns {number} Calculated delay in milliseconds.
+   */
+  static Calc_Delay_Ms(text)
+  {
+    const len = typeof text === "string" ? text.trim().length : 0;
+    const res = Math.max(
+      Nc_Cutscene.MIN_DELAY_MS,
+      Math.round(len * Nc_Cutscene.MS_PER_CHAR + Nc_Cutscene.BASE_DELAY_MS)
+    );
+
+    return res;
+  }
+
+  /**
+   * Initializes the Nc_Cutscene custom element.
+   */
+  constructor()
+  {
+    super();
+    this.ctx = new Ctx();
+    this.ctx.Utils.Bind(this, "On_");
+    this.active = false;
+    this.frames = [];
+    this.curr_index = -1;
+    this.timer_id = null;
+    this.resolve_play = null;
+    this.rendered = false;
+  }
+
+  /**
+   * Lifecycle callback invoked when the element is connected to the DOM.
+   */
+  connectedCallback()
+  {
+    this.hidden = true;
+    this.Render();
+  }
+
+  /**
+   * Lifecycle callback invoked when the element is removed from the DOM.
+   * Cleans up any active timers and window keyboard listeners.
+   */
+  disconnectedCallback()
+  {
+    this.Stop();
+  }
+
+  /**
+   * Renders the cutscene overlay markup, binds `cid` shortcuts, and wires click navigation.
+   */
+  Render()
+  {
+    this.innerHTML = `
+      <div cid="card_elem" class="nc-cutscene-card" role="dialog" aria-live="polite" aria-label="Story cutscene">
+        <div cid="portrait_wrap" class="nc-cutscene-portrait-wrap side-left">
+          <img cid="portrait_img" class="nc-cutscene-portrait" alt="">
+        </div>
+        <div class="nc-cutscene-content">
+          <div class="nc-cutscene-header">
+            <h2 cid="speaker_elem" class="nc-cutscene-speaker"></h2>
+            <span cid="counter_elem" class="nc-cutscene-counter"></span>
+          </div>
+          <p cid="text_elem" class="nc-cutscene-text"></p>
+          <div class="nc-cutscene-hint">Click, Space, or Tab to advance</div>
+        </div>
+        <div class="nc-cutscene-timer-track">
+          <div cid="timer_fill_elem" class="nc-cutscene-timer-fill"></div>
+        </div>
+      </div>
+    `;
+
+    this.ctx.Utils.Set_Id_Shortcuts(this, this, "cid");
+    this.addEventListener("click", this.On_Click);
+    this.rendered = true;
+  }
+
+  /**
+   * Fetches a cutscene JSON file (array of frame objects) and plays it.
+   *
+   * @param {string} url - URL of the cutscene JSON file.
+   * @returns {Promise<boolean>} Resolves to `true` when completed, or `false` if stopped or empty.
+   */
+  async Play_Url(url)
+  {
+    let res = false;
+    if (typeof url === "string" && url.trim().length > 0)
+    {
+      const response = await fetch(url);
+      if (!response.ok)
+      {
+        throw new Error(`Failed to load cutscene "${url}": HTTP ${response.status}`);
+      }
+      const frames = await response.json();
+      res = await this.Play(frames);
+    }
+
+    return res;
+  }
+
+  /**
+   * Plays an ordered array of cutscene frames from start to finish.
+   *
+   * @param {Array<Object>} frames - Ordered list of cutscene frame objects.
+   * @returns {Promise<boolean>} Resolves to `true` on completion, `false` if stopped early or empty.
+   */
+  Play(frames)
+  {
+    this.Stop();
+
+    let promise = Promise.resolve(false);
+    if (Array.isArray(frames) && frames.length > 0)
+    {
+      if (!this.rendered)
+      {
+        this.Render();
+      }
+
+      this.frames = frames;
+      this.curr_index = -1;
+      this.active = true;
+      this.hidden = false;
+      window.addEventListener("keydown", this.On_Keydown);
+
+      promise = new Promise((resolve) =>
+      {
+        this.resolve_play = resolve;
+        this.Show_Frame(0);
+      });
+    }
+
+    return promise;
+  }
+
+  /**
+   * Displays the frame at `index`, starts its character-length auto-advance timer,
+   * and animates the progress timer bar.
+   *
+   * @param {number} index - Zero-based frame index to display.
+   */
+  Show_Frame(index)
+  {
+    this.Clear_Timer();
+
+    if (index >= this.frames.length)
+    {
+      this.Finish(true);
+    }
+    else
+    {
+      const frame = this.frames[index] || {};
+      const speaker = typeof frame.speaker === "string" ? frame.speaker.trim() : "";
+      const text = typeof frame.text === "string" ? frame.text : "";
+      const image = typeof frame.image === "string" ? frame.image.trim() : "";
+      const side = frame.side === "right" || frame.side === "center" ? frame.side : "left";
+      const delay_ms = Nc_Cutscene.Calc_Delay_Ms(text);
+
+      this.curr_index = index;
+      this.speaker_elem.innerText = speaker;
+      this.speaker_elem.hidden = speaker.length === 0;
+      this.counter_elem.innerText = `${index + 1} / ${this.frames.length}`;
+      this.text_elem.innerText = text;
+
+      this.portrait_wrap.classList.remove("side-left", "side-right", "side-center");
+      this.portrait_wrap.classList.add(`side-${side}`);
+
+      if (image.length > 0)
+      {
+        this.portrait_img.src = image;
+        this.portrait_img.alt = speaker || "Character portrait";
+        this.portrait_wrap.hidden = false;
+      }
+      else
+      {
+        this.portrait_img.removeAttribute("src");
+        this.portrait_wrap.hidden = true;
+      }
+
+      this.Start_Timer_Bar(delay_ms);
+      this.timer_id = window.setTimeout(this.On_Timer_Elapsed, delay_ms);
+
+      this.dispatchEvent(new CustomEvent("frame",
+      {
+        detail:
+        {
+          index,
+          total: this.frames.length,
+          frame,
+          delay_ms
+        }
+      }));
+    }
+  }
+
+  /**
+   * Resets and starts the CSS linear transition on the bottom timer bar for `delay_ms`.
+   *
+   * @param {number} delay_ms - Duration in milliseconds for the timer bar to empty.
+   */
+  Start_Timer_Bar(delay_ms)
+  {
+    if (this.timer_fill_elem)
+    {
+      this.timer_fill_elem.style.transition = "none";
+      this.timer_fill_elem.style.width = "100%";
+      void this.timer_fill_elem.offsetWidth;
+      this.timer_fill_elem.style.transition = `width ${delay_ms}ms linear`;
+      this.timer_fill_elem.style.width = "0%";
+    }
+  }
+
+  /**
+   * Clears any pending auto-advance timeout.
+   */
+  Clear_Timer()
+  {
+    if (this.timer_id !== null)
+    {
+      window.clearTimeout(this.timer_id);
+      this.timer_id = null;
+    }
+  }
+
+  /**
+   * Immediately advances to the next frame (or finishes playback if on the last frame).
+   */
+  Next()
+  {
+    if (this.active)
+    {
+      this.Show_Frame(this.curr_index + 1);
+    }
+  }
+
+  /**
+   * Stops playback immediately, hides the overlay, and resolves any active `Play()` promise with `false`.
+   */
+  Stop()
+  {
+    if (this.active)
+    {
+      this.Finish(false);
+    }
+  }
+
+  /**
+   * Shared teardown for completing or stopping playback cleanly.
+   *
+   * @param {boolean} completed - True if playback reached the end; false if stopped early.
+   */
+  Finish(completed)
+  {
+    this.Clear_Timer();
+    window.removeEventListener("keydown", this.On_Keydown);
+
+    this.active = false;
+    this.frames = [];
+    this.curr_index = -1;
+    this.hidden = true;
+
+    const resolve = this.resolve_play;
+    this.resolve_play = null;
+    if (typeof resolve === "function")
+    {
+      resolve(Boolean(completed));
+    }
+
+    this.dispatchEvent(new CustomEvent(completed ? "complete" : "stop"));
+  }
+
+  /**
+   * Handles auto-advance timeout completion for the active frame.
+   */
+  On_Timer_Elapsed()
+  {
+    this.timer_id = null;
+    this.Next();
+  }
+
+  /**
+   * Handles click/tap anywhere on the cutscene overlay to advance to the next frame.
+   */
+  On_Click()
+  {
+    this.Next();
+  }
+
+  /**
+   * Handles Space and Tab keyboard presses to advance frames while no modal dialog is open.
+   *
+   * @param {KeyboardEvent} event - Keydown event on `window`.
+   */
+  On_Keydown(event)
+  {
+    const has_open_dialog = Boolean(document.querySelector("dialog[open]"));
+    if (this.active && !has_open_dialog)
+    {
+      const is_advance_key =
+        event.code === "Space" ||
+        event.key === " " ||
+        event.key === "Tab";
+      if (is_advance_key)
+      {
+        event.preventDefault();
+        this.Next();
+      }
+    }
+  }
+}
+
+Ctx.Utils.Register_Element(Nc_Cutscene);

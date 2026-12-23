@@ -46,7 +46,7 @@ import Level_1a from "./game/level/Level_1a.js?v=1";
  * @property {typeof Level_1a} Level_1a - Level 1a definition class.
  * @property {string} storage_key - `localStorage` key storing the serialized Nauti-Cats state object.
  * @property {Storage|null} custom_storage - Optional injected Storage implementation (primarily for testing).
- * @property {{ music_volume: number, sfx_volume: number, muted: boolean, current_level: string }} state - Latest loaded game state snapshot.
+ * @property {{ music_volume: number, sfx_volume: number, muted: boolean, current_level: string, played_cutscenes: Array<string> }} state - Latest loaded game state snapshot.
  */
 class Ctx
 {
@@ -161,7 +161,8 @@ class Ctx
       music_volume: Ctx.DEFAULT_MUSIC_VOLUME,
       sfx_volume: Ctx.DEFAULT_SFX_VOLUME,
       muted: false,
-      current_level: Ctx.DEFAULT_LEVEL_ID
+      current_level: Ctx.DEFAULT_LEVEL_ID,
+      played_cutscenes: []
     };
 
     return res;
@@ -172,7 +173,7 @@ class Ctx
    * any extra custom properties. Migrates legacy single `volume` field when present.
    *
    * @param {Object|null|undefined} raw - Raw parsed state object to sanitize.
-   * @returns {{ music_volume: number, sfx_volume: number, muted: boolean, current_level: string }} Sanitized state object.
+   * @returns {{ music_volume: number, sfx_volume: number, muted: boolean, current_level: string, played_cutscenes: Array<string> }} Sanitized state object.
    */
   Sanitize_State(raw)
   {
@@ -204,6 +205,24 @@ class Ctx
     {
       res.current_level = defaults.current_level;
     }
+
+    const played = [];
+    if (Array.isArray(src.played_cutscenes))
+    {
+      for (let i = 0; i < src.played_cutscenes.length; i++)
+      {
+        const entry = src.played_cutscenes[i];
+        if (typeof entry === "string")
+        {
+          const trimmed = entry.trim();
+          if (trimmed.length > 0 && !played.includes(trimmed))
+          {
+            played.push(trimmed);
+          }
+        }
+      }
+    }
+    res.played_cutscenes = played;
 
     return res;
   }
@@ -419,6 +438,58 @@ class Ctx
     const level_id = this.Get_Current_Level();
     const is_path = level_id.includes("/") || /\.json(\?.*)?$/i.test(level_id);
     const res = is_path ? level_id : `level/${level_id}.json?v=1`;
+
+    return res;
+  }
+
+  /**
+   * Returns a copy of the list of cutscene identifiers/paths already played by the player.
+   *
+   * @returns {Array<string>} Played cutscene identifiers.
+   */
+  Get_Played_Cutscenes()
+  {
+    const res = [...this.Get_State().played_cutscenes];
+
+    return res;
+  }
+
+  /**
+   * Returns true if the given cutscene identifier/path has already been played.
+   *
+   * @param {string} cutscene_id - Cutscene path or identifier (e.g. `"story/level-1-intro.json"`).
+   * @returns {boolean} True when already played.
+   */
+  Has_Played_Cutscene(cutscene_id)
+  {
+    let res = false;
+    if (typeof cutscene_id === "string" && cutscene_id.trim().length > 0)
+    {
+      res = this.Get_State().played_cutscenes.includes(cutscene_id.trim());
+    }
+
+    return res;
+  }
+
+  /**
+   * Records a cutscene identifier/path as played inside the `"nauti-cats"` state object.
+   *
+   * @param {string} cutscene_id - Cutscene path or identifier to mark played.
+   * @returns {Array<string>} Updated played cutscene list.
+   */
+  Mark_Cutscene_Played(cutscene_id)
+  {
+    let res = this.Get_Played_Cutscenes();
+    if (typeof cutscene_id === "string" && cutscene_id.trim().length > 0)
+    {
+      const key = cutscene_id.trim();
+      if (!res.includes(key))
+      {
+        res.push(key);
+        const saved = this.Save_State({ played_cutscenes: res });
+        res = [...saved.played_cutscenes];
+      }
+    }
 
     return res;
   }

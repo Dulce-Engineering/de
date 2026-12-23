@@ -53,6 +53,7 @@ import Ctx from "../lib/Ctx.js?v=1";
  * @property {HTMLInputElement} level_next_id_input - Text input for `next_level_id`.
  * @property {HTMLInputElement} level_min_score_input - Number input for `min_score`.
  * @property {HTMLInputElement} level_music_input - Text input for background `music` audio path.
+ * @property {HTMLInputElement} level_cutscene_input - Text input for `intro_cutscene` JSON path.
  * @property {HTMLButtonElement} level_details_save_btn - Save button inside `level_details_dlg`.
  * @property {HTMLButtonElement} level_details_cancel_btn - Cancel button inside `level_details_dlg`.
  * @fires CustomEvent#level-change - Dispatched when level metadata is updated.
@@ -215,6 +216,10 @@ class Fluid_Editor extends HTMLElement
           <label class="editor-dlg-field">
             <span>Music</span>
             <input cid="level_music_input" type="text" class="editor-dlg-input" placeholder="audio/theme.mp3">
+          </label>
+          <label class="editor-dlg-field">
+            <span>Intro Cutscene</span>
+            <input cid="level_cutscene_input" type="text" class="editor-dlg-input" placeholder="story/level-1-intro.json">
           </label>
         </div>
         <div class="editor-dlg-actions">
@@ -793,6 +798,7 @@ class Fluid_Editor extends HTMLElement
       next_level_id: typeof this.level?.next_level_id === "string" ? this.level.next_level_id.trim() : "",
       min_score: typeof this.level?.min_score === "number" && Number.isFinite(this.level.min_score) ? this.level.min_score : 0,
       music: typeof this.level?.music === "string" ? this.level.music.trim() : "",
+      intro_cutscene: typeof this.level?.intro_cutscene === "string" ? this.level.intro_cutscene.trim() : "",
       class_name: level_class,
       coord_space: "normalized"
     };
@@ -870,6 +876,7 @@ class Fluid_Editor extends HTMLElement
           ? String(this.level.min_score)
           : "0";
       this.level_music_input.value = this.level.music || "";
+      this.level_cutscene_input.value = this.level.intro_cutscene || "";
       this.level_details_dlg.showModal();
     }
   }
@@ -890,6 +897,7 @@ class Fluid_Editor extends HTMLElement
       this.level.next_level_id = this.level_next_id_input.value.trim();
       this.level.min_score = Number.isFinite(parsed_min) ? parsed_min : 0;
       this.level.music = this.level_music_input.value.trim();
+      this.level.intro_cutscene = this.level_cutscene_input.value.trim();
       this.dispatchEvent(new CustomEvent("level-change", { detail: this.level }));
     }
 

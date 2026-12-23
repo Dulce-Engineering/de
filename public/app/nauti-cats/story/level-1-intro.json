@@ -1,0 +1,26 @@
+[
+  {
+    "speaker": "Captain Carina",
+    "image": "image/character/captain-carina.jpg",
+    "side": "left",
+    "text": "Attention, Nauti-Cats! The warm northern currents have arrived, and our yearly northward migration begins today!"
+  },
+  {
+    "speaker": "Moco Loca",
+    "image": "image/character/moco-loca.jpg",
+    "side": "right",
+    "text": "Heheheh! Not so fast, fuzzballs! I've rigged every harbor along your route with reefs, jets, and blockades!"
+  },
+  {
+    "speaker": "Generalissimo Bernie",
+    "image": "image/character/generalissimo-bernie.jpg",
+    "side": "left",
+    "text": "Blast that scoundrel! Ready the harbor cannon—we shall return every last Nauti-Cat safely to the tower!"
+  },
+  {
+    "speaker": "Captain Carina",
+    "image": "image/character/captain-carina.jpg",
+    "side": "left",
+    "text": "Wait until the cannon lines up with the tower, then press Fire! Let's show Moco Loca what we're made of!"
+  }
+]

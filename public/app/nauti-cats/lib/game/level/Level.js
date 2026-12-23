@@ -10,6 +10,7 @@
  * @property {string} next_level_id - Identifier of the next level to load after completing this level.
  * @property {number} min_score - Minimum score required to progress to the next level.
  * @property {string} music - URL/path of the background music audio track for this level.
+ * @property {string} intro_cutscene - Optional URL/path of the intro cutscene JSON file for this level.
  * @property {string} coord_space - Coordinate space for `objs` (`"normalized"` or `"pixels"`).
  * @property {Object|null} config - Loaded JSON level configuration object.
  */
@@ -30,6 +31,7 @@ class Level
     this.next_level_id = "";
     this.min_score = 0;
     this.music = "";
+    this.intro_cutscene = "";
     this.coord_space = "normalized";
     this.config = null;
   }

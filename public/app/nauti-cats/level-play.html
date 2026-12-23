@@ -80,8 +80,10 @@
       import "./component/fluid-canvas.js?v=1";
       import "./component/nc-header.js?v=1";
       import "./component/nc-btn-bar.js?v=1";
+      import "./component/nc-cutscene.js?v=1";
 
       const music = new fc.ctx.Music_Player(fc.ctx);
+      let cutscene_token = 0;
 
       Main();
 
@@ -92,6 +94,7 @@
         btn_bar.addEventListener("fire", On_Click_Fire);
         btn_bar.addEventListener("toggle-start", On_Click_Start);
         btn_bar.addEventListener("reset", On_Click_Reset);
+        btn_bar.addEventListener("replay-story", On_Click_Replay_Story);
         btn_bar.addEventListener("next-level", On_Click_Next_Level);
 
         fc.addEventListener("start", On_Game_Start);
@@ -146,6 +149,44 @@
         }
       }
 
+      function Get_Level_Cutscene_Url()
+      {
+        const url = typeof fc.level?.intro_cutscene === "string"
+          ? fc.level.intro_cutscene.trim()
+          : "";
+
+        return url;
+      }
+
+      function Show_Level_Ready_State()
+      {
+        const has_story = Get_Level_Cutscene_Url().length > 0;
+        Show_Level_Description();
+        btn_bar.Set_Reset_State(fc.Has_Cannon(), false, false, has_story);
+      }
+
+      async function Play_Level_Cutscene(cutscene_url)
+      {
+        const token = ++cutscene_token;
+        level_desc_elem.hidden = true;
+        btn_bar.Set_Cutscene_State();
+        fc.ctx.Mark_Cutscene_Played(cutscene_url);
+
+        try
+        {
+          await cutscene_elem.Play_Url(cutscene_url);
+        }
+        catch (err)
+        {
+          console.error(err);
+        }
+
+        if (token === cutscene_token && !fc.running)
+        {
+          Show_Level_Ready_State();
+        }
+      }
+
       function On_Click_Fire()
       {
         fc.sfx?.Unlock();
@@ -156,7 +197,11 @@
       {
         fc.sfx?.Unlock();
         fc.sfx?.Play("ui_click");
-        if (fc.running)
+        if (cutscene_elem.active)
+        {
+          cutscene_elem.Stop();
+        }
+        else if (fc.running)
         {
           fc.Pause();
         }
@@ -171,6 +216,21 @@
         fc.sfx?.Unlock();
         fc.sfx?.Play("ui_click");
         fc.Reset(false);
+      }
+
+      function On_Click_Replay_Story()
+      {
+        const cutscene_url = Get_Level_Cutscene_Url();
+        if (cutscene_url.length > 0)
+        {
+          fc.sfx?.Unlock();
+          fc.sfx?.Play("ui_click");
+          if (fc.running)
+          {
+            fc.Pause();
+          }
+          Play_Level_Cutscene(cutscene_url);
+        }
       }
 
       async function On_Click_Next_Level()
@@ -211,22 +271,33 @@
 
       function On_Game_Reset()
       {
+        cutscene_token++;
+        cutscene_elem.Stop();
+
         if (typeof fc.level?.id === "string" && fc.level.id.trim().length > 0)
         {
           fc.ctx.Set_Current_Level(fc.level.id);
         }
         Update_Header_Level_Name();
         music.Load(fc.level?.music || "");
+
+        const cutscene_url = Get_Level_Cutscene_Url();
+        const has_story = cutscene_url.length > 0;
+
         if (fc.running)
         {
           level_desc_elem.hidden = true;
           music.Play();
+          btn_bar.Set_Reset_State(fc.Has_Cannon(), true, false, has_story);
+        }
+        else if (has_story && !fc.ctx.Has_Played_Cutscene(cutscene_url))
+        {
+          Play_Level_Cutscene(cutscene_url);
         }
         else
         {
-          Show_Level_Description();
+          Show_Level_Ready_State();
         }
-        btn_bar.Set_Reset_State(fc.Has_Cannon(), fc.running, false);
       }
 
       function On_Game_Finish(event)
@@ -266,6 +337,7 @@
           <h2 id="level_desc_title"></h2>
           <p id="level_desc_text"></p>
         </div>
+        <nc-cutscene id="cutscene_elem"></nc-cutscene>
       </div>
     </main>
 
