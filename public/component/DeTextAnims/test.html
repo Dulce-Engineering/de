@@ -1,6 +1,11 @@
+<!doctype html>
 <html>
   <head>
+    <meta charset="utf-8">
+    <title>DeTextAnims Demo</title>
     <style>
+      @import "./de-text-reveal/style.css";
+
       body
       {
         color: #fff;
@@ -12,7 +17,6 @@
         margin: 20px 0;
         gap: 16px;
         width: 100%;
-        xheight: 100%;
         font-family: sans-serif;
       }
       hr
@@ -21,17 +25,23 @@
         width: 70%;
       }
 
-      de-snake
+      de-text-snake
       {
-        stroke:none;
-        fill:#fff;
-        width:200px;
-        height:200px;
-        border:1px solid #ff0;
+        stroke: none;
+        fill: #fff;
+        width: 200px;
+        height: 200px;
+        border: 1px solid #ff0;
       }
-      de-snake textPath
+      de-text-snake textPath
       {
         animation: detext-offset 100s infinite linear;
+      }
+
+      de-text-reveal
+      {
+        --de-text-reveal-mask-bg: #000;
+        --de-text-reveal-duration: 1.2s;
       }
 
       @keyframes detext-offset
@@ -47,15 +57,16 @@
       }
     </style>
 
-    <script src="detext.js" type="module"></script>
     <script type="module">
+      import "./de-text-snake/index.js";
+      import "./de-text-reveal/index.js";
     </script>
   </head>
 
   <body>
-    <h1>De-Snake</h1>
-    <de-snake></de-snake>
-    <de-snake
+    <h1>De-Text-Snake</h1>
+    <de-text-snake></de-text-snake>
+    <de-text-snake
       anim-path="M0,90 Q90,90 90,45 Q90,10 50,10 Q10,10 10,40 Q10,70 45,70 Q70,70 90,100"
       start-offset="-50%"
       end-offset="55%"
@@ -63,20 +74,11 @@
       style="width:400px;height:400px;"
     >
       Cambia lo superficial.
-    </de-snake>
+    </de-text-snake>
 
     <hr>
-    <h1>De-Cursor-Reveal</h1>
-    <de-cursor-reveal>
-      Cambia lo superficial.
-      Cambia también lo profundo.
-      Cambia el modo de pensar.
-      Cambia todo en este mundo.
-      Cambia el clima con los años.
-      Cambia el pastor su rebaño.
-      Y así como todo cambia.
-      Que yo cambie no es extraño.
-    </de-cursor-reveal>
+    <h1>De-Text-Reveal</h1>
+    <de-text-reveal>Cambia lo superficial. Cambia también lo profundo.</de-text-reveal>
 
     <hr>
     <h1>De-Counter</h1>

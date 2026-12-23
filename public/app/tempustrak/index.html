@@ -37,7 +37,7 @@
       @import "./style/DeDial.css";
       @import "./component/ListTask/style.css";
       @import "./component/ElemCube/style.css";
-      @import "./component/TextFx/style.css";
+      @import "../../component/DeTextAnims/de-text-reveal/style.css";
       @import "./component/ChartTime/style.css";
       @import "./component/ChartTimeSpan/style.css";
       @import "./component/DeDialogForm/style.css";
@@ -682,7 +682,7 @@
       import DeDial from "./component/DeDial/index.js";
       import ListTask from "./component/ListTask/index.js";
       import ElemCube from "./component/ElemCube/index.js";
-      import TextFx from "./component/TextFx/index.js";
+      import DeTextReveal from "../../component/DeTextAnims/de-text-reveal/index.js";
       import ChartTimeColumn from "./component/ChartTime/index-col.js";
       import ChartTimeSpan from "./component/ChartTime/index-span.js";
       import Event from "./lib/Event.js";
@@ -1047,10 +1047,10 @@
 
             const html = `
               <tr>
-                <td class="no"><text-fx>${row_num}</text-fx></td>
-                <td class="date"><text-fx>${date_str}</text-fx></td>
-                <td class="time"><text-fx>${time}</text-fx></td>
-                <td class="charge"><text-fx>${charge}</text-fx></td>
+                <td class="no"><de-text-reveal>${row_num}</de-text-reveal></td>
+                <td class="date"><de-text-reveal>${date_str}</de-text-reveal></td>
+                <td class="time"><de-text-reveal>${time}</de-text-reveal></td>
+                <td class="charge"><de-text-reveal>${charge}</de-text-reveal></td>
               </tr>
             `;
             history_body.insertAdjacentHTML("beforeend", html);
@@ -1221,7 +1221,7 @@
       <table>
         <caption>
           <div class="caption">
-            <text-fx id="history_title"></text-fx>
+            <de-text-reveal id="history_title"></de-text-reveal>
             <h2 id="history_view_btn" class="button-large">
               <span id="history_view_btn_text">All Activity</span>
               <img id="history_view_menu_btn" src="image/filter.svg">
@@ -1232,10 +1232,10 @@
         </caption>
         <thead>
           <tr>
-            <th class="no"><text-fx>#</text-fx></th>
-            <th class="date"><text-fx>Date</text-fx></th>
-            <th class="time"><text-fx>Time Spent</text-fx></th>
-            <th class="charge"><text-fx>Charge</text-fx></th>
+            <th class="no"><de-text-reveal>#</de-text-reveal></th>
+            <th class="date"><de-text-reveal>Date</de-text-reveal></th>
+            <th class="time"><de-text-reveal>Time Spent</de-text-reveal></th>
+            <th class="charge"><de-text-reveal>Charge</de-text-reveal></th>
           </tr>
         </thead>
         <tr id="history_empty_row"><td colspan="4">No Data Yet</td></tr>

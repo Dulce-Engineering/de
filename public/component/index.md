@@ -41,7 +41,7 @@ It includes general-purpose components residing directly in `public/component/`,
 | [DeSort](./DeSort) | `DeSort` | `<de-sort>` | *None* | Multi-criteria sorting builder allowing users to add, order, toggle direction (asc/desc), and remove sort rules. |
 | [DeTable](./DeTable) | `DeTable` | `<de-table>` | [README.md](./DeTable/README.md) | Data table component that automatically maps array records to columns with customizable cell rendering and column headers. |
 | [de-text](./de-text) | `DeText` | `<de-text>` | [readme.md](./de-text/readme.md) | Lightweight reactive text display component that updates its inner text dynamically via the `.value` property. |
-| [DeTextAnims](./DeTextAnims) | `DeCursor`, `DeSnake` | `<de-cursor>`, `<de-snake>` | *None* | Text animation suite providing mask reveal typewriter effects (`de-cursor`) and curved SVG path text motion (`de-snake`). |
+| [DeTextAnims](./DeTextAnims) | `DeTextReveal`, `DeTextSnake` | `<de-text-reveal>`, `<de-text-snake>` | *None* | Text animation suite providing cursor mask reveal effects (`de-text-reveal`) and curved SVG path text motion (`de-text-snake`). |
 | [DeTextEffect](./DeTextEffect) | `DeTextEffect` | `<de-text-effect>` | [README.md](./DeTextEffect/README.md) | SVG text distortion component rendering typography along curved paths with gradient fills and variable font scaling. |
 | [DeTree](./DeTree) | `DeInputTree` | `<de-tree>` | *None* | Hierarchical tree view widget for displaying and navigating nested folder/item structures. |
 | [DeViewport](./DeViewport) | `De_Viewport` | `<de-viewport>` | [readme.md](./DeViewport/readme.md) | Canvas-based 2D graphic viewport supporting pan, zoom, marquee selection, and grid navigation with mouse and touch input. |
@@ -276,11 +276,11 @@ It includes general-purpose components residing directly in `public/component/`,
 - **Description**: Lightweight text container component that dynamically reflects its `.value` property into its inner text.
 
 ### DeTextAnims
-- **Class Name**: `DeCursor`, `DeSnake`
-- **Tag Name**: `<de-cursor>`, `<de-snake>`
+- **Class Name**: `DeTextReveal`, `DeTextSnake`
+- **Tag Name**: `<de-text-reveal>`, `<de-text-snake>`
 - **Directory**: `public/component/DeTextAnims`
 - **Documentation**: *None*
-- **Description**: Text animation utilities featuring `DeCursor` for typewriter-style mask animations and `DeSnake` for rendering and animating text running along an SVG curve path.
+- **Description**: Text animation utilities featuring `DeTextReveal` (`de-text-reveal/index.js` + `style.css`) for cursor-mask reveal animations and `DeTextSnake` (`de-text-snake/index.js`) for rendering and animating text running along an SVG curve path.
 
 ### DeTextEffect
 - **Class Name**: `DeTextEffect`

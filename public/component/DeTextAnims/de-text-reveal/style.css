@@ -1,0 +1,32 @@
+de-text-reveal
+{
+  position: relative;
+  display: inline-block;
+}
+
+de-text-reveal .mask
+{
+  position: absolute;
+  height: 100%;
+  background-color: var(--de-text-reveal-mask-bg, #fff);
+  right: 0;
+  top: 0;
+}
+
+de-text-reveal .reveal
+{
+  border-left: 3px solid var(--de-text-reveal-cursor-color, #f00);
+  animation: de-text-reveal-wipe var(--de-text-reveal-duration, 0.4s) linear forwards;
+}
+
+@keyframes de-text-reveal-wipe
+{
+  from
+  {
+    width: 100%;
+  }
+  to
+  {
+    width: 0%;
+  }
+}
