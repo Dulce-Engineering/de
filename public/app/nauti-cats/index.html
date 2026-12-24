@@ -37,31 +37,45 @@
     }
     </script>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Borel&family=Plus+Jakarta+Sans:wght@200;300;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="main.css?v=1">
     <style>
-      #game_stage .msg img
+      body
       {
-        width: 65%;
-        max-height: 50%;
-        object-fit: contain;
+        background-image: url(image/title.webp);
+        background-position: center;
+        background-size: cover;
+        background-repeat: no-repeat;
       }
-      #game_stage .msg p
+
+      #center_area
       {
-        margin: 0;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 24px;
+        padding: 16px;
+        box-sizing: border-box;
       }
-      #game_stage .start-actions
+
+      #title_logo
+      {
+        width: min(92%, 680px);
+        height: auto;
+        display: block;
+        pointer-events: none;
+        user-select: none;
+      }
+
+      .start-actions
       {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: center;
         gap: 16px;
-        margin-top: 8px;
       }
-      #game_stage .start-btn
+
+      button
       {
         border: 6px solid rgb(134 155 183);
         border-radius: 100px;
@@ -73,22 +87,22 @@
         cursor: pointer;
         transition: transform 200ms, background-color 200ms;
       }
-      #game_stage .start-btn.edit-btn
-      {
-        border-color: rgb(202 146 68);
-      }
-      #game_stage .start-btn:hover
+      button:hover
       {
         transform: scale(1.08);
         background-color: rgb(232 243 248);
       }
-      #game_stage .start-btn.edit-btn:hover
-      {
-        background-color: rgb(252 243 226);
-      }
-      #game_stage .start-btn:active
+      button:active
       {
         transform: scale(0.95);
+      }
+      #editor_btn
+      {
+        border-color: rgb(202 146 68);
+      }
+      #editor_btn:hover
+      {
+        background-color: rgb(252 243 226);
       }
     </style>
     
@@ -96,7 +110,6 @@
       import "./component/nc-header.js?v=1";
 
       Main();
-
       function Main()
       {
         play_btn.addEventListener("click", On_Click_Play);
@@ -117,16 +130,11 @@
 
   <body>
     <nc-header id="header_elem"></nc-header>
-
     <main id="center_area">
-      <div id="game_stage">
-        <div id="start_dlg" class="msg">
-          <img src="image/title2.jpg">
-          <div class="start-actions">
-            <button id="play_btn" type="button" class="start-btn play-btn">Play</button>
-            <button id="editor_btn" type="button" class="start-btn edit-btn">Editor</button>
-          </div>
-        </div>
+      <img id="title_logo" src="image/title-logo.svg" alt="Nauti-Cats">
+      <div class="start-actions">
+        <button id="play_btn" type="button" class="play-btn">Play</button>
+        <button id="editor_btn" type="button" class="edit-btn">Editor</button>
       </div>
     </main>
   </body>
