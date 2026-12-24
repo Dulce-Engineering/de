@@ -61,11 +61,6 @@
   <!-- Heroic upward adventure slant -->
   <g filter="url(#poster_shadow)" transform="translate(460 156) rotate(-5.2) skewX(-8) translate(-460 -156)">
 
-    <!-- 1. Whip swash 3D shadow + body -->
-    <use href="#whip_swash" x="9" y="12" fill="#14212e" stroke="#14212e" stroke-width="10" stroke-linejoin="round"/>
-    <use href="#whip_swash" x="4" y="6" fill="#3a2115" stroke="#3a2115" stroke-width="10" stroke-linejoin="round"/>
-    <use href="#whip_swash" fill="url(#swash_fill)" stroke="#2c1810" stroke-width="7" stroke-linejoin="round"/>
-
     <!-- 2. Chunky stacked 3D letter extrusion -->
       <use href="#title_text" x="12.65" y="19.25" fill="#14212e" stroke="#14212e" stroke-width="18" stroke-linejoin="round" stroke-linecap="round"/>
       <use href="#title_text" x="11.50" y="17.50" fill="#14212e" stroke="#14212e" stroke-width="18" stroke-linejoin="round" stroke-linecap="round"/>
@@ -90,6 +85,11 @@
 
     <!-- 6. Upper sunlit sheen -->
     <use href="#title_text" fill="url(#top_sheen)"/>
+
+    <!-- 1. Whip swash 3D shadow + body -->
+    <use href="#whip_swash" x="9" y="12" fill="#14212e" stroke="#14212e" stroke-width="10" stroke-linejoin="round"/>
+    <use href="#whip_swash" x="4" y="6" fill="#3a2115" stroke="#3a2115" stroke-width="10" stroke-linejoin="round"/>
+    <use href="#whip_swash" fill="url(#swash_fill)" stroke="#2c1810" stroke-width="7" stroke-linejoin="round"/>
 
     <!-- 7. Subtle golden adventure glints -->
     <g fill="#fff8d6" stroke="#3a2115" stroke-width="2" stroke-linejoin="round">

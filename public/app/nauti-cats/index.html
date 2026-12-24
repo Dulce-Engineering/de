@@ -64,6 +64,41 @@
         display: block;
         pointer-events: none;
         user-select: none;
+        transform-origin: center center;
+        xanimation: title-zoom-in 750ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation: title-zoom-in 2000ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+
+      @keyframes title-zoom-in
+      {
+        0%
+        {
+          opacity: 0;
+          transform: scale(0);
+        }
+        68%
+        {
+          opacity: 1;
+          xtransform: scale(1.09);
+          transform: scale(1.25);
+        }
+        84%
+        {
+          transform: scale(0.97);
+        }
+        100%
+        {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce)
+      {
+        #title_logo
+        {
+          animation: none;
+        }
       }
 
       .start-actions
@@ -75,66 +110,65 @@
         gap: 16px;
       }
 
-      button
+      a
       {
         border: 6px solid rgb(134 155 183);
-        border-radius: 100px;
+        border-radius: 50px;
         background-color: #fff;
         color: #000;
         font-family: 'Borel', cursive;
-        padding: 10px 24px 2px 24px;
-        font-size: clamp(16px, 2.4vmin, 24px);
+        font-size: 32px;
         cursor: pointer;
         transition: transform 200ms, background-color 200ms;
+        display: flex;
+
+        img
+        {
+          height: 60px;
+        }
       }
-      button:hover
+      a:hover
       {
         transform: scale(1.08);
         background-color: rgb(232 243 248);
       }
-      button:active
+      a:active
       {
         transform: scale(0.95);
       }
-      #editor_btn
+
+      #play_btn
       {
-        border-color: rgb(202 146 68);
+        padding: 15px 24px 0 24px;
       }
-      #editor_btn:hover
+      #kofi_btn
       {
-        background-color: rgb(252 243 226);
+        padding: 10px 24px 10px 24px;
       }
     </style>
     
     <script type="module">
-      import "./component/nc-header.js?v=1";
-
       Main();
       function Main()
       {
-        play_btn.addEventListener("click", On_Click_Play);
-        editor_btn.addEventListener("click", On_Click_Editor);
-      }
-
-      function On_Click_Play()
-      {
-        window.location.href = "level-play.html";
-      }
-
-      function On_Click_Editor()
-      {
-        window.location.href = "level-edit.html";
       }
     </script>
   </head>
 
   <body>
-    <nc-header id="header_elem"></nc-header>
     <main id="center_area">
       <img id="title_logo" src="image/title-logo.svg" alt="Nauti-Cats">
       <div class="start-actions">
-        <button id="play_btn" type="button" class="play-btn">Play</button>
-        <button id="editor_btn" type="button" class="edit-btn">Editor</button>
+        <a id="play_btn" type="button" href="level-play.html">Play</a>
+        <a
+          id="kofi_btn"
+          title="Support me on ko-fi.com"
+          href="https://ko-fi.com/Q8R825A1ZQ"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <img src="/images-de/ko-fi/blue.webp" alt="Ko-fi support">
+        </a>
       </div>
     </main>
   </body>
