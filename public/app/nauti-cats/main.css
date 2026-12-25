@@ -248,6 +248,45 @@ nc-btn-bar .nc-settings-range:disabled
 {
   cursor: not-allowed;
 }
+nc-header .nc-settings-section,
+nc-btn-bar .nc-settings-section
+{
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(134, 155, 183, 0.3);
+}
+nc-header .nc-settings-section-hdr,
+nc-btn-bar .nc-settings-section-hdr
+{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 600;
+  color: #c8dced;
+}
+nc-header .nc-settings-reset-btn,
+nc-btn-bar .nc-settings-reset-btn
+{
+  width: 100%;
+  padding: 8px 14px;
+  border: 2px solid rgba(239, 108, 98, 0.65);
+  border-radius: 10px;
+  background: rgba(217, 45, 32, 0.22);
+  color: #ffe4e1;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms, border-color 140ms;
+}
+nc-header .nc-settings-reset-btn:hover,
+nc-btn-bar .nc-settings-reset-btn:hover
+{
+  background: rgba(217, 45, 32, 0.42);
+  border-color: #ff9a92;
+}
 nc-header .nc-settings-actions,
 nc-btn-bar .nc-settings-actions
 {

@@ -92,6 +92,7 @@
       {
         cutscene_elem.sfx = fc.sfx;
         btn_bar.addEventListener("settings-change", On_Settings_Change);
+        btn_bar.addEventListener("reset-progress", On_Reset_Progress);
 
         btn_bar.addEventListener("fire", On_Click_Fire);
         btn_bar.addEventListener("toggle-start", On_Click_Start);
@@ -126,6 +127,24 @@
             fc.sfx?.Unlock();
             fc.sfx?.Play("ui_click");
           }
+        }
+      }
+
+      async function On_Reset_Progress(event)
+      {
+        fc.sfx?.Unlock();
+        fc.sfx?.Play("ui_click");
+        const level_url = event?.detail?.level_url || fc.ctx.Get_Current_Level_Url();
+
+        try
+        {
+          fc.level_ready = fc.Load_Level(level_url);
+          await fc.Reset(false);
+        }
+        catch (err)
+        {
+          console.error(err);
+          alert(`Unable to load level "${level_url}": ${err.message}`);
         }
       }
 

@@ -429,6 +429,19 @@ class Ctx
   }
 
   /**
+   * Resets the player's persisted current level back to the default first level (`Ctx.DEFAULT_LEVEL_ID`).
+   *
+   * @returns {string} Resulting stored level identifier.
+   */
+  Reset_Current_Level()
+  {
+    const saved = this.Save_State({ current_level: Ctx.DEFAULT_LEVEL_ID });
+    const res = saved.current_level;
+
+    return res;
+  }
+
+  /**
    * Resolves the player's persisted current level identifier into a JSON level URL.
    *
    * @returns {string} Level JSON URL (e.g. `"db/level/level-1.json?v=1"`).

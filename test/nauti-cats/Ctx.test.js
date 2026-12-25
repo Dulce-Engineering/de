@@ -16,6 +16,7 @@ test("Ctx.Get_Muted()", Test_Get_Muted);
 test("Ctx.Set_Muted()", Test_Set_Muted);
 test("Ctx.Get_Current_Level()", Test_Get_Current_Level);
 test("Ctx.Set_Current_Level()", Test_Set_Current_Level);
+test("Ctx.Reset_Current_Level()", Test_Reset_Current_Level);
 test("Ctx.Get_Current_Level_Url()", Test_Get_Current_Level_Url);
 test("Ctx.Get_Played_Cutscenes()", Test_Get_Played_Cutscenes);
 test("Ctx.Has_Played_Cutscene()", Test_Has_Played_Cutscene);
@@ -296,6 +297,28 @@ function Test_Set_Current_Level()
   // Ignores blank/invalid values
   assert.strictEqual(ctx.Set_Current_Level("   "), "level-2");
   assert.strictEqual(ctx.Set_Current_Level(null), "level-2");
+}
+
+function Test_Reset_Current_Level()
+{
+  const storage = Make_Mock_Storage({
+    "nauti-cats": JSON.stringify({
+      music_volume: 0.6,
+      sfx_volume: 0.9,
+      muted: true,
+      current_level: "level-4",
+      played_cutscenes: ["db/story/level-1-intro.json"]
+    })
+  });
+  const ctx = new Ctx({ storage });
+
+  assert.strictEqual(ctx.Reset_Current_Level(), "level-1");
+  const saved = JSON.parse(storage.getItem("nauti-cats"));
+  assert.strictEqual(saved.current_level, "level-1");
+  assert.strictEqual(saved.music_volume, 0.6);
+  assert.strictEqual(saved.sfx_volume, 0.9);
+  assert.strictEqual(saved.muted, true);
+  assert.deepStrictEqual(saved.played_cutscenes, ["db/story/level-1-intro.json"]);
 }
 
 function Test_Get_Current_Level_Url()

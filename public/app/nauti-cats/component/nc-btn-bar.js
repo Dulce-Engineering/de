@@ -31,6 +31,8 @@ import Ctx from "../lib/Ctx.js?v=1";
  * @property {HTMLSpanElement} music_vol_val - Percentage readout for music volume (`cid="music_vol_val"`).
  * @property {HTMLInputElement} sfx_vol_input - Range slider (0–100) for SFX volume (`cid="sfx_vol_input"`).
  * @property {HTMLSpanElement} sfx_vol_val - Percentage readout for SFX volume (`cid="sfx_vol_val"`).
+ * @property {HTMLSpanElement} curr_level_val - Readout showing the player's saved current level (`cid="curr_level_val"`).
+ * @property {HTMLButtonElement} reset_level_btn - Button resetting saved progress back to Level 1 (`cid="reset_level_btn"`).
  * @property {HTMLButtonElement} close_settings_btn - Button closing the settings dialog (`cid="close_settings_btn"`).
  * @property {boolean} is_editor - True when configured for editor mode; false for play mode.
  * @property {boolean} has_story - True when the active level has an intro cutscene available to replay.
@@ -44,6 +46,7 @@ import Ctx from "../lib/Ctx.js?v=1";
  * @fires CustomEvent#next-level - Dispatched when the `Next Level` button is clicked.
  * @fires CustomEvent#fire - Dispatched when the `Fire!` button is clicked.
  * @fires CustomEvent#settings-change - Dispatched whenever mute, music volume, or SFX volume changes.
+ * @fires CustomEvent#reset-progress - Dispatched when the player resets saved level progress back to Level 1.
  */
 class Nc_Btn_Bar extends HTMLElement
 {
@@ -164,8 +167,8 @@ class Nc_Btn_Bar extends HTMLElement
         <button cid="fire_btn" type="button" class="bar-btn fire-btn" hidden>Fire!</button>
         <button cid="replay_story_btn" type="button" class="bar-btn" hidden>Story</button>
       </div>
-      <dialog cid="settings_dlg" class="nc-settings-dlg" aria-label="Sound Settings">
-        <h2 class="nc-settings-title">Sound Settings</h2>
+      <dialog cid="settings_dlg" class="nc-settings-dlg" aria-label="Settings">
+        <h2 class="nc-settings-title">Settings</h2>
         <div class="nc-settings-body">
           <label class="nc-settings-toggle">
             <span>Turn off all sound</span>
@@ -187,6 +190,13 @@ class Nc_Btn_Bar extends HTMLElement
               <input cid="sfx_vol_input" type="range" min="0" max="100" step="1" class="nc-settings-range">
             </label>
           </div>
+          <div class="nc-settings-section">
+            <div class="nc-settings-section-hdr">
+              <span>Current level</span>
+              <span cid="curr_level_val" class="nc-settings-val">level-1</span>
+            </div>
+            <button cid="reset_level_btn" type="button" class="nc-settings-reset-btn">Reset to Level 1</button>
+          </div>
         </div>
         <div class="nc-settings-actions">
           <button cid="close_settings_btn" type="button" class="nc-settings-close-btn">Close</button>
@@ -206,6 +216,7 @@ class Nc_Btn_Bar extends HTMLElement
     this.fire_btn.addEventListener("click", this.On_Click_Fire);
 
     this.settings_btn.addEventListener("click", this.On_Click_Settings);
+    this.reset_level_btn.addEventListener("click", this.On_Click_Reset_Level);
     this.close_settings_btn.addEventListener("click", this.On_Click_Close_Settings);
     this.settings_dlg.addEventListener("click", this.On_Click_Dialog_Backdrop);
     this.mute_input.addEventListener("change", this.On_Change_Mute);
@@ -303,6 +314,10 @@ class Nc_Btn_Bar extends HTMLElement
       this.sfx_vol_input.disabled = state.muted;
       this.sliders_elem.classList.toggle("muted", state.muted);
       this.settings_btn.classList.toggle("muted", state.muted);
+      if (this.curr_level_val)
+      {
+        this.curr_level_val.innerText = state.current_level;
+      }
     }
   }
 
@@ -534,6 +549,26 @@ class Nc_Btn_Bar extends HTMLElement
   On_Click_Settings()
   {
     this.Open_Settings();
+  }
+
+  /**
+   * Handles clicks on the "Reset to Level 1" button inside the settings dialog.
+   * Resets persisted `current_level` in `Ctx`, closes the dialog, and dispatches `reset-progress`.
+   */
+  On_Click_Reset_Level()
+  {
+    const current_level = this.ctx.Reset_Current_Level();
+    const level_url = this.ctx.Get_Current_Level_Url();
+    this.Sync_Settings_UI();
+    this.Close_Settings();
+    this.dispatchEvent(new CustomEvent("reset-progress",
+    {
+      detail:
+      {
+        current_level,
+        level_url
+      }
+    }));
   }
 
   /**
