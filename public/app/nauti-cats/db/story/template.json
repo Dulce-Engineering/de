@@ -1,0 +1,26 @@
+[
+  {
+    "speaker": "Celestial Cat",
+    "image": "image/character/small/celestial-cat.jpg",
+    "side": "left",
+    "text": "My children, Nauti-Cats, winter is upon you and the yearly flooding has begun. You must begin your northen migration."
+  },
+  {
+    "speaker": "Generalissimo Bernie",
+    "image": "image/character/small/generalissimo-bernie.jpg",
+    "side": "right",
+    "text": "Damned! Someone has sabotaged our launch systems! We can't control their aiming and there's no time to fix them!"
+  },
+  {
+    "speaker": "Captain Carina",
+    "image": "image/character/small/captain-carina.jpg",
+    "side": "left",
+    "text": "Generalissimo, I'm no dropout-instagram-bimbo-with-daddy-issues! I can do the the manual aiming myself!"
+  },
+  {
+    "speaker": "Moco Coomaho",
+    "image": "image/character/small/moco-loca.jpg",
+    "side": "left",
+    "text": "Not so fast! Who do think sabotaged your systems!? I'll make sure none of you make it home!! Wuahahaha!"
+  },
+]
