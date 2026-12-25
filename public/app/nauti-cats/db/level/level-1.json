@@ -15,7 +15,8 @@
     {
       "class_name": "Home",
       "x": 0.091,
-      "y": 0.097
+      "y": 0.097,
+      "variant_idx": 2
     },
     {
       "class_name": "Cannon",

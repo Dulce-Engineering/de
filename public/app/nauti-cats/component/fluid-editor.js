@@ -14,7 +14,6 @@ import Ctx from "../lib/Ctx.js?v=1";
  * @property {CanvasRenderingContext2D} objs_ctx - 2D context for `objs_canvas`.
  * @property {number} objs_canvas_sw - Logical width of `objs_canvas`.
  * @property {number} objs_canvas_sh - Logical height of `objs_canvas`.
- * @property {HTMLImageElement} home_img - Preloaded sprite image for the island home.
  * @property {HTMLImageElement} cat_img - Preloaded sprite sheet for floating cats.
  * @property {number} fieldRes - Current fluid grid resolution (width and height).
  * @property {boolean} running - True while the main animation loop is active.
@@ -164,7 +163,6 @@ class Fluid_Editor extends HTMLElement
               </svg>
             </button>
           </div>
-          <img id="home_img" src="image/home.png" hidden>
           <img id="cat_img" src="image/cats.png" hidden>
         </div>
       </div>
@@ -1719,7 +1717,6 @@ class Fluid_Editor extends HTMLElement
     const level_url = this.getAttribute("level") || "db/level/level-1.json?v=1";
     this.level_ready = this.Load_Level(level_url).catch(err => console.error(err));
 
-    this.home_img.addEventListener("load", this.On_Image_Load);
     this.cat_img.addEventListener("load", this.On_Image_Load);
     this.add_obj_btn.addEventListener("click", this.On_Click_Add_Obj);
     this.del_obj_btn.addEventListener("click", this.On_Click_Del_Obj);

@@ -101,7 +101,6 @@ class Level_1
       home_obj.id = objs.length;
       home_obj.x = canvas.objs_canvas_sw / 2;
       home_obj.y = canvas.objs_canvas_sh / 2;
-      home_obj.img = canvas.home_img;
       objs.push(home_obj);
 
       const clock_obj = new this.ctx.Clock(this.ctx);

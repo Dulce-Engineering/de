@@ -151,7 +151,7 @@ function Test_Render()
 function Test_Level_1a_Includes_Jets()
 {
   const level = new Level_1a(ctx);
-  const objs = level.Init_Objs({ objs_canvas_sw: 1000, objs_canvas_sh: 1000, home_img: null });
+  const objs = level.Init_Objs({ objs_canvas_sw: 1000, objs_canvas_sh: 1000 });
   const jets = objs.filter((o) => o instanceof Jet);
 
   assert.strictEqual(jets.length, 2);

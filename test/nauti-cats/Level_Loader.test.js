@@ -19,7 +19,6 @@ function Make_Mock_Canvas()
   {
     objs_canvas_sw: 1000,
     objs_canvas_sh: 1000,
-    home_img: { tag: "home_img" },
     cat_img: { tag: "cat_img" }
   };
 
@@ -68,15 +67,27 @@ function Test_Create_Obj()
   assert.strictEqual(wall.angle, 0);
 
   // Image string resolves from canvas property when provided
-  const home = Level_Loader.Create_Obj(
+  const cat = Level_Loader.Create_Obj(
     ctx,
     canvas,
-    { class_name: "Home", x: 0.5, y: 0.5, img: "home_img" },
+    { class_name: "Cat", x: 0.5, y: 0.5, img: "cat_img" },
     1,
     "normalized"
   );
+  assert.ok(cat instanceof Cat);
+  assert.strictEqual(cat.img, canvas.cat_img);
+
+  // Home configures its own variant_idx directly without relying on canvas.home_img
+  const home = Level_Loader.Create_Obj(
+    ctx,
+    canvas,
+    { class_name: "Home", x: 0.5, y: 0.5, variant_idx: 1 },
+    2,
+    "normalized"
+  );
   assert.ok(home instanceof Home);
-  assert.strictEqual(home.img, canvas.home_img);
+  assert.strictEqual(home.variant_idx, 1);
+  assert.strictEqual(home.Get_Img_Url(), "image/portal-face-left.png");
 
   // Rejects unknown or missing class_name
   assert.throws(() => Level_Loader.Create_Obj(ctx, canvas, { class_name: "Not_A_Class" }, 0), /Unknown game object class_name/);

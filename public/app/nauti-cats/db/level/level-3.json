@@ -14,7 +14,8 @@
     {
       "class_name": "Home",
       "x": 0.8,
-      "y": 0.27
+      "y": 0.27,
+      "variant_idx": 1
     },
     {
       "class_name": "Wall",

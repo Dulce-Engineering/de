@@ -149,8 +149,7 @@ function Test_Level_1a_Init_Objs()
   {
     objs_canvas_sw: 1000,
     objs_canvas_sh: 1000,
-    cat_img: {},
-    home_img: {}
+    cat_img: {}
   };
 
   const objs = level.Init_Objs(mock_canvas);
