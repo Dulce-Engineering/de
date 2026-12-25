@@ -72,10 +72,14 @@
         line-height: 1.45;
         color: #1c2e40;
       }
+
+      a[cid=kofi_elem] img
+      {
+        height: 55px;
+      }
     </style>
     <script type="module">
       import "./component/fluid-canvas.js?v=1";
-      import "./component/nc-header.js?v=1";
       import "./component/nc-btn-bar.js?v=1";
       import "./component/nc-cutscene.js?v=1";
 
@@ -87,7 +91,7 @@
       function Main()
       {
         cutscene_elem.sfx = fc.sfx;
-        header_elem.addEventListener("settings-change", On_Settings_Change);
+        btn_bar.addEventListener("settings-change", On_Settings_Change);
 
         btn_bar.addEventListener("fire", On_Click_Fire);
         btn_bar.addEventListener("toggle-start", On_Click_Start);
@@ -127,7 +131,7 @@
 
       function Update_Header_Level_Name()
       {
-        header_elem.Set_Level_Name(fc.level?.name || fc.level?.id || "");
+        btn_bar.Set_Level_Name(fc.level?.name || fc.level?.id || "");
       }
 
       function Show_Level_Description()
@@ -244,7 +248,7 @@
         {
           try
           {
-            fc.level_ready = fc.Load_Level(`level/${next_id}.json?v=1`);
+            fc.level_ready = fc.Load_Level(`db/level/${next_id}.json?v=1`);
             await fc.Reset(false);
           }
           catch (err)
@@ -327,8 +331,6 @@
   </head>
 
   <body>
-    <nc-header id="header_elem"></nc-header>
-
     <main id="center_area">
       <div id="game_stage">
         <fluid-canvas id="fc" resolution="128"></fluid-canvas>
@@ -336,8 +338,8 @@
           <h2 id="level_desc_title"></h2>
           <p id="level_desc_text"></p>
         </div>
-        <nc-cutscene id="cutscene_elem"></nc-cutscene>
       </div>
+      <nc-cutscene id="cutscene_elem" hide-counter hide-timer hide-hint></nc-cutscene>
     </main>
 
     <nc-btn-bar id="btn_bar"></nc-btn-bar>

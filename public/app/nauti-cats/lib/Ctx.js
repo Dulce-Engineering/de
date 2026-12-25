@@ -431,13 +431,13 @@ class Ctx
   /**
    * Resolves the player's persisted current level identifier into a JSON level URL.
    *
-   * @returns {string} Level JSON URL (e.g. `"level/level-1.json?v=1"`).
+   * @returns {string} Level JSON URL (e.g. `"db/level/level-1.json?v=1"`).
    */
   Get_Current_Level_Url()
   {
     const level_id = this.Get_Current_Level();
     const is_path = level_id.includes("/") || /\.json(\?.*)?$/i.test(level_id);
-    const res = is_path ? level_id : `level/${level_id}.json?v=1`;
+    const res = is_path ? level_id : `db/level/${level_id}.json?v=1`;
 
     return res;
   }
@@ -457,7 +457,7 @@ class Ctx
   /**
    * Returns true if the given cutscene identifier/path has already been played.
    *
-   * @param {string} cutscene_id - Cutscene path or identifier (e.g. `"story/level-1-intro.json"`).
+   * @param {string} cutscene_id - Cutscene path or identifier (e.g. `"db/story/level-1-intro.json"`).
    * @returns {boolean} True when already played.
    */
   Has_Played_Cutscene(cutscene_id)

@@ -14,6 +14,9 @@ import "../../../component/DeTextAnims/de-text-typewriter/index.js?v=1";
  * - `side` {"left"|"right"|"center"} [side="left"] — Portrait alignment.
  *
  * @customElement nc-cutscene
+ * @attribute {string} [hide-counter] - Presence hides the frame counter label (`counter_elem`).
+ * @attribute {string} [hide-timer] - Presence hides the bottom progress timer track (`timer_track_elem`).
+ * @attribute {string} [hide-hint] - Presence hides the advance hint text (`hint_elem`).
  * @property {Ctx} ctx - Shared Nauti-Cats context handle.
  * @property {Sfx_Player} sfx - Sound effects player used for new-dialog frame cues.
  * @property {boolean} active - True while a cutscene sequence is loading or playing.
@@ -31,6 +34,8 @@ import "../../../component/DeTextAnims/de-text-typewriter/index.js?v=1";
  * @property {HTMLElement} speaker_elem - Speaker name heading (`cid="speaker_elem"`).
  * @property {HTMLElement} counter_elem - Frame counter label (`cid="counter_elem"`).
  * @property {DeTextTypewriter} typewriter_elem - Typewriter dialog text component (`cid="typewriter_elem"`).
+ * @property {HTMLElement} hint_elem - Advance hint label (`cid="hint_elem"`).
+ * @property {HTMLElement} timer_track_elem - Bottom timer progress track container (`cid="timer_track_elem"`).
  * @property {HTMLElement} timer_fill_elem - Animated timer progress bar fill (`cid="timer_fill_elem"`).
  * @fires CustomEvent#frame - Dispatched whenever a frame becomes visible (`detail: { index, total, frame, delay_ms }`).
  * @fires CustomEvent#complete - Dispatched when the final frame completes naturally or via advance.
@@ -43,6 +48,16 @@ class Nc_Cutscene extends HTMLElement
   static BASE_DELAY_MS = 1000;
   static MS_PER_CHAR = 200;
   static TYPEWRITER_SPEED_MS = 32;
+
+  /**
+   * Lists observed HTML attributes that trigger `attributeChangedCallback`.
+   *
+   * @returns {Array<string>} Observed attribute names.
+   */
+  static get observedAttributes()
+  {
+    return ["hide-counter", "hide-timer", "hide-hint"];
+  }
 
   /**
    * Computes the display duration in milliseconds for a frame based on text length.
@@ -100,6 +115,48 @@ class Nc_Cutscene extends HTMLElement
   }
 
   /**
+   * Lifecycle callback invoked when an observed attribute changes.
+   *
+   * @param {string} name - Attribute name.
+   * @param {string|null} old_val - Previous attribute value.
+   * @param {string|null} new_val - New attribute value.
+   */
+  attributeChangedCallback(name, old_val, new_val)
+  {
+    if (old_val !== new_val && this.rendered)
+    {
+      if (name === "hide-counter" || name === "hide-timer" || name === "hide-hint")
+      {
+        this.Update_Visibility();
+      }
+    }
+  }
+
+  /**
+   * Synchronizes visibility of the frame counter, timer track, and advance hint from HTML attributes.
+   */
+  Update_Visibility()
+  {
+    if (this.counter_elem)
+    {
+      const hide_counter = this.hasAttribute("hide-counter") && this.getAttribute("hide-counter") !== "false";
+      this.counter_elem.hidden = hide_counter;
+    }
+
+    if (this.timer_track_elem)
+    {
+      const hide_timer = this.hasAttribute("hide-timer") && this.getAttribute("hide-timer") !== "false";
+      this.timer_track_elem.hidden = hide_timer;
+    }
+
+    if (this.hint_elem)
+    {
+      const hide_hint = this.hasAttribute("hide-hint") && this.getAttribute("hide-hint") !== "false";
+      this.hint_elem.hidden = hide_hint;
+    }
+  }
+
+  /**
    * Renders the cutscene overlay markup, binds `cid` shortcuts, and wires click navigation.
    */
   Render()
@@ -118,9 +175,9 @@ class Nc_Cutscene extends HTMLElement
           <div class="nc-cutscene-text">
             <de-text-typewriter cid="typewriter_elem" auto-start="false" speed="${Nc_Cutscene.TYPEWRITER_SPEED_MS}"></de-text-typewriter>
           </div>
-          <div class="nc-cutscene-hint">Click, Space, or Tab to advance</div>
+          <div cid="hint_elem" class="nc-cutscene-hint">Click, Space, or Tab to advance</div>
         </div>
-        <div class="nc-cutscene-timer-track">
+        <div cid="timer_track_elem" class="nc-cutscene-timer-track">
           <div cid="timer_fill_elem" class="nc-cutscene-timer-fill"></div>
         </div>
       </div>
@@ -129,6 +186,7 @@ class Nc_Cutscene extends HTMLElement
     this.ctx.Utils.Set_Id_Shortcuts(this, this, "cid");
     this.addEventListener("click", this.On_Click);
     this.rendered = true;
+    this.Update_Visibility();
   }
 
   /**

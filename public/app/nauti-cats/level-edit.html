@@ -462,7 +462,6 @@
     </style>
     <script type="module">
       import "./component/fluid-editor.js?v=1";
-      import "./component/nc-header.js?v=1";
       import "./component/nc-btn-bar.js?v=1";
 
       Main();
@@ -487,7 +486,7 @@
 
       function Update_Header_Level_Name()
       {
-        header_elem.Set_Level_Name(fe.level?.name || fe.level?.id || "");
+        btn_bar.Set_Level_Name(fe.level?.name || fe.level?.id || "");
       }
 
       function On_Click_Details()
@@ -571,11 +570,9 @@
   </head>
 
   <body>
-    <nc-header id="header_elem"></nc-header>
-
     <main id="center_area">
       <div id="game_stage">
-        <fluid-editor id="fe" resolution="128" level="level/level-1.json?v=1"></fluid-editor>
+        <fluid-editor id="fe" resolution="128" level="db/level/level-1.json?v=1"></fluid-editor>
       </div>
     </main>
 

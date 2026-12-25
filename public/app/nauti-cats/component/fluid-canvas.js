@@ -598,7 +598,7 @@ class Fluid_Canvas extends HTMLElement
     catch (err)
     {
       console.error(err);
-      const fallback_url = `level/${Ctx.DEFAULT_LEVEL_ID}.json?v=1`;
+      const fallback_url = `db/level/${Ctx.DEFAULT_LEVEL_ID}.json?v=1`;
       if (level_url !== fallback_url)
       {
         this.ctx.Set_Current_Level(Ctx.DEFAULT_LEVEL_ID);

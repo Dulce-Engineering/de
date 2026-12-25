@@ -109,7 +109,7 @@ function Test_Create_Level()
   const canvas = Make_Mock_Canvas();
 
   // 1. Real level-1a.json paired with Level_1a class (must not carry Level_1-only cat_count)
-  const cfg_1a = JSON.parse(fs.readFileSync("public/app/nauti-cats/level/level-1a.json", "utf8"));
+  const cfg_1a = JSON.parse(fs.readFileSync("public/app/nauti-cats/db/level/bk/level-1a.json", "utf8"));
   assert.strictEqual("cat_count" in cfg_1a, false);
   const level_1a = loader.Create_Level(cfg_1a);
   assert.ok(level_1a instanceof Level_1a);
@@ -130,7 +130,7 @@ function Test_Create_Level()
   assert.strictEqual(objs_1a.filter(o => o instanceof Score).length, 1);
 
   // 2. Real level-1.json paired with Level_1 class (preserves custom Spawn_Cats behavior)
-  const cfg_1 = JSON.parse(fs.readFileSync("public/app/nauti-cats/level/level-1.json", "utf8"));
+  const cfg_1 = JSON.parse(fs.readFileSync("public/app/nauti-cats/db/level/bk/level-1.json", "utf8"));
   const level_1 = loader.Create_Level(cfg_1);
   assert.ok(level_1 instanceof Level_1);
   const objs_1 = level_1.Init_Objs(canvas);
@@ -167,19 +167,19 @@ async function Test_Load_Url()
     globalThis.fetch = async (url) =>
     {
       let res = { ok: false, status: 404, json: async () => ({}) };
-      if (url === "level/level-1a.json")
+      if (url === "db/level/bk/level-1a.json")
       {
-        const data = JSON.parse(fs.readFileSync("public/app/nauti-cats/level/level-1a.json", "utf8"));
+        const data = JSON.parse(fs.readFileSync("public/app/nauti-cats/db/level/bk/level-1a.json", "utf8"));
         res = { ok: true, status: 200, json: async () => data };
       }
       return res;
     };
 
-    const level = await loader.Load_Url("level/level-1a.json");
+    const level = await loader.Load_Url("db/level/bk/level-1a.json");
     assert.ok(level instanceof Level_1a);
     assert.strictEqual(level.id, "level-1a");
 
-    await assert.rejects(() => loader.Load_Url("level/missing.json"), /HTTP 404/);
+    await assert.rejects(() => loader.Load_Url("db/level/missing.json"), /HTTP 404/);
   }
   finally
   {
@@ -190,7 +190,7 @@ async function Test_Load_Url()
 async function Test_Load_File()
 {
   const loader = new Level_Loader(ctx);
-  const json_text = fs.readFileSync("public/app/nauti-cats/level/level-1a.json", "utf8");
+  const json_text = fs.readFileSync("public/app/nauti-cats/db/level/bk/level-1a.json", "utf8");
   const blob = new Blob([json_text], { type: "application/json" });
 
   const level = await loader.Load_File(blob);

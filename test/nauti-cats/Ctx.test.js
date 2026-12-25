@@ -303,13 +303,13 @@ function Test_Get_Current_Level_Url()
   const storage = Make_Mock_Storage();
   const ctx = new Ctx({ storage });
 
-  assert.strictEqual(ctx.Get_Current_Level_Url(), "level/level-1.json?v=1");
+  assert.strictEqual(ctx.Get_Current_Level_Url(), "db/level/level-1.json?v=1");
 
   ctx.Set_Current_Level("level-4");
-  assert.strictEqual(ctx.Get_Current_Level_Url(), "level/level-4.json?v=1");
+  assert.strictEqual(ctx.Get_Current_Level_Url(), "db/level/level-4.json?v=1");
 
-  ctx.Set_Current_Level("level/custom.json?v=2");
-  assert.strictEqual(ctx.Get_Current_Level_Url(), "level/custom.json?v=2");
+  ctx.Set_Current_Level("db/level/custom.json?v=2");
+  assert.strictEqual(ctx.Get_Current_Level_Url(), "db/level/custom.json?v=2");
 }
 
 function Test_Get_Played_Cutscenes()

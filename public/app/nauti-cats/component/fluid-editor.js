@@ -6,7 +6,7 @@ import Ctx from "../lib/Ctx.js?v=1";
  *
  * @customElement fluid-editor
  * @attribute {number} [resolution=128] - Square grid resolution of the fluid simulation.
- * @attribute {string} [level="level/level-1a.json?v=1"] - URL of the default JSON level configuration to load.
+ * @attribute {string} [level="db/level/level-1.json?v=1"] - URL of the default JSON level configuration to load.
  * @property {Ctx} ctx - Dependency container holding class references for levels and game objects.
  * @property {HTMLCanvasElement} canvas - Fluid density rendering canvas element.
  * @property {CanvasRenderingContext2D} canvas_ctx - 2D context for `canvas`.
@@ -219,7 +219,7 @@ class Fluid_Editor extends HTMLElement
           </label>
           <label class="editor-dlg-field">
             <span>Intro Cutscene</span>
-            <input cid="level_cutscene_input" type="text" class="editor-dlg-input" placeholder="story/level-1-intro.json">
+            <input cid="level_cutscene_input" type="text" class="editor-dlg-input" placeholder="db/story/level-1-intro.json">
           </label>
         </div>
         <div class="editor-dlg-actions">
@@ -1716,7 +1716,7 @@ class Fluid_Editor extends HTMLElement
     const r = this.Get_Attribute_Int("resolution", 128);
     this.Set_Resolution(r);
 
-    const level_url = this.getAttribute("level") || "level/level-1a.json?v=1";
+    const level_url = this.getAttribute("level") || "db/level/level-1.json?v=1";
     this.level_ready = this.Load_Level(level_url).catch(err => console.error(err));
 
     this.home_img.addEventListener("load", this.On_Image_Load);

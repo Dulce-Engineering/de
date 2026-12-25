@@ -1,6 +1,6 @@
 /**
  * Defines object layout and initialization for Level 1a of Nauti-Cats.
- * When loaded from JSON (`level/level-1a.json`) via `Level_Loader`, builds all
+ * When loaded from JSON (`db/level/level-1.json`) via `Level_Loader`, builds all
  * objects directly from `this.config.objs`; falls back to programmatic defaults
  * when instantiated directly without a JSON config.
  *
