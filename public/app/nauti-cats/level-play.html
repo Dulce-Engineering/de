@@ -72,6 +72,23 @@
         line-height: 1.45;
         color: #1c2e40;
       }
+      #level_desc_goal
+      {
+        margin: 12px 0 0 0;
+        padding: 8px 14px;
+        border-radius: 10px;
+        background-color: rgb(228 238 247);
+        font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+        font-size: clamp(13.5px, 1.9vmin, 17px);
+        font-weight: 700;
+        line-height: 1.35;
+        color: #14212e;
+      }
+      #level_desc_text[hidden],
+      #level_desc_goal[hidden]
+      {
+        display: none;
+      }
 
       a[cid=kofi_elem] img
       {
@@ -157,12 +174,30 @@
       {
         const desc = typeof fc.level?.description === "string" ? fc.level.description.trim() : "";
         const title = fc.level?.name || fc.level?.id || "";
+        const min_score = typeof fc.level?.min_score === "number" && Number.isFinite(fc.level.min_score)
+          ? Math.max(0, Math.trunc(fc.level.min_score))
+          : 0;
+        const has_goal = min_score > 0;
 
-        if (desc.length > 0)
+        if (desc.length > 0 || has_goal)
         {
           level_desc_title.innerText = title;
           level_desc_title.hidden = title.length === 0;
           level_desc_text.innerText = desc;
+          level_desc_text.hidden = desc.length === 0;
+
+          if (has_goal)
+          {
+            const cat_word = min_score === 1 ? "cat" : "cats";
+            level_desc_goal.innerText = `Save at least ${min_score} ${cat_word} to advance.`;
+            level_desc_goal.hidden = false;
+          }
+          else
+          {
+            level_desc_goal.innerText = "";
+            level_desc_goal.hidden = true;
+          }
+
           level_desc_elem.hidden = false;
         }
         else
@@ -355,6 +390,7 @@
         <div id="level_desc_elem" hidden>
           <h2 id="level_desc_title"></h2>
           <p id="level_desc_text"></p>
+          <p id="level_desc_goal" hidden></p>
         </div>
       </div>
     </main>

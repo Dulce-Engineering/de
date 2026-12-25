@@ -95,7 +95,7 @@ class Fluid_Canvas extends HTMLElement
           <div class="finish-row">
             <span class="finish-label">Cats not saved</span>
             <span id="unsaved_count" class="finish-count">0</span>
-            <span id="unsaved_pts" class="finish-pts negative">0 pts</span>
+            <span id="unsaved_pts" class="finish-pts">0 pts</span>
           </div>
           <div class="finish-row finish-total">
             <span class="finish-label">Total points</span>
@@ -337,13 +337,13 @@ class Fluid_Canvas extends HTMLElement
   }
 
   /**
-   * Computes the player's net total points (`+1` per saved cat, `-1` per unsaved cat).
+   * Computes the player's total points (`+1` per saved cat, with no subtraction for unsaved cats).
    *
-   * @returns {number} Net total points.
+   * @returns {number} Total points.
    */
   Get_Total_Points()
   {
-    const res = this.score - this.Get_Unsaved_Cat_Count();
+    const res = this.score;
 
     return res;
   }
@@ -361,8 +361,8 @@ class Fluid_Canvas extends HTMLElement
     const saved_count = this.score;
     const saved_pts = saved_count;
     const unsaved_count = this.Get_Unsaved_Cat_Count();
-    const unsaved_pts = -unsaved_count;
-    const total_pts = saved_pts + unsaved_pts;
+    const unsaved_pts = 0;
+    const total_pts = saved_pts;
 
     this.cat_count.innerText = String(saved_count);
     this.saved_pts.innerText = this.Format_Points(saved_pts, true);
