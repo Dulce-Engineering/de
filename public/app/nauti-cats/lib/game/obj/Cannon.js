@@ -146,7 +146,6 @@ class Cannon
       cat.y = tip.y;
       cat.vx = dir_x * this.launch_speed;
       cat.vy = dir_y * this.launch_speed;
-      cat.img = canvas.cat_img;
 
       const cannon_idx = canvas.objs.indexOf(this);
       if (cannon_idx >= 0)

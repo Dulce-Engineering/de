@@ -2,6 +2,8 @@
  * Represents a floating cat game object driven by the `Physics` system.
  * Declares `mass`, velocity, radius, and hydrodynamic drag parameters so `Physics.Step`
  * automatically handles fluid drag, two-way momentum transfer, border bounce, and collisions.
+ * Manages its own 9-row directional WebP sprite sheet (`0:S`..`8:N`) and mirrors rows `7..1`
+ * at runtime via `ctx.scale(-1, 1)` to render smooth 16-direction headings.
  *
  * @property {Object} ctx - Game context containing class references (e.g. `Utils`).
  * @property {number|string|null} id - Unique object identifier within the level.
@@ -20,10 +22,43 @@
  * @property {number} max_wake_density - Maximum wake dye density stamped per cell.
  * @property {number} wake_radius - Wake brush radius in fluid grid cells.
  * @property {number} wake_threshold - Minimum lost momentum per frame required to disturb the fluid.
- * @property {HTMLImageElement|null} img - Directional sprite sheet image used for rendering.
+ * @property {Array<string>} img_urls - Ordered list of directional sprite sheet URLs for cat variants.
+ * @property {number} variant_idx - Zero-based index into `img_urls` selecting the active cat variant.
+ * @property {HTMLImageElement|null} img - Loaded directional sprite sheet image used for rendering.
+ * @property {number} last_dir - Most recent 16-direction heading index (`0..15`), retained when stationary.
  */
 class Cat
 {
+  static DEFAULT_IMG_URLS =
+  [
+    "image/cat-ginger-boat.webp"
+  ];
+  static img_cache = new Map();
+  static CELL_SIZE = 96;
+  static DRAW_SIZE = 64;
+  static DIR_COUNT = 16;
+
+  /**
+   * Maps a canvas-space velocity vector `(vx, vy)` (`+x` East, `+y` South) to one of
+   * 16 clockwise compass direction indices (`0 = S`, `4 = W`, `8 = N`, `12 = E`).
+   *
+   * @param {number} vx - Horizontal velocity in canvas pixels per frame.
+   * @param {number} vy - Vertical velocity in canvas pixels per frame.
+   * @returns {number} Direction index in `0..15`.
+   */
+  static Calc_Dir_16(vx, vy)
+  {
+    let angle = Math.atan2(-vx, vy);
+    if (angle < 0)
+    {
+      angle += Math.PI * 2;
+    }
+    const step = (Math.PI * 2) / Cat.DIR_COUNT;
+    const dir = (Math.round(angle / step) % Cat.DIR_COUNT) || 0;
+
+    return dir;
+  }
+
   /**
    * Initializes a Cat with the given game context and default properties.
    *
@@ -48,16 +83,22 @@ class Cat
     this.max_wake_density = 120;
     this.wake_radius = 1;
     this.wake_threshold = 0.15;
+    this.img_urls = [...Cat.DEFAULT_IMG_URLS];
+    this.variant_idx = 0;
     this.img = null;
+    this.last_dir = 0;
   }
 
   /**
    * Reports this cat's inspectable attributes, values, and descriptions for editor display.
    *
-   * @returns {Array<{ key: string, value: *, type: string, readonly?: boolean, description: string }>} Attribute descriptors.
+   * @returns {Array<{ key: string, value: *, type: string, readonly?: boolean, min?: number, max?: number, step?: number, description: string }>} Attribute descriptors.
    */
   Get_Attrs()
   {
+    const max_variant = Array.isArray(this.img_urls) && this.img_urls.length > 0
+      ? this.img_urls.length - 1
+      : Cat.DEFAULT_IMG_URLS.length - 1;
     const attrs =
     [
       { key: "id", value: this.id, type: "number", readonly: true, description: "Unique object identifier within the level." },
@@ -75,37 +116,150 @@ class Cat
       { key: "wake_density_scale", value: this.wake_density_scale, type: "number", description: "Multiplier converting lost momentum into visible wake dye." },
       { key: "max_wake_density", value: this.max_wake_density, type: "number", description: "Maximum wake dye density stamped per fluid cell." },
       { key: "wake_radius", value: this.wake_radius, type: "number", description: "Wake brush radius in fluid grid cells." },
-      { key: "wake_threshold", value: this.wake_threshold, type: "number", description: "Minimum lost momentum per frame required to disturb the fluid." }
+      { key: "wake_threshold", value: this.wake_threshold, type: "number", description: "Minimum lost momentum per frame required to disturb the fluid." },
+      { key: "variant_idx", value: this.variant_idx, type: "number", min: 0, max: max_variant, step: 1, description: `Index into img_urls selecting the cat sprite sheet variant (0..${max_variant}).` }
     ];
 
     return attrs;
   }
 
   /**
-   * Binds the default cat sprite sheet from `canvas.cat_img` if no custom image is set.
+   * Updates an attribute value from the editor, clamping `variant_idx` to the valid `img_urls` range.
+   *
+   * @param {string} key - Attribute name to update.
+   * @param {*} value - New attribute value.
+   */
+  Set_Attr(key, value)
+  {
+    if (key === "variant_idx")
+    {
+      const urls = Array.isArray(this.img_urls) && this.img_urls.length > 0
+        ? this.img_urls
+        : Cat.DEFAULT_IMG_URLS;
+      const raw = Number.isFinite(value) ? Math.trunc(value) : 0;
+      this.variant_idx = Math.max(0, Math.min(urls.length - 1, raw));
+    }
+    else
+    {
+      this[key] = value;
+    }
+  }
+
+  /**
+   * Resolves the active cat sprite sheet URL from `this.img_urls` at `this.variant_idx`.
+   *
+   * @returns {string} Active sprite sheet URL.
+   */
+  Get_Img_Url()
+  {
+    const urls = Array.isArray(this.img_urls) && this.img_urls.length > 0
+      ? this.img_urls
+      : Cat.DEFAULT_IMG_URLS;
+    const raw_idx = Number.isFinite(this.variant_idx) ? Math.trunc(this.variant_idx) : 0;
+    const clamped_idx = Math.max(0, Math.min(urls.length - 1, raw_idx));
+    const candidate = urls[clamped_idx];
+    const url = typeof candidate === "string" && candidate.trim().length > 0
+      ? candidate.trim()
+      : Cat.DEFAULT_IMG_URLS[0];
+
+    return url;
+  }
+
+  /**
+   * Loads (or retrieves from `Cat.img_cache`) the directional sprite sheet for the active variant URL.
+   * If the image finishes loading while `canvas` is paused, triggers a redraw so the cat appears immediately.
+   *
+   * @param {HTMLElement|null} [canvas=null] - Optional host canvas component to redraw on async load.
+   * @returns {HTMLImageElement|null} Loaded or loading image element, or existing `this.img` when `Image` is unavailable.
+   */
+  Load_Img(canvas = null)
+  {
+    let img = this.img;
+    const src = this.Get_Img_Url();
+
+    if (typeof Image === "function")
+    {
+      const needs_load = !img || (img._nc_src && img._nc_src !== src);
+      if (needs_load)
+      {
+        if (Cat.img_cache.has(src))
+        {
+          img = Cat.img_cache.get(src);
+        }
+        else
+        {
+          img = new Image();
+          img._nc_src = src;
+          img.src = src;
+          Cat.img_cache.set(src, img);
+        }
+        this.img = img;
+      }
+
+      if (img && !img.complete && typeof img.addEventListener === "function" && canvas)
+      {
+        img.addEventListener("load", () =>
+        {
+          if (!canvas.running && Array.isArray(canvas.objs) && typeof canvas.Render_Objs === "function")
+          {
+            canvas.Render_Objs(0);
+          }
+        }, { once: true });
+      }
+    }
+
+    return img;
+  }
+
+  /**
+   * Ensures the cat's directional sprite sheet is loaded.
    *
    * @param {HTMLElement} canvas - Host `Fluid_Canvas` component instance.
    */
   Init(canvas)
   {
-    if (!this.img && canvas?.cat_img)
-    {
-      this.img = canvas.cat_img;
-    }
+    this.Load_Img(canvas);
   }
 
   /**
-   * Renders the cat sprite at local origin `(0, 0)` oriented along its current velocity vector.
+   * Renders the cat sprite at local origin `(0, 0)` oriented along its current velocity vector
+   * using 16-direction lookup against the 9-row sprite sheet with runtime horizontal mirroring.
    *
    * @param {HTMLElement} canvas - Host `Fluid_Canvas` component instance.
    * @param {DOMHighResTimeStamp} timestamp - Frame timestamp supplied by `requestAnimationFrame`.
    */
   Render(canvas, timestamp)
   {
-    const ctx = canvas.objs_ctx;
-    const dir = this.ctx.Utils.Calc_Direction(this.vx, -this.vy);
-    const frame_dy = dir * 32 + 1;
-    ctx.drawImage(this.img, 0, frame_dy, 32, 32, -16, -22, 64, 64);
+    const img = this.Load_Img(canvas);
+    const is_ready = Boolean(img) && (img.complete === undefined || (img.complete && img.naturalWidth > 0));
+    if (is_ready)
+    {
+      const speed_sq = this.vx * this.vx + this.vy * this.vy;
+      if (speed_sq > 1e-6)
+      {
+        this.last_dir = Cat.Calc_Dir_16(this.vx, this.vy);
+      }
+
+      const dir = this.last_dir;
+      const mirror = dir > 8;
+      const row = mirror ? Cat.DIR_COUNT - dir : dir;
+      const cell = Cat.CELL_SIZE;
+      const draw = Cat.DRAW_SIZE;
+      const half = draw / 2;
+      const ctx = canvas.objs_ctx;
+
+      if (mirror)
+      {
+        ctx.save();
+        ctx.scale(-1, 1);
+        ctx.drawImage(img, 0, row * cell, cell, cell, -half, -half, draw, draw);
+        ctx.restore();
+      }
+      else
+      {
+        ctx.drawImage(img, 0, row * cell, cell, cell, -half, -half, draw, draw);
+      }
+    }
   }
 
   /**

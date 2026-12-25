@@ -117,8 +117,7 @@ function Test_Level_1_Clock()
   const mock_canvas =
   {
     objs_canvas_sw: 1000,
-    objs_canvas_sh: 1000,
-    cat_img: {}
+    objs_canvas_sh: 1000
   };
 
   const objs = level.Init_Objs(mock_canvas);

@@ -14,7 +14,6 @@ import Ctx from "../lib/Ctx.js?v=1";
  * @property {CanvasRenderingContext2D} objs_ctx - 2D context for `objs_canvas`.
  * @property {number} objs_canvas_sw - Logical width of `objs_canvas`.
  * @property {number} objs_canvas_sh - Logical height of `objs_canvas`.
- * @property {HTMLImageElement} cat_img - Preloaded sprite sheet for floating cats.
  * @property {HTMLElement} finish_dlg - End-of-round summary overlay.
  * @property {HTMLElement} cat_count - Element inside `finish_dlg` displaying saved cats count.
  * @property {HTMLElement} saved_pts - Element inside `finish_dlg` displaying points earned from saved cats.
@@ -85,7 +84,6 @@ class Fluid_Canvas extends HTMLElement
     this.innerHTML = `
       <canvas id="canvas"></canvas>
       <canvas id="objs_canvas" width="1000" height="1000"></canvas>
-      <img id="cat_img" src="image/cats.png" hidden>  
       <div id="finish_dlg" class="msg">
         <h2 class="finish-title">Time's Up!</h2>
         <div class="finish-summary">

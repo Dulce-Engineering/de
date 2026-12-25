@@ -103,8 +103,18 @@ See `story.md` for narrative bios of the cast. All characters (cats, dogs, drago
 | :--- | :--- | :--- |
 | **Title / Full-bleed Backgrounds** | `image/` | `.webp` (cropped cleanly, no border margins; e.g. `1400×1400`) |
 | **Vector Logos & Emblems** | `image/` | `.svg` with embedded fonts where required (`title-logo.svg`) |
+| **Static Game Sprites & Variants** | `image/` | Separate 32-bit transparent RGBA `.png` per static object or level-chosen variant (e.g. `portal-face-front.png`, `portal-face-left.png`, `portal-face-right.png` at `152×168`), de-matted with zero white halo |
+| **Animated / Directional Entity Sheets** | `image/` | Per-entity uniform-grid transparent RGBA `.png` (rows = direction, columns = animation frame; `64×64` to `128×128` per cell for crisp retina outlines, no external atlas JSON) |
 | **Character Masters** | `image/character/` | Portrait 3:4 high-res master (`864×1152` JPEG on `#FEFDF9`) |
 | **Runtime Cutscene Portraits** | `image/character/small/` | `360×480` JPEG (quality ~`0.82`, ~`14–25 KB` each) on `#FEFDF9` so `<nc-cutscene>` preloads fast and blends seamlessly with `--nc-cutscene-image-bg` |
+
+### Sprite Packaging & Loading Policy
+Nauti-Cats uses a **hybrid sprite strategy** (see `architecture.md` — **ADR-004** for full rationale):
+
+- **Separate files** for static objects and level-selected variants (`Home` portals, rocks, barrels, boulders, walls): only variants used by the active level are fetched, and individual assets can be swapped or regenerated without repacking an atlas.
+- **Per-entity uniform-grid sprite sheets** for multi-direction or animated entities (`Cat`, future animated props): all directions/frames of an entity load atomically (preventing mid-motion flicker) and slice with simple `col * frame_w` / `row * frame_h` math—no build step or coordinate manifest required.
+- **No game-wide mega-atlas:** HTML5 Canvas 2D and HTTP/2 hosting gain nothing from packing unrelated game objects into a single texture sheet, while adding unnecessary build-tooling friction.
+- **Object-owned loading:** Every sprite-backed game object manages its own `DEFAULT_IMG_URLS`, `img_urls`, `variant_idx`, static `img_cache`, and `Load_Img(canvas)` (following `lib/game/obj/Home.js`) rather than passing DOM `<img>` handles through `fluid-canvas` or `fluid-editor`.
 
 ---
 

@@ -87,11 +87,9 @@ function Test_Fire()
   cannon.angle = -Math.PI / 2;
 
   const boosts = [];
-  const mock_img = { src: "cats.png" };
   const mock_canvas =
   {
     objs: [cannon],
-    cat_img: mock_img,
     Add_Fluid_Boost(x, y, vx, vy, density, radius, frames)
     {
       boosts.push({ x, y, vx, vy, density, radius, frames });
@@ -104,7 +102,7 @@ function Test_Fire()
   Assert_Close(cat.y, 926);
   Assert_Close(cat.vx, 0);
   Assert_Close(cat.vy, -cannon.launch_speed);
-  assert.strictEqual(cat.img, mock_img);
+  assert.strictEqual(cat.Get_Img_Url(), "image/cat-ginger-boat.webp");
   assert.strictEqual(mock_canvas.objs[0], cat);
   assert.strictEqual(mock_canvas.objs[1], cannon);
   assert.strictEqual(boosts.length, 0);
@@ -148,8 +146,7 @@ function Test_Level_1a_Init_Objs()
   const mock_canvas =
   {
     objs_canvas_sw: 1000,
-    objs_canvas_sh: 1000,
-    cat_img: {}
+    objs_canvas_sh: 1000
   };
 
   const objs = level.Init_Objs(mock_canvas);

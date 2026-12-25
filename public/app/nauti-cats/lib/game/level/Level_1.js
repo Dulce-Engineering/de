@@ -53,7 +53,6 @@ class Level_1
       const cat = new this.ctx.Cat(this.ctx);
       cat.x = Math.random() * canvas.objs_canvas_sw;
       cat.y = Math.random() * canvas.objs_canvas_sh;
-      cat.img = canvas.cat_img;
       cats.push(cat);
     }
 
