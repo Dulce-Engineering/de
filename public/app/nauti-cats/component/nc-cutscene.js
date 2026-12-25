@@ -46,8 +46,8 @@ class Nc_Cutscene extends HTMLElement
   static tname = "nc-cutscene";
   static MIN_DELAY_MS = 2200;
   static BASE_DELAY_MS = 1000;
-  static MS_PER_CHAR = 200;
-  static TYPEWRITER_SPEED_MS = 32;
+  static MS_PER_CHAR = 100;
+  static TYPEWRITER_SPEED_MS = 70;
 
   /**
    * Lists observed HTML attributes that trigger `attributeChangedCallback`.

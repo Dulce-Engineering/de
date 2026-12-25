@@ -217,19 +217,18 @@
 
       function On_Click_Start()
       {
-        fc.sfx?.Unlock();
-        fc.sfx?.Play("ui_click");
-        if (cutscene_elem.active)
+        if (!cutscene_elem.active)
         {
-          cutscene_elem.Stop();
-        }
-        else if (fc.running)
-        {
-          fc.Pause();
-        }
-        else
-        {
-          fc.Start();
+          fc.sfx?.Unlock();
+          fc.sfx?.Play("ui_click");
+          if (fc.running)
+          {
+            fc.Pause();
+          }
+          else
+          {
+            fc.Start();
+          }
         }
       }
 
@@ -358,10 +357,10 @@
           <p id="level_desc_text"></p>
         </div>
       </div>
-      <nc-cutscene id="cutscene_elem" hide-counter hide-timer hide-hint></nc-cutscene>
     </main>
 
     <nc-btn-bar id="btn_bar"></nc-btn-bar>
+    <nc-cutscene id="cutscene_elem" hide-counter hide-timer hide-hint></nc-cutscene>
   </body>
 
 </html>

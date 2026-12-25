@@ -402,19 +402,18 @@ class Nc_Btn_Bar extends HTMLElement
   }
 
   /**
-   * Configures the button bar for an active intro cutscene, displaying only the
-   * `"Continue"` action button so the player can end the cutscene and proceed to the level intro.
+   * Configures the button bar for an active cutscene, hiding gameplay action buttons
+   * so the cutscene cannot be skipped while playing.
    */
   Set_Cutscene_State()
   {
     this.is_editor = false;
-    this.settings_btn.hidden = false;
+    this.settings_btn.hidden = true;
     this.details_btn.hidden = true;
     this.download_btn.hidden = true;
     this.upload_btn.hidden = true;
     this.replay_story_btn.hidden = true;
-    this.start_btn.hidden = false;
-    this.start_btn.innerText = "Continue";
+    this.start_btn.hidden = true;
     this.fire_btn.hidden = true;
     this.reset_btn.hidden = true;
     this.next_level_btn.hidden = true;

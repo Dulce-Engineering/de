@@ -547,11 +547,12 @@ nc-btn-bar button.fire-btn:disabled
 nc-cutscene
 {
   --nc-cutscene-image-bg: #fefdf9;
-  position: absolute;
+  position: fixed;
   inset: 0;
-  z-index: 12;
+  z-index: 30;
   width: 100%;
   height: 100%;
+  container-type: size;
   display: flex;
   align-items: center;
   justify-content: center;
