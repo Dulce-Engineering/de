@@ -112,6 +112,15 @@ function Test_Render()
 function Test_Level_1a_Includes_Walls()
 {
   const level = new Level_1a(ctx);
+  assert.deepStrictEqual(level.Init_Objs({ objs_canvas_sw: 1000, objs_canvas_sh: 1000 }), []);
+
+  level.config = {
+    coord_space: "normalized",
+    objs: [
+      { class_name: "Wall", x1: 0.22, y1: 0.4, x2: 0.42, y2: 0.2 },
+      { class_name: "Wall", x1: 0.78, y1: 0.38, x2: 0.58, y2: 0.2 }
+    ]
+  };
   const objs = level.Init_Objs({ objs_canvas_sw: 1000, objs_canvas_sh: 1000 });
   const walls = objs.filter((o) => o instanceof Wall);
 

@@ -6,6 +6,8 @@ const ctx = new Ctx();
 const { Cat, Cannon, Level_1a } = ctx;
 
 test("Cannon.constructor()", Test_Constructor);
+test("Cannon.Get_Attrs()", Test_Get_Attrs);
+test("Cannon.Set_Attr()", Test_Set_Attr);
 test("Cannon.Init()", Test_Init);
 test("Cannon.Angle_At()", Test_Angle_At);
 test("Cannon.Get_Tip_Pos()", Test_Get_Tip_Pos);
@@ -34,16 +36,63 @@ function Test_Constructor()
   assert.ok(cannon.swing_period > 0);
   assert.strictEqual(cannon.elapsed_ms, 0);
   assert.strictEqual(cannon.last_timestamp, null);
+  assert.strictEqual(cannon.cat_count, 30);
+  assert.strictEqual(cannon.cats_left, 30);
+  assert.ok(cannon.jet_strength > 0);
+  assert.ok(cannon.jet_density > 0);
+}
+
+function Test_Get_Attrs()
+{
+  const cannon = new Cannon(ctx);
+  cannon.cat_count = 12;
+  cannon.cats_left = 7;
+
+  const attrs = cannon.Get_Attrs();
+  const cat_count_attr = attrs.find(a => a.key === "cat_count");
+  const cats_left_attr = attrs.find(a => a.key === "cats_left");
+  assert.ok(cat_count_attr);
+  assert.strictEqual(cat_count_attr.value, 12);
+  assert.strictEqual(cat_count_attr.type, "number");
+  assert.strictEqual(cat_count_attr.min, 0);
+  assert.strictEqual(cat_count_attr.step, 1);
+  assert.strictEqual(Boolean(cat_count_attr.readonly), false);
+
+  assert.ok(cats_left_attr);
+  assert.strictEqual(cats_left_attr.value, 7);
+  assert.strictEqual(cats_left_attr.readonly, true);
+}
+
+function Test_Set_Attr()
+{
+  const cannon = new Cannon(ctx);
+  cannon.Set_Attr("cat_count", 15);
+  assert.strictEqual(cannon.cat_count, 15);
+  assert.strictEqual(cannon.cats_left, 15);
+
+  cannon.Set_Attr("cat_count", -5);
+  assert.strictEqual(cannon.cat_count, 0);
+  assert.strictEqual(cannon.cats_left, 0);
+
+  cannon.Set_Attr("cat_count", 8.9);
+  assert.strictEqual(cannon.cat_count, 8);
+  assert.strictEqual(cannon.cats_left, 8);
+
+  cannon.Set_Attr("launch_speed", 22);
+  assert.strictEqual(cannon.launch_speed, 22);
 }
 
 function Test_Init()
 {
   const cannon = new Cannon(ctx);
+  cannon.cat_count = 10;
+  cannon.cats_left = 2;
   cannon.elapsed_ms = 5000;
   cannon.last_timestamp = 9000;
   cannon.Init({});
   assert.strictEqual(cannon.elapsed_ms, 0);
   assert.strictEqual(cannon.last_timestamp, null);
+  assert.strictEqual(cannon.cats_left, 10);
   Assert_Close(cannon.angle, cannon.base_angle - cannon.swing_amplitude);
 }
 
@@ -85,27 +134,55 @@ function Test_Fire()
   cannon.y = 1000;
   cannon.barrel_length = 74;
   cannon.angle = -Math.PI / 2;
+  cannon.cat_count = 2;
+  cannon.Init({});
+  cannon.angle = -Math.PI / 2;
 
   const boosts = [];
   const mock_canvas =
   {
     objs: [cannon],
-    Add_Fluid_Boost(x, y, vx, vy, density, radius, frames)
+    physics:
     {
-      boosts.push({ x, y, vx, vy, density, radius, frames });
+      Add_Fluid_Boost(x, y, vx, vy, density, radius, frames)
+      {
+        boosts.push({ x, y, vx, vy, density, radius, frames });
+      }
     }
   };
 
-  const cat = cannon.Fire(mock_canvas);
-  assert.ok(cat instanceof Cat);
-  Assert_Close(cat.x, 500);
-  Assert_Close(cat.y, 926);
-  Assert_Close(cat.vx, 0);
-  Assert_Close(cat.vy, -cannon.launch_speed);
-  assert.strictEqual(cat.Get_Img_Url(), "image/cat-ginger-boat.webp");
-  assert.strictEqual(mock_canvas.objs[0], cat);
+  // First fire launches a cat and decrements cats_left
+  const cat1 = cannon.Fire(mock_canvas);
+  assert.ok(cat1 instanceof Cat);
+  Assert_Close(cat1.x, 500);
+  Assert_Close(cat1.y, 926);
+  Assert_Close(cat1.vx, 0);
+  Assert_Close(cat1.vy, -cannon.launch_speed);
+  assert.strictEqual(cat1.Get_Img_Url(), "image/cat-ginger-boat.webp");
+  assert.strictEqual(cannon.cats_left, 1);
+  assert.strictEqual(mock_canvas.objs[0], cat1);
   assert.strictEqual(mock_canvas.objs[1], cannon);
   assert.strictEqual(boosts.length, 0);
+
+  // Second fire launches the final cat
+  const cat2 = cannon.Fire(mock_canvas);
+  assert.ok(cat2 instanceof Cat);
+  assert.strictEqual(cannon.cats_left, 0);
+  assert.strictEqual(boosts.length, 0);
+
+  // Third fire with 0 cats left spawns no cat and projects a directional fluid current
+  const empty_fire = cannon.Fire(mock_canvas);
+  assert.strictEqual(empty_fire, null);
+  assert.strictEqual(cannon.cats_left, 0);
+  assert.strictEqual(mock_canvas.objs.filter(o => o instanceof Cat).length, 2);
+  assert.strictEqual(boosts.length, 1);
+  Assert_Close(boosts[0].x, 500);
+  Assert_Close(boosts[0].y, 926);
+  Assert_Close(boosts[0].vx, 0);
+  Assert_Close(boosts[0].vy, -cannon.jet_strength);
+  assert.strictEqual(boosts[0].density, cannon.jet_density);
+  assert.strictEqual(boosts[0].radius, cannon.jet_radius);
+  assert.strictEqual(boosts[0].frames, cannon.jet_frames);
 }
 
 function Test_Update()
@@ -149,6 +226,9 @@ function Test_Level_1a_Init_Objs()
     objs_canvas_sh: 1000
   };
 
+  assert.deepStrictEqual(level.Init_Objs(mock_canvas), []);
+
+  level.config = { coord_space: "normalized", objs: [{ class_name: "Cannon", x: 0.5, y: 1 }] };
   const objs = level.Init_Objs(mock_canvas);
   const cannon = objs.find(o => o.class_name === "Cannon");
 

@@ -19,6 +19,12 @@
  * @property {number} barrel_width - Rendered breech width of the cannon barrel in `objs_canvas` pixels.
  * @property {number} base_radius - Rendered radius of the border turret mount in `objs_canvas` pixels.
  * @property {number} launch_speed - Initial cat speed in `objs_canvas` pixels per 60 FPS frame when fired.
+ * @property {number} cat_count - Starting number of cats loaded in the cannon for the level.
+ * @property {number} cats_left - Remaining number of cats currently available to fire.
+ * @property {number} jet_strength - Directional fluid velocity magnitude projected when firing with no cats left.
+ * @property {number} jet_density - Visible dye density injected into the fluid pulse when firing empty.
+ * @property {number} jet_radius - Fluid injection brush radius in grid cells when firing empty.
+ * @property {number} jet_frames - Number of simulation frames to sustain the empty-fire fluid pulse.
  */
 class Cannon
 {
@@ -45,12 +51,18 @@ class Cannon
     this.barrel_width = 26;
     this.base_radius = 30;
     this.launch_speed = 55;
+    this.cat_count = 30;
+    this.cats_left = this.cat_count;
+    this.jet_strength = 2.5;
+    this.jet_density = 25;
+    this.jet_radius = 3;
+    this.jet_frames = 10;
   }
 
   /**
    * Reports this cannon's inspectable attributes, values, and descriptions for editor display.
    *
-   * @returns {Array<{ key: string, value: *, type: string, readonly?: boolean, description: string }>} Attribute descriptors.
+   * @returns {Array<{ key: string, value: *, type: string, readonly?: boolean, min?: number, step?: number, description: string }>} Attribute descriptors.
    */
   Get_Attrs()
   {
@@ -68,19 +80,47 @@ class Cannon
       { key: "barrel_length", value: this.barrel_length, type: "number", description: "Rendered barrel length from pivot to muzzle tip in canvas pixels." },
       { key: "barrel_width", value: this.barrel_width, type: "number", description: "Rendered breech width of the cannon barrel in canvas pixels." },
       { key: "base_radius", value: this.base_radius, type: "number", description: "Rendered radius of the circular swivel turret mount in canvas pixels." },
-      { key: "launch_speed", value: this.launch_speed, type: "number", description: "Initial ballistic speed of fired cats in canvas pixels per 60 FPS frame." }
+      { key: "launch_speed", value: this.launch_speed, type: "number", description: "Initial ballistic speed of fired cats in canvas pixels per 60 FPS frame." },
+      { key: "cat_count", value: this.cat_count, type: "number", min: 0, step: 1, description: "Number of cats loaded at the start of the level; once exhausted, firing projects a fluid current instead." },
+      { key: "cats_left", value: this.cats_left, type: "number", readonly: true, description: "Remaining cats left to fire during the current round." },
+      { key: "jet_strength", value: this.jet_strength, type: "number", min: 0, description: "Fluid velocity impulse magnitude projected when firing with no cats remaining." },
+      { key: "jet_density", value: this.jet_density, type: "number", min: 0, description: "Visible dye density injected into the fluid pulse when firing with no cats remaining." }
     ];
 
     return attrs;
   }
 
   /**
-   * Resets the cannon's animation clock and starting angle.
+   * Updates an attribute value from the editor, clamping `cat_count` to a non-negative integer
+   * and synchronizing `cats_left`.
+   *
+   * @param {string} key - Attribute name to update.
+   * @param {*} value - New attribute value.
+   */
+  Set_Attr(key, value)
+  {
+    if (key === "cat_count")
+    {
+      const count = Number.isFinite(value) ? Math.max(0, Math.trunc(value)) : 0;
+      this.cat_count = count;
+      this.cats_left = count;
+    }
+    else
+    {
+      this[key] = value;
+    }
+  }
+
+  /**
+   * Resets the cannon's animation clock, starting angle, and available cat supply.
    *
    * @param {HTMLElement} canvas - Host Fluid_Canvas component instance.
    */
   Init(canvas)
   {
+    const count = Number.isFinite(this.cat_count) ? Math.max(0, Math.trunc(this.cat_count)) : 0;
+    this.cat_count = count;
+    this.cats_left = count;
     this.elapsed_ms = 0;
     this.last_timestamp = null;
     this.angle = this.Angle_At(0);
@@ -124,11 +164,11 @@ class Cannon
 
   /**
    * Fires a new `Cat` at high ballistic velocity from the tip of the cannon barrel
-   * along the cannon's aim vector. The cat's kinetic energy dissipates into the fluid
-   * via hydrodynamic drag until it drifts with the currents.
+   * while `this.cats_left > 0`. Once all cats are exhausted, projects a directional
+   * fluid current pulse from the muzzle tip so the player can still push stranded cats.
    *
    * @param {HTMLElement} canvas - Host `Fluid_Canvas` component instance.
-   * @returns {Cat|null} Newly spawned `Cat` object, or `null` if `canvas` has no `objs` array.
+   * @returns {Cat|null} Newly spawned `Cat` object, or `null` when firing an empty fluid pulse or if `canvas` has no `objs` array.
    */
   Fire(canvas)
   {
@@ -140,25 +180,51 @@ class Cannon
       const dir_x = Math.cos(this.angle);
       const dir_y = Math.sin(this.angle);
 
-      cat = new this.ctx.Cat(this.ctx);
-      cat.id = canvas.objs.length;
-      cat.x = tip.x;
-      cat.y = tip.y;
-      cat.vx = dir_x * this.launch_speed;
-      cat.vy = dir_y * this.launch_speed;
-
-      const cannon_idx = canvas.objs.indexOf(this);
-      if (cannon_idx >= 0)
+      if (this.cats_left > 0)
       {
-        canvas.objs.splice(cannon_idx, 0, cat);
+        this.cats_left--;
+
+        cat = new this.ctx.Cat(this.ctx);
+        cat.id = canvas.objs.length;
+        cat.x = tip.x;
+        cat.y = tip.y;
+        cat.vx = dir_x * this.launch_speed;
+        cat.vy = dir_y * this.launch_speed;
+
+        const cannon_idx = canvas.objs.indexOf(this);
+        if (cannon_idx >= 0)
+        {
+          canvas.objs.splice(cannon_idx, 0, cat);
+        }
+        else
+        {
+          canvas.objs.push(cat);
+        }
+
+        cat.Init?.(canvas);
+        canvas.sfx?.Play?.("cannon_fire");
       }
       else
       {
-        canvas.objs.push(cat);
-      }
+        const boost_fn = typeof canvas.physics?.Add_Fluid_Boost === "function"
+          ? canvas.physics.Add_Fluid_Boost.bind(canvas.physics)
+          : (typeof canvas.Add_Fluid_Boost === "function" ? canvas.Add_Fluid_Boost.bind(canvas) : null);
 
-      cat.Init?.(canvas);
-      canvas.sfx?.Play?.("cannon_fire");
+        if (boost_fn && this.jet_strength > 0)
+        {
+          boost_fn(
+            tip.x,
+            tip.y,
+            dir_x * this.jet_strength,
+            dir_y * this.jet_strength,
+            this.jet_density,
+            this.jet_radius,
+            this.jet_frames
+          );
+        }
+
+        canvas.sfx?.Play?.("cannon_fire");
+      }
     }
 
     return cat;
@@ -261,6 +327,28 @@ class Cannon
     ctx.lineWidth = 2;
     ctx.strokeStyle = "#4a2508";
     ctx.stroke();
+
+    // Upright remaining-cats counter centered on the turret base
+    if (typeof ctx.fillText === "function")
+    {
+      const font_size = Math.max(14, Math.round(this.base_radius * 0.72));
+      const label = String(Math.max(0, Math.trunc(this.cats_left)));
+      ctx.save();
+      ctx.rotate(-this.angle);
+      ctx.font = `700 ${font_size}px 'Plus Jakarta Sans', system-ui, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = Math.max(3, Math.round(font_size * 0.18));
+      ctx.strokeStyle = "#3b261d";
+      ctx.fillStyle = this.cats_left > 0 ? "#ffffff" : "#9dc3e2";
+      if (typeof ctx.strokeText === "function")
+      {
+        ctx.strokeText(label, 0, 1);
+      }
+      ctx.fillText(label, 0, 1);
+      ctx.restore();
+    }
   }
 
   /**

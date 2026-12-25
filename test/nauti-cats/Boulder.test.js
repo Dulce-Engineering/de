@@ -85,6 +85,9 @@ function Test_Render()
 function Test_Level_1a_Includes_Boulder()
 {
   const level = new Level_1a(ctx);
+  assert.deepStrictEqual(level.Init_Objs({ objs_canvas_sw: 1000, objs_canvas_sh: 1000 }), []);
+
+  level.config = { coord_space: "normalized", objs: [{ class_name: "Boulder", x: 0.58, y: 0.72, angle: 1.1 }] };
   const objs = level.Init_Objs({ objs_canvas_sw: 1000, objs_canvas_sh: 1000 });
   const boulders = objs.filter((o) => o instanceof Boulder);
 

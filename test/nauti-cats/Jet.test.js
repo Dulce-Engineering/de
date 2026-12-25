@@ -151,6 +151,15 @@ function Test_Render()
 function Test_Level_1a_Includes_Jets()
 {
   const level = new Level_1a(ctx);
+  assert.deepStrictEqual(level.Init_Objs({ objs_canvas_sw: 1000, objs_canvas_sh: 1000 }), []);
+
+  level.config = {
+    coord_space: "normalized",
+    objs: [
+      { class_name: "Jet", x: 0.12, y: 0.48, angle: -0.35, strength: 0.1 },
+      { class_name: "Jet", x: 0.86, y: 0.28, angle: 2.55, strength: 0.1 }
+    ]
+  };
   const objs = level.Init_Objs({ objs_canvas_sw: 1000, objs_canvas_sh: 1000 });
   const jets = objs.filter((o) => o instanceof Jet);
 

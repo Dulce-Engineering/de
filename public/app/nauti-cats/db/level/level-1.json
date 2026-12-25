@@ -26,7 +26,8 @@
       "swing_amplitude": 0.78,
       "phase_offset": 0,
       "angle": 3.927,
-      "launch_speed": 18
+      "launch_speed": 18,
+      "cat_count": 10
     },
     {
       "class_name": "Clock",

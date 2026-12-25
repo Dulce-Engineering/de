@@ -95,6 +95,15 @@ function Test_Level_1a_Rocks()
     objs_canvas_sh: 1000
   };
 
+  assert.deepStrictEqual(level.Init_Objs(mock_canvas), []);
+
+  level.config = {
+    coord_space: "normalized",
+    objs: [
+      { class_name: "Rock", x: 0.28, y: 0.66, r: 52, angle: 0.4 },
+      { class_name: "Rock", x: 0.73, y: 0.58, r: 44, angle: 2.1 }
+    ]
+  };
   const objs = level.Init_Objs(mock_canvas);
   const rocks = objs.filter(o => o.class_name === "Rock");
 
