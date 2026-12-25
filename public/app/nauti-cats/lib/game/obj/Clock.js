@@ -111,7 +111,8 @@ class Clock
   }
 
   /**
-   * Renders the circular countdown wedge centered at local origin `(0, 0)` onto `canvas.objs_ctx`.
+   * Renders the circular countdown wedge and centered remaining-seconds readout at
+   * local origin `(0, 0)` onto `canvas.objs_ctx`.
    *
    * @param {HTMLElement} canvas - Host `Fluid_Canvas` component instance.
    * @param {DOMHighResTimeStamp} timestamp - Frame timestamp supplied by `requestAnimationFrame`.
@@ -122,6 +123,8 @@ class Clock
     const step = (2 * Math.PI) / this.max_clock;
     const start_angle = Math.PI * 1.5;
     const end_angle = start_angle - step * this.clock;
+    const remaining_sec = Math.max(0, Math.ceil(this.clock));
+    const font_size = Math.max(14, Math.round(this.r * 0.62));
 
     ctx.save();
     ctx.globalAlpha = this.opacity;
@@ -141,6 +144,23 @@ class Clock
       ctx.arc(0, 0, this.inner_r, start_angle, end_angle, true);
       ctx.closePath();
       ctx.fill();
+    }
+
+    ctx.globalAlpha = 1;
+    ctx.font = `700 ${font_size}px 'Plus Jakarta Sans', system-ui, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = Math.max(3, Math.round(font_size * 0.16));
+    ctx.strokeStyle = "#3b261d";
+    ctx.fillStyle = "#fff";
+    if (typeof ctx.strokeText === "function")
+    {
+      ctx.strokeText(String(remaining_sec), 0, 1);
+    }
+    if (typeof ctx.fillText === "function")
+    {
+      ctx.fillText(String(remaining_sec), 0, 1);
     }
 
     ctx.restore();

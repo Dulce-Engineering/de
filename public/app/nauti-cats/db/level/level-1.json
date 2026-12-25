@@ -32,8 +32,8 @@
       "class_name": "Clock",
       "x": 0.935,
       "y": 0.065,
-      "max_clock": 120,
-      "clock": 120
+      "max_clock": 90,
+      "clock": 90
     },
     {
       "class_name": "Score",

@@ -84,13 +84,21 @@ function Test_Render()
   {
     globalAlpha: 1,
     fillStyle: "",
+    strokeStyle: "",
+    font: "",
+    textAlign: "",
+    textBaseline: "",
+    lineJoin: "",
+    lineWidth: 0,
     save() { calls.push("save"); },
     restore() { calls.push("restore"); },
     beginPath() { calls.push("beginPath"); },
     moveTo(x, y) { calls.push(["moveTo", x, y]); },
     arc(x, y, r, sa, ea, ccw) { calls.push(["arc", x, y, r, sa, ea, ccw]); },
     closePath() { calls.push("closePath"); },
-    fill() { calls.push(["fill", this.fillStyle, this.globalAlpha]); }
+    fill() { calls.push(["fill", this.fillStyle, this.globalAlpha]); },
+    strokeText(text, x, y) { calls.push(["strokeText", text, x, y, this.globalAlpha]); },
+    fillText(text, x, y) { calls.push(["fillText", text, x, y, this.globalAlpha]); }
   };
 
   const clock = new Clock(ctx);
@@ -102,13 +110,26 @@ function Test_Render()
 
   const fills = calls.filter(c => Array.isArray(c) && c[0] === "fill");
   const arcs = calls.filter(c => Array.isArray(c) && c[0] === "arc");
+  const texts = calls.filter(c => Array.isArray(c) && c[0] === "fillText");
   assert.strictEqual(fills.length, 2);
   assert.deepStrictEqual(fills[0], ["fill", "#f00", 0.5]);
   assert.deepStrictEqual(fills[1], ["fill", "#f88", 0.5]);
   assert.strictEqual(arcs[0][1], 0);
   assert.strictEqual(arcs[0][2], 0);
+  assert.deepStrictEqual(texts, [["fillText", "30", 0, 1, 1]]);
   assert.strictEqual(calls[0], "save");
   assert.strictEqual(calls[calls.length - 1], "restore");
+
+  // Fractional seconds round up and zero displays "0"
+  calls.length = 0;
+  clock.clock = 12.2;
+  clock.Render({ objs_ctx: mock_ctx }, 1016);
+  assert.deepStrictEqual(calls.filter(c => Array.isArray(c) && c[0] === "fillText"), [["fillText", "13", 0, 1, 1]]);
+
+  calls.length = 0;
+  clock.clock = 0;
+  clock.Render({ objs_ctx: mock_ctx }, 1032);
+  assert.deepStrictEqual(calls.filter(c => Array.isArray(c) && c[0] === "fillText"), [["fillText", "0", 0, 1, 1]]);
 }
 
 function Test_Level_1_Clock()
