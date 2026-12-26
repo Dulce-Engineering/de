@@ -1423,7 +1423,7 @@ class Physics
 
     const pre_bounce_speed = Math.hypot(obj.vx, obj.vy);
     const bounced = this.Handle_Border_Bounce(obj, world_w, world_h);
-    if (bounced && pre_bounce_speed >= 1.5)
+    if (bounced && pre_bounce_speed >= 1.5 && obj.class_name !== "Cat")
     {
       const intensity = Physics.Clamp((pre_bounce_speed - 1.2) / 14, 0.18, 1.0);
       canvas?.sfx?.Play?.("bounce_wall", { intensity });

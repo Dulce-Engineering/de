@@ -341,6 +341,26 @@ function Test_Step_Body()
   }
   assert.strictEqual(boulder_strong.vx, 0);
   assert.strictEqual(boulder_strong.vy, 0);
+
+  // Border collision plays no sound effect for Cat
+  const edge_cat = new Cat(ctx);
+  edge_cat.x = 10;
+  edge_cat.y = 500;
+  edge_cat.vx = -20;
+  edge_cat.vy = 0;
+  const sfx_played = [];
+  const sfx_canvas = Make_Mock_Canvas([edge_cat]);
+  sfx_canvas.sfx =
+  {
+    Play(name)
+    {
+      sfx_played.push(name);
+    }
+  };
+  const edge_physics = Make_Uniform_Physics(0, 0);
+  edge_physics.Step(sfx_canvas, 16.67);
+  assert.ok(edge_cat.vx > 0, "Cat should bounce off the left border");
+  assert.strictEqual(sfx_played.length, 0, "Cat colliding with game area edge must not play SFX");
 }
 
 function Test_Handle_Border_Bounce()
