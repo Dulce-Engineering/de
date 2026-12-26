@@ -96,6 +96,7 @@
       }
     </style>
     <script type="module">
+      import "../../component/de-anim-fireworks/index.js?v=1";
       import "./component/fluid-canvas.js?v=1";
       import "./component/nc-btn-bar.js?v=1";
       import "./component/nc-cutscene.js?v=1";
@@ -108,6 +109,7 @@
       function Main()
       {
         cutscene_elem.sfx = fc.sfx;
+        Sync_Fireworks_Audio();
         btn_bar.addEventListener("settings-change", On_Settings_Change);
         btn_bar.addEventListener("reset-progress", On_Reset_Progress);
 
@@ -125,6 +127,14 @@
         fc.Reset(false).catch(err => console.error(err));
       }
 
+      function Sync_Fireworks_Audio()
+      {
+        const muted = fc.ctx.Get_Muted();
+        const sfx_vol = fc.ctx.Get_Sfx_Volume();
+        fireworks_elem.sound = !muted && sfx_vol > 0;
+        fireworks_elem.volume = sfx_vol * 0.65;
+      }
+
       function On_Settings_Change(event)
       {
         const detail = event?.detail;
@@ -139,6 +149,7 @@
             music.Set_Muted(detail.muted);
           }
           cutscene_elem.Sync_Audio_Settings();
+          Sync_Fireworks_Audio();
           if (detail.preview && !detail.muted)
           {
             fc.sfx?.Unlock();
@@ -225,6 +236,7 @@
       async function Play_Level_Cutscene(cutscene_url)
       {
         const token = ++cutscene_token;
+        fireworks_elem.Stop();
         level_desc_elem.hidden = true;
         btn_bar.Set_Cutscene_State();
         fc.ctx.Mark_Cutscene_Played(cutscene_url);
@@ -291,6 +303,7 @@
 
       async function On_Click_Next_Level()
       {
+        fireworks_elem.Stop();
         fc.sfx?.Unlock();
         fc.sfx?.Play("ui_click");
         const next_id = typeof fc.level?.next_level_id === "string"
@@ -314,6 +327,7 @@
 
       function On_Game_Start()
       {
+        fireworks_elem.Stop();
         level_desc_elem.hidden = true;
         btn_bar.Set_Running(true);
         music.Play(fc.level?.music || "");
@@ -329,6 +343,7 @@
       {
         cutscene_token++;
         cutscene_elem.Stop();
+        fireworks_elem.Stop();
 
         if (typeof fc.level?.id === "string" && fc.level.id.trim().length > 0)
         {
@@ -378,6 +393,15 @@
         }
 
         fc.sfx?.Play(met_min_score ? "level_win" : "level_fail");
+        if (met_min_score)
+        {
+          Sync_Fireworks_Audio();
+          fireworks_elem.Start();
+        }
+        else
+        {
+          fireworks_elem.Stop();
+        }
         btn_bar.Set_Finish_State(can_advance, show_reset);
       }
     </script>
@@ -397,6 +421,7 @@
 
     <nc-btn-bar id="btn_bar"></nc-btn-bar>
     <nc-cutscene id="cutscene_elem" hide-counter hide-timer hide-hint></nc-cutscene>
+    <de-anim-fireworks id="fireworks_elem" duration="6000" intensity="high"></de-anim-fireworks>
   </body>
 
 </html>

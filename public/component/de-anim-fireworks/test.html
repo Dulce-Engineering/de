@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>DeAnimFireworks Demo</title>
+    <link rel="stylesheet" href="./style.css">
+    <style>
+      body
+      {
+        margin: 0;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        padding: 24px;
+        box-sizing: border-box;
+        font-family: system-ui, sans-serif;
+        background: #0d1620;
+        color: #f2f6fa;
+        transition: background-color 200ms, color 200ms;
+      }
+
+      body.light-theme
+      {
+        background: #f5f8fc;
+        color: #14212e;
+      }
+
+      .card
+      {
+        max-width: 520px;
+        width: 100%;
+        padding: 24px;
+        border-radius: 16px;
+        border: 3px solid rgb(134 155 183);
+        background: rgba(255, 255, 255, 0.94);
+        color: #14212e;
+        text-align: center;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+      }
+
+      .controls
+      {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 16px;
+      }
+
+      button
+      {
+        padding: 8px 16px;
+        border: 2px solid rgb(134 155 183);
+        border-radius: 999px;
+        background: #14212e;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      button:hover
+      {
+        background: #23384d;
+      }
+
+      .options
+      {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 16px;
+        margin-top: 14px;
+        font-size: 14px;
+      }
+
+      #status_elem
+      {
+        margin-top: 12px;
+        font-size: 13px;
+        color: #4a6278;
+      }
+    </style>
+    <script type="module">
+      import "./index.js";
+
+      start_btn.addEventListener("click", On_Click_Start);
+      continuous_btn.addEventListener("click", On_Click_Continuous);
+      burst_btn.addEventListener("click", On_Click_Burst);
+      fade_btn.addEventListener("click", On_Click_Fade);
+      stop_btn.addEventListener("click", On_Click_Stop);
+      theme_btn.addEventListener("click", On_Click_Theme);
+
+      intensity_sel.addEventListener("change", On_Change_Options);
+      sound_chk.addEventListener("change", On_Change_Options);
+
+      fireworks_elem.addEventListener("start", () =>
+      {
+        status_elem.textContent = "Status: Running";
+      });
+      fireworks_elem.addEventListener("complete", (ev) =>
+      {
+        status_elem.textContent = `Status: Completed (${ev.detail.bursts} bursts)`;
+      });
+      fireworks_elem.addEventListener("stop", (ev) =>
+      {
+        status_elem.textContent = `Status: Stopped (${ev.detail.bursts} bursts)`;
+      });
+
+      function Sync_Options()
+      {
+        fireworks_elem.intensity = intensity_sel.value;
+        fireworks_elem.sound = sound_chk.checked;
+      }
+
+      function On_Change_Options()
+      {
+        Sync_Options();
+      }
+
+      function On_Click_Start()
+      {
+        Sync_Options();
+        fireworks_elem.Start({ duration: 5000 });
+      }
+
+      function On_Click_Continuous()
+      {
+        Sync_Options();
+        fireworks_elem.Start({ duration: 0 });
+      }
+
+      function On_Click_Burst()
+      {
+        Sync_Options();
+        fireworks_elem.Burst();
+      }
+
+      function On_Click_Fade()
+      {
+        fireworks_elem.Fade_Out();
+      }
+
+      function On_Click_Stop()
+      {
+        fireworks_elem.Stop();
+      }
+
+      function On_Click_Theme()
+      {
+        document.body.classList.toggle("light-theme");
+      }
+    </script>
+  </head>
+  <body>
+    <div class="card">
+      <h1>DeAnimFireworks</h1>
+      <p>Transparent page overlay fireworks that stay click-through and visible over both light and dark UI.</p>
+      <div class="controls">
+        <button id="start_btn" type="button">Start (5s)</button>
+        <button id="continuous_btn" type="button">Continuous</button>
+        <button id="burst_btn" type="button">Single Burst</button>
+        <button id="fade_btn" type="button">Fade Out</button>
+        <button id="stop_btn" type="button">Stop</button>
+        <button id="theme_btn" type="button">Toggle Page Bg</button>
+      </div>
+      <div class="options">
+        <label>
+          Intensity:
+          <select id="intensity_sel">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+          </select>
+        </label>
+        <label>
+          <input id="sound_chk" type="checkbox">
+          Sound
+        </label>
+      </div>
+      <div id="status_elem">Status: Idle</div>
+    </div>
+
+    <de-anim-fireworks id="fireworks_elem" duration="5000" intensity="medium"></de-anim-fireworks>
+  </body>
+</html>

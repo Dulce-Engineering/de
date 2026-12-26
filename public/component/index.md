@@ -10,6 +10,7 @@ It includes general-purpose components residing directly in `public/component/`,
 
 | Component | Class Name | Tag Name | Documentation | Description |
 |---|---|---|---|---|
+| [de-anim-fireworks](./de-anim-fireworks) | `DeAnimFireworks` | `<de-anim-fireworks>` | [readme.md](./de-anim-fireworks/readme.md) | Transparent, click-through canvas overlay component rendering celebratory multi-style fireworks over a page or container. |
 | [DeCarousel](./DeCarousel) | `DeCarousel` | `<de-carousel>` | *None* | Modal dialog carousel that cycles through slotted elements with Next and Close navigation controls. |
 | [de-component](./de-component) | `DeComponent` | `<de-component>` | [readme.md](./de-component/readme.md) | Component scaffold and template implementing standard lifecycle hooks, property caching, and event binding patterns with an external `layout.html`. |
 | [de-component-inline](./de-component-inline) | `DeComponent` | `<de-component>` | [readme.md](./de-component-inline/readme.md) | Component scaffold and template implementing standard lifecycle hooks, property caching, and event binding patterns with an inline `Layout_HTML()` method. |
@@ -57,6 +58,13 @@ It includes general-purpose components residing directly in `public/component/`,
 ---
 
 ## Component Details
+
+### de-anim-fireworks
+- **Class Name**: `DeAnimFireworks`
+- **Tag Name**: `<de-anim-fireworks>`
+- **Directory**: `public/component/de-anim-fireworks`
+- **Documentation**: [readme.md](./de-anim-fireworks/readme.md)
+- **Description**: Transparent, non-blocking canvas overlay Web Component that renders celebratory fireworks in multiple styles (`chrysanthemum`, `ring`, `willow`, `starburst`, `peony`) with configurable duration, intensity, color palette, and optional Web Audio sound effects.
 
 ### DeCarousel
 - **Class Name**: `DeCarousel`

@@ -1,0 +1,43 @@
+{
+  "version": "2.0.0",
+  "tasks":
+  [
+    {
+      "label": "Copy Local Emulator URL",
+      "type": "shell",
+      "command": "node",
+      "args":
+      [
+        "${workspaceFolder}/script/local-url.mjs",
+        "${file}",
+        "--copy"
+      ],
+      "presentation":
+      {
+        "reveal": "silent",
+        "panel": "shared",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Open in Local Emulator",
+      "type": "shell",
+      "command": "node",
+      "args":
+      [
+        "${workspaceFolder}/script/local-url.mjs",
+        "${file}",
+        "--copy",
+        "--open"
+      ],
+      "presentation":
+      {
+        "reveal": "silent",
+        "panel": "shared",
+        "clear": true
+      },
+      "problemMatcher": []
+    }
+  ]
+}

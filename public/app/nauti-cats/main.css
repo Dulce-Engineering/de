@@ -1,5 +1,6 @@
 @import "./font/fonts.css?v=1";
 @import "../../component/DeTextAnims/de-text-typewriter/style.css?v=1";
+@import "../../component/de-anim-fireworks/style.css?v=1";
 
 html,
 body
@@ -757,4 +758,11 @@ nc-cutscene .nc-cutscene-timer-fill
   height: 100%;
   width: 100%;
   background: #6bb5e8;
+}
+
+/* Fireworks Overlay ============================================================================ */
+
+de-anim-fireworks
+{
+  --de-fireworks-z-index: 25;
 }
