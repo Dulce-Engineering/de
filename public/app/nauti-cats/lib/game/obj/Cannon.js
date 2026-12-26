@@ -25,9 +25,16 @@
  * @property {number} jet_density - Visible dye density injected into the fluid pulse when firing empty.
  * @property {number} jet_radius - Fluid injection brush radius in grid cells when firing empty.
  * @property {number} jet_frames - Number of simulation frames to sustain the empty-fire fluid pulse.
+ * @property {string} img_url - Top-down cannon sprite image URL.
+ * @property {HTMLImageElement|null} img - Loaded cannon sprite image used for rendering.
  */
 class Cannon
 {
+  static DEFAULT_IMG_URL = "image/boat-cannon.webp";
+  static img_cache = new Map();
+  static MUZZLE_RATIO = 122 / 256;
+  static BASE_RADIUS_RATIO = 88.6 / 256;
+
   /**
    * Initializes a Cannon with the given game context and default properties.
    *
@@ -57,6 +64,8 @@ class Cannon
     this.jet_density = 25;
     this.jet_radius = 3;
     this.jet_frames = 10;
+    this.img_url = Cannon.DEFAULT_IMG_URL;
+    this.img = null;
   }
 
   /**
@@ -112,7 +121,67 @@ class Cannon
   }
 
   /**
-   * Resets the cannon's animation clock, starting angle, and available cat supply.
+   * Resolves the active cannon sprite URL, falling back to `Cannon.DEFAULT_IMG_URL`.
+   *
+   * @returns {string} Active cannon sprite URL.
+   */
+  Get_Img_Url()
+  {
+    const url = typeof this.img_url === "string" && this.img_url.trim().length > 0
+      ? this.img_url.trim()
+      : Cannon.DEFAULT_IMG_URL;
+
+    return url;
+  }
+
+  /**
+   * Loads (or retrieves from `Cannon.img_cache`) the top-down cannon sprite image.
+   * If the image finishes loading while `canvas` is paused, triggers a redraw so the sprite appears immediately.
+   *
+   * @param {HTMLElement|null} [canvas=null] - Optional host canvas component to redraw on async load.
+   * @returns {HTMLImageElement|null} Loaded or loading image element, or existing `this.img` when `Image` is unavailable.
+   */
+  Load_Img(canvas = null)
+  {
+    let img = this.img;
+    const src = this.Get_Img_Url();
+
+    if (typeof Image === "function")
+    {
+      const needs_load = !img || (img._nc_src && img._nc_src !== src);
+      if (needs_load)
+      {
+        if (Cannon.img_cache.has(src))
+        {
+          img = Cannon.img_cache.get(src);
+        }
+        else
+        {
+          img = new Image();
+          img._nc_src = src;
+          img.src = src;
+          Cannon.img_cache.set(src, img);
+        }
+        this.img = img;
+      }
+
+      if (img && !img.complete && typeof img.addEventListener === "function" && canvas)
+      {
+        img.addEventListener("load", () =>
+        {
+          if (!canvas.running && Array.isArray(canvas.objs) && typeof canvas.Render_Objs === "function")
+          {
+            canvas.Render_Objs(0);
+          }
+        }, { once: true });
+      }
+    }
+
+    return img;
+  }
+
+  /**
+   * Resets the cannon's animation clock, starting angle, available cat supply, and preloads its sprite.
    *
    * @param {HTMLElement} canvas - Host Fluid_Canvas component instance.
    */
@@ -124,6 +193,7 @@ class Cannon
     this.elapsed_ms = 0;
     this.last_timestamp = null;
     this.angle = this.Angle_At(0);
+    this.Load_Img(canvas);
   }
 
   /**
@@ -256,8 +326,9 @@ class Cannon
   }
 
   /**
-   * Renders the cannon barrel and border turret base in local space (position and
-   * rotation transforms are applied by `Fluid_Canvas.Process_Objs`).
+   * Renders the top-down cannon sprite centered on the turret pivot (falling back to a
+   * procedural vector cannon while the image is loading) and overlays the upright
+   * remaining-cats counter. Position and rotation transforms are applied by `Fluid_Canvas.Render_Objs`.
    *
    * @param {HTMLElement} canvas - Host Fluid_Canvas component instance.
    * @param {DOMHighResTimeStamp} timestamp - Frame timestamp supplied by `requestAnimationFrame`.
@@ -265,6 +336,50 @@ class Cannon
   Render(canvas, timestamp)
   {
     const ctx = canvas.objs_ctx;
+    const img = this.Load_Img(canvas);
+    const is_ready = Boolean(img) && (img.complete === undefined || (img.complete && img.naturalWidth > 0));
+
+    if (is_ready && typeof ctx.drawImage === "function")
+    {
+      const draw_size = this.barrel_length / Cannon.MUZZLE_RATIO;
+      const half = draw_size / 2;
+      ctx.drawImage(img, -half, -half, draw_size, draw_size);
+    }
+    else
+    {
+      this.Render_Fallback(ctx);
+    }
+
+    // Upright remaining-cats counter centered on the turret base
+    if (typeof ctx.fillText === "function")
+    {
+      const font_size = Math.max(16, Math.round(this.base_radius * 0.78));
+      const label = String(Math.max(0, Math.trunc(this.cats_left)));
+      ctx.save();
+      ctx.rotate(-this.angle);
+      ctx.font = `700 ${font_size}px 'Plus Jakarta Sans', system-ui, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = Math.max(4, Math.round(font_size * 0.22));
+      ctx.strokeStyle = "#3b261d";
+      ctx.fillStyle = this.cats_left > 0 ? "#ffffff" : "#9dc3e2";
+      if (typeof ctx.strokeText === "function")
+      {
+        ctx.strokeText(label, 0, 1);
+      }
+      ctx.fillText(label, 0, 1);
+      ctx.restore();
+    }
+  }
+
+  /**
+   * Renders a procedural vector fallback cannon while the sprite image is still loading.
+   *
+   * @param {CanvasRenderingContext2D} ctx - 2D rendering context in local cannon space.
+   */
+  Render_Fallback(ctx)
+  {
     const half_back = this.barrel_width / 2;
     const half_front = half_back * 0.72;
     const muzzle_start = this.barrel_length - 10;
@@ -327,28 +442,6 @@ class Cannon
     ctx.lineWidth = 2;
     ctx.strokeStyle = "#4a2508";
     ctx.stroke();
-
-    // Upright remaining-cats counter centered on the turret base
-    if (typeof ctx.fillText === "function")
-    {
-      const font_size = Math.max(14, Math.round(this.base_radius * 0.72));
-      const label = String(Math.max(0, Math.trunc(this.cats_left)));
-      ctx.save();
-      ctx.rotate(-this.angle);
-      ctx.font = `700 ${font_size}px 'Plus Jakarta Sans', system-ui, sans-serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.lineJoin = "round";
-      ctx.lineWidth = Math.max(3, Math.round(font_size * 0.18));
-      ctx.strokeStyle = "#3b261d";
-      ctx.fillStyle = this.cats_left > 0 ? "#ffffff" : "#9dc3e2";
-      if (typeof ctx.strokeText === "function")
-      {
-        ctx.strokeText(label, 0, 1);
-      }
-      ctx.fillText(label, 0, 1);
-      ctx.restore();
-    }
   }
 
   /**
@@ -361,17 +454,19 @@ class Cannon
   {
     const ctx = canvas.objs_ctx;
     const pad = 8;
-    const left = -this.base_radius - pad;
-    const top = -this.base_radius - pad;
-    const width = this.base_radius + this.barrel_length + pad * 2;
-    const height = (this.base_radius + pad) * 2;
+    const sprite_base_r = (this.barrel_length / Cannon.MUZZLE_RATIO) * Cannon.BASE_RADIUS_RATIO;
+    const visual_radius = Math.max(this.base_radius, sprite_base_r);
+    const left = -visual_radius - pad;
+    const top = -visual_radius - pad;
+    const width = visual_radius + this.barrel_length + pad * 2;
+    const height = (visual_radius + pad) * 2;
 
     ctx.save();
     ctx.strokeStyle = canvas.highlight_colour;
     ctx.lineWidth = 8;
     ctx.setLineDash([10, 6]);
     ctx.beginPath();
-    ctx.roundRect(left, top, width, height, this.base_radius + pad);
+    ctx.roundRect(left, top, width, height, visual_radius + pad);
     ctx.stroke();
     ctx.restore();
   }

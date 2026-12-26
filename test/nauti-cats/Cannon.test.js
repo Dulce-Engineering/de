@@ -8,12 +8,53 @@ const { Cat, Cannon, Level_1a } = ctx;
 test("Cannon.constructor()", Test_Constructor);
 test("Cannon.Get_Attrs()", Test_Get_Attrs);
 test("Cannon.Set_Attr()", Test_Set_Attr);
+test("Cannon.Get_Img_Url()", Test_Get_Img_Url);
+test("Cannon.Load_Img()", Test_Load_Img);
 test("Cannon.Init()", Test_Init);
 test("Cannon.Angle_At()", Test_Angle_At);
 test("Cannon.Get_Tip_Pos()", Test_Get_Tip_Pos);
 test("Cannon.Fire()", Test_Fire);
 test("Cannon.Update()", Test_Update);
+test("Cannon.Render()", Test_Render);
 test("Level_1a.Init_Objs()", Test_Level_1a_Init_Objs);
+
+function Make_Fake_Image_Class()
+{
+  const created = [];
+
+  class Fake_Image
+  {
+    constructor()
+    {
+      this.src = "";
+      this.complete = false;
+      this.naturalWidth = 0;
+      this.listeners = [];
+      created.push(this);
+    }
+
+    addEventListener(type, fn)
+    {
+      if (type === "load")
+      {
+        this.listeners.push(fn);
+      }
+    }
+
+    Trigger_Load(width = 256)
+    {
+      this.complete = true;
+      this.naturalWidth = width;
+      for (const fn of this.listeners)
+      {
+        fn();
+      }
+      this.listeners = [];
+    }
+  }
+
+  return { Fake_Image, created };
+}
 
 function Assert_Close(actual, expected, eps = 1e-9)
 {
@@ -40,6 +81,8 @@ function Test_Constructor()
   assert.strictEqual(cannon.cats_left, 30);
   assert.ok(cannon.jet_strength > 0);
   assert.ok(cannon.jet_density > 0);
+  assert.strictEqual(cannon.img_url, "image/boat-cannon.webp");
+  assert.strictEqual(cannon.img, null);
 }
 
 function Test_Get_Attrs()
@@ -80,6 +123,60 @@ function Test_Set_Attr()
 
   cannon.Set_Attr("launch_speed", 22);
   assert.strictEqual(cannon.launch_speed, 22);
+}
+
+function Test_Get_Img_Url()
+{
+  const cannon = new Cannon(ctx);
+  assert.strictEqual(cannon.Get_Img_Url(), "image/boat-cannon.webp");
+
+  cannon.img_url = "  image/custom-cannon.webp  ";
+  assert.strictEqual(cannon.Get_Img_Url(), "image/custom-cannon.webp");
+
+  cannon.img_url = "";
+  assert.strictEqual(cannon.Get_Img_Url(), "image/boat-cannon.webp");
+}
+
+function Test_Load_Img()
+{
+  const prev_image = globalThis.Image;
+  const { Fake_Image, created } = Make_Fake_Image_Class();
+  Cannon.img_cache.clear();
+
+  try
+  {
+    globalThis.Image = Fake_Image;
+
+    let redraw_calls = 0;
+    const canvas =
+    {
+      running: false,
+      objs: [],
+      Render_Objs()
+      {
+        redraw_calls++;
+      }
+    };
+
+    const cannon1 = new Cannon(ctx);
+    const img1 = cannon1.Load_Img(canvas);
+    assert.strictEqual(created.length, 1);
+    assert.strictEqual(img1.src, "image/boat-cannon.webp");
+
+    // Second cannon shares cached sprite image
+    const cannon2 = new Cannon(ctx);
+    const img2 = cannon2.Load_Img(canvas);
+    assert.strictEqual(img2, img1);
+    assert.strictEqual(created.length, 1);
+
+    img1.Trigger_Load(256);
+    assert.ok(redraw_calls >= 1);
+  }
+  finally
+  {
+    Cannon.img_cache.clear();
+    globalThis.Image = prev_image;
+  }
 }
 
 function Test_Init()
@@ -215,6 +312,68 @@ function Test_Update()
   // Next active frame continues smoothly from the paused angle
   cannon.Update({ delta_sec: (T / 4) / 1000 }, 1000 + T / 2 + 4500);
   Assert_Close(cannon.angle, cannon.base_angle + cannon.swing_amplitude);
+}
+
+function Test_Render()
+{
+  const draw_calls = [];
+  const text_calls = [];
+  let fallback_calls = 0;
+
+  const mock_ctx =
+  {
+    createLinearGradient()
+    {
+      fallback_calls++;
+      return { addColorStop() {} };
+    },
+    beginPath() {},
+    moveTo() {},
+    lineTo() {},
+    closePath() {},
+    fill() {},
+    stroke() {},
+    fillRect() {},
+    roundRect() {},
+    arc() {},
+    save() {},
+    rotate() {},
+    restore() {},
+    strokeText() {},
+    fillText(label, x, y)
+    {
+      text_calls.push({ label, x, y });
+    },
+    drawImage(img, dx, dy, dw, dh)
+    {
+      draw_calls.push({ img, dx, dy, dw, dh });
+    }
+  };
+
+  // Renders loaded top-down sprite centered on turret pivot with muzzle aligned to barrel_length
+  const cannon = new Cannon(ctx);
+  cannon.barrel_length = 74;
+  cannon.cats_left = 12;
+  const fake_img = { complete: true, naturalWidth: 256, naturalHeight: 256 };
+  cannon.img = fake_img;
+
+  cannon.Render({ objs_ctx: mock_ctx }, 0);
+  assert.strictEqual(draw_calls.length, 1);
+  assert.strictEqual(draw_calls[0].img, fake_img);
+  Assert_Close(draw_calls[0].dw, 74 / Cannon.MUZZLE_RATIO);
+  Assert_Close(draw_calls[0].dh, 74 / Cannon.MUZZLE_RATIO);
+  Assert_Close(draw_calls[0].dx, -draw_calls[0].dw / 2);
+  Assert_Close(draw_calls[0].dy, -draw_calls[0].dh / 2);
+  assert.strictEqual(fallback_calls, 0);
+  assert.strictEqual(text_calls.length, 1);
+  assert.strictEqual(text_calls[0].label, "12");
+
+  // Falls back cleanly to vector cannon when sprite is not yet loaded
+  const loading_cannon = new Cannon(ctx);
+  loading_cannon.img = { complete: false, naturalWidth: 0 };
+  loading_cannon.Render({ objs_ctx: mock_ctx }, 0);
+  assert.strictEqual(draw_calls.length, 1);
+  assert.strictEqual(fallback_calls, 1);
 }
 
 function Test_Level_1a_Init_Objs()
