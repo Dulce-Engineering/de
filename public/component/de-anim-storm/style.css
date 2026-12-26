@@ -1,0 +1,30 @@
+de-anim-storm
+{
+  position: fixed;
+  inset: 0;
+  z-index: var(--de-storm-z-index, 1000);
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+  user-select: none;
+}
+
+de-anim-storm[contained]
+{
+  position: absolute;
+}
+
+de-anim-storm[hidden]
+{
+  display: none;
+}
+
+de-anim-storm .storm-canvas
+{
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}

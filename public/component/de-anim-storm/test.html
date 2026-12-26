@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>DeAnimStorm Demo</title>
+    <link rel="stylesheet" href="./style.css">
+    <style>
+      body
+      {
+        margin: 0;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        padding: 24px;
+        box-sizing: border-box;
+        font-family: system-ui, sans-serif;
+        background: linear-gradient(180deg, #1b3b5c 0%, #0d1d2e 100%);
+        color: #f2f6fa;
+        transition: background 250ms, color 250ms;
+      }
+
+      body.light-theme
+      {
+        background: linear-gradient(180deg, #dbeafe 0%, #f8fafc 100%);
+        color: #14212e;
+      }
+
+      .card
+      {
+        max-width: 560px;
+        width: 100%;
+        padding: 24px;
+        border-radius: 16px;
+        border: 3px solid rgb(134 155 183);
+        background: rgba(255, 255, 255, 0.92);
+        color: #14212e;
+        text-align: center;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+      }
+
+      .controls
+      {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 16px;
+      }
+
+      button
+      {
+        padding: 8px 16px;
+        border: 2px solid rgb(134 155 183);
+        border-radius: 999px;
+        background: #14212e;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      button:hover
+      {
+        background: #23384d;
+      }
+
+      .options
+      {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 14px;
+        margin-top: 16px;
+        font-size: 14px;
+      }
+
+      #status_elem
+      {
+        margin-top: 14px;
+        font-size: 13px;
+        color: #4a6278;
+      }
+    </style>
+    <script type="module">
+      import "./index.js";
+
+      start_btn.addEventListener("click", On_Click_Start);
+      continuous_btn.addEventListener("click", On_Click_Continuous);
+      strike_btn.addEventListener("click", On_Click_Strike);
+      gust_btn.addEventListener("click", On_Click_Gust);
+      fade_btn.addEventListener("click", On_Click_Fade);
+      stop_btn.addEventListener("click", On_Click_Stop);
+      theme_btn.addEventListener("click", On_Click_Theme);
+
+      intensity_sel.addEventListener("change", On_Change_Options);
+      wind_range.addEventListener("input", On_Change_Options);
+      darkness_range.addEventListener("input", On_Change_Options);
+      sound_chk.addEventListener("change", On_Change_Options);
+
+      storm_elem.addEventListener("start", () =>
+      {
+        status_elem.textContent = "Status: Storm raging";
+      });
+      storm_elem.addEventListener("lightning", (ev) =>
+      {
+        status_elem.textContent = `Status: Lightning strike (${ev.detail.branches} forks)`;
+      });
+      storm_elem.addEventListener("complete", (ev) =>
+      {
+        status_elem.textContent = `Status: Cleared (${ev.detail.strikes} strikes)`;
+      });
+      storm_elem.addEventListener("stop", (ev) =>
+      {
+        status_elem.textContent = `Status: Stopped (${ev.detail.strikes} strikes)`;
+      });
+
+      function Sync_Options()
+      {
+        storm_elem.intensity = intensity_sel.value;
+        storm_elem.wind = Number(wind_range.value);
+        storm_elem.darkness = Number(darkness_range.value);
+        storm_elem.sound = sound_chk.checked;
+        wind_val.textContent = Number(wind_range.value).toFixed(2);
+        darkness_val.textContent = Number(darkness_range.value).toFixed(2);
+      }
+
+      function On_Change_Options()
+      {
+        Sync_Options();
+      }
+
+      function On_Click_Start()
+      {
+        Sync_Options();
+        storm_elem.Start({ duration: 8000 });
+      }
+
+      function On_Click_Continuous()
+      {
+        Sync_Options();
+        storm_elem.Start({ duration: 0 });
+      }
+
+      function On_Click_Strike()
+      {
+        Sync_Options();
+        storm_elem.Strike();
+      }
+
+      function On_Click_Gust()
+      {
+        Sync_Options();
+        storm_elem.Gust(1.35);
+      }
+
+      function On_Click_Fade()
+      {
+        storm_elem.Fade_Out();
+      }
+
+      function On_Click_Stop()
+      {
+        storm_elem.Stop();
+      }
+
+      function On_Click_Theme()
+      {
+        document.body.classList.toggle("light-theme");
+      }
+    </script>
+  </head>
+  <body>
+    <div class="card">
+      <h1>DeAnimStorm</h1>
+      <p>Vicious storm overlay featuring rolling clouds, driving wind &amp; rain, forked lightning, and synthesized thunder.</p>
+      <div class="controls">
+        <button id="start_btn" type="button">Start (8s)</button>
+        <button id="continuous_btn" type="button">Continuous</button>
+        <button id="strike_btn" type="button">Lightning Strike</button>
+        <button id="gust_btn" type="button">Wind Gust</button>
+        <button id="fade_btn" type="button">Fade Out</button>
+        <button id="stop_btn" type="button">Stop</button>
+        <button id="theme_btn" type="button">Toggle Page Bg</button>
+      </div>
+      <div class="options">
+        <label>
+          Intensity:
+          <select id="intensity_sel">
+            <option value="light">Light</option>
+            <option value="medium">Medium</option>
+            <option value="heavy">Heavy</option>
+            <option value="vicious" selected>Vicious</option>
+          </select>
+        </label>
+        <label>
+          Wind:
+          <input id="wind_range" type="range" min="-1" max="1" step="0.05" value="0.78">
+          <span id="wind_val">0.78</span>
+        </label>
+        <label>
+          Darkness:
+          <input id="darkness_range" type="range" min="0" max="0.85" step="0.05" value="0.42">
+          <span id="darkness_val">0.42</span>
+        </label>
+        <label>
+          <input id="sound_chk" type="checkbox" checked>
+          Sound
+        </label>
+      </div>
+      <div id="status_elem">Status: Idle</div>
+    </div>
+
+    <de-anim-storm id="storm_elem" duration="8000" intensity="vicious" wind="0.78" darkness="0.42" sound></de-anim-storm>
+  </body>
+</html>

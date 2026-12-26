@@ -1,6 +1,7 @@
 @import "./font/fonts.css?v=1";
 @import "../../component/DeTextAnims/de-text-typewriter/style.css?v=1";
 @import "../../component/de-anim-fireworks/style.css?v=1";
+@import "../../component/de-anim-storm/style.css?v=1";
 
 html,
 body
@@ -420,7 +421,7 @@ fluid-editor #objs_canvas
 .finish-row
 {
   display: grid;
-  grid-template-columns: 1fr auto auto;
+  grid-template-columns: 1fr auto;
   align-items: center;
   gap: 16px;
   padding: 8px 14px;
@@ -439,26 +440,23 @@ fluid-editor #objs_canvas
   font-weight: 700;
   color: #14212e;
 }
-.finish-pts
+.finish-status
 {
-  min-width: 6.5ch;
-  text-align: right;
+  margin: 6px 0 0 0;
+  padding: 10px 16px;
+  border-radius: 10px;
   font-weight: 700;
+  text-align: center;
 }
-.finish-pts.positive
+.finish-status.success
 {
+  background: rgb(220 252 231);
   color: #15803d;
 }
-.finish-pts.negative
+.finish-status.failure
 {
+  background: rgb(254 226 226);
   color: #b91c1c;
-}
-.finish-row.finish-total
-{
-  margin-top: 4px;
-  border-top: 3px solid rgb(134 155 183);
-  background: rgb(228 238 247);
-  font-size: clamp(16px, 2.3vmin, 21px);
 }
 
 /* Bottom Button Bar ============================================================================ */
@@ -760,9 +758,14 @@ nc-cutscene .nc-cutscene-timer-fill
   background: #6bb5e8;
 }
 
-/* Fireworks Overlay ============================================================================ */
+/* Finish Overlays ============================================================================== */
 
 de-anim-fireworks
 {
   --de-fireworks-z-index: 25;
+}
+
+de-anim-storm
+{
+  --de-storm-z-index: 25;
 }

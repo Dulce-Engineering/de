@@ -15,11 +15,9 @@ import Ctx from "../lib/Ctx.js?v=1";
  * @property {number} objs_canvas_sw - Logical width of `objs_canvas`.
  * @property {number} objs_canvas_sh - Logical height of `objs_canvas`.
  * @property {HTMLElement} finish_dlg - End-of-round summary overlay.
+ * @property {HTMLElement} required_count - Element inside `finish_dlg` displaying required cats to complete the level.
  * @property {HTMLElement} cat_count - Element inside `finish_dlg` displaying saved cats count.
- * @property {HTMLElement} saved_pts - Element inside `finish_dlg` displaying points earned from saved cats.
- * @property {HTMLElement} unsaved_count - Element inside `finish_dlg` displaying unsaved cats count.
- * @property {HTMLElement} unsaved_pts - Element inside `finish_dlg` displaying points lost from unsaved cats.
- * @property {HTMLElement} total_pts - Element inside `finish_dlg` displaying net total points.
+ * @property {HTMLElement} finish_status - Element inside `finish_dlg` displaying success or failure message.
  * @property {number} fieldRes - Current fluid grid resolution (width and height).
  * @property {boolean} running - True while the main animation loop is active.
  * @property {number|null} raf_id - Active `requestAnimationFrame` handle.
@@ -88,20 +86,14 @@ class Fluid_Canvas extends HTMLElement
         <h2 class="finish-title">Time's Up!</h2>
         <div class="finish-summary">
           <div class="finish-row">
-            <span class="finish-label">Cats saved</span>
-            <span id="cat_count" class="finish-count">0</span>
-            <span id="saved_pts" class="finish-pts positive">0 pts</span>
+            <span class="finish-label">Cats required</span>
+            <span id="required_count" class="finish-count">0</span>
           </div>
           <div class="finish-row">
-            <span class="finish-label">Cats not saved</span>
-            <span id="unsaved_count" class="finish-count">0</span>
-            <span id="unsaved_pts" class="finish-pts">0 pts</span>
+            <span class="finish-label">Cats saved</span>
+            <span id="cat_count" class="finish-count">0</span>
           </div>
-          <div class="finish-row finish-total">
-            <span class="finish-label">Total points</span>
-            <span class="finish-count"></span>
-            <span id="total_pts" class="finish-pts">0 pts</span>
-          </div>
+          <p id="finish_status" class="finish-status"></p>
         </div>
       </div>
     `;
@@ -299,45 +291,7 @@ class Fluid_Canvas extends HTMLElement
   }
 
   /**
-   * Counts the number of floating `Cat` objects still active (not yet rescued) in `this.objs`.
-   *
-   * @returns {number} Count of unsaved cats remaining on the playfield.
-   */
-  Get_Unsaved_Cat_Count()
-  {
-    let res = 0;
-    if (Array.isArray(this.objs))
-    {
-      for (let i = 0; i < this.objs.length; i++)
-      {
-        if (this.objs[i]?.class_name === "Cat")
-        {
-          res++;
-        }
-      }
-    }
-
-    return res;
-  }
-
-  /**
-   * Formats a numeric point total with singular/plural unit and optional leading `+` sign.
-   *
-   * @param {number} pts - Numeric points value.
-   * @param {boolean} [show_plus=false] - Whether to prepend `+` for positive values.
-   * @returns {string} Formatted points string (e.g. `"+3 pts"`, `"-1 pt"`, `"0 pts"`).
-   */
-  Format_Points(pts, show_plus = false)
-  {
-    const prefix = show_plus && pts > 0 ? "+" : "";
-    const unit = Math.abs(pts) === 1 ? "pt" : "pts";
-    const res = `${prefix}${pts} ${unit}`;
-
-    return res;
-  }
-
-  /**
-   * Computes the player's total points (`+1` per saved cat, with no subtraction for unsaved cats).
+   * Computes the player's total points (`+1` per saved cat).
    *
    * @returns {number} Total points.
    */
@@ -349,7 +303,7 @@ class Fluid_Canvas extends HTMLElement
   }
 
   /**
-   * Ends the current round, stops the animation loop, and displays the final score breakdown dialog.
+   * Ends the current round, stops the animation loop, and displays the level completion summary.
    */
   Finish()
   {
@@ -359,26 +313,27 @@ class Fluid_Canvas extends HTMLElement
     this.last_frame_time = null;
 
     const saved_count = this.score;
-    const saved_pts = saved_count;
-    const unsaved_count = this.Get_Unsaved_Cat_Count();
-    const unsaved_pts = 0;
-    const total_pts = saved_pts;
+    const required_count = typeof this.level?.min_score === "number" && Number.isFinite(this.level.min_score)
+      ? Math.max(0, Math.trunc(this.level.min_score))
+      : 0;
+    const met_min_score = saved_count >= required_count;
 
+    this.required_count.innerText = String(required_count);
     this.cat_count.innerText = String(saved_count);
-    this.saved_pts.innerText = this.Format_Points(saved_pts, true);
-    this.unsaved_count.innerText = String(unsaved_count);
-    this.unsaved_pts.innerText = this.Format_Points(unsaved_pts, false);
-    this.total_pts.innerText = this.Format_Points(total_pts, false);
+    this.finish_status.innerText = met_min_score
+      ? "Level complete! Well done!"
+      : "Level failed. Try again!";
+    this.finish_status.classList.toggle("success", met_min_score);
+    this.finish_status.classList.toggle("failure", !met_min_score);
     this.finish_dlg.style.display = "flex";
     this.dispatchEvent(new CustomEvent("finish",
     {
       detail:
       {
         saved_count,
-        saved_pts,
-        unsaved_count,
-        unsaved_pts,
-        total_pts
+        required_count,
+        met_min_score,
+        total_pts: saved_count
       }
     }));
   }
