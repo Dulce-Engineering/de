@@ -51,8 +51,3 @@
 - styled after the jade emperor
 - cat god
 - aka ceiling cat
-
-# Notes
-https://lingojam.com/LOLcatTranslator
-https://funtranslations.com/translate/lolcat-speak
-https://c.r74n.com/converter/lolcat

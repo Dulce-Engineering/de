@@ -11,6 +11,8 @@ test("Physics.Add_Circle_Obstacle()", Test_Add_Circle_Obstacle);
 test("Physics.Add_Rect_Obstacle()", Test_Add_Rect_Obstacle);
 test("Physics.Rebuild_Obstacles()", Test_Rebuild_Obstacles);
 test("Physics.Step_Fluid()", Test_Step_Fluid);
+test("Physics.Clamp_Fluid_Velocities()", Test_Clamp_Fluid_Velocities);
+test("Physics.Step()", Test_Step);
 test("Physics.Is_Movable()", Test_Is_Movable);
 test("Physics.Is_Circle_Collider()", Test_Is_Circle_Collider);
 test("Physics.Is_Box_Collider()", Test_Is_Box_Collider);
@@ -122,6 +124,134 @@ function Test_Step_Fluid()
 
   physics.Step_Fluid();
   assert.strictEqual(physics.fluid_boosts.length, 0, "Expired boost should be retired");
+}
+
+function Test_Clamp_Fluid_Velocities()
+{
+  const physics = new Physics(ctx, { width: 8, height: 8, max_fluid_vel: 0.5, vel_damping: 0.9 });
+  const idx = physics.Get_Cell_Index(4, 4);
+  physics.u[idx] = 5.0;
+  physics.v[idx] = -5.0;
+  physics.u[idx + 1] = Number.NaN;
+  physics.v[idx + 1] = Number.POSITIVE_INFINITY;
+
+  physics.Clamp_Fluid_Velocities(false);
+  assert.strictEqual(physics.u[idx], 0.5);
+  assert.strictEqual(physics.v[idx], -0.5);
+  assert.strictEqual(physics.u[idx + 1], 0);
+  assert.strictEqual(physics.v[idx + 1], 0);
+
+  physics.Clamp_Fluid_Velocities(true);
+  assert.ok(Math.abs(physics.u[idx] - 0.45) < 1e-6);
+  assert.ok(Math.abs(physics.v[idx] - (-0.45)) < 1e-6);
+}
+
+function Test_Step()
+{
+  // Rapid-fired cats colliding with a Barrel must never trigger runaway fluid forces
+  const barrel_physics = new Physics(ctx);
+  const barrel = new Barrel(ctx);
+  barrel.x = 500;
+  barrel.y = 740;
+  const barrel_objs = [barrel];
+  const barrel_canvas =
+  {
+    objs: barrel_objs,
+    objs_canvas_sw: 1000,
+    objs_canvas_sh: 1000,
+    delta_sec: 1 / 60,
+    physics: barrel_physics
+  };
+
+  let max_fluid_barrel = 0;
+  let max_cat_barrel = 0;
+  for (let f = 1; f <= 40; f++)
+  {
+    if (f <= 10)
+    {
+      const cat = new Cat(ctx);
+      cat.x = 500;
+      cat.y = 850;
+      cat.vy = -18;
+      barrel_objs.push(cat);
+    }
+    barrel_physics.Step(barrel_canvas, f * 16.67);
+    for (let i = 0; i < barrel_physics.num_cells; i++)
+    {
+      const speed = Math.hypot(barrel_physics.u[i], barrel_physics.v[i]) * 100;
+      if (speed > max_fluid_barrel)
+      {
+        max_fluid_barrel = speed;
+      }
+    }
+    for (let i = 0; i < barrel_objs.length; i++)
+    {
+      if (barrel_objs[i]?.class_name === "Cat")
+      {
+        const cat_speed = Math.hypot(barrel_objs[i].vx, barrel_objs[i].vy);
+        if (cat_speed > max_cat_barrel)
+        {
+          max_cat_barrel = cat_speed;
+        }
+      }
+    }
+  }
+  assert.ok(max_fluid_barrel > 0.5 && max_fluid_barrel < 25, `Expected bounded fluid wake, got ${max_fluid_barrel}`);
+  assert.ok(max_cat_barrel <= 18.5, `Expected bounded cat speed, got ${max_cat_barrel}`);
+
+  // Rapid-fired cats at 30 FPS hitting a Wall must also stay bounded
+  const wall_physics = new Physics(ctx);
+  const wall = new Wall(ctx);
+  wall.x = 500;
+  wall.y = 780;
+  wall.length = 300;
+  wall.angle = 0;
+  wall.Init({ physics: wall_physics });
+  const wall_objs = [wall];
+  const wall_canvas =
+  {
+    objs: wall_objs,
+    objs_canvas_sw: 1000,
+    objs_canvas_sh: 1000,
+    delta_sec: 1 / 30,
+    physics: wall_physics
+  };
+
+  let max_fluid_wall = 0;
+  let max_cat_wall = 0;
+  for (let f = 1; f <= 40; f++)
+  {
+    if (f <= 8)
+    {
+      const cat = new Cat(ctx);
+      cat.x = 500;
+      cat.y = 850;
+      cat.vy = -18;
+      wall_objs.push(cat);
+    }
+    wall_physics.Step(wall_canvas, f * 33.33);
+    for (let i = 0; i < wall_physics.num_cells; i++)
+    {
+      const speed = Math.hypot(wall_physics.u[i], wall_physics.v[i]) * 100;
+      if (speed > max_fluid_wall)
+      {
+        max_fluid_wall = speed;
+      }
+    }
+    for (let i = 0; i < wall_objs.length; i++)
+    {
+      if (wall_objs[i]?.class_name === "Cat")
+      {
+        const cat_speed = Math.hypot(wall_objs[i].vx, wall_objs[i].vy);
+        if (cat_speed > max_cat_wall)
+        {
+          max_cat_wall = cat_speed;
+        }
+      }
+    }
+  }
+  assert.ok(max_fluid_wall > 0.5 && max_fluid_wall < 25, `Expected bounded 30fps wall fluid speed, got ${max_fluid_wall}`);
+  assert.ok(max_cat_wall <= 18.5, `Expected bounded 30fps wall cat speed, got ${max_cat_wall}`);
 }
 
 function Test_Is_Movable()

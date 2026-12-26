@@ -1,10 +1,11 @@
 # Roadmap
 
-- nick: 2 players
-- nick, george: multiple gates. some add score, some remove, some more than others
-- george: different cats with different values
-- george: other characters (dogs?) with negative value
-- george: trick swipes to activate hidden mechanisms (attractive whirlpool?)
+- multiple gates (nick, george)
+- boats with multiple cats (nick, george)
+- different types of boats
+- other characters (dogs, rats?) with negative value or abilities (george)
+- multi players (nick)
+- trick swipes to activate hidden mechanisms (attractive whirlpool?) (george)
 
 # Domain Name
 - Nauti-Cats
@@ -20,3 +21,7 @@
 - Nauti-Gato
   na
 
+# Notes
+https://lingojam.com/LOLcatTranslator
+https://funtranslations.com/translate/lolcat-speak
+https://c.r74n.com/converter/lolcat

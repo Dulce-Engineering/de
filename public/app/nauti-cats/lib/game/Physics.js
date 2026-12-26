@@ -18,6 +18,11 @@
  * @property {number} over_relaxation - Gauss-Seidel over-relaxation factor (1.0..1.99).
  * @property {number} dt - Fluid simulation timestep.
  * @property {number} vel_scale - Multiplier converting boost impulses into fluid velocity.
+ * @property {number} wake_vel_scale - Conversion factor scaling world-space body wake momentum into solver velocity source units.
+ * @property {number} max_wake_vel - Maximum velocity source magnitude a single body's wake may inject per step.
+ * @property {number} max_source_vel - Maximum per-cell velocity source magnitude in `u_src`/`v_src`.
+ * @property {number} max_fluid_vel - Hard cap on staggered fluid grid velocity (`u`, `v`) for numerical stability.
+ * @property {number} vel_damping - Per-step fluid velocity damping multiplier (`0..1`) preventing energy buildup.
  * @property {number} iteration_count - Gauss-Seidel projection iterations per step (1..100).
  * @property {number} grid_width - Interior fluid grid width in cells.
  * @property {number} grid_height - Interior fluid grid height in cells.
@@ -84,6 +89,11 @@ class Physics
     this.over_relaxation = options.over_relaxation ?? 1.9;
     this.dt = options.dt ?? 0.1;
     this.vel_scale = options.vel_scale ?? 1.0;
+    this.wake_vel_scale = options.wake_vel_scale ?? 0.05;
+    this.max_wake_vel = options.max_wake_vel ?? 2.0;
+    this.max_source_vel = options.max_source_vel ?? 4.0;
+    this.max_fluid_vel = options.max_fluid_vel ?? 0.6;
+    this.vel_damping = options.vel_damping ?? 0.992;
     this.iteration_count = 15;
 
     this.grid_width = 0;
@@ -818,8 +828,9 @@ class Physics
                 const idx = this.Get_Cell_Index(cx + ox, cy + oy);
                 if (idx !== -1)
                 {
-                  this.u_src[idx] = boost.vx;
-                  this.v_src[idx] = boost.vy;
+                  const max_src = this.max_source_vel;
+                  this.u_src[idx] = max_src > 0 ? Physics.Clamp(boost.vx, -max_src, max_src) : boost.vx;
+                  this.v_src[idx] = max_src > 0 ? Physics.Clamp(boost.vy, -max_src, max_src) : boost.vy;
                   this.m_src[idx] = boost.density;
                 }
               }
@@ -1176,6 +1187,52 @@ class Physics
   }
 
   /**
+   * Clamps staggered fluid velocities (`u`, `v`) to `[-max_fluid_vel, max_fluid_vel]`,
+   * sanitizes non-finite entries, and optionally applies gentle per-step viscous damping.
+   *
+   * @param {boolean} [apply_damping=false] - When true, scales velocities by `this.vel_damping`.
+   */
+  Clamp_Fluid_Velocities(apply_damping = false)
+  {
+    const damping = apply_damping && Number.isFinite(this.vel_damping) && this.vel_damping > 0 && this.vel_damping < 1
+      ? this.vel_damping
+      : 1.0;
+    const max_vel = Number.isFinite(this.max_fluid_vel) && this.max_fluid_vel > 0
+      ? this.max_fluid_vel
+      : Infinity;
+
+    for (let i = 0; i < this.num_cells; i++)
+    {
+      let u_val = this.u[i];
+      let v_val = this.v[i];
+
+      if (!Number.isFinite(u_val))
+      {
+        u_val = 0.0;
+      }
+      if (!Number.isFinite(v_val))
+      {
+        v_val = 0.0;
+      }
+
+      if (damping !== 1.0)
+      {
+        u_val *= damping;
+        v_val *= damping;
+      }
+
+      if (max_vel !== Infinity)
+      {
+        u_val = Physics.Clamp(u_val, -max_vel, max_vel);
+        v_val = Physics.Clamp(v_val, -max_vel, max_vel);
+      }
+
+      this.u[i] = u_val;
+      this.v[i] = v_val;
+    }
+  }
+
+  /**
    * Advances the Eulerian fluid simulation by one timestep: applies queued boosts,
    * integrates gravity, projects velocity to be divergence-free, extrapolates boundaries,
    * and advects velocity and dye density.
@@ -1184,11 +1241,13 @@ class Physics
   {
     this.Apply_Fluid_Boosts();
     this.Apply_Sources(this.dt);
+    this.Clamp_Fluid_Velocities(false);
     this.Integrate_Fluid(this.dt, this.gravity);
     this.p.fill(0.0);
     this.Solve_Incompressibility(this.iteration_count, this.dt, this.over_relaxation);
     this.Extrapolate_Fluid();
     this.Advect_Vel(this.dt);
+    this.Clamp_Fluid_Velocities(true);
     this.Advect_Smoke(this.dt);
   }
 
@@ -1441,8 +1500,21 @@ class Physics
       const max_density = typeof obj.max_wake_density === "number" ? obj.max_wake_density : this.default_max_wake_density;
       const wake_radius = typeof obj.wake_radius === "number" ? obj.wake_radius : this.default_wake_radius;
 
-      const boost_vx = momentum_vx * coupling;
-      const boost_vy = momentum_vy * coupling;
+      const scale_x = world_w > 0 ? this.grid_width / world_w : 0;
+      const scale_y = world_h > 0 ? this.grid_height / world_h : 0;
+      const seg_cells = Math.hypot((obj.x - old_x) * scale_x, (obj.y - old_y) * scale_y);
+      const cell_spread = Math.max(1, seg_cells);
+
+      let boost_vx = (momentum_vx * coupling * this.wake_vel_scale) / cell_spread;
+      let boost_vy = (momentum_vy * coupling * this.wake_vel_scale) / cell_spread;
+      const boost_mag = Math.hypot(boost_vx, boost_vy);
+      if (this.max_wake_vel > 0 && boost_mag > this.max_wake_vel)
+      {
+        const clamp_scale = this.max_wake_vel / boost_mag;
+        boost_vx *= clamp_scale;
+        boost_vy *= clamp_scale;
+      }
+
       const boost_density = Math.min(max_density, momentum_mag * density_scale);
 
       this.Add_Fluid_Segment(
