@@ -3,9 +3,10 @@ import Ctx from "../lib/Ctx.js?v=1";
 /**
  * Nc_Btn_Bar is the unified Nauti-Cats toolbar component housing the left-aligned
  * application title and active level name alongside right-aligned gameplay/editor
- * controls (`Details`, `Load`, `Save`, `Replay Story`, `Pause`/`Continue`/`Start`,
- * `Restart`, `Next Level`, `Fire!`), the Ko-fi support link, and a settings gear
- * button that opens the audio settings modal dialog persisted via `Ctx`.
+ * controls (`Details`, `Load`, `Save`, `Pause`/`Continue`/`Start`, `Restart`,
+ * `Next Level`, `Fire!`), the Ko-fi support link, and a settings button that opens
+ * the settings modal dialog (audio controls, `Replay Story`, and `Reset to Level 1`)
+ * persisted via `Ctx`.
  *
  * @customElement nc-btn-bar
  * @attribute {string} [title-text="Nauti-Cats"] - Application title displayed on the left.
@@ -165,7 +166,6 @@ class Nc_Btn_Bar extends HTMLElement
         <button cid="reset_btn" type="button" class="bar-btn" hidden>Restart</button>
         <button cid="next_level_btn" type="button" class="bar-btn" hidden>Next Level</button>
         <button cid="fire_btn" type="button" class="bar-btn fire-btn" hidden>Fire!</button>
-        <button cid="replay_story_btn" type="button" class="bar-btn" hidden>Story</button>
       </div>
       <dialog cid="settings_dlg" class="nc-settings-dlg" aria-label="Settings">
         <h2 class="nc-settings-title">Settings</h2>
@@ -195,6 +195,7 @@ class Nc_Btn_Bar extends HTMLElement
               <span>Current level</span>
               <span cid="curr_level_val" class="nc-settings-val">level-1</span>
             </div>
+            <button cid="replay_story_btn" type="button" class="nc-settings-action-btn" hidden>Replay Story</button>
             <button cid="reset_level_btn" type="button" class="nc-settings-reset-btn">Reset to Level 1</button>
           </div>
         </div>
@@ -527,10 +528,12 @@ class Nc_Btn_Bar extends HTMLElement
   }
 
   /**
-   * Handles clicks on the `Replay Story` button and dispatches a `replay-story` event.
+   * Handles clicks on the `Replay Story` button inside the settings dialog,
+   * closes the dialog, and dispatches a `replay-story` event.
    */
   On_Click_Replay_Story()
   {
+    this.Close_Settings();
     this.dispatchEvent(new CustomEvent("replay-story"));
   }
 
