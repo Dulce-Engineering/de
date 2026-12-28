@@ -11,6 +11,7 @@ test("Physics.Add_Circle_Obstacle()", Test_Add_Circle_Obstacle);
 test("Physics.Add_Rect_Obstacle()", Test_Add_Rect_Obstacle);
 test("Physics.Rebuild_Obstacles()", Test_Rebuild_Obstacles);
 test("Physics.Step_Fluid()", Test_Step_Fluid);
+test("Physics.Set_Fluid_Limits()", Test_Set_Fluid_Limits);
 test("Physics.Clamp_Fluid_Velocities()", Test_Clamp_Fluid_Velocities);
 test("Physics.Step()", Test_Step);
 test("Physics.Is_Movable()", Test_Is_Movable);
@@ -126,6 +127,30 @@ function Test_Step_Fluid()
   assert.strictEqual(physics.fluid_boosts.length, 0, "Expired boost should be retired");
 }
 
+function Test_Set_Fluid_Limits()
+{
+  const physics = new Physics(ctx);
+  physics.Set_Fluid_Limits({
+    wake_vel_scale: 0.85,
+    max_wake_vel: 9,
+    max_source_vel: 10,
+    max_fluid_vel: 0.55,
+    vel_damping: 0.995
+  });
+
+  assert.strictEqual(physics.wake_vel_scale, 0.85);
+  assert.strictEqual(physics.max_wake_vel, 9);
+  assert.strictEqual(physics.max_source_vel, 10);
+  assert.strictEqual(physics.max_fluid_vel, 0.55);
+  assert.strictEqual(physics.vel_damping, 0.995);
+
+  // Invalid values are ignored without mutating existing limits
+  physics.Set_Fluid_Limits({ wake_vel_scale: -1, max_fluid_vel: Number.NaN, vel_damping: 1.5 });
+  assert.strictEqual(physics.wake_vel_scale, 0.85);
+  assert.strictEqual(physics.max_fluid_vel, 0.55);
+  assert.strictEqual(physics.vel_damping, 0.995);
+}
+
 function Test_Clamp_Fluid_Velocities()
 {
   const physics = new Physics(ctx, { width: 8, height: 8, max_fluid_vel: 0.5, vel_damping: 0.9 });
@@ -196,8 +221,8 @@ function Test_Step()
       }
     }
   }
-  assert.ok(max_fluid_barrel > 0.5 && max_fluid_barrel < 25, `Expected bounded fluid wake, got ${max_fluid_barrel}`);
-  assert.ok(max_cat_barrel <= 18.5, `Expected bounded cat speed, got ${max_cat_barrel}`);
+  assert.ok(max_fluid_barrel > 1 && max_fluid_barrel < 70, `Expected bounded fluid wake, got ${max_fluid_barrel}`);
+  assert.ok(max_cat_barrel <= 25, `Expected bounded cat speed, got ${max_cat_barrel}`);
 
   // Rapid-fired cats at 30 FPS hitting a Wall must also stay bounded
   const wall_physics = new Physics(ctx);
@@ -250,8 +275,34 @@ function Test_Step()
       }
     }
   }
-  assert.ok(max_fluid_wall > 0.5 && max_fluid_wall < 25, `Expected bounded 30fps wall fluid speed, got ${max_fluid_wall}`);
-  assert.ok(max_cat_wall <= 18.5, `Expected bounded 30fps wall cat speed, got ${max_cat_wall}`);
+  assert.ok(max_fluid_wall > 1 && max_fluid_wall < 70, `Expected bounded 30fps wall fluid speed, got ${max_fluid_wall}`);
+  assert.ok(max_cat_wall <= 25, `Expected bounded 30fps wall cat speed, got ${max_cat_wall}`);
+
+  // Single cannon shot across the harbor retains full Level-1 travel reach
+  const shot_physics = new Physics(ctx);
+  const shot_cat = new Cat(ctx);
+  const angle = Math.atan2(97 - 957, 91 - 953);
+  shot_cat.x = 953 + Math.cos(angle) * 74;
+  shot_cat.y = 957 + Math.sin(angle) * 74;
+  const start_x = shot_cat.x;
+  const start_y = shot_cat.y;
+  shot_cat.vx = Math.cos(angle) * 18;
+  shot_cat.vy = Math.sin(angle) * 18;
+  const shot_canvas =
+  {
+    objs: [shot_cat],
+    objs_canvas_sw: 1000,
+    objs_canvas_sh: 1000,
+    delta_sec: 1 / 60,
+    physics: shot_physics
+  };
+
+  for (let f = 1; f <= 260; f++)
+  {
+    shot_physics.Step(shot_canvas, f * 16.67);
+  }
+  const travel_dist = Math.hypot(shot_cat.x - start_x, shot_cat.y - start_y);
+  assert.ok(travel_dist >= 900, `Expected cannon shot to travel across harbor (>= 900px), got ${travel_dist.toFixed(1)}`);
 }
 
 function Test_Is_Movable()

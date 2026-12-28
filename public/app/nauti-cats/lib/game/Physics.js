@@ -89,11 +89,11 @@ class Physics
     this.over_relaxation = options.over_relaxation ?? 1.9;
     this.dt = options.dt ?? 0.1;
     this.vel_scale = options.vel_scale ?? 1.0;
-    this.wake_vel_scale = options.wake_vel_scale ?? 0.05;
-    this.max_wake_vel = options.max_wake_vel ?? 2.0;
-    this.max_source_vel = options.max_source_vel ?? 4.0;
-    this.max_fluid_vel = options.max_fluid_vel ?? 0.6;
-    this.vel_damping = options.vel_damping ?? 0.992;
+    this.wake_vel_scale = options.wake_vel_scale ?? 0.7;
+    this.max_wake_vel = options.max_wake_vel ?? 7.5;
+    this.max_source_vel = options.max_source_vel ?? 7.5;
+    this.max_fluid_vel = options.max_fluid_vel ?? 0.45;
+    this.vel_damping = options.vel_damping ?? 1.0;
     this.iteration_count = 15;
 
     this.grid_width = 0;
@@ -364,6 +364,45 @@ class Physics
     if (Number.isFinite(gravity))
     {
       this.gravity = gravity;
+    }
+  }
+
+  /**
+   * Updates fluid wake coupling and velocity clamping limits at runtime.
+   * Any omitted field keeps its current value; setting a cap (`max_wake_vel`,
+   * `max_source_vel`, or `max_fluid_vel`) to `0` disables that cap.
+   *
+   * @param {Object} limits - Partial limits configuration.
+   * @param {number} [limits.wake_vel_scale] - Multiplier converting body wake momentum to solver source units (`>= 0`).
+   * @param {number} [limits.max_wake_vel] - Per-body wake velocity cap (`>= 0`, `0` = uncapped).
+   * @param {number} [limits.max_source_vel] - Per-cell source velocity cap (`>= 0`, `0` = uncapped).
+   * @param {number} [limits.max_fluid_vel] - Hard fluid grid velocity cap (`>= 0`, `0` = uncapped).
+   * @param {number} [limits.vel_damping] - Per-step velocity damping factor in `(0, 1]`.
+   */
+  Set_Fluid_Limits(limits = {})
+  {
+    if (limits && typeof limits === "object")
+    {
+      if (typeof limits.wake_vel_scale === "number" && Number.isFinite(limits.wake_vel_scale) && limits.wake_vel_scale >= 0)
+      {
+        this.wake_vel_scale = limits.wake_vel_scale;
+      }
+      if (typeof limits.max_wake_vel === "number" && Number.isFinite(limits.max_wake_vel) && limits.max_wake_vel >= 0)
+      {
+        this.max_wake_vel = limits.max_wake_vel;
+      }
+      if (typeof limits.max_source_vel === "number" && Number.isFinite(limits.max_source_vel) && limits.max_source_vel >= 0)
+      {
+        this.max_source_vel = limits.max_source_vel;
+      }
+      if (typeof limits.max_fluid_vel === "number" && Number.isFinite(limits.max_fluid_vel) && limits.max_fluid_vel >= 0)
+      {
+        this.max_fluid_vel = limits.max_fluid_vel;
+      }
+      if (typeof limits.vel_damping === "number" && Number.isFinite(limits.vel_damping) && limits.vel_damping > 0 && limits.vel_damping <= 1)
+      {
+        this.vel_damping = limits.vel_damping;
+      }
     }
   }
 
