@@ -826,5 +826,11 @@
     "datetime": 1798160338250,
     "id": "a8da3ea7-96e5-43e9-8191-7387a6397e3a",
     "query_id": "-kubernetes"
+  },
+  {
+    "count": 304,
+    "datetime": 1798327865783,
+    "id": "757a92c7-e18b-452a-898e-b99662108945",
+    "query_id": "-kubernetes"
   }
 ]
