@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Photo-Upload Quote &amp; Pickup Booking | Wolverton Scrap Metals</title>
+  <meta name="description" content="Upload photos of your scrap metal load directly from your phone camera or gallery for a fast indicative quote, or schedule a commercial skip bin or hiab truck pickup.">
+
+  <link rel="stylesheet" href="./style/site.css">
+  <link rel="stylesheet" href="./component/de-site-header/style.css">
+  <link rel="stylesheet" href="./component/de-notice-banner/style.css">
+  <link rel="stylesheet" href="./component/de-quote-form/style.css">
+  <link rel="stylesheet" href="./component/de-site-footer/style.css">
+
+  <script type="module" src="./component/de-site-header/index.js"></script>
+  <script type="module" src="./component/de-notice-banner/index.js"></script>
+  <script type="module" src="./component/de-quote-form/index.js"></script>
+  <script type="module" src="./component/de-site-footer/index.js"></script>
+</head>
+<body>
+  <de-site-header active-page="quote"></de-site-header>
+  <de-notice-banner></de-notice-banner>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="badge badge-copper">Fast Load Appraisal</span>
+        <h1>Photo-Upload Quote &amp; Pickup Request</h1>
+        <p class="lead">
+          Snap a couple of clear photos of your scrap pile, bin area, or machinery and tell us roughly what it weighs. Our yard buyers respond quickly during trading hours.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="grid-2" style="align-items:start;grid-template-columns:1fr;">
+          <div class="card card-accent">
+            <de-quote-form mode="full"></de-quote-form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <div class="grid-3">
+          <article class="card">
+            <h3>Tip 1: Close-Up + Wide Shot</h3>
+            <p style="margin-bottom:0;">Take one wide photo showing total volume/access and one close-up of copper, brass, or cable ends so we can estimate grade accurately.</p>
+          </article>
+          <article class="card">
+            <h3>Tip 2: Note Crane or Gate Limits</h3>
+            <p style="margin-bottom:0;">For Hiab crane pickups or hook-lift containers, mention overhead powerlines, narrow driveways, or forklift access in your notes.</p>
+          </article>
+          <article class="card">
+            <h3>Tip 3: Need Urgent Same-Day Help?</h3>
+            <p style="margin-bottom:0;">Call our commercial dispatch desk directly on <a href="tel:+61295550149">(02) 9555 0149</a> between 7:00am and 4:30pm Mon–Fri.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <de-site-footer></de-site-footer>
+</body>
+</html>

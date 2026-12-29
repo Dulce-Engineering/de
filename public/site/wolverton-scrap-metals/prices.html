@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scrap Metal Prices &amp; Accepted Items | Wolverton Scrap Metals</title>
+  <meta name="description" content="Daily indicative scrap metal prices in Wolverton for bright copper, copper pipe, brass, aluminium, stainless steel, batteries &amp; ferrous steel, plus prohibited items and scrap prep tips.">
+
+  <link rel="stylesheet" href="./style/site.css">
+  <link rel="stylesheet" href="./component/de-site-header/style.css">
+  <link rel="stylesheet" href="./component/de-notice-banner/style.css">
+  <link rel="stylesheet" href="./component/de-price-table/style.css">
+  <link rel="stylesheet" href="./component/de-site-footer/style.css">
+
+  <script type="module" src="./component/de-site-header/index.js"></script>
+  <script type="module" src="./component/de-notice-banner/index.js"></script>
+  <script type="module" src="./component/de-price-table/index.js"></script>
+  <script type="module" src="./component/de-site-footer/index.js"></script>
+  <script type="module" src="./page/prices.js"></script>
+</head>
+<body>
+  <de-site-header active-page="prices"></de-site-header>
+  <de-notice-banner></de-notice-banner>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="badge badge-copper">Daily Indicative Guide</span>
+        <h1>Scrap Metal Prices &amp; Accepted Materials</h1>
+        <p class="lead">
+          Transparent daily price ranges for non-ferrous and ferrous grades, a clear list of accepted and prohibited items, and preparation tips to maximise your payout at the scale.
+        </p>
+        <div class="hero-cta-group" style="margin-bottom:0;">
+          <a class="btn btn-primary btn-block-mobile" href="./quote.html">Upload Load Photos for Quote</a>
+          <a class="btn btn-outline-light btn-block-mobile" href="#prep-tips">Scrap Prep Tips &darr;</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Full Daily Indicative Price Table -->
+    <section class="section">
+      <div class="container">
+        <de-price-table mode="full"></de-price-table>
+      </div>
+    </section>
+
+    <!-- Systematic What We Buy & What We Don't Accept -->
+    <section class="section section-alt" id="what-we-buy">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Yard Acceptance Taxonomy</span>
+          <h2>What We Buy &amp; What We Don't Accept</h2>
+          <p class="lead">Clean separation between ferrous and non-ferrous grades ensures quick unloading and accurate scale tickets.</p>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:var(--space-4);">
+          <article class="card card-ok">
+            <span class="badge badge-copper" style="margin-bottom:0.5rem;">Non-Ferrous (Paid per kg)</span>
+            <h3>High-Value Non-Ferrous Metals</h3>
+            <ul id="prices_nonferrous_list" class="check-list"></ul>
+          </article>
+
+          <article class="card card-ok">
+            <span class="badge badge-steel" style="margin-bottom:0.5rem;">Ferrous (Paid per tonne)</span>
+            <h3>Heavy Steel, Light Iron &amp; Vehicles</h3>
+            <ul id="prices_ferrous_list" class="check-list"></ul>
+          </article>
+        </div>
+
+        <article class="card card-danger" id="restricted-items">
+          <span class="badge badge-danger" style="margin-bottom:0.5rem;">Safety &amp; EPA Compliance</span>
+          <h3>Strictly Restricted &amp; Prohibited Items</h3>
+          <p>
+            To protect yard personnel, equipment, and the environment, we cannot accept any of the following materials under any circumstances:
+          </p>
+          <ul id="prices_prohibited_list" class="cross-list"></ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- Scrap Preparation Guides -->
+    <section class="section" id="prep-tips">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Maximise Your Payout Tier</span>
+          <h2>Scrap Metal Preparation Guide</h2>
+          <p class="lead">Spending a few minutes separating attachments or stripping heavy cable before you arrive can dramatically boost your per-kilogram rate.</p>
+        </div>
+
+        <!-- Visual Preparation Diagrams -->
+        <div class="grid-3" style="margin-bottom:var(--space-5);">
+          <article class="yard-step-card">
+            <div class="yard-step-visual">
+              <svg viewBox="0 0 280 110" role="img" aria-label="Stripping PVC insulation from heavy copper cable">
+                <rect width="280" height="110" fill="#1d232c"/>
+                <rect x="20" y="42" width="105" height="26" rx="13" fill="#4b5563" stroke="#9ca3af" stroke-width="2"/>
+                <rect x="125" y="48" width="132" height="14" rx="7" fill="#f28a30"/>
+                <line x1="125" y1="24" x2="125" y2="86" stroke="#ffffff" stroke-dasharray="4 4"/>
+                <text x="72" y="96" fill="#cbd5e1" font-size="10" text-anchor="middle" font-family="sans-serif">PVC Cable (~$5/kg)</text>
+                <text x="195" y="96" fill="#4ade80" font-size="10" font-weight="800" text-anchor="middle" font-family="sans-serif">Bright Copper (~$13.80/kg)</text>
+              </svg>
+            </div>
+            <div class="yard-step-body">
+              <h3>Strip Heavy Copper Cable</h3>
+              <p>Stripping clean PVC insulation off thick single-core wire upgrades your load to Bright &amp; Shiny Millberry rates.</p>
+            </div>
+          </article>
+
+          <article class="yard-step-card">
+            <div class="yard-step-visual">
+              <svg viewBox="0 0 280 110" role="img" aria-label="Separating brass taps from clean copper pipe">
+                <rect width="280" height="110" fill="#1d232c"/>
+                <rect x="24" y="45" width="128" height="20" rx="4" fill="#d96712"/>
+                <line x1="166" y1="24" x2="166" y2="86" stroke="#f87171" stroke-width="2" stroke-dasharray="5 4"/>
+                <rect x="182" y="41" width="66" height="28" rx="4" fill="#eab308"/>
+                <rect x="205" y="25" width="20" height="16" rx="2" fill="#eab308"/>
+                <text x="88" y="96" fill="#4ade80" font-size="10" font-weight="800" text-anchor="middle" font-family="sans-serif">#1 Copper Tube</text>
+                <text x="215" y="96" fill="#fde047" font-size="10" font-weight="800" text-anchor="middle" font-family="sans-serif">Clean Brass</text>
+              </svg>
+            </div>
+            <div class="yard-step-body">
+              <h3>Cut Brass Fittings Off Pipe</h3>
+              <p>Removing brass valves, taps, and steel brackets prevents #1 copper pipe from being downgraded to #2 domestic.</p>
+            </div>
+          </article>
+
+          <article class="yard-step-card">
+            <div class="yard-step-visual">
+              <svg viewBox="0 0 280 110" role="img" aria-label="Separating steel screws and glass from aluminium extrusion">
+                <rect width="280" height="110" fill="#1d232c"/>
+                <rect x="26" y="34" width="132" height="42" rx="4" fill="none" stroke="#e2e8f0" stroke-width="8"/>
+                <rect x="186" y="38" width="68" height="34" rx="4" fill="#64748b"/>
+                <circle cx="204" cy="55" r="5" fill="#14181e"/>
+                <circle cx="236" cy="55" r="5" fill="#14181e"/>
+                <text x="92" y="98" fill="#4ade80" font-size="10" font-weight="800" text-anchor="middle" font-family="sans-serif">Clean Extrusion</text>
+                <text x="220" y="98" fill="#cbd5e1" font-size="10" text-anchor="middle" font-family="sans-serif">Steel Brackets</text>
+              </svg>
+            </div>
+            <div class="yard-step-body">
+              <h3>Clean Aluminium Frames</h3>
+              <p>Remove glass panes, rubber seals, and iron screws from extrusions to qualify for clean aluminium pricing.</p>
+            </div>
+          </article>
+        </div>
+
+        <div id="prices_tips_grid" class="grid-2"></div>
+      </div>
+    </section>
+  </main>
+
+  <de-site-footer></de-site-footer>
+</body>
+</html>

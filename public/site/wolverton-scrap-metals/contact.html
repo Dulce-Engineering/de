@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Location, Trading Hours &amp; Environmental Compliance | Wolverton Scrap Metals</title>
+  <meta name="description" content="Find Wolverton Scrap Metals at 42 Foundry Road, Wolverton. View weekday and Saturday operating hours, one-tap Google Maps directions, EPA licence details, and $20M public liability insurance.">
+
+  <link rel="stylesheet" href="./style/site.css">
+  <link rel="stylesheet" href="./component/de-site-header/style.css">
+  <link rel="stylesheet" href="./component/de-notice-banner/style.css">
+  <link rel="stylesheet" href="./component/de-site-footer/style.css">
+
+  <script type="module" src="./component/de-site-header/index.js"></script>
+  <script type="module" src="./component/de-notice-banner/index.js"></script>
+  <script type="module" src="./component/de-site-footer/index.js"></script>
+  <script type="module" src="./page/contact.js"></script>
+</head>
+<body>
+  <de-site-header active-page="contact"></de-site-header>
+  <de-notice-banner></de-notice-banner>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="badge badge-copper">Yard Access &amp; Credentials</span>
+        <h1>Location, Operating Hours &amp; Compliance</h1>
+        <p class="lead">
+          Easy heavy-vehicle and domestic trailer access off Foundry Road, clear weekday and Saturday trading windows, and full environmental &amp; insurance credentials for commercial onboarding.
+        </p>
+        <div class="hero-cta-group" style="margin-bottom:0;">
+          <a id="contact_call_btn" class="btn btn-primary btn-block-mobile" href="tel:+61295550148">Call Now: (02) 9555 0148</a>
+          <a id="contact_maps_btn" class="btn btn-outline-light btn-block-mobile" href="#" target="_blank" rel="noopener">Open Google Maps Directions</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hours + Direct Contact / Yard Map Card -->
+    <section class="section">
+      <div class="container">
+        <div class="grid-2" style="align-items:start;">
+          <article class="card card-accent">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:var(--space-3);">
+              <h2 style="margin:0;">Yard Operating Hours</h2>
+              <span id="contact_status_badge" class="badge badge-ok">Checking status…</span>
+            </div>
+
+            <table class="hours-table" aria-label="Wolverton Scrap Metals trading hours">
+              <thead>
+                <tr>
+                  <th scope="col">Day</th>
+                  <th scope="col">Yard Hours</th>
+                </tr>
+              </thead>
+              <tbody id="contact_hours_tbody"></tbody>
+            </table>
+
+            <p id="contact_gate_note" class="form-hint" style="margin-top:var(--space-3);margin-bottom:0;font-weight:700;color:var(--color-copper-600);">
+              Last weighbridge entry 15 minutes before closing.
+            </p>
+          </article>
+
+          <article class="card">
+            <h2>Yard Address &amp; Direct Contacts</h2>
+            <p id="contact_address_elem" style="font-size:1.1rem;font-weight:700;">42 Foundry Road, Wolverton NSW 2144</p>
+            <p class="form-hint">Wide two-lane industrial driveway suitable for B-doubles, hook-lift trucks, trailers, and passenger vehicles.</p>
+
+            <!-- Lightweight Yard Access Schematic -->
+            <div class="yard-step-visual" style="border-radius:var(--radius-md);margin-bottom:var(--space-4);">
+              <svg viewBox="0 0 360 150" role="img" aria-label="Map schematic of 42 Foundry Road, Wolverton">
+                <rect width="360" height="150" fill="#1d232c"/>
+                <rect x="0" y="96" width="360" height="26" fill="#2b3340"/>
+                <rect x="230" y="0" width="24" height="150" fill="#2b3340"/>
+                <line x1="0" y1="109" x2="360" y2="109" stroke="#94a3b8" stroke-dasharray="10 8" stroke-width="2"/>
+                <rect x="44" y="20" width="150" height="64" rx="6" fill="#14181e" stroke="#f28a30" stroke-width="2.5"/>
+                <circle cx="119" cy="50" r="10" fill="#d96712"/>
+                <text x="119" y="75" fill="#ffffff" font-size="10" font-weight="800" text-anchor="middle" font-family="sans-serif">WOLVERTON SCRAP YARD</text>
+                <text x="112" y="138" fill="#cbd5e1" font-size="10" font-weight="700" font-family="sans-serif">FOUNDRY ROAD (HEAVY VEHICLE ACCESS)</text>
+                <text x="262" y="42" fill="#94a3b8" font-size="9" font-family="sans-serif">INDUSTRIAL</text>
+                <text x="262" y="54" fill="#94a3b8" font-size="9" font-family="sans-serif">LINK RD</text>
+              </svg>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:0.65rem;">
+              <a id="contact_maps_btn_2" class="btn btn-primary" href="#" target="_blank" rel="noopener">
+                Launch Turn-by-Turn Google Maps
+              </a>
+              <a id="contact_yard_phone" class="btn btn-outline" href="tel:+61295550148">
+                Yard Desk: (02) 9555 0148
+              </a>
+              <a id="contact_trade_phone" class="btn btn-outline" href="tel:+61295550149">
+                Commercial / Bins: (02) 9555 0149
+              </a>
+              <a id="contact_email_link" class="btn btn-outline" href="mailto:yard@wolvertonscrap.com.au">
+                Email: yard@wolvertonscrap.com.au
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Environmental Licensing, Safety & Insurance (Commercial Onboarding) -->
+    <section class="section section-alt" id="compliance">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Commercial Vendor Onboarding</span>
+          <h2>Environmental Licensing, Safety &amp; Insurance</h2>
+          <p class="lead">
+            Wolverton Scrap Metals operates in strict compliance with EPA environmental standards, Scrap Metal Industry legislation, and trade measurement certification.
+          </p>
+        </div>
+
+        <div class="grid-4">
+          <article class="card">
+            <span class="badge badge-ok" style="margin-bottom:0.5rem;">Environment</span>
+            <h3>EPA Licensed Facility</h3>
+            <p id="comp_epa_elem" style="font-family:var(--font-mono);font-weight:700;margin-bottom:0.35rem;">EPA-NSW-21448</p>
+            <p class="form-hint" style="margin:0;">Impervious concrete bunding, oil-water separators, and licensed metal recovery.</p>
+          </article>
+
+          <article class="card">
+            <span class="badge badge-copper" style="margin-bottom:0.5rem;">Statutory Dealer</span>
+            <h3>Registered Metal Dealer</h3>
+            <p id="comp_dealer_elem" style="font-family:var(--font-mono);font-weight:700;margin-bottom:0.35rem;">SMD-NSW-009412</p>
+            <p class="form-hint" style="margin:0;">100% cashless EFT compliance with mandatory government photo ID verification.</p>
+          </article>
+
+          <article class="card">
+            <span class="badge badge-steel" style="margin-bottom:0.5rem;">Insurance</span>
+            <h3>Public Liability Cover</h3>
+            <p id="comp_liability_elem" style="font-family:var(--font-mono);font-weight:700;margin-bottom:0.35rem;">$20M Public Liability Insured</p>
+            <p class="form-hint" style="margin:0;">Certificates of currency and SWMS available on request for commercial sites.</p>
+          </article>
+
+          <article class="card">
+            <span class="badge badge-ok" style="margin-bottom:0.5rem;">Calibration</span>
+            <h3>Certified Weighbridge</h3>
+            <p id="comp_weighbridge_elem" style="font-family:var(--font-mono);font-weight:700;margin-bottom:0.35rem;">NMI Public Weighbridge #WB-4410</p>
+            <p class="form-hint" style="margin:0;">Regularly calibrated digital weighbridge and non-ferrous platform scales.</p>
+          </article>
+        </div>
+
+        <div class="google-review-card" style="margin-top:var(--space-5);">
+          <div>
+            <div class="stars" aria-label="4.8 out of 5 stars">★★★★★</div>
+            <strong id="contact_review_title">Rated 4.8 Stars on Google</strong>
+            <p class="form-hint" style="margin:0;">Recently visited our Wolverton yard? Share your experience on our Google Business Profile.</p>
+          </div>
+          <a id="contact_review_btn" class="btn btn-primary btn-block-mobile" href="#" target="_blank" rel="noopener">
+            Leave a Google Review
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <de-site-footer></de-site-footer>
+</body>
+</html>

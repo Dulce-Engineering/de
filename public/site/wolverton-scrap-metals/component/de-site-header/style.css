@@ -1,0 +1,266 @@
+/* de-site-header scoped styles */
+
+de-site-header
+{
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.wsm-header-wrap
+{
+  box-shadow: 0 2px 10px rgba(20, 24, 30, 0.14);
+}
+
+/* 01. Top Utility Bar */
+.wsm-utility-bar
+{
+  background-color: var(--color-forge-900);
+  color: #f3f5f8;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.wsm-utility-inner
+{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+
+.wsm-utility-status
+{
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.84rem;
+}
+
+.wsm-status-pill
+{
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background-color: var(--color-forge-700);
+  color: #ffffff;
+}
+
+.wsm-status-pill.is-open
+{
+  background-color: #16a34a;
+  color: #ffffff;
+}
+
+.wsm-status-pill.is-closed
+{
+  background-color: #9a3412;
+  color: #ffffff;
+}
+
+.wsm-utility-hours
+{
+  color: #d6dce4;
+  display: none;
+}
+
+.wsm-utility-call
+{
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 48px;
+  padding: 0 0.85rem;
+  background-color: var(--color-copper-500);
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 800;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+}
+
+.wsm-utility-call:hover
+{
+  background-color: var(--color-copper-600);
+  color: #ffffff;
+}
+
+.wsm-icon
+{
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+/* 02. Primary Header */
+.wsm-primary-header
+{
+  background-color: #ffffff;
+  border-bottom: 1px solid var(--color-steel-200);
+}
+
+.wsm-header-inner
+{
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+}
+
+.wsm-brand
+{
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  text-decoration: none;
+  color: var(--color-forge-900);
+  min-height: 48px;
+}
+
+.wsm-brand-mark
+{
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+}
+
+.wsm-brand-text
+{
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+}
+
+.wsm-brand-text strong
+{
+  font-size: 1.15rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.wsm-brand-text small
+{
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-copper-600);
+}
+
+.wsm-menu-toggle
+{
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0 0.9rem;
+  border: 1.5px solid var(--color-steel-300);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-page);
+  color: var(--color-forge-900);
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.wsm-burger
+{
+  width: 18px;
+  height: 2px;
+  background-color: var(--color-forge-900);
+  box-shadow: 0 -6px 0 var(--color-forge-900), 0 6px 0 var(--color-forge-900);
+}
+
+.wsm-nav
+{
+  display: none;
+  width: 100%;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.65rem 0 0.35rem;
+  border-top: 1px solid var(--color-steel-200);
+}
+
+.wsm-nav.is-open
+{
+  display: flex;
+}
+
+.wsm-nav-link
+{
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 0.75rem;
+  border-radius: var(--radius-md);
+  color: var(--color-forge-800);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.wsm-nav-link:hover,
+.wsm-nav-link.is-active
+{
+  background-color: var(--color-copper-100);
+  color: var(--color-copper-600);
+}
+
+.wsm-nav-cta
+{
+  width: 100%;
+  margin-top: 0.25rem;
+}
+
+@media (min-width: 560px)
+{
+  .wsm-utility-hours
+  {
+    display: inline;
+  }
+}
+
+@media (min-width: 768px)
+{
+  .wsm-menu-toggle
+  {
+    display: none;
+  }
+
+  .wsm-header-inner
+  {
+    flex-wrap: nowrap;
+  }
+
+  .wsm-nav
+  {
+    display: flex;
+    width: auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0;
+    border-top: none;
+  }
+
+  .wsm-nav-cta
+  {
+    width: auto;
+    margin-top: 0;
+    margin-left: 0.35rem;
+  }
+}

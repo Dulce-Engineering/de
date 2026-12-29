@@ -1,0 +1,130 @@
+/* de-bin-booking scoped styles */
+
+de-bin-booking
+{
+  display: block;
+}
+
+.wsm-bin-booking
+{
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.wsm-bin-grid
+{
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: 1fr;
+}
+
+.wsm-bin-card
+{
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 0.35rem;
+  min-height: 120px;
+  padding: var(--space-4);
+  background-color: var(--color-surface-card);
+  border: 2px solid var(--color-steel-200);
+  border-radius: var(--radius-lg);
+  font-family: inherit;
+  color: var(--color-forge-900);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.wsm-bin-card:hover
+{
+  border-color: var(--color-copper-400);
+}
+
+.wsm-bin-card.is-selected
+{
+  border-color: var(--color-copper-500);
+  background-color: var(--color-copper-100);
+  box-shadow: 0 0 0 2px rgba(217, 103, 18, 0.18);
+}
+
+.wsm-bin-cap
+{
+  display: inline-block;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  background-color: var(--color-forge-900);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.wsm-bin-card strong
+{
+  font-size: 1.05rem;
+}
+
+.wsm-bin-card p
+{
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--color-steel-500);
+}
+
+.wsm-bin-card small
+{
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--color-forge-700);
+}
+
+.wsm-bin-form
+{
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.wsm-bin-form-head
+{
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.wsm-bin-form-head h3
+{
+  margin: 0;
+}
+
+.wsm-bin-actions
+{
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+@media (min-width: 640px)
+{
+  .wsm-bin-grid
+  {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .wsm-bin-actions
+  {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+
+@media (min-width: 1024px)
+{
+  .wsm-bin-grid
+  {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

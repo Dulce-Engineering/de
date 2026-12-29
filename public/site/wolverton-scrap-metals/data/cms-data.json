@@ -1,0 +1,328 @@
+{
+  "site": {
+    "name": "Wolverton Scrap Metals",
+    "tagline": "Fast, Fair Scrap Metal Recycling in Wolverton & Surrounding Suburbs",
+    "suburb": "Wolverton",
+    "region": "Greater Wolverton & Industrial Corridor",
+    "phone_display": "(02) 9555 0148",
+    "phone_href": "tel:+61295550148",
+    "trade_phone_display": "(02) 9555 0149",
+    "trade_phone_href": "tel:+61295550149",
+    "email": "yard@wolvertonscrap.com.au",
+    "trade_email": "commercial@wolvertonscrap.com.au",
+    "address_line": "42 Foundry Road",
+    "suburb_state_post": "Wolverton NSW 2144",
+    "full_address": "42 Foundry Road, Wolverton NSW 2144",
+    "geo": {
+      "lat": -33.8688,
+      "lng": 151.0312
+    },
+    "maps_url": "https://www.google.com/maps/dir/?api=1&destination=42+Foundry+Road+Wolverton+NSW+2144",
+    "google_reviews_url": "https://g.page/r/wolverton-scrap-metals-demo/review",
+    "google_rating": "4.8",
+    "google_review_count": 214,
+    "gate_closure_note": "Last weighbridge entry 15 minutes before closing.",
+    "hours_summary": "Mon–Fri 7:00am – 4:30pm | Sat 8:00am – 12:00pm",
+    "hours": [
+      { "day": "Monday", "day_short": "Mon", "open": "07:00", "close": "16:30", "display": "7:00am – 4:30pm", "is_closed": false },
+      { "day": "Tuesday", "day_short": "Tue", "open": "07:00", "close": "16:30", "display": "7:00am – 4:30pm", "is_closed": false },
+      { "day": "Wednesday", "day_short": "Wed", "open": "07:00", "close": "16:30", "display": "7:00am – 4:30pm", "is_closed": false },
+      { "day": "Thursday", "day_short": "Thu", "open": "07:00", "close": "16:30", "display": "7:00am – 4:30pm", "is_closed": false },
+      { "day": "Friday", "day_short": "Fri", "open": "07:00", "close": "16:30", "display": "7:00am – 4:30pm", "is_closed": false },
+      { "day": "Saturday", "day_short": "Sat", "open": "08:00", "close": "12:00", "display": "8:00am – 12:00pm (Walk-ins & Tradies)", "is_closed": false },
+      { "day": "Sunday", "day_short": "Sun", "open": null, "close": null, "display": "Closed", "is_closed": true }
+    ],
+    "compliance": {
+      "epa_license": "EPA-NSW-21448",
+      "dealer_registration": "SMD-NSW-009412",
+      "public_liability": "$20M Public Liability Insured",
+      "abn": "48 612 904 331",
+      "weighbridge_cert": "NMI Trade-Certified Public Weighbridge #WB-4410"
+    }
+  },
+  "notice": {
+    "active": true,
+    "severity": "info",
+    "title": "Holiday Trading & Yard Notice",
+    "message": "Open normal weekday hours (7:00am – 4:30pm) and Saturday 8:00am – 12:00pm. Reminder: Cashless EFT payouts require valid photo ID before weigh-in.",
+    "updated_at": "2026-12-29T07:00:00+11:00"
+  },
+  "prices": {
+    "last_updated": "29 Dec 2026, 7:15am AEDT",
+    "disclaimer": "All prices are indicative ranges in AUD per kg/tonne and fluctuate with LME market rates. Final material grading, contamination deductions, and weights are determined strictly at our trade-certified weighbridge scale.",
+    "items": [
+      {
+        "id": "bright-copper",
+        "name": "Bright & Shiny Copper (Millberry)",
+        "category": "non-ferrous",
+        "rate_min": 13.40,
+        "rate_max": 14.10,
+        "unit": "kg",
+        "featured": true,
+        "notes": "Clean, uncoated, unalloyed stripped bare copper wire (>1.6mm)."
+      },
+      {
+        "id": "copper-tube",
+        "name": "Clean Copper Pipe / Tube (#1)",
+        "category": "non-ferrous",
+        "rate_min": 12.60,
+        "rate_max": 13.20,
+        "unit": "kg",
+        "featured": true,
+        "notes": "Unpainted, solder-free, and free of brass fittings or brackets."
+      },
+      {
+        "id": "copper-domestic",
+        "name": "Domestic / Burnt Copper (#2)",
+        "category": "non-ferrous",
+        "rate_min": 11.40,
+        "rate_max": 12.10,
+        "unit": "kg",
+        "featured": false,
+        "notes": "Soldered pipe, painted tubing, or hot-water cylinder copper."
+      },
+      {
+        "id": "pvc-copper-clean",
+        "name": "Insulated Copper Cable (Clean PVC)",
+        "category": "non-ferrous",
+        "rate_min": 4.80,
+        "rate_max": 6.20,
+        "unit": "kg",
+        "featured": false,
+        "notes": "Clean building wire & TPS cable with plugs removed (35%–55% recovery)."
+      },
+      {
+        "id": "pvc-copper-low",
+        "name": "Unstripped Low-Grade / Extension Leads",
+        "category": "non-ferrous",
+        "rate_min": 2.40,
+        "rate_max": 3.40,
+        "unit": "kg",
+        "featured": false,
+        "notes": "Household appliance cords, data cable, and mixed wiring harnesses."
+      },
+      {
+        "id": "brass-honey",
+        "name": "Clean Yellow Brass & Fittings",
+        "category": "non-ferrous",
+        "rate_min": 7.60,
+        "rate_max": 8.30,
+        "unit": "kg",
+        "featured": true,
+        "notes": "Plumbing taps, valves, and brass fittings free of steel/plastic."
+      },
+      {
+        "id": "aluminium-clean",
+        "name": "Clean Aluminium Extrusions / Domestic",
+        "category": "non-ferrous",
+        "rate_min": 2.40,
+        "rate_max": 2.95,
+        "unit": "kg",
+        "featured": true,
+        "notes": "Window frames (glass/rubber removed), sheet, and clean extrusions."
+      },
+      {
+        "id": "aluminium-wheels",
+        "name": "Clean Alloy Wheels (No Tyres)",
+        "category": "non-ferrous",
+        "rate_min": 2.50,
+        "rate_max": 2.85,
+        "unit": "kg",
+        "featured": false,
+        "notes": "Tyres, valve stems, and steel wheel weights removed."
+      },
+      {
+        "id": "stainless-304",
+        "name": "Stainless Steel (304 / 316)",
+        "category": "non-ferrous",
+        "rate_min": 1.35,
+        "rate_max": 2.10,
+        "unit": "kg",
+        "featured": false,
+        "notes": "Non-magnetic commercial sinks, benches, and marine fittings."
+      },
+      {
+        "id": "lead-clean",
+        "name": "Clean Soft Lead / Sheet",
+        "category": "non-ferrous",
+        "rate_min": 2.10,
+        "rate_max": 2.45,
+        "unit": "kg",
+        "featured": false,
+        "notes": "Roofing flashing, lead pipe, and fishing sinkers free of tar."
+      },
+      {
+        "id": "batteries",
+        "name": "Lead-Acid Batteries (Car / Truck)",
+        "category": "non-ferrous",
+        "rate_min": 0.70,
+        "rate_max": 0.90,
+        "unit": "kg",
+        "featured": true,
+        "notes": "Intact automotive, marine, and UPS lead-acid batteries (no leaks)."
+      },
+      {
+        "id": "hms-steel",
+        "name": "Heavy Melting Steel (HMS / Structural)",
+        "category": "ferrous",
+        "rate_min": 280.00,
+        "rate_max": 330.00,
+        "unit": "tonne",
+        "featured": false,
+        "notes": "Beams, plate, machinery frames, and heavy steel >6mm thickness."
+      },
+      {
+        "id": "light-iron",
+        "name": "Light Gauge Steel / Whitegoods",
+        "category": "ferrous",
+        "rate_min": 180.00,
+        "rate_max": 230.00,
+        "unit": "tonne",
+        "featured": false,
+        "notes": "Roofing iron, washing machines, dryers, fencing, and sheet metal."
+      },
+      {
+        "id": "car-bodies",
+        "name": "Complete Car Bodies (ELV)",
+        "category": "ferrous",
+        "rate_min": 210.00,
+        "rate_max": 270.00,
+        "unit": "tonne",
+        "featured": false,
+        "notes": "Drained of fuel & fluids; proof of ownership and photo ID required."
+      }
+    ]
+  },
+  "acceptance": {
+    "ferrous": [
+      "Structural steel, I-beams & reinforcing bar",
+      "Light gauge iron, roofing sheets & fencing",
+      "Complete car bodies & farm machinery",
+      "Domestic whitegoods (washers, dryers, ovens — degassed fridges only)"
+    ],
+    "non_ferrous": [
+      "Bright copper wire & #1 / #2 copper pipe",
+      "Insulated copper cable (clean PVC & unstripped)",
+      "Brass taps, valves & plumbing fittings",
+      "Clean aluminium extrusions, sheet & alloy wheels",
+      "304 / 316 stainless steel & clean soft lead",
+      "Intact lead-acid car, truck & solar batteries"
+    ],
+    "prohibited": [
+      {
+        "item": "Gas bottles, LPG cylinders & pressurized tanks",
+        "reason": "Severe explosion risk in shears and shredders."
+      },
+      {
+        "item": "Asbestos or suspected asbestos-containing materials",
+        "reason": "Strict EPA prohibition; zero tolerance at yard entry."
+      },
+      {
+        "item": "Loose tyres or unremoved rims with tyres",
+        "reason": "Not accepted on site unless explicitly pre-approved on complete ELVs."
+      },
+      {
+        "item": "Flammable, radioactive or hazardous liquid containers",
+        "reason": "Includes paint tins, fuel drums, oil tanks, and sealed barrels."
+      },
+      {
+        "item": "Undegassed refrigeration / air-conditioning units",
+        "reason": "Must carry valid refrigerant evacuation certification."
+      }
+    ]
+  },
+  "prep_tips": [
+    {
+      "id": "strip-copper",
+      "title": "Strip Heavy Copper Cable",
+      "gain": "Up to 2.5× higher $/kg",
+      "summary": "Thick single-core and sub-mains cable (>1.6mm) upgrades from PVC cable (~$5/kg) to Bright Copper (~$13.80/kg) once cleanly stripped."
+    },
+    {
+      "id": "remove-brass",
+      "title": "Cut Brass Taps Off Copper Pipe",
+      "gain": "Avoids #2 downgrade",
+      "summary": "Copper pipe with brass fittings, steel brackets, or solder gets graded lower. Snipping fittings off lets you weigh Clean Copper and Brass separately."
+    },
+    {
+      "id": "clean-ally",
+      "title": "Separate Clean Aluminium from Iron",
+      "gain": "+$1.10/kg over irony ally",
+      "summary": "Remove steel screws, glass panes, rubber seals, and iron brackets from window frames and extrusions to qualify for Clean Extrusion pricing."
+    },
+    {
+      "id": "sort-loads",
+      "title": "Pre-Sort Buckets Before Weigh-In",
+      "gain": "Faster turnaround & top tier",
+      "summary": "Keep copper, brass, aluminium, stainless, and batteries in separate tubs or bags so our scale operators can weigh each grade at its highest rate."
+    }
+  ],
+  "services": {
+    "bins": [
+      {
+        "id": "skip-2m",
+        "name": "2m³ – 4m³ Trade Skip Bin",
+        "category": "skip",
+        "capacity": "Up to 3 tonnes",
+        "ideal_for": "Plumbers, sparkies, workshops & tight urban sites",
+        "dimensions": "2.4m L × 1.5m W × 1.2m H"
+      },
+      {
+        "id": "skip-6m",
+        "name": "6m³ – 10m³ Heavy Skip Bin",
+        "category": "skip",
+        "capacity": "Up to 8 tonnes",
+        "ideal_for": "Fabricators, mechanics & ongoing commercial production",
+        "dimensions": "3.8m L × 1.8m W × 1.5m H"
+      },
+      {
+        "id": "hooklift-15m",
+        "name": "15m³ – 30m³ Roll-Off / Hook-Lift Bin",
+        "category": "hooklift",
+        "capacity": "Up to 18 tonnes",
+        "ideal_for": "Demolition contractors, steel yards & factory strip-outs",
+        "dimensions": "6.0m L × 2.4m W × 1.8m–2.2m H"
+      },
+      {
+        "id": "hiab-crane",
+        "name": "Hiab / Crane Truck Pickup",
+        "category": "hiab",
+        "capacity": "Up to 12 tonne crane lift",
+        "ideal_for": "Loose industrial scrap, heavy plant, machinery & steel beams",
+        "dimensions": "On-site crane loading — no forklift needed"
+      }
+    ],
+    "commercial": [
+      {
+        "id": "vehicle-removals",
+        "title": "End-of-Life Vehicle (ELV) Removals",
+        "summary": "Compliant removal and recycling of unwanted cars, utes, commercial vans, and fleet vehicles.",
+        "points": [
+          "Scheduled tilt-tray or hiab tow collection across the Wolverton corridor",
+          "Guided registration cancellation & ownership transfer documentation",
+          "Certified depollution and instant EFT settlement upon weighbridge verification"
+        ]
+      },
+      {
+        "id": "factory-decommissioning",
+        "title": "Factory & Site Decommissioning",
+        "summary": "Safe, insured heavy scrap clearance for warehouse relocations, strip-outs, and plant closures.",
+        "points": [
+          "Site inspection, SWMS safety documentation & $20M public liability cover",
+          "On-site oxy-cutting, racking dismantling, and crane-assisted extraction",
+          "Full weighbridge dockets & EPA recycling tonnage certificates for ESG reporting"
+        ]
+      },
+      {
+        "id": "tradie-accounts",
+        "title": "Tradie & Commercial Accounts",
+        "summary": "Built for electricians, plumbers, demolishers, and metal fabricators needing fast turnaround.",
+        "points": [
+          "Priority trade weigh-in & dedicated fast-track unloading bay",
+          "Same-day OSKO / EFT settlements with automated PDF weight tickets emailed",
+          "Complimentary scheduled bin swaps for qualifying monthly scrap volumes"
+        ]
+      }
+    ]
+  }
+}

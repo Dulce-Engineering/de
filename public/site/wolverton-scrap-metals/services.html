@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Commercial Scrap Services, Skip Bins &amp; Tradie Accounts | Wolverton Scrap Metals</title>
+  <meta name="description" content="Commercial scrap metal skip bins (2m³–10m³), roll-off hook-lift containers, Hiab crane pickups, ELV vehicle removals, factory clearances, and tradie accounts in Wolverton.">
+
+  <link rel="stylesheet" href="./style/site.css">
+  <link rel="stylesheet" href="./component/de-site-header/style.css">
+  <link rel="stylesheet" href="./component/de-notice-banner/style.css">
+  <link rel="stylesheet" href="./component/de-bin-booking/style.css">
+  <link rel="stylesheet" href="./component/de-site-footer/style.css">
+
+  <script type="module" src="./component/de-site-header/index.js"></script>
+  <script type="module" src="./component/de-notice-banner/index.js"></script>
+  <script type="module" src="./component/de-bin-booking/index.js"></script>
+  <script type="module" src="./component/de-site-footer/index.js"></script>
+  <script type="module" src="./page/services.js"></script>
+</head>
+<body>
+  <de-site-header active-page="services"></de-site-header>
+  <de-notice-banner></de-notice-banner>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="badge badge-copper">Commercial &amp; Trade Fleet</span>
+        <h1>Commercial Scrap Bins, Crane Pickups &amp; Site Clearances</h1>
+        <p class="lead">
+          Reliable scheduled bin drops, heavy Hiab crane clearances, end-of-life vehicle removals, and fast-track trade accounts backed by $20M public liability insurance and EPA licensing.
+        </p>
+        <div class="hero-cta-group" style="margin-bottom:0;">
+          <a class="btn btn-primary btn-block-mobile" href="#book-bin">Book a Pickup / Order a Bin</a>
+          <a class="btn btn-outline-light btn-block-mobile" href="#tradie-accounts">Apply for Tradie Account</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bin Hire & Pickup Scheduling -->
+    <section class="section" id="book-bin">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Fleet &amp; Container Dispatch</span>
+          <h2>Bin Hire &amp; Hiab Pickup Scheduling</h2>
+          <p class="lead">Select your required bin volume or crane truck below to schedule a drop-off or on-site collection.</p>
+        </div>
+
+        <de-bin-booking></de-bin-booking>
+      </div>
+    </section>
+
+    <!-- Dedicated Commercial Services Breakdown -->
+    <section class="section section-alt" id="commercial-services">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Dedicated Industrial Solutions</span>
+          <h2>Vehicle Removals, Factory Decommissioning &amp; Trade Accounts</h2>
+        </div>
+
+        <div id="services_commercial_grid" class="grid-3"></div>
+      </div>
+    </section>
+
+    <!-- Tradie Account Application -->
+    <section class="section" id="tradie-accounts">
+      <div class="container">
+        <div class="grid-2" style="align-items:start;">
+          <div>
+            <span class="section-eyebrow">High-Volume Contractors</span>
+            <h2>Open a Wolverton Tradie Account</h2>
+            <p class="lead">
+              Ideal for electricians, plumbers, HVAC installers, mechanics, and demolition crews dropping off regularly.
+            </p>
+            <ul class="check-list">
+              <li><strong>Priority Trade Unloading:</strong> Skip residential queues with dedicated commercial bays.</li>
+              <li><strong>Automated Digital Weight Tickets:</strong> Itemised PDF dockets emailed immediately for job costing &amp; BAS.</li>
+              <li><strong>Fast EFT Terms:</strong> Same-day OSKO bank transfers directly to your nominated business account.</li>
+              <li><strong>Complimentary Bin Swaps:</strong> Available for qualifying ongoing monthly scrap volumes.</li>
+            </ul>
+          </div>
+
+          <form id="tradie_app_form" class="card card-accent" style="display:flex;flex-direction:column;gap:var(--space-4);" novalidate>
+            <h3 style="margin-bottom:0;">Tradie Account Application</h3>
+
+            <div class="form-grid form-grid-2">
+              <div class="form-field">
+                <label for="tradie_business">Business / Company Name *</label>
+                <input id="tradie_business" type="text" required placeholder="e.g. Sparkline Electrical Pty Ltd">
+              </div>
+              <div class="form-field">
+                <label for="tradie_abn">ABN *</label>
+                <input id="tradie_abn" type="text" required placeholder="XX XXX XXX XXX">
+              </div>
+            </div>
+
+            <div class="form-grid form-grid-2">
+              <div class="form-field">
+                <label for="tradie_contact">Primary Contact Name *</label>
+                <input id="tradie_contact" type="text" required placeholder="Full name">
+              </div>
+              <div class="form-field">
+                <label for="tradie_phone">Mobile / Phone *</label>
+                <input id="tradie_phone" type="tel" required placeholder="04XX XXX XXX">
+              </div>
+            </div>
+
+            <div class="form-grid form-grid-2">
+              <div class="form-field">
+                <label for="tradie_email">Accounts / Tickets Email *</label>
+                <input id="tradie_email" type="email" required placeholder="accounts@business.com.au">
+              </div>
+              <div class="form-field">
+                <label for="tradie_volume">Est. Monthly Volume</label>
+                <select id="tradie_volume">
+                  <option value="under-500kg">Under 500 kg / month</option>
+                  <option value="500kg-2t">500 kg – 2 tonnes / month</option>
+                  <option value="2t-10t">2 – 10 tonnes / month</option>
+                  <option value="over-10t">10+ tonnes / month (Commercial)</option>
+                </select>
+              </div>
+            </div>
+
+            <button id="tradie_submit_btn" class="btn btn-primary btn-block-mobile" type="submit">
+              Submit Tradie Account Application
+            </button>
+
+            <div id="tradie_feedback_elem" class="form-feedback hidden" role="status" aria-live="polite"></div>
+            <p class="form-hint" style="margin-bottom:0;">
+              <span class="mock-chip">MOCK RPC</span>
+              Applications currently invoke mocked <code>QuoteService.Apply_Tradie_Account</code>.
+            </p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <de-site-footer></de-site-footer>
+</body>
+</html>
