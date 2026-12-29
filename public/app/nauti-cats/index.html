@@ -38,6 +38,7 @@
     </script>
 
     <link rel="stylesheet" href="main.css?v=1">
+    <link rel="stylesheet" href="/component/de-feedback/style.css">
     <style>
       body
       {
@@ -111,7 +112,8 @@
         gap: 16px;
       }
 
-      a
+      a,
+      .start-actions .de-fb-trigger
       {
         border: 6px solid rgb(134 155 183);
         border-radius: 50px;
@@ -128,17 +130,20 @@
           height: 60px;
         }
       }
-      a:hover
+      a:hover,
+      .start-actions .de-fb-trigger:hover
       {
         transform: scale(1.08);
         background-color: rgb(232 243 248);
       }
-      a:active
+      a:active,
+      .start-actions .de-fb-trigger:active
       {
         transform: scale(0.95);
       }
 
-      #play_btn
+      #play_btn,
+      #feedback_elem .de-fb-trigger
       {
         padding: 15px 24px 0 24px;
       }
@@ -149,6 +154,8 @@
     </style>
     
     <script type="module">
+      import "/component/de-feedback/index.js";
+
       Main();
       function Main()
       {
@@ -161,6 +168,13 @@
       <img id="title_logo" src="image/title-logo.svg" alt="Nauti-Cats">
       <div class="start-actions">
         <a id="play_btn" type="button" href="level-play.html">Play</a>
+        <de-feedback
+          id="feedback_elem"
+          app="nauti-cats"
+          version="1.0"
+          label="Feedback"
+          btn-title="Send Feedback"
+        ></de-feedback>
         <a
           id="kofi_btn"
           title="Support me on ko-fi.com"
