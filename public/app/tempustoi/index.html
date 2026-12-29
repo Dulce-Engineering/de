@@ -1345,6 +1345,7 @@
     </script>
   
     <!-- page code -->
+    <link rel="stylesheet" href="/component/de-feedback/style.css">
     <script id="main" type="module" src="./lib/index.js?v=6"></script>
 
   </head>
@@ -1391,6 +1392,13 @@
           <img src="/images/menu.svg" alt="Menu">
         </button>
         <button id="sound_btn">Sound Off</button>
+        <de-feedback
+          id="feedback_elem"
+          app="tempustoi"
+          version="5"
+          label="Feedback"
+          btn-title="Send Feedback"
+        ></de-feedback>
         <a 
           title="Support me on ko-fi.com" 
           class="kofi-button" 
