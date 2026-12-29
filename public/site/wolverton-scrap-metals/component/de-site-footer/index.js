@@ -44,25 +44,25 @@ class DeSiteFooter extends HTMLElement
           <div class="wsm-footer-grid">
             <div class="wsm-footer-col">
               <h3 class="wsm-footer-title">Wolverton Scrap Metals</h3>
-              <p cid="address_elem" class="wsm-footer-text">42 Foundry Road, Wolverton NSW 2144</p>
-              <a cid="maps_btn" class="btn btn-outline-light wsm-footer-map" href="#" target="_blank" rel="noopener">
+              <p cid="address_elem" class="wsm-footer-text">58 Smidmore St, Marrickville NSW 2204</p>
+              <a cid="maps_btn" class="btn btn-outline-light wsm-footer-map" href="https://www.google.com/maps/dir/?api=1&destination=-33.9079002,151.1740063" target="_blank" rel="noopener">
                 Open Google Maps Directions
               </a>
             </div>
 
             <div class="wsm-footer-col">
               <h3 class="wsm-footer-title">Yard Hours</h3>
-              <p cid="hours_elem" class="wsm-footer-text">Mon–Fri 7:00am – 4:30pm<br>Sat 8:00am – 12:00pm | Sun Closed</p>
-              <p cid="gate_note_elem" class="wsm-footer-note">Last weighbridge entry 15 minutes before closing.</p>
+              <p cid="hours_elem" class="wsm-footer-text">Mon–Fri 8:00am – 4:00pm<br>Sat 8:00am – 12:00pm | Sun Closed</p>
+              <p cid="gate_note_elem" class="wsm-footer-note">Please arrive 15 mins before closing. Call to confirm holiday hours.</p>
             </div>
 
             <div class="wsm-footer-col">
-              <h3 class="wsm-footer-title">Contact &amp; Trade Desk</h3>
+              <h3 class="wsm-footer-title">Contact &amp; Yard Desk</h3>
               <ul class="wsm-footer-links">
-                <li><a cid="phone_elem" href="tel:+61295550148">(02) 9555 0148</a></li>
-                <li><a cid="trade_phone_elem" href="tel:+61295550149">Commercial Desk: (02) 9555 0149</a></li>
-                <li><a cid="email_elem" href="mailto:yard@wolvertonscrap.com.au">yard@wolvertonscrap.com.au</a></li>
-                <li><a cid="review_elem" href="#" target="_blank" rel="noopener">Leave a Google Review ★</a></li>
+                <li><a cid="phone_elem" href="tel:+61295197269">Yard Office: (02) 9519 7269</a></li>
+                <li><a cid="trade_phone_elem" href="tel:+61295197269">Commercial Enquiries: (02) 9519 7269</a></li>
+                <li><a cid="email_elem" href="mailto:Wolvertonscrap@hotmail.com">Wolvertonscrap@hotmail.com</a></li>
+                <li><a cid="review_elem" href="https://maps.app.goo.gl/GyLJdx9XEV71dNBn9" target="_blank" rel="noopener">View 4.9★ on Google Maps</a></li>
               </ul>
             </div>
 
@@ -79,10 +79,10 @@ class DeSiteFooter extends HTMLElement
           </div>
 
           <div class="wsm-footer-compliance" cid="compliance_elem">
-            <span>EPA Licensed: EPA-NSW-21448</span>
-            <span>Registered Scrap Metal Dealer: SMD-NSW-009412</span>
-            <span>$20M Public Liability Insured</span>
-            <span>NMI Certified Weighbridge</span>
+            <span>ABN: 55 001 682 355</span>
+            <span>NSW Cashless EFT Compliant</span>
+            <span>Wheelchair-Accessible Car Park &amp; Entrance</span>
+            <span>Plus Code: 35RF+RJ Marrickville</span>
           </div>
 
           <div class="wsm-footer-bottom">
@@ -126,10 +126,10 @@ class DeSiteFooter extends HTMLElement
 
       const comp = site_cfg.compliance;
       this.compliance_elem.innerHTML = `
-        <span>EPA Licence: ${comp.epa_license}</span>
-        <span>Scrap Metal Dealer Reg: ${comp.dealer_registration}</span>
-        <span>${comp.public_liability}</span>
         <span>ABN: ${comp.abn}</span>
+        <span>${comp.epa_license}</span>
+        <span>${comp.dealer_registration}</span>
+        <span>Wheelchair-Accessible Car Park &amp; Entrance</span>
       `;
     }
   }

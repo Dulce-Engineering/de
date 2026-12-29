@@ -48,6 +48,10 @@ async function Init_Contact()
 
     contact_gate_note.textContent = site_cfg.gate_closure_note;
     contact_address_elem.textContent = site_cfg.full_address;
+    if (site_cfg.landmark_note)
+    {
+      contact_landmark_elem.textContent = site_cfg.landmark_note;
+    }
 
     contact_call_btn.href = site_cfg.phone_href;
     contact_call_btn.textContent = "Call Now: " + site_cfg.phone_display;
@@ -58,16 +62,16 @@ async function Init_Contact()
     contact_yard_phone.href = site_cfg.phone_href;
     contact_yard_phone.textContent = "Yard Desk: " + site_cfg.phone_display;
 
-    contact_trade_phone.href = site_cfg.trade_phone_href;
-    contact_trade_phone.textContent = "Commercial / Bins: " + site_cfg.trade_phone_display;
-
     contact_email_link.href = "mailto:" + site_cfg.email;
     contact_email_link.textContent = "Email: " + site_cfg.email;
 
-    comp_epa_elem.textContent = site_cfg.compliance.epa_license;
+    comp_abn_elem.textContent = "ABN: " + site_cfg.compliance.abn;
     comp_dealer_elem.textContent = site_cfg.compliance.dealer_registration;
     comp_liability_elem.textContent = site_cfg.compliance.public_liability;
-    comp_weighbridge_elem.textContent = site_cfg.compliance.weighbridge_cert;
+    if (Array.isArray(site_cfg.accessibility) && site_cfg.accessibility.length > 0)
+    {
+      comp_access_elem.textContent = site_cfg.accessibility.join(" & ");
+    }
 
     contact_review_title.textContent = `Rated ${site_cfg.google_rating} Stars on Google (${site_cfg.google_review_count} Reviews)`;
     contact_review_btn.href = site_cfg.google_reviews_url;

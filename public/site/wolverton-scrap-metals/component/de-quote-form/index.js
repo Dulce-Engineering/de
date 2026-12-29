@@ -91,7 +91,7 @@ class DeQuoteForm extends HTMLElement
       <div class="form-grid form-grid-2">
         <div class="form-field">
           <label for="${id_prefix}_suburb">Load Location / Suburb *</label>
-          <input cid="suburb_elem" id="${id_prefix}_suburb" name="suburb" type="text" required placeholder="e.g. Wolverton, Parramatta, Auburn">
+          <input cid="suburb_elem" id="${id_prefix}_suburb" name="suburb" type="text" required placeholder="e.g. Marrickville, Newtown, St Peters">
         </div>
         <div class="form-field">
           <label for="${id_prefix}_service">Request Type</label>
@@ -286,7 +286,7 @@ class DeQuoteForm extends HTMLElement
     const weight_val = this.weight_elem.value.trim();
     const is_full = (this.getAttribute("mode") || "compact") === "full";
     const name_val = is_full ? this.name_elem.value.trim() : "Walk-In Quick Quote";
-    const suburb_val = is_full ? this.suburb_elem.value.trim() : "Wolverton Area";
+    const suburb_val = is_full ? this.suburb_elem.value.trim() : "Marrickville / Inner West";
 
     if (!phone_val || !weight_val || (is_full && (!name_val || !suburb_val)))
     {

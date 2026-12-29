@@ -1,55 +1,79 @@
 {
   "site": {
     "name": "Wolverton Scrap Metals",
-    "tagline": "Fast, Fair Scrap Metal Recycling in Wolverton & Surrounding Suburbs",
-    "suburb": "Wolverton",
-    "region": "Greater Wolverton & Industrial Corridor",
-    "phone_display": "(02) 9555 0148",
-    "phone_href": "tel:+61295550148",
-    "trade_phone_display": "(02) 9555 0149",
-    "trade_phone_href": "tel:+61295550149",
-    "email": "yard@wolvertonscrap.com.au",
-    "trade_email": "commercial@wolvertonscrap.com.au",
-    "address_line": "42 Foundry Road",
-    "suburb_state_post": "Wolverton NSW 2144",
-    "full_address": "42 Foundry Road, Wolverton NSW 2144",
+    "tagline": "Fast, Fair Scrap Metal Recycling in Marrickville & Sydney's Inner West",
+    "suburb": "Marrickville",
+    "region": "Marrickville, Newtown, St Peters, Sydenham & Inner West Sydney",
+    "phone_display": "(02) 9519 7269",
+    "phone_href": "tel:+61295197269",
+    "trade_phone_display": "(02) 9519 7269",
+    "trade_phone_href": "tel:+61295197269",
+    "email": "Wolvertonscrap@hotmail.com",
+    "trade_email": "Wolvertonscrap@hotmail.com",
+    "address_line": "58 Smidmore St",
+    "suburb_state_post": "Marrickville NSW 2204",
+    "full_address": "58 Smidmore St, Marrickville NSW 2204",
+    "plus_code": "35RF+RJ Marrickville, NSW",
+    "landmark_note": "Opposite Marrickville Metro & next to the Return and Earn Depot (54 Smidmore St), off Edinburgh Rd near St Peters station.",
     "geo": {
-      "lat": -33.8688,
-      "lng": 151.0312
+      "lat": -33.9079002,
+      "lng": 151.1740063
     },
-    "maps_url": "https://www.google.com/maps/dir/?api=1&destination=42+Foundry+Road+Wolverton+NSW+2144",
-    "google_reviews_url": "https://g.page/r/wolverton-scrap-metals-demo/review",
-    "google_rating": "4.8",
-    "google_review_count": 214,
-    "gate_closure_note": "Last weighbridge entry 15 minutes before closing.",
-    "hours_summary": "Mon–Fri 7:00am – 4:30pm | Sat 8:00am – 12:00pm",
+    "maps_place_url": "https://maps.app.goo.gl/GyLJdx9XEV71dNBn9",
+    "maps_url": "https://www.google.com/maps/dir/?api=1&destination=-33.9079002,151.1740063",
+    "google_reviews_url": "https://maps.app.goo.gl/GyLJdx9XEV71dNBn9",
+    "google_rating": "4.9",
+    "google_review_count": 14,
+    "accessibility": [
+      "Wheelchair-accessible car park",
+      "Wheelchair-accessible entrance"
+    ],
+    "gate_closure_note": "Please arrive at least 15 minutes before closing. Call (02) 9519 7269 to confirm holiday or Saturday hours.",
+    "hours_summary": "Mon–Fri 8:00am – 4:00pm | Sat 8:00am – 12:00pm (Call to confirm)",
     "hours": [
-      { "day": "Monday", "day_short": "Mon", "open": "07:00", "close": "16:30", "display": "7:00am – 4:30pm", "is_closed": false },
-      { "day": "Tuesday", "day_short": "Tue", "open": "07:00", "close": "16:30", "display": "7:00am – 4:30pm", "is_closed": false },
-      { "day": "Wednesday", "day_short": "Wed", "open": "07:00", "close": "16:30", "display": "7:00am – 4:30pm", "is_closed": false },
-      { "day": "Thursday", "day_short": "Thu", "open": "07:00", "close": "16:30", "display": "7:00am – 4:30pm", "is_closed": false },
-      { "day": "Friday", "day_short": "Fri", "open": "07:00", "close": "16:30", "display": "7:00am – 4:30pm", "is_closed": false },
-      { "day": "Saturday", "day_short": "Sat", "open": "08:00", "close": "12:00", "display": "8:00am – 12:00pm (Walk-ins & Tradies)", "is_closed": false },
+      { "day": "Monday", "day_short": "Mon", "open": "08:00", "close": "16:00", "display": "8:00am – 4:00pm", "is_closed": false },
+      { "day": "Tuesday", "day_short": "Tue", "open": "08:00", "close": "16:00", "display": "8:00am – 4:00pm", "is_closed": false },
+      { "day": "Wednesday", "day_short": "Wed", "open": "08:00", "close": "16:00", "display": "8:00am – 4:00pm", "is_closed": false },
+      { "day": "Thursday", "day_short": "Thu", "open": "08:00", "close": "16:00", "display": "8:00am – 4:00pm", "is_closed": false },
+      { "day": "Friday", "day_short": "Fri", "open": "08:00", "close": "16:00", "display": "8:00am – 4:00pm", "is_closed": false },
+      { "day": "Saturday", "day_short": "Sat", "open": "08:00", "close": "12:00", "display": "8:00am – 12:00pm (Call ahead to confirm)", "is_closed": false },
       { "day": "Sunday", "day_short": "Sun", "open": null, "close": null, "display": "Closed", "is_closed": true }
     ],
     "compliance": {
-      "epa_license": "EPA-NSW-21448",
-      "dealer_registration": "SMD-NSW-009412",
-      "public_liability": "$20M Public Liability Insured",
-      "abn": "48 612 904 331",
-      "weighbridge_cert": "NMI Trade-Certified Public Weighbridge #WB-4410"
-    }
+      "epa_license": "NSW EPA Compliant Recycling Facility (Licence # TBC)",
+      "dealer_registration": "NSW Registered Scrap Metal Dealer (Reg # TBC)",
+      "public_liability": "Commercial Public Liability Insured (Certificate on request)",
+      "abn": "55 001 682 355",
+      "weighbridge_cert": "Trade-Certified Yard Scales (Cert # TBC)"
+    },
+    "review_highlights": [
+      {
+        "author": "Schyler Tkatchew",
+        "rating": 5,
+        "quote": "Good service, competitive prices. Paid on time at end of day."
+      },
+      {
+        "author": "Sy W",
+        "rating": 5,
+        "quote": "Nice guys, super easy to park and find unloading straightforward and they provide assistance where required."
+      },
+      {
+        "author": "Bruce Wilson",
+        "rating": 5,
+        "quote": "Excellent facility and they provide a fantastic service. It must stay in the Inner West."
+      }
+    ]
   },
   "notice": {
     "active": true,
-    "severity": "info",
-    "title": "Holiday Trading & Yard Notice",
-    "message": "Open normal weekday hours (7:00am – 4:30pm) and Saturday 8:00am – 12:00pm. Reminder: Cashless EFT payouts require valid photo ID before weigh-in.",
+    "severity": "closed",
+    "title": "Holiday Trading Notice",
+    "message": "Closed over the Christmas / New Year holiday break (per Google Maps holiday hours). Please call (02) 9519 7269 before visiting to confirm reopening times.",
     "updated_at": "2026-12-29T07:00:00+11:00"
   },
   "prices": {
-    "last_updated": "29 Dec 2026, 7:15am AEDT",
-    "disclaimer": "All prices are indicative ranges in AUD per kg/tonne and fluctuate with LME market rates. Final material grading, contamination deductions, and weights are determined strictly at our trade-certified weighbridge scale.",
+    "last_updated": "Indicative Sample Rates — Pending Owner Confirmation",
+    "disclaimer": "All prices shown are indicative placeholder ranges in AUD per kg/tonne and fluctuate with LME market rates. Final material grading, contamination deductions, and weights are determined strictly on site at our Marrickville yard scales.",
     "items": [
       {
         "id": "bright-copper",
@@ -119,7 +143,7 @@
         "rate_max": 2.95,
         "unit": "kg",
         "featured": true,
-        "notes": "Window frames (glass/rubber removed), sheet, and clean extrusions."
+        "notes": "Window frames (glass/rubber removed), sheet, cans & clean extrusions."
       },
       {
         "id": "aluminium-wheels",
@@ -173,7 +197,7 @@
       },
       {
         "id": "light-iron",
-        "name": "Light Gauge Steel / Whitegoods",
+        "name": "Light Gauge Steel / Corrugated Iron",
         "category": "ferrous",
         "rate_min": 180.00,
         "rate_max": 230.00,
@@ -183,47 +207,46 @@
       },
       {
         "id": "car-bodies",
-        "name": "Complete Car Bodies (ELV)",
+        "name": "Cars & Car Parts (ELV)",
         "category": "ferrous",
         "rate_min": 210.00,
         "rate_max": 270.00,
         "unit": "tonne",
         "featured": false,
-        "notes": "Drained of fuel & fluids; proof of ownership and photo ID required."
+        "notes": "Drained of fuel & fluids; proof of ownership and NSW photo ID required."
       }
     ]
   },
   "acceptance": {
     "ferrous": [
       "Structural steel, I-beams & reinforcing bar",
-      "Light gauge iron, roofing sheets & fencing",
-      "Complete car bodies & farm machinery",
+      "Light gauge iron, corrugated roofing sheets & fencing",
+      "Cars, car parts & industrial steel scrap",
       "Domestic whitegoods (washers, dryers, ovens — degassed fridges only)"
     ],
     "non_ferrous": [
-      "Bright copper wire & #1 / #2 copper pipe",
-      "Insulated copper cable (clean PVC & unstripped)",
+      "Bright copper wire, #1 / #2 copper pipe & electrical cables",
       "Brass taps, valves & plumbing fittings",
-      "Clean aluminium extrusions, sheet & alloy wheels",
+      "Clean aluminium extrusions, sheet, cans & alloy wheels",
       "304 / 316 stainless steel & clean soft lead",
       "Intact lead-acid car, truck & solar batteries"
     ],
     "prohibited": [
       {
-        "item": "Gas bottles, LPG cylinders & pressurized tanks",
-        "reason": "Severe explosion risk in shears and shredders."
+        "item": "Pressurized gas bottles / unpurged LPG cylinders",
+        "reason": "Severe explosion risk (call (02) 9519 7269 first if asking about certified empty/valveless cylinders)."
       },
       {
         "item": "Asbestos or suspected asbestos-containing materials",
-        "reason": "Strict EPA prohibition; zero tolerance at yard entry."
+        "reason": "Strict NSW EPA prohibition; zero tolerance at yard entry."
       },
       {
         "item": "Loose tyres or unremoved rims with tyres",
-        "reason": "Not accepted on site unless explicitly pre-approved on complete ELVs."
+        "reason": "Not accepted on site unless explicitly pre-approved."
       },
       {
-        "item": "Flammable, radioactive or hazardous liquid containers",
-        "reason": "Includes paint tins, fuel drums, oil tanks, and sealed barrels."
+        "item": "Flammable, radioactive or sealed hazardous liquid containers",
+        "reason": "Includes paint tins, fuel drums, oil tanks, and uncleaned chemical barrels."
       },
       {
         "item": "Undegassed refrigeration / air-conditioning units",
@@ -254,7 +277,7 @@
       "id": "sort-loads",
       "title": "Pre-Sort Buckets Before Weigh-In",
       "gain": "Faster turnaround & top tier",
-      "summary": "Keep copper, brass, aluminium, stainless, and batteries in separate tubs or bags so our scale operators can weigh each grade at its highest rate."
+      "summary": "Keep copper, brass, aluminium, stainless, and batteries in separate tubs or bags so our yard staff can weigh each grade at its highest rate."
     }
   ],
   "services": {
@@ -264,7 +287,7 @@
         "name": "2m³ – 4m³ Trade Skip Bin",
         "category": "skip",
         "capacity": "Up to 3 tonnes",
-        "ideal_for": "Plumbers, sparkies, workshops & tight urban sites",
+        "ideal_for": "Plumbers, sparkies, workshops & tight Inner West sites",
         "dimensions": "2.4m L × 1.5m W × 1.2m H"
       },
       {
@@ -289,38 +312,38 @@
         "category": "hiab",
         "capacity": "Up to 12 tonne crane lift",
         "ideal_for": "Loose industrial scrap, heavy plant, machinery & steel beams",
-        "dimensions": "On-site crane loading — no forklift needed"
+        "dimensions": "On-site crane loading — confirm availability with yard"
       }
     ],
     "commercial": [
       {
         "id": "vehicle-removals",
-        "title": "End-of-Life Vehicle (ELV) Removals",
-        "summary": "Compliant removal and recycling of unwanted cars, utes, commercial vans, and fleet vehicles.",
+        "title": "Cars, Car Parts & Vehicle Recycling",
+        "summary": "Compliant recycling of unwanted cars, utes, car parts, and commercial fleet vehicles at our Marrickville yard.",
         "points": [
-          "Scheduled tilt-tray or hiab tow collection across the Wolverton corridor",
-          "Guided registration cancellation & ownership transfer documentation",
-          "Certified depollution and instant EFT settlement upon weighbridge verification"
+          "Drop-off accepted for cars, car parts, and drained vehicle bodies (confirm tow options by phone)",
+          "Guided registration cancellation & NSW ownership verification documentation",
+          "Prompt end-of-day EFT bank settlement upon weigh-in"
         ]
       },
       {
         "id": "factory-decommissioning",
-        "title": "Factory & Site Decommissioning",
-        "summary": "Safe, insured heavy scrap clearance for warehouse relocations, strip-outs, and plant closures.",
+        "title": "Commercial & Renovation Strip-Outs",
+        "summary": "Practical scrap recycling for Inner West Sydney workshops, renovations, and commercial clearances.",
         "points": [
-          "Site inspection, SWMS safety documentation & $20M public liability cover",
-          "On-site oxy-cutting, racking dismantling, and crane-assisted extraction",
-          "Full weighbridge dockets & EPA recycling tonnage certificates for ESG reporting"
+          "Both residential renovation loads and bulk commercial quantities accepted",
+          "Easy parking and hands-on unloading assistance at 58 Smidmore St",
+          "Confirm bin hire or off-site clearance availability with our yard desk"
         ]
       },
       {
         "id": "tradie-accounts",
-        "title": "Tradie & Commercial Accounts",
-        "summary": "Built for electricians, plumbers, demolishers, and metal fabricators needing fast turnaround.",
+        "title": "Tradie & Commercial Drop-Off Accounts",
+        "summary": "Built for Inner West electricians, plumbers, mechanics, and metal fabricators needing fast turnaround.",
         "points": [
-          "Priority trade weigh-in & dedicated fast-track unloading bay",
-          "Same-day OSKO / EFT settlements with automated PDF weight tickets emailed",
-          "Complimentary scheduled bin swaps for qualifying monthly scrap volumes"
+          "Friendly, efficient yard team with hands-on unloading assistance",
+          "Prompt, reliable EFT bank payouts on time at end of day",
+          "Regular commercial & repeat trade drop-offs welcome — call (02) 9519 7269"
         ]
       }
     ]
