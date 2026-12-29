@@ -49,6 +49,8 @@ function Main()
   Init_Service_Worker();
 
   add_btn.addEventListener("click", On_Click_Add_Btn);
+  hero_add_btn.addEventListener("click", On_Click_Add_Btn);
+  hero_demo_btn.addEventListener("click", On_Click_Demo_Btn);
 
   items.value = Load_Budgets();
   items.addEventListener("change", On_Change_Items);
@@ -57,6 +59,46 @@ function Main()
   items.addEventListener("purchase", On_Click_Purchase_Btn);
   items.addEventListener("remove", On_Click_Delete_Btn);
   feedback_elem.addEventListener("submitted", On_Feedback_Submitted);
+
+  Update_UI_State();
+}
+
+/**
+ * Toggles the first-visit hero CTA and Ko-fi support button based on whether
+ * the user currently has any saved budgets.
+ *
+ * @returns {void}
+ */
+function Update_UI_State()
+{
+  const has_budgets = items.length > 0;
+  hero_subtitle.classList.toggle("hidden", has_budgets);
+  welcome_cta.classList.toggle("hidden", has_budgets);
+  kofi_btn.classList.toggle("hidden", !has_budgets);
+}
+
+/**
+ * Creates a realistic 10-day inclusive sample budget so first-time visitors can
+ * immediately see the animated allowance gauge and countdown timer in action.
+ *
+ * @returns {void}
+ */
+function On_Click_Demo_Btn()
+{
+  const today = new Date();
+  const target_date = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 9);
+
+  const demo_budget =
+  {
+    id: crypto.randomUUID(),
+    title: "Next Payday (Sample)",
+    date: target_date.getTime(),
+    balance: 600,
+    reserve: 150
+  };
+
+  items.Add(demo_budget);
+  Track_Event("demo_budget_created", { app: "porottoz" });
 }
 
 /**
@@ -156,6 +198,7 @@ function On_Change_Items()
 {
   const json_str = JSON.stringify(items.value);
   localStorage.setItem(STORAGE_KEY, json_str);
+  Update_UI_State();
 }
 
 /**

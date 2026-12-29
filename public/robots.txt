@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /app/dashboard/
+Disallow: /app/cms/
+
+Sitemap: https://dulceeng.com.au/sitemap.xml

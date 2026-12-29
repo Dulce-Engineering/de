@@ -115,7 +115,23 @@
           "name": "Can I use Porottoz offline?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. Porottoz is an installable Progressive Web App (PWA) with offline caching so you can track daily spending without an internet connection."
+            "text": "Yes. Porottoz is an installable Progressive Web App (PWA) with offline caching so you can add it to your phone's home screen and track daily spending without an internet connection."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do Reserved Funds protect my bills?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Enter rent, utility bills, or emergency savings in the Reserve field. Porottoz automatically excludes that amount before dividing your remaining balance into a daily spending allowance."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I track multiple budgets at the same time?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. You can create as many independent budgets as you need—such as Next Payday, Holiday Spending, or Weekend Event—each with its own target date, balance, reserve, and countdown timer."
           }
         }
       ]
@@ -136,6 +152,7 @@
           P<span class="emoji e1">🪙</span>r<span class="emoji e2">🪙</span>tt<span class="emoji e3">🪙</span>z
         </span>
       </h1>
+      <p id="hero_subtitle" class="hero-subtitle">Know exactly how much you can safely spend today &mdash; free, offline &amp; zero login.</p>
       <nav>
         <button id="add_btn" title="Create Budget" aria-label="Create Budget">
           <span class="text">➕</span>
@@ -148,8 +165,9 @@
           btn-title="Send Feedback"
         ></de-feedback>
         <a
+          id="kofi_btn"
           title="Support me on ko-fi.com"
-          class="kofi-button"
+          class="kofi-button hidden"
           href="https://ko-fi.com/Q8R825A1ZQ"
           target="_blank"
           rel="noopener noreferrer"
@@ -159,6 +177,22 @@
       </nav>
     </header>
 
+    <section id="welcome_cta" class="welcome-cta" aria-label="Get started with Porottoz">
+      <div class="cta-buttons">
+        <button id="hero_add_btn" class="cta-btn cta-btn-primary" type="button">
+          ➕ Create Your First Budget
+        </button>
+        <button id="hero_demo_btn" class="cta-btn cta-btn-secondary" type="button">
+          ✨ Try a Sample Budget
+        </button>
+      </div>
+      <ul class="trust-strip" aria-label="Key benefits">
+        <li class="trust-chip">✓ 100% Free</li>
+        <li class="trust-chip">✓ Zero Login &amp; No Bank Linking</li>
+        <li class="trust-chip">✓ Works Offline</li>
+      </ul>
+    </section>
+
     <p-budgets id="items"></p-budgets>
 
     <main id="docs">
@@ -166,15 +200,15 @@
         root-margin="0px 0px -400px 0px"></de-intersection>
       <article id="doc_intro">
         <img id="img_intro" src="image/budget-intro.jpg" alt="Illustration introducing Porottoz daily spending allowance budgeting" width="400" height="400" loading="lazy" decoding="async">
+        <h2>Calculate Your Daily Spending Allowance</h2>
         <p>
-          <b>Porottoz</b> can calculate how much you can spend on any given
-          day and will recalculate this as time passes so that, if you 
-          don't spend today, you can spend more tomorrow!  
+          <b>Porottoz</b> divides the money you have to spend across the days left
+          up to and including your target date or next payday—giving you one clear
+          daily number instead of a complicated spreadsheet.
         </p>
         <p>
-          Basically, we take all the money you have to spend and divide it
-          over the number of days until your next payday, so you know how
-          much you can spend.
+          Skip spending today and watch tomorrow's daily allowance grow automatically
+          in real time!
         </p>
       </article>
       
@@ -182,24 +216,23 @@
         root-margin="0px 0px -400px 0px"></de-intersection>
       <article id="doc_create">
         <img id="img_create" src="image/budget-create.jpg" alt="Illustration of creating a new payday budget with target date and reserve funds" width="400" height="400" loading="lazy" decoding="async">
-        <h2>To create a budget</h2>
+        <h2>Protect Bills with Reserved Funds</h2>
         <p>
-          Just click/touch the <span>➕</span> button at 
-          the top of the page. This will open a page where you can provide:
+          Tap <span>➕</span> at the top of the page to set up a payday, holiday, or
+          event budget in 10 seconds:
         </p>
         <ul>
           <li>
-            An optional title
+            An optional title (e.g. <em>Next Payday</em> or <em>Holiday Cash</em>)
           </li>
           <li>
-            The final date of your budget, which might be your next payday
+            Your target end date (inclusive of the final day)
           </li>
           <li>
-            Your current balance, or how much money to include in this budget
+            Your current available balance
           </li>
           <li>
-            And, optionally, how much you might want to exclude from spending
-            in case you need to use it on bills
+            An optional <strong>Reserve $</strong> amount to lock away rent, bills, or savings so it's excluded from daily spending
           </li>
         </ul>
       </article>
@@ -208,11 +241,11 @@
         root-margin="0px 0px -400px 0px"></de-intersection>
       <article id="doc_edit">
         <img id="img_edit" src="image/budget-edit.jpg" alt="Illustration of updating an existing budget balance or target date" width="400" height="400" loading="lazy" decoding="async">
-        <h2>To update a budget</h2> 
+        <h2>Flexible Payday &amp; Balance Updates</h2> 
         <p>
-          Click/touch the <span>✏️</span> 
-          button. This will open the same page as when you created a budget and 
-          you will be able to make any necessary adjustments.
+          Tap <span>✏️</span> on any budget card anytime to adjust your target date,
+          update your bills reserve, or tweak your balance—everything recalculates
+          on the spot with zero lag.
         </p>
       </article>
       
@@ -220,10 +253,11 @@
         root-margin="0px 0px -400px 0px"></de-intersection>
       <article id="doc_delete">
         <img id="img_delete" src="image/budget-erase.jpg" alt="Illustration of deleting a completed or unwanted budget" width="400" height="400" loading="lazy" decoding="async">
-        <h2>To delete a budget</h2>
+        <h2>Private, Local-First Budgeting</h2>
         <p>
-          Click/touch the <span>🗑️</span> button.
-          You will be presented with a message to confirm your choice.
+          No accounts, no subscriptions, and no bank passwords—ever. Your budgets stay
+          exclusively on your device, and you can remove finished budgets anytime with
+          <span>🗑️</span>.
         </p>
       </article>
       
@@ -231,18 +265,65 @@
         root-margin="0px 0px -400px 0px"></de-intersection>
       <article id="doc_purchase">
         <img id="img_purchase" src="image/budget-purchase.jpg" alt="Illustration of recording a purchase or income to recalculate daily spending allowance" width="400" height="400" loading="lazy" decoding="async">
-        <h2>When you make a purchase</h2>
+        <h2>Log Spending &amp; Income in Seconds</h2>
         <p>
-          And have to update the current balance,
-          click/touch the <span>💸</span> button and enter the purchase amount.
-          Porottoz will adjust the balance accordingly. Use the <span>💰</span>
-          button when you receive money.
+          When you buy something, tap <span>💸</span> to deduct it and see your updated
+          daily spending limit immediately. Tap <span>💰</span> whenever extra income
+          lands to boost your allowance.
         </p>
       </article>
+
+      <section id="doc_faq" class="faq-section" aria-labelledby="faq_heading">
+        <h2 id="faq_heading">Frequently Asked Questions</h2>
+
+        <details class="faq-item">
+          <summary>How does Porottoz calculate my daily spending allowance?</summary>
+          <p>
+            Porottoz subtracts your reserved funds from your current balance and divides the
+            remaining amount across the remaining days up to and including your target date
+            or next payday.
+          </p>
+        </details>
+
+        <details class="faq-item">
+          <summary>Is my financial data kept private?</summary>
+          <p>
+            Yes. Porottoz requires no login, email address, or bank connection. All budgets
+            and balances are stored locally in your browser on your own device.
+          </p>
+        </details>
+
+        <details class="faq-item">
+          <summary>Can I use Porottoz offline?</summary>
+          <p>
+            Yes. Porottoz is an installable Progressive Web App (PWA) with offline caching—tap
+            <em>Add to Home Screen</em> in your mobile browser to use it like a native app
+            without an internet connection.
+          </p>
+        </details>
+
+        <details class="faq-item">
+          <summary>How do Reserved Funds protect my bills?</summary>
+          <p>
+            Enter rent, utility bills, or emergency savings in the Reserve field. Porottoz
+            automatically excludes that amount before dividing your remaining balance into a
+            daily spending allowance.
+          </p>
+        </details>
+
+        <details class="faq-item">
+          <summary>Can I track multiple budgets at the same time?</summary>
+          <p>
+            Yes. You can create as many independent budgets as you need—such as Next Payday,
+            Holiday Spending, or Weekend Event—each with its own target date, balance, reserve,
+            and countdown timer.
+          </p>
+        </details>
+      </section>
     </main>
 
     <footer>
-      © Copyright Dulce Engineering 2026. All rights reserved. v1.1
+      © Copyright <a href="/app/">Dulce Engineering</a> 2026. All rights reserved. v1.1
     </footer>
 
     <de-dialog-form id="purchase_form" 

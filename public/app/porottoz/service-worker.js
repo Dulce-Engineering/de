@@ -1,4 +1,4 @@
-const CACHE_NAME = "porottoz-v5";
+const CACHE_NAME = "porottoz-v6";
 const PRECACHE_URLS =
 [
   "/app/porottoz/",
