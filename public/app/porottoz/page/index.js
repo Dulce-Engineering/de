@@ -1,0 +1,209 @@
+/**
+ * @file index.js — Main page controller for the Porottoz budgeting PWA.
+ *
+ * Handles service worker registration, localStorage persistence, and CRUD
+ * dialog flows for budgets, purchases, and income adjustments.
+ *
+ * @module app/porottoz/page/index
+ */
+
+import "/component/DeDial/dedial.js";
+import "/component/DeIntersection/index.js";
+import "/component/DeDialogForm/index.js";
+import "/component/DeDialogConfirm/index.js";
+import "../component/p-budgets/index.js";
+
+const STORAGE_KEY = "porottoz-budgets";
+
+window.addEventListener("DOMContentLoaded", Main);
+
+/**
+ * Registers the PWA service worker when supported by the browser.
+ *
+ * @async
+ * @returns {Promise<void>}
+ */
+async function Init_Service_Worker()
+{
+  if ("serviceWorker" in navigator)
+  {
+    try
+    {
+      await navigator.serviceWorker.register("./service-worker.js");
+    }
+    catch (err)
+    {
+      console.error("Failed to register Porottoz service worker:", err);
+    }
+  }
+}
+
+/**
+ * Entry point: registers service worker, hydrates saved budgets, and wires page events.
+ *
+ * @returns {void}
+ */
+function Main()
+{
+  Init_Service_Worker();
+
+  add_btn.addEventListener("click", On_Click_Add_Btn);
+
+  items.value = Load_Budgets();
+  items.addEventListener("change", On_Change_Items);
+  items.addEventListener("edit", On_Click_Edit_Btn);
+  items.addEventListener("acquire", On_Click_Acquire_Btn);
+  items.addEventListener("purchase", On_Click_Purchase_Btn);
+  items.addEventListener("remove", On_Click_Delete_Btn);
+}
+
+/**
+ * Safely parses stored budget records from `localStorage`.
+ *
+ * @returns {Array<Object>} Array of stored budget objects, or an empty array on failure.
+ */
+function Load_Budgets()
+{
+  let res = [];
+
+  try
+  {
+    const json_str = localStorage.getItem(STORAGE_KEY);
+    if (json_str)
+    {
+      const parsed = JSON.parse(json_str);
+      if (Array.isArray(parsed))
+      {
+        res = parsed;
+      }
+    }
+  }
+  catch (err)
+  {
+    console.error("Failed to parse saved Porottoz budgets:", err);
+    res = [];
+  }
+
+  return res;
+}
+
+/**
+ * Coerces a numeric input to a finite number rounded to 2 decimal places (cents).
+ *
+ * @param {number|string|null|undefined} value - Raw numeric input.
+ * @returns {number} Rounded finite number, or `0` if invalid.
+ */
+function Round_Cents(value)
+{
+  const num = Number(value);
+  const res = Number.isFinite(num) ? Math.round(num * 100) / 100 : 0;
+  return res;
+}
+
+/**
+ * Prompts for confirmation and removes the selected budget.
+ *
+ * @async
+ * @param {CustomEvent} event - `remove` event carrying the budget in `event.detail`.
+ * @returns {Promise<void>}
+ */
+async function On_Click_Delete_Btn(event)
+{
+  const msg = "Are you sure you want to delete this budget?";
+  const yes = await confirm_dlg.Confirm(msg);
+  if (yes)
+  {
+    const budget = event.detail;
+    items.Remove(budget);
+  }
+}
+
+/**
+ * Persists the current budget list to `localStorage` whenever items change.
+ *
+ * @returns {void}
+ */
+function On_Change_Items()
+{
+  const json_str = JSON.stringify(items.value);
+  localStorage.setItem(STORAGE_KEY, json_str);
+}
+
+/**
+ * Opens the transaction dialog to deduct a purchase amount from the selected budget.
+ *
+ * @async
+ * @param {CustomEvent} event - `purchase` event carrying the budget in `event.detail`.
+ * @returns {Promise<void>}
+ */
+async function On_Click_Purchase_Btn(event)
+{
+  const def = { datetime: Date.now() };
+  purchase_title.innerText = "Purchase Details";
+  const transaction = await purchase_form.Show_Async(def);
+  const amount = Round_Cents(transaction?.amount);
+  if (transaction && amount > 0)
+  {
+    const budget = event.detail;
+    budget.balance = Round_Cents(Round_Cents(budget.balance) - amount);
+    items.Add(budget);
+  }
+}
+
+/**
+ * Opens the transaction dialog to add an income amount to the selected budget.
+ *
+ * @async
+ * @param {CustomEvent} event - `acquire` event carrying the budget in `event.detail`.
+ * @returns {Promise<void>}
+ */
+async function On_Click_Acquire_Btn(event)
+{
+  const def = { datetime: Date.now() };
+  purchase_title.innerText = "Income Details";
+  const transaction = await purchase_form.Show_Async(def);
+  const amount = Round_Cents(transaction?.amount);
+  if (transaction && amount > 0)
+  {
+    const budget = event.detail;
+    budget.balance = Round_Cents(Round_Cents(budget.balance) + amount);
+    items.Add(budget);
+  }
+}
+
+/**
+ * Opens the budget form dialog to create a new budget.
+ *
+ * @async
+ * @returns {Promise<void>}
+ */
+async function On_Click_Add_Btn()
+{
+  const new_budget = await budget_form.Show_Async();
+  if (new_budget)
+  {
+    new_budget.id = crypto.randomUUID();
+    new_budget.balance = Round_Cents(new_budget.balance);
+    new_budget.reserve = Round_Cents(new_budget.reserve);
+    items.Add(new_budget);
+  }
+}
+
+/**
+ * Opens the budget form dialog to edit an existing budget.
+ *
+ * @async
+ * @param {CustomEvent} event - `edit` event carrying the budget in `event.detail`.
+ * @returns {Promise<void>}
+ */
+async function On_Click_Edit_Btn(event)
+{
+  const budget = event.detail;
+  const new_budget = await budget_form.Show_Async(budget);
+  if (new_budget)
+  {
+    new_budget.balance = Round_Cents(new_budget.balance);
+    new_budget.reserve = Round_Cents(new_budget.reserve);
+    items.Add(new_budget);
+  }
+}

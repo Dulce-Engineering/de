@@ -1,10 +1,13 @@
-const CACHE_NAME = "porottoz-v3";
+const CACHE_NAME = "porottoz-v4";
 const PRECACHE_URLS =
 [
   "/app/porottoz/",
   "/app/porottoz/index.html",
   "/app/porottoz/manifest.json",
+  "/app/porottoz/style/index.css",
+  "/app/porottoz/page/index.js",
   "/app/porottoz/component/p-budgets/index.js",
+  "/app/porottoz/component/p-budgets/style.css",
   "/app/porottoz/image/favicon.ico",
   "/app/porottoz/image/icon-192x192.png",
   "/app/porottoz/image/icon-512x512.png"

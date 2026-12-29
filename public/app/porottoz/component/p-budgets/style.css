@@ -1,0 +1,408 @@
+/* ==========================================================================
+   p-budgets Component Styles
+   ========================================================================== */
+
+p-budgets
+{
+  list-style-type: none;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  nav
+  {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: center;
+
+    .budget-title
+    {
+      margin: 0;
+      flex-grow: 1;
+    }
+
+    .buttons
+    {
+      text-wrap: nowrap;
+    }
+  }
+
+  li
+  {
+    background: var(--bk);
+    box-shadow: 0 0 10px #000;
+  }
+
+  .details
+  {
+    display: flex;
+    flex-direction: row;
+  }
+
+  .sub-details
+  {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+
+    .avail-funds
+    {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+
+      h3
+      {
+        font-size: 0.8rem;
+        line-height: 1.3rem;
+      }
+    }
+  }
+
+  de-timer-compact
+  {
+    fill: none;
+    stroke: var(--stroke2);
+    display: inline-block;
+    position: relative;
+    width: var(--size);
+    font-size: 0;
+    margin: 0;
+    padding: 0;
+    background: var(--bk);
+    border-radius: 100%;
+    box-shadow: 0 0 20px var(--stroke-anim);
+    transform-style: preserve-3d;
+    overflow: hidden;
+
+    &.completed
+    {
+      animation: spin-y 1s forwards linear;
+    }
+
+    de-dial svg
+    {
+      transform: rotate(-90deg);
+    }
+
+    de-dial,
+    .label
+    {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: var(--size);
+      box-sizing: border-box;
+      font-family: monospace;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .shadow
+    {
+      stroke: var(--shadow2);
+    }
+
+    .days
+    {
+      stroke-width: 4px;
+      transform: translateZ(-20px);
+    }
+
+    .hrs
+    {
+      stroke-width: 4px;
+      transform: translateZ(20px);
+    }
+
+    .mins
+    {
+      stroke-width: 4px;
+      transform: translateZ(40px);
+    }
+
+    .secs
+    {
+      stroke-width: 4px;
+      transform: translateZ(60px);
+    }
+
+    .label
+    {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
+
+    div[cid=label_elem]
+    {
+      padding: 15px 0 0 0;
+    }
+
+    .sublabel
+    {
+      font-family: "Playwrite NG Modern", system-ui, sans-serif;
+      font-weight: bold;
+    }
+
+    .anim-border
+    {
+      stroke-width: 8px;
+      stroke: var(--stroke-anim);
+      display: block;
+      animation: spin 10s infinite linear;
+    }
+  }
+
+  .funds-gauge
+  {
+    position: relative;
+    display: inline-block;
+    min-width: var(--size);
+    width: var(--size);
+    height: var(--size);
+    font-size: 0;
+    background: var(--bk);
+    border-radius: 100%;
+    box-shadow: 0 0 20px var(--stroke1);
+
+    de-gauge
+    {
+      fill: none;
+      stroke: var(--stroke1);
+      stroke-width: 12px;
+      display: inline-block;
+      position: relative;
+      width: 100%;
+      font-size: 0;
+      margin: 0;
+      padding: 0;
+      transform: rotate(150deg);
+
+      [cid=shadow_elem]
+      {
+        stroke: var(--shadow);
+      }
+    }
+
+    .funds-label
+    {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: var(--size);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+
+      [cid=hr_text],
+      [cid=min_text],
+      [cid=sec_text]
+      {
+        font-size: 0.8rem;
+        line-height: 1.3rem;
+      }
+    }
+  }
+}
+
+@media screen and (min-width: 768px) /* desktop */
+{
+  p-budgets
+  {
+    padding: 0 10vw;
+
+    nav
+    {
+      margin: 0 0 20px 0;
+
+      .budget-title
+      {
+        font-size: 2.5rem;
+        line-height: 2.6rem;
+      }
+    }
+
+    li
+    {
+      padding: 20px 40px 40px 40px;
+      border-radius: 40px;
+    }
+
+    .details
+    {
+      justify-content: center;
+      gap: 30px;
+    }
+
+    .sub-details
+    {
+      .avail-funds
+      {
+        span
+        {
+          font-size: 0.8rem;
+          line-height: 1.3rem;
+        }
+      }
+    }
+
+    de-timer-compact
+    {
+      --size: 20vw;
+
+      .days
+      {
+        padding: 1vw;
+      }
+
+      .hrs
+      {
+        padding: 1.7vw;
+      }
+
+      .mins
+      {
+        padding: 2.4vw;
+      }
+
+      .secs
+      {
+        padding: 3.1vw;
+      }
+
+      .label
+      {
+        font-size: 2vw;
+      }
+
+      .sublabel
+      {
+        font-size: 1vw;
+      }
+    }
+
+    .funds-gauge
+    {
+      --size: 38vw;
+
+      [cid=allowance_text]
+      {
+        font-size: 5vw;
+      }
+    }
+  }
+}
+
+@media screen and (max-width: 768px) /* mobile */
+{
+  p-budgets
+  {
+    padding: 0 3vw;
+    width: 100%;
+    box-sizing: border-box;
+
+    nav
+    {
+      margin: 0 0 3vw 0;
+      display: grid;
+      grid-template-rows: auto auto;
+      grid-template-columns: 1fr;
+      gap: 0;
+
+      .budget-title
+      {
+        font-size: 2rem;
+        line-height: 2rem;
+        grid-row: 2;
+        text-align: center;
+        margin: 10px 0 0 0;
+      }
+
+      .buttons
+      {
+        grid-row: 1;
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+      }
+    }
+
+    li
+    {
+      padding: 3vw 0 4vw 0;
+      border-radius: 20px;
+    }
+
+    .details
+    {
+      justify-content: center;
+      gap: 0;
+    }
+
+    .sub-details
+    {
+      .avail-funds
+      {
+        span
+        {
+          font-size: 0.6rem;
+          line-height: 1.3rem;
+        }
+      }
+    }
+
+    de-timer-compact
+    {
+      --size: 30vw;
+
+      .days
+      {
+        padding: 1.8vw;
+      }
+
+      .hrs
+      {
+        padding: 2.7vw;
+      }
+
+      .mins
+      {
+        padding: 3.6vw;
+      }
+
+      .secs
+      {
+        padding: 4.5vw;
+      }
+
+      .label
+      {
+        font-size: 2.9vw;
+      }
+
+      .sublabel
+      {
+        font-size: 2.9vw;
+      }
+    }
+
+    .funds-gauge
+    {
+      --size: 57vw;
+
+      [cid=allowance_text]
+      {
+        font-size: 8vw;
+      }
+    }
+  }
+}

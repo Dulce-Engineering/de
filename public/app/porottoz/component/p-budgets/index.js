@@ -1,4 +1,4 @@
-import Utils from "/lib/Utils.js";
+import Utils from "../../../../lib/Utils.js";
 
 /**
  * PBudgets renders and manages the list of active Porottoz budgets, including
@@ -93,7 +93,7 @@ class PBudgets extends HTMLElement
   }
 
   /**
-   * Adds a new budget item or replaces an existing item with the same `id`.
+   * Adds a new budget item or updates an existing item with the same `id` in place.
    *
    * @param {Object} budget - Budget object (`{ id, title, date, balance, reserve }`).
    * @param {boolean} [with_events=true] - Whether to emit a `change` event.
@@ -102,32 +102,73 @@ class PBudgets extends HTMLElement
   Add(budget, with_events = true)
   {
     const clean_budget = PBudgets.Normalize_Budget(budget);
-    const budget_elem = this.Render_Budget(clean_budget);
     const old_elem = this.Find(clean_budget.id);
+    let target_elem = null;
+
     if (old_elem)
     {
-      old_elem.On_Remove_Elem();
-      old_elem.replaceWith(budget_elem);
+      this.Update_Budget_Elem(old_elem, clean_budget);
+      target_elem = old_elem;
     }
     else
     {
+      const budget_elem = this.Render_Budget(clean_budget);
       this.appendChild(budget_elem);
+      target_elem = budget_elem;
     }
 
-    this.Update_Budget_Funds(budget_elem);
+    this.Update_Budget_Funds(target_elem);
     customElements.whenDefined("de-timer-compact")
       .then(() =>
       {
-        if (budget_elem.isConnected)
+        if (target_elem.isConnected)
         {
-          budget_elem.timer_elem.time = PBudgets.Get_Target_End(clean_budget.date);
-          budget_elem.timer_elem.start();
+          target_elem.timer_elem.time = PBudgets.Get_Target_End(clean_budget.date);
+          target_elem.timer_elem.start();
         }
       });
 
     if (with_events)
     {
       this.dispatchEvent(new Event("change"));
+    }
+  }
+
+  /**
+   * Selectively updates the text and visibility properties of an existing budget card
+   * without recreating its DOM subtree or countdown timer.
+   *
+   * @param {HTMLLIElement} budget_elem - Existing rendered budget list item.
+   * @param {Object} budget - Normalized budget object.
+   * @returns {void}
+   */
+  Update_Budget_Elem(budget_elem, budget)
+  {
+    const balance = Number(budget.balance) || 0;
+    const reserve = Number(budget.reserve) || 0;
+    const avail = Math.round((balance - reserve) * 100) / 100;
+    const display_date = PBudgets.Parse_Budget_Date(budget.date);
+
+    budget_elem.budget = budget;
+    budget_elem.title_elem.textContent = budget.title || "";
+    budget_elem.date_text.textContent = display_date.toLocaleDateString();
+    budget_elem.bal_text.textContent = balance.toFixed(2);
+
+    const has_reserve = reserve > 0;
+    budget_elem.res_title.hidden = !has_reserve;
+    budget_elem.avail_title.hidden = !has_reserve;
+    budget_elem.res_text.hidden = !has_reserve;
+    budget_elem.avail_text.hidden = !has_reserve;
+
+    if (has_reserve)
+    {
+      budget_elem.res_text.textContent = reserve.toFixed(2);
+      budget_elem.avail_text.textContent = avail.toFixed(2);
+    }
+    else
+    {
+      budget_elem.res_text.textContent = "";
+      budget_elem.avail_text.textContent = "";
     }
   }
 
@@ -487,28 +528,8 @@ class PBudgets extends HTMLElement
     `;
     const budget_elem = Utils.toDocument(html).children[0];
     Utils.Set_Id_Shortcuts(budget_elem, budget_elem, "cid");
+    this.Update_Budget_Elem(budget_elem, budget);
 
-    const balance = Number(budget.balance) || 0;
-    const reserve = Number(budget.reserve) || 0;
-    const avail = Math.round((balance - reserve) * 100) / 100;
-    const display_date = PBudgets.Parse_Budget_Date(budget.date);
-    const date_str = display_date.toLocaleDateString();
-
-    budget_elem.title_elem.textContent = budget.title || "";
-    budget_elem.date_text.textContent = date_str;
-    budget_elem.bal_text.textContent = balance.toFixed(2);
-    if (reserve > 0)
-    {
-      budget_elem.res_title.hidden = false;
-      budget_elem.avail_title.hidden = false;
-      budget_elem.res_text.hidden = false;
-      budget_elem.avail_text.hidden = false;
-
-      budget_elem.res_text.textContent = reserve.toFixed(2);
-      budget_elem.avail_text.textContent = avail.toFixed(2);
-    }
-
-    budget_elem.budget = budget;
     budget_elem.timer_elem.addEventListener("tick", this.On_Tick_Timer);
     budget_elem.On_Remove_Elem = () =>
     {
