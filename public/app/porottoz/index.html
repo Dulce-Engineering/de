@@ -13,29 +13,46 @@
     </script>
 
     <link rel="manifest" href="manifest.json">
-    <title>Porottoz</title>
+    <title>Porottoz — Free Daily Spending Allowance Calculator &amp; Payday Budget App</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <meta name="description" content="Take control of your spending with Porottoz, the colorful and easy-to-use budgeting app designed to show you exactly how much you can spend each day! Set your target date, enter your budget, and track reserved funds. Porottoz calculates your daily spending allowance and includes a countdown timer to keep you on track. Manage multiple budgets, easily adjust your balance as you make purchases or receive income, and enjoy a whimsical, animated interface. Porottoz is 100% free, requires no login, email, or credit card details, and stores your data safely on your device. Download Porottoz today and start budgeting smarter!">
-    <meta name="keywords" content="how much can i spend calculator, daily spending budget app, spending tracker with target date, budget app no login, simple daily budget planner, calculate daily spending limit, budget countdown timer, personal spending calculator, track spending without bank connection, budget app offline, budget app data stored locally, easy to use budget app, whimsical budget app, free daily spending budget app, spending money calculator">
+    <meta name="description" content="Know exactly how much you can spend each day until your target date or next payday. Free, offline-ready daily spending budget planner with zero login required.">
+    <meta name="keywords" content="how much can i spend calculator, daily spending budget app, spending tracker with target date, budget app no login, simple daily budget planner, calculate daily spending limit, budget countdown timer, personal spending calculator, budget app offline, free daily spending budget app">
     <meta name="author" content="Dulce Engineering Pty. Ltd.">
-    <meta name="robots" content="index, follow"> 
-    <meta property="og:title" content="Porottoz">
-    <meta property="og:description" content="Take control of your spending with Porottoz, the colorful and easy-to-use budgeting app designed to show you exactly how much you can spend each day! Set your target date, enter your budget, and track reserved funds. Porottoz calculates your daily spending allowance and includes a countdown timer to keep you on track. Manage multiple budgets, easily adjust your balance as you make purchases or receive income, and enjoy a whimsical, animated interface. Porottoz is 100% free, requires no login, email, or credit card details, and stores your data safely on your device. Download Porottoz today and start budgeting smarter!">
-    <meta property="og:image" content="https://dulceeng.com.au/app/porottoz/image/screenshot-landscape.png">
-    <meta property="og:url" content="https://dulceeng.com.au/app/porottoz">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://dulceeng.com.au/app/porottoz/">
+
+    <!-- Open Graph -->
+    <meta property="og:site_name" content="Porottoz">
     <meta property="og:type" content="website">
+    <meta property="og:url" content="https://dulceeng.com.au/app/porottoz/">
+    <meta property="og:title" content="Porottoz — Free Daily Spending Allowance Calculator">
+    <meta property="og:description" content="Know exactly how much you can spend each day until your target date or next payday. Free, privacy-first, offline-ready budgeting with zero login.">
+    <meta property="og:image" content="https://dulceeng.com.au/app/porottoz/image/screenshot-landscape.png">
+    <meta property="og:image:alt" content="Porottoz daily spending allowance calculator and countdown timer dashboard">
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Porottoz — Daily Spending Allowance &amp; Payday Budget App">
+    <meta name="twitter:description" content="Calculate your daily spending allowance in real time. Set your target date, reserve funds for bills, and budget offline with zero login.">
+    <meta name="twitter:image" content="https://dulceeng.com.au/app/porottoz/image/screenshot-landscape.png">
+    <meta name="twitter:image:alt" content="Porottoz daily spending allowance dashboard">
+
+    <!-- Mobile & PWA Theming -->
+    <meta name="theme-color" content="#90EE90">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Porottoz">
+    <link rel="apple-touch-icon" href="./image/icon-192x192.png">
     <link rel="shortcut icon" href="./image/favicon.ico">
 
+    <!-- Fonts (only the 2 active families, preconnected) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playwrite+NG+Modern:wght@100..400&family=Sniglet:wght@400;800&display=swap">
+
     <style>
-      @import url('https://fonts.googleapis.com/css2?family=Sniglet:wght@400;800&display=swap');
-      @import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
-      @import url('https://fonts.googleapis.com/css2?family=Delius+Swash+Caps&display=swap');
-      @import url('https://fonts.googleapis.com/css2?family=Griffy&display=swap');
-      @import url('https://fonts.googleapis.com/css2?family=Snowburst+One&display=swap');
-      @import url('https://fonts.googleapis.com/css2?family=Playwrite+NG+Modern:wght@100..400&display=swap');
-      @import url('https://fonts.googleapis.com/css2?family=Tulpen+One&display=swap');
-      
       :root 
       {
         --pink: #FFB6C1; /* #FFB6C1, #FFC0CB, #FFD6E7 */
@@ -81,7 +98,9 @@
       {
         margin: 0 0 20px 0;
       }
-      h1
+      h1,
+      .budget-title,
+      .dialog-title
       {
         font-family: "Sniglet";
         font-weight: 600;
@@ -89,14 +108,24 @@
         color: var(--green);
         text-shadow: 0 0 10px #000;
         margin: 20px 0 20px 0;
-
-        .text
-        {
-        }
+        text-align: left;
       }
-      de-dialog-form h1
+      de-dialog-form .dialog-title,
+      de-dialog-confirm .dialog-title
       {
         font-size: 2rem;
+      }
+      .sr-only
+      {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
       }
       h2
       {
@@ -226,7 +255,7 @@
           gap: 10px;
           align-items: center;
 
-          h1
+          .budget-title
           {
             margin: 0;
             flex-grow: 1;
@@ -493,7 +522,7 @@
           {
             margin: 0 0 20px 0;
 
-            h1
+            .budget-title
             {
               font-size: 2.5rem;
               line-height: 2.6rem;
@@ -648,7 +677,7 @@
             grid-template-columns: 1fr;
             gap: 0;
 
-            h1
+            .budget-title
             {
               font-size: 2rem;
               line-height: 2rem;
@@ -729,7 +758,7 @@
         {
           max-width: 83vw;
 
-          h1
+          .dialog-title
           {
             font-size: 2.5rem;
             text-align: center;
@@ -787,11 +816,65 @@
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "Website",
+      "@type": "WebApplication",
       "name": "Porottoz",
-      "url": "https://dulceeng.com.au/porottoz",
-      "description": "Take control of your spending with Porottoz, the colorful and easy-to-use budgeting app designed to show you exactly how much you can spend each day! Set your target date, enter your budget, and track reserved funds. Porottoz calculates your daily spending allowance and includes a countdown timer to keep you on track. Manage multiple budgets, easily adjust your balance as you make purchases or receive income, and enjoy a whimsical, animated interface. Porottoz is 100% free, requires no login, email, or credit card details, and stores your data safely on your device. Download Porottoz today and start budgeting smarter!",
-      "image": "https://dulceeng.com.au/porottoz/image/screenshot-landscape.png"
+      "url": "https://dulceeng.com.au/app/porottoz/",
+      "description": "A free, privacy-first, offline-ready budgeting PWA that calculates your daily spending allowance inclusive of your target date or next payday.",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "All (Web, iOS, Android, Windows, macOS, Linux)",
+      "browserRequirements": "Requires JavaScript and modern Web Components support",
+      "image": "https://dulceeng.com.au/app/porottoz/image/screenshot-landscape.png",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "AUD"
+      },
+      "featureList": [
+        "Dynamic daily spending allowance inclusive of the target end day",
+        "Target date and payday countdown timer",
+        "Reserved funds protection for bills and emergencies",
+        "Instant purchase and income balance adjustments",
+        "Multiple independent budgets stored locally on your device",
+        "100% offline-ready Progressive Web App with zero login required"
+      ],
+      "author": {
+        "@type": "Organization",
+        "name": "Dulce Engineering Pty. Ltd.",
+        "url": "https://dulceeng.com.au"
+      }
+    }
+    </script>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How does Porottoz calculate my daily spending allowance?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Porottoz subtracts your reserved funds from your current balance and divides the remaining amount across the remaining days up to and including your target date or next payday."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is my financial data kept private?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Porottoz requires no login, email address, or bank connection. All budgets and balances are stored locally in your browser on your own device."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I use Porottoz offline?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Porottoz is an installable Progressive Web App (PWA) with offline caching so you can track daily spending without an internet connection."
+          }
+        }
+      ]
     }
     </script>
 
@@ -959,7 +1042,8 @@
 
     <header>
       <h1>
-        <span class="text">
+        <span class="sr-only">Porottoz — Free Daily Spending Allowance Calculator</span>
+        <span class="text" aria-hidden="true">
           P<span class="emoji e1">🪙</span>r<span class="emoji e2">🪙</span>tt<span class="emoji e3">🪙</span>z
         </span>
       </h1>
@@ -985,7 +1069,7 @@
       <de-intersection for="img_intro" in-class="spin-in" in-remove
         root-margin="0px 0px -400px 0px"></de-intersection>
       <article id="doc_intro">
-        <img id="img_intro" src="image/budget-intro.jpg">
+        <img id="img_intro" src="image/budget-intro.jpg" alt="Illustration introducing Porottoz daily spending allowance budgeting" width="400" height="400" loading="lazy" decoding="async">
         <p>
           <b>Porottoz</b> can calculate how much you can spend on any given
           day and will recalculate this as time passes so that, if you 
@@ -1001,7 +1085,7 @@
       <de-intersection for="img_create" in-class="spin-in" in-remove
         root-margin="0px 0px -400px 0px"></de-intersection>
       <article id="doc_create">
-        <img id="img_create" src="image/budget-create.jpg">
+        <img id="img_create" src="image/budget-create.jpg" alt="Illustration of creating a new payday budget with target date and reserve funds" width="400" height="400" loading="lazy" decoding="async">
         <h2>To create a budget</h2>
         <p>
           Just click/touch the <span>➕</span> button at 
@@ -1027,7 +1111,7 @@
       <de-intersection for="img_edit" in-class="spin-in" in-remove
         root-margin="0px 0px -400px 0px"></de-intersection>
       <article id="doc_edit">
-        <img id="img_edit" src="image/budget-edit.jpg">
+        <img id="img_edit" src="image/budget-edit.jpg" alt="Illustration of updating an existing budget balance or target date" width="400" height="400" loading="lazy" decoding="async">
         <h2>To update a budget</h2> 
         <p>
           Click/touch the <span>✏️</span> 
@@ -1039,7 +1123,7 @@
       <de-intersection for="img_delete" in-class="spin-in" in-remove
         root-margin="0px 0px -400px 0px"></de-intersection>
       <article id="doc_delete">
-        <img id="img_delete" src="image/budget-erase.jpg">
+        <img id="img_delete" src="image/budget-erase.jpg" alt="Illustration of deleting a completed or unwanted budget" width="400" height="400" loading="lazy" decoding="async">
         <h2>To delete a budget</h2>
         <p>
           Click/touch the <span>🗑️</span> button.
@@ -1050,7 +1134,7 @@
       <de-intersection for="img_purchase" in-class="spin-in" in-remove
         root-margin="0px 0px -400px 0px"></de-intersection>
       <article id="doc_purchase">
-        <img id="img_purchase" src="image/budget-purchase.jpg">
+        <img id="img_purchase" src="image/budget-purchase.jpg" alt="Illustration of recording a purchase or income to recalculate daily spending allowance" width="400" height="400" loading="lazy" decoding="async">
         <h2>When you make a purchase</h2>
         <p>
           And have to update the current balance,
@@ -1062,14 +1146,14 @@
     </main>
 
     <footer>
-      © Copyright Dulce Engineering 2025. All rights reserved. v1
+      © Copyright Dulce Engineering 2026. All rights reserved. v1.1
     </footer>
 
     <de-dialog-form id="purchase_form" 
       label-ok="✔️" label-cancel="❌" hide-clr>
-      <h1 slot="header">
+      <h2 slot="header" class="dialog-title">
         <span class="text" id="purchase_title">Transaction Details</span>
-      </h1>
+      </h2>
 
       <label slot="fields" for="amount">Amount</label>
       <input id="amount" slot="fields" name="amount" type="number" step="0.01" min="0" required>
@@ -1080,7 +1164,7 @@
 
     <de-dialog-form id="budget_form" 
       label-ok="✔️" label-cancel="❌" label-clr="🧹">
-      <h1 slot="header"><span class="text">Budget Details</span></h1>
+      <h2 slot="header" class="dialog-title"><span class="text">Budget Details</span></h2>
 
       <label slot="fields" for="title">Title</label>
       <input id="title" slot="fields" name="title" type="text">
@@ -1096,7 +1180,7 @@
     </de-dialog-form>
 
     <de-dialog-confirm id="confirm_dlg" label-ok="✔️" label-cancel="❌">
-      <h1 slot="header">Warning!</h1>
+      <h2 slot="header" class="dialog-title">Warning!</h2>
     </de-dialog-confirm>
   </body>
 

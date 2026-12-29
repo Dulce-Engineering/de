@@ -19,22 +19,22 @@ Add canonical tagging, enhanced mobile browser theming, and full Twitter / X Car
 
 ```html
 <!-- Canonical URL (Consolidate Page Authority) -->
-<link rel="canonical" href="https://dulceengineering.com.au/porottoz">
+<link rel="canonical" href="https://dulceeng.com.au/porottoz">
 
 <!-- Open Graph (Facebook / LinkedIn / Discord / Slack) -->
 <meta property="og:site_name" content="Porottoz">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://dulceengineering.com.au/porottoz">
+<meta property="og:url" content="https://dulceeng.com.au/porottoz">
 <meta property="og:title" content="Porottoz — Free Daily Spending Allowance Calculator">
 <meta property="og:description" content="Know exactly how much you can spend each day until your target date or next payday. Free, privacy-first, 100% offline budgeting with zero login required.">
-<meta property="og:image" content="https://dulceengineering.com.au/app/porottoz/image/screenshot-landscape.png">
+<meta property="og:image" content="https://dulceeng.com.au/app/porottoz/image/screenshot-landscape.png">
 <meta property="og:image:alt" content="Porottoz Daily Spending Allowance Dashboard">
 
 <!-- Twitter / X Card Metadata -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Porottoz — Daily Spending Allowance & Budget Planner">
 <meta name="twitter:description" content="Calculate your daily spending allowance in real time. Set your target date, reserve funds, and track purchases with zero login and full offline privacy.">
-<meta name="twitter:image" content="https://dulceengineering.com.au/app/porottoz/image/screenshot-landscape.png">
+<meta name="twitter:image" content="https://dulceeng.com.au/app/porottoz/image/screenshot-landscape.png">
 <meta name="twitter:image:alt" content="Porottoz Budget Dashboard Preview">
 
 <!-- Mobile Browser & OS Theming -->
@@ -57,7 +57,7 @@ Upgrading from a basic `@type: "Website"` to a specialized `@type: "WebApplicati
   "@context": "https://schema.org",
   "@type": "WebApplication",
   "name": "Porottoz",
-  "url": "https://dulceengineering.com.au/porottoz",
+  "url": "https://dulceeng.com.au/porottoz",
   "description": "A privacy-first, local-first budgeting PWA that calculates daily spending allowances based on available funds and target dates.",
   "applicationCategory": "FinanceApplication",
   "operatingSystem": "All (Web, iOS, Android, Windows, macOS, Linux)",
@@ -79,7 +79,7 @@ Upgrading from a basic `@type: "Website"` to a specialized `@type: "WebApplicati
   "author": {
     "@type": "Organization",
     "name": "Dulce Engineering Pty. Ltd.",
-    "url": "https://dulceengineering.com.au"
+    "url": "https://dulceeng.com.au"
   }
 }
 </script>
@@ -255,10 +255,10 @@ function On_Click_Share_Porottoz() {
     navigator.share({
       title: 'Porottoz — Free Daily Spending Allowance Calculator',
       text: 'Track how much you can spend each day until payday. Free, private, and runs 100% offline!',
-      url: 'https://dulceengineering.com.au/porottoz'
+      url: 'https://dulceeng.com.au/porottoz'
     }).catch((err) => console.log('Share dismissed', err));
   } else {
-    navigator.clipboard.writeText('https://dulceengineering.com.au/porottoz');
+    navigator.clipboard.writeText('https://dulceeng.com.au/porottoz');
     alert('Porottoz link copied to clipboard!');
   }
 }
@@ -266,7 +266,7 @@ function On_Click_Share_Porottoz() {
 
 ### 5.3 Daily Allowance Snapshot & Social Proof Copying
 Provide a quick "Copy Summary" or "Share Progress" action on active budgets:
-> *"I have a daily spending limit of **$42.50 / day** for the next 7 days on Porottoz! 🪙 Track yours: https://dulceengineering.com.au/porottoz"*
+> *"I have a daily spending limit of **$42.50 / day** for the next 7 days on Porottoz! 🪙 Track yours: https://dulceeng.com.au/porottoz"*
 
 This encourages viral, word-of-mouth social sharing among budgeting communities (e.g. Reddit `/r/personalfinance`, TikTok budgeting challenges, Twitter/X frugal living circles).
 

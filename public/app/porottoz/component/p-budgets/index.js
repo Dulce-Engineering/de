@@ -434,7 +434,7 @@ class PBudgets extends HTMLElement
     const html = `
       <li cid="item_elem">
         <nav>
-          <h1 cid="title_elem">Title</h1>
+          <h2 cid="title_elem" class="budget-title">Title</h2>
           <div class="buttons">
             <button cid="earn_btn" title="Add Money" aria-label="Add Money">💰</button>
             <button cid="spend_btn" title="Buy Something" aria-label="Buy Something">💸</button>
