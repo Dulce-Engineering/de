@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>deCMS - Edit HTML Component</title>
+
+    <link type="text/css" rel="stylesheet" href="/app/cms/styles/MB_Select.css"  />
+    <link type="text/css" rel="stylesheet" href="/app/cms/styles/styles.css" />
+    <link type="text/css" rel="stylesheet" href="/app/cms/styles/hamburger-menu.css">
+    <link type="text/css" rel="stylesheet" href="/app/cms/styles/Header_Buddy.css">
+    
+    <script type="module">
+      import MB_Select from './components_admin/MB_Select.mjs';
+      import Form_View from './components_admin/Form_View.js';
+
+      class HTML_Form extends Form_View
+      {
+        static tname = "html-form";
+
+        Load_Obj(id)
+        {
+          return De_Component.Select_By_Id(id);
+        }
+
+        New_Obj()
+        {
+          return De_Component.New({content_type: "html"});
+        }
+
+        Save_Obj(component)
+        {
+          return De_Component.Save(component);
+        }
+
+        async Prepare_Fields(component)
+        {
+          const project_id = this.urlParams.get('project_id');
+          if (project_id)
+          {
+            component.project_id = project_id;
+            project_value.disabled = true;
+          }
+
+          const projects = await De_Project.Select_All_By_User(this.user.uid);
+          Form_View.Set_Options(project_value, projects, "id", "title");
+
+          parent_value.Get_Children = 
+            id => De_Component.Get_Children(id, component.project_id);
+          parent_value.Has_Children = 
+            id => De_Component.Has_Children(id, component.project_id);
+          parent_value.Get_Label = 
+            id => De_Component.Get_Title(id);
+        }
+
+        Obj_To_Fields(component)
+        {
+          id_value.innerText = component.id;
+          title_value.value = component.title;
+          key_value.value = component.key;
+          type_value.innerText = component.content_type;
+          content_value.innerHTML = component.content;
+          project_value.value = component.project_id;
+          parent_value.value = component.parent_id;
+        }
+
+        Fields_To_Obj(component)
+        {
+          component.title = title_value.value;
+          component.key = key_value.value;
+          component.content = content_value.value;
+          component.project_id = project_value.value;
+          component.parent_id = parent_value.value;
+        }
+      }
+      customElements.define(HTML_Form.tname, HTML_Form);
+    </script>
+  </head>
+
+  <body>
+    <html-form>
+      <label id="id_label">Id.</label><span id="id_value" class="field_value"></span>
+      <label>Title</label><input id="title_value" class="field_value">
+      <label>Key</label><input id="key_value" class="field_value">
+      <label>Type</label><span id="type_value" class="field_value"></span>
+      <label>Content</label><textarea id="content_value" rows="20" cols="60" class="field_value"></textarea>
+      <label>Project</label><select id="project_value" class="field_value"><option>None</option></select>
+      <label>Parent</label><mb-select id="parent_value" root-title="Components" class="field_value" def-label="None"></mb-select>
+    </html-form>
+  </body>
+</html>

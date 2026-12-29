@@ -1,0 +1,333 @@
+
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>deCMS - Components</title>
+
+    <link type="text/css" rel="stylesheet" href="https://www.gstatic.com/firebasejs/ui/4.8.0/firebase-ui-auth.css"/>
+    <link type="text/css" rel="stylesheet" href="styles/styles.css"  />
+    
+    <script type="module">
+      import Context from "./lib/Context.js";
+      import Utils from "./lib/Utils.js";
+      import Datasource from "./vendor/table-buddy/Datasource.mjs";
+      import Header_Buddy from './vendor/header-buddy/Header_Buddy.js';
+      import Table_Buddy from './vendor/table-buddy/Table_Buddy.mjs';
+      import Menu_Buddy from './vendor/menu-buddy/Menu_Buddy.mjs';
+      import Menu_Buddy_Btn from './vendor/menu-buddy/Menu_Buddy_Btn.mjs';
+      import Select_Sort from "./components_admin/Select_Sort.js"
+      import Select_Columns from "./components_admin/Select_Columns.js"
+      import Filter_Buddy from './vendor/filter-buddy/Filter_Buddy.mjs';
+      customElements.define(Header_Buddy.tname, Header_Buddy);
+      customElements.define(Table_Buddy.tname, Table_Buddy);
+      customElements.define(Menu_Buddy.tname, Menu_Buddy);
+      customElements.define(Menu_Buddy_Btn.tname, Menu_Buddy_Btn);
+      customElements.define(Select_Sort.tname, Select_Sort);
+      customElements.define(Select_Columns.tname, Select_Columns);
+      customElements.define(Filter_Buddy.tname, Filter_Buddy);
+
+      const align_left = "text-align: left;";
+
+      class Projects_Ds extends Datasource.Memory
+      {
+        constructor(ctx, table_elem)
+        {
+          super();
+
+          this.ctx = ctx;
+          this.table_elem = table_elem;
+
+          this.Render_Col_Menu = this.Render_Col_Menu.bind(this);
+          this.Render_Row_Menu = this.Render_Row_Menu.bind(this);
+          this.Render_Project_Field = this.Render_Project_Field.bind(this);
+          this.Del_Sel_On_Click = this.Del_Sel_On_Click.bind(this);
+          this.Del_On_Click = this.Del_On_Click.bind(this);
+          this.Get_Columns = this.Get_Columns.bind(this);
+          
+          this.table_elem.datasource = this;
+        }
+
+        async Update_Data(filter_by, sort_by)
+        {
+          this.data = await De_Component.Select_All(sort_by, filter_by);
+          //De_Component.Add_Children(this.ctx.db, this.data, this.open_ids, sort_by, filter_by);
+        }
+
+        // rendering ==============================================================================
+
+        Get_Columns()
+        {
+          const cols = [];
+
+          this.sel_col = new Table_Buddy.Column_Select("id", align_left);
+          this.sel_col.id = "select";
+
+          this.idx_col = new Table_Buddy.Column_No(align_left);
+          this.idx_col.id = "row_idx";
+
+          cols.push({id: "menu", title_fn: this.Render_Col_Menu, field_fn: this.Render_Row_Menu, style: align_left});
+          cols.push(this.sel_col);
+          cols.push(this.idx_col);
+
+          cols.push({id: "id", title: "Id", field_name: "id", style: align_left});
+          cols.push({id: "title", title: "Title", field_name: "title", style: align_left});
+          cols.push({id: "key", title: "Key", field_name: "key", style: align_left});
+          cols.push({id: "type", title: "Type", field_name: "content_type", style: align_left});
+          cols.push({id: "content", title: "Content", field_fn: this.Render_Content_Field, style: align_left, render_as: "html"});
+          cols.push({id: "project", title: "Project", field_fn: this.Render_Project_Field, style: align_left});
+
+          return cols;
+        }
+
+        Render_Content_Field(component)
+        {
+          let html = null;
+
+          if (component.content_type == "image")
+          {
+            html = 
+              "<img height=\"100px\" " +
+              "src=\"" + component.url + "\" "+
+              "title=\"" + component.description + "\" "+
+              "alt=\"" + component.description + "\"></img>";
+          }
+          else
+          {
+            html = Utils.Abbreviate(component.content);
+          }
+
+          return html;
+        }
+
+        async Render_Project_Field(component)
+        {
+          const project = await De_Project.Select_By_Id(this.ctx.db, component.project_id);
+          return project.title;
+        }
+
+        Render_Col_Menu()
+        {
+          const m =
+          {
+            title: "Components Actions",
+            class_name: "menu",
+            options: 
+            [
+              {title: 'Add Text Component', on_click_fn: this.Add_Component_On_Click, content_type: "text"},
+              {title: 'Add HTML Component', on_click_fn: this.Add_Component_On_Click, content_type: "html"},
+              {title: 'Add Link Component', on_click_fn: this.Add_Component_On_Click, content_type: "link"},
+              {title: 'Add Image Component', on_click_fn: this.Add_Component_On_Click, content_type: "image"},
+              {title: 'Delete Selected', on_click_fn: this.Del_Sel_On_Click},
+            ]
+          };
+
+          const main_menu = new Menu_Buddy_Btn();
+          main_menu.innerHTML = "&equiv;";
+          main_menu.menu = m;
+          main_menu.menu_style_src = "/app/cms/styles/menu.css";
+          //main_menu.menu_buddy.style.width = "200px";
+
+          return main_menu; 
+        }
+
+        Render_Row_Menu(component)
+        {
+          const m =
+          {
+            title: "Component Actions",
+            class_name: "menu",
+            options: 
+            [
+              {title: "Edit", on_click_fn: this.Edit_On_Click, component}, 
+              {title: "Delete", on_click_fn: this.Del_On_Click, component}
+            ]
+          };
+
+          const main_menu = new Menu_Buddy_Btn();
+          main_menu.innerHTML = "&equiv;";
+          main_menu.menu = m;
+          //main_menu.menu_buddy.style.width = "200px";
+
+          return main_menu; 
+        }
+
+        // col actions ============================================================================
+
+        async Add_Component_On_Click(event, option)
+        {
+          let url = "component_" + option.content_type + ".html";
+          url = Utils.Add_Param(url, "project_id", Utils.Get_Param("project_id"));
+          window.open(url, "_blank");
+        }
+
+        async Del_Sel_On_Click(event)
+        {
+          const msg = "Are you sure?";
+          if (window.confirm(msg))
+          {
+            for (const id of this.sel_col.selected_ids)
+            {
+              const component = this.data.find(c => c.id == id);
+              const is_deleted = await component.Delete(this.ctx.db, this.ctx.fb_strg);
+              if (!is_deleted)
+              {
+                Utils.Handle_Errors(this.ctx.db);
+                break;
+              }
+            }
+            this.table_elem.Update_Render();
+          }
+        }
+
+        // row actions ============================================================================
+
+        Edit_On_Click(event, option)
+        {
+          let url = "component_" + option.component.content_type + ".html";
+          url = Utils.Add_Param(url, "project_id", Utils.Get_Param("project_id"));
+          url = Utils.Add_Param(url, "id", option.component.id);
+          window.open(url, "_blank");
+        }
+
+        async Del_On_Click(event, option)
+        {
+          const confirmed = window.confirm("Are you sure?");
+          if (confirmed)
+          {
+            const is_deleted = await option.component.Delete(this.ctx.db, this.ctx.fb_strg);
+            if (is_deleted)
+            {
+              this.table_elem.Update_Render();
+            }
+            else
+            {
+              Utils.Handle_Errors(this.ctx.db);
+            }
+          }
+        }
+      }
+
+      Main();
+      function Main()
+      {
+        window.Page_Refresh = Page_Refresh;
+        const ctx = new Context();
+        ctx.Init(Header_Signed_In, Header_Signed_Out);
+      }
+      
+      async function Header_Signed_In(ctx)
+      {
+        const filters =
+        [
+          {
+            id: "WHERE_ID",
+            label: "Id",
+            filter_class: Filter_Buddy.Text, 
+          },
+          {
+            id: "WHERE_TITLE",
+            label: "Title",
+            filter_class: Filter_Buddy.Text, 
+          },
+          {
+            id: "WHERE_KEY",
+            label: "Key",
+            filter_class: Filter_Buddy.Text, 
+          },
+          {
+            id: "WHERE_TYPE",
+            label: "Type",
+            filter_class: Filter_Buddy.Select, 
+            options:
+            [
+              {value: "text", text: "Text"},
+              {value: "html", text: "HTML"},
+              {value: "image", text: "Image"},
+              {value: "link", text: "Link"},
+            ],
+          },
+          {
+            id: "WHERE_CONTENT",
+            label: "Content",
+            filter_class: Filter_Buddy.Text, 
+          },
+          {
+            id: "WHERE_PROJECT",
+            label: "Project",
+            filter_class: Filter_Buddy.Select, 
+            options: await De_Project.Select_As_Options(),
+          },
+        ];
+        components_filter.filters = filters;
+        components_filter.addEventListener("search", OnSearch_Filter);
+
+        components_sort.addEventListener("sort", On_Sort);
+        components_sort.Load();
+
+        components_columns.addEventListener("update", On_Update_Columns);
+        components_columns.Load();
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const project_id = urlParams.get('project_id');
+        if (project_id)
+        {
+          components_elem.where = {"WHERE_PROJECT": project_id};
+        }
+        const ds = new Projects_Ds(ctx, components_elem);
+      }
+
+      async function Header_Signed_Out(ctx)
+      {
+        await components_elem.Set_Datasource(null);
+        //projects_elem.removeEventListener("clickrow", Reg_Forms_Click_Row);
+        //projects_elem.Render_Msg("You must sign in.");
+        ctx.Toast_Show("You must sign in.", "warning");
+      }
+
+      function On_Sort(event)
+      {
+        components_elem.order_by = components_sort.value;
+      }
+
+      function On_Update_Columns(event)
+      {
+        components_elem.columns_status = components_columns.value;
+      }
+
+      function Page_Refresh()
+      {
+        components_elem.Update_Render(false);
+      }
+
+      function OnSearch_Filter(event)
+      {
+        components_elem.where = event.detail;
+      }
+    </script>
+  </head>
+
+  <body>
+    <header-buddy id="header_elem" title="CMS - Components" style-src="styles/Header_Buddy.css"></header-buddy>
+    <select-sort id="components_sort">
+      <li sort-code="ORDERBY_ID">Id</li>
+      <li sort-code="ORDERBY_TITLE">Title</li>
+      <li sort-code="ORDERBY_KEY">Key</li>
+      <li sort-code="ORDERBY_KEY#">Key (Numeric)</li>
+      <li sort-code="ORDERBY_TYPE">Type</li>
+      <li sort-code="ORDERBY_CONTENT">Content</li>
+      <li sort-code="ORDERBY_PROJECT">Project</li>
+    </select-sort>
+    <select-columns id="components_columns">
+      <li col-id="id">Id</li>
+      <li col-id="title">Title</li>
+      <li col-id="key">Key</li>
+      <li col-id="type">Type</li>
+      <li col-id="content">Content</li>
+      <li col-id="project">Project</li>
+    </select-columns>
+    Filtered By: <filter-buddy id="components_filter" view="min" style-src="styles/Filter_Buddy.css"></filter-buddy>
+    <table-buddy id="components_elem" style-src="/app/cms/styles/table.css"></table-buddy>
+  </body>
+</html>

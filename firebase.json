@@ -1,4 +1,9 @@
 {
+  "firestore":
+  {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
   "hosting": 
   [
     {
@@ -11,8 +16,48 @@
         "**/node_modules/**",
         "**/.sample-data/**"
       ],
+      "headers":
+      [
+        {
+          "source": "/app/cms/components/**",
+          "headers": [
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
+            }
+          ]
+        },
+        {
+          "source": "/app/cms/lib/**",
+          "headers": [
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
+            }
+          ]
+        },
+        {
+          "source": "/app/cms/vendor/**",
+          "headers": [
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
+            }
+          ]
+        }
+      ],
       "redirects": 
       [
+        {
+          "source": "/cms/:path*",
+          "destination": "/app/cms/:path*",
+          "type": 301
+        },
+        {
+          "source": "/cms",
+          "destination": "/app/cms/index.html",
+          "type": 301
+        },
         {
           "source": "/job-woper/:path*",
           "destination": "/app/job-woper/:path*",
@@ -66,6 +111,14 @@
       ],
       "rewrites":
       [
+        {
+          "source": "/api/cms/**",
+          "function":
+          {
+            "functionId": "cms",
+            "region": "australia-southeast1"
+          }
+        },
         {
           "source": "/api/imax/**",
           "function":
@@ -154,6 +207,14 @@
   },
   "emulators": 
   {
+    "auth":
+    {
+      "port": 9099
+    },
+    "firestore":
+    {
+      "port": 8080
+    },
     "functions": 
     {
       "port": 5001
