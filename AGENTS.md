@@ -35,6 +35,7 @@ This repository is built around high-performance, frameworkless web applications
 - **Single Return Statement**: Prefer a single `return` statement at the end of each function (single-entry, single-exit) rather than returning early; use a result variable (e.g., `let res`) and `if / else` control flow.
 - **Direct Named Element Access**: Do not use `document.getElementById(...)` to access page elements in the `window` namespace; reference them directly by their `id` identifier (e.g., `save_btn`, `timer_edit_dlg`).
 - **JSDoc**: Document all custom elements, attributes, properties, and methods with JSDoc annotations.
+- **Arrow Functions**: Avoid the use of large inline embedded arrow functions creating deep nesting. Instead, create them as a separate function and pass relevant data via parameters.
 
 ### HTML & Web Components
 - **DOM ID Shortcuts**:
