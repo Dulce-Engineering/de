@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="format-detection" content="telephone=no">
+    <title>Feedback Dashboard — Dulce Engineering</title>
+    <meta name="author" content="Dulce Engineering Pty. Ltd.">
+    <meta name="robots" content="noindex, nofollow">
+    <base href="../../" />
+
+    <!-- FAVICON FILES -->
+    <link href="ico/apple-touch-icon-144-precomposed.png" rel="apple-touch-icon" sizes="144x144">
+    <link href="ico/apple-touch-icon-114-precomposed.png" rel="apple-touch-icon" sizes="114x114">
+    <link href="ico/apple-touch-icon-72-precomposed.png" rel="apple-touch-icon" sizes="72x72">
+    <link href="ico/apple-touch-icon-57-precomposed.png" rel="apple-touch-icon">
+    <link href="favicon.ico" rel="shortcut icon">
+
+    <!-- PARENT WEBSITE CSS STACK -->
+    <link rel="stylesheet" href="css/animate.min.css">
+    <link rel="stylesheet" href="css/hamburger-menu.css">
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- DASHBOARD & COMPONENT STYLES -->
+    <link rel="stylesheet" href="component/de-feedback/style.css">
+    <link rel="stylesheet" href="app/dashboard/style/index.css">
+
+    <!-- WEB COMPONENTS & PAGE CONTROLLER -->
+    <script src="component/DeHeader/index.js" type="module"></script>
+    <script src="component/DeFooter/index.js" type="module"></script>
+    <script src="component/de-feedback/index.js" type="module"></script>
+    <script src="app/dashboard/page/index.js" type="module"></script>
+  </head>
+
+  <body>
+    <div class="preloader">
+      <img src="images/preloader.gif" alt="Loading">
+      <ul class="text-rotater">
+        <li>Loading dashboard</li>
+        <li>Fetching feedback</li>
+        <li>Almost done</li>
+      </ul>
+    </div>
+    <div class="transition-overlay"></div>
+
+    <main>
+      <de-header></de-header>
+
+      <section class="project-hero dashboard-hero">
+        <figure>
+          <img src="images-de/dedial/placeholder.svg" alt="Dulce Engineering Dashboard">
+          <figcaption><h2>Feedback Dashboard</h2></figcaption>
+        </figure>
+      </section>
+
+      <section class="content dashboard-section">
+        <div class="container">
+          <div class="dashboard-topbar">
+            <div>
+              <h3>User Feedback Inbox</h3>
+            </div>
+            <div class="dashboard-topbar-actions">
+              <button id="refresh_btn" class="dash-btn dash-btn-outline" type="button">Refresh</button>
+              <de-feedback id="test_feedback_elem" app="dashboard" version="1.0" label="Send Test Feedback"></de-feedback>
+            </div>
+          </div>
+
+          <div class="stats-grid" aria-label="Feedback summary counts">
+            <div class="stat-card">
+              <span class="stat-label">Total Feedback</span>
+              <span id="stat_total_elem" class="stat-value">0</span>
+            </div>
+            <div class="stat-card stat-card-accent">
+              <span class="stat-label">New / Unread</span>
+              <span id="stat_new_elem" class="stat-value">0</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Feature Ideas</span>
+              <span id="stat_feature_elem" class="stat-value">0</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Bug Reports</span>
+              <span id="stat_bug_elem" class="stat-value">0</span>
+            </div>
+          </div>
+
+          <div class="filter-bar" aria-label="Filter feedback">
+            <div class="filter-group">
+              <label for="filter_app">App</label>
+              <select id="filter_app">
+                <option value="all">All Apps</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label for="filter_type">Category</label>
+              <select id="filter_type">
+                <option value="all">All Categories</option>
+                <option value="feature">Feature Idea</option>
+                <option value="bug">Bug Report</option>
+                <option value="contact">Contact Us</option>
+                <option value="comment">Comment</option>
+                <option value="praise">Praise</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label for="filter_status">Status</label>
+              <select id="filter_status">
+                <option value="all">All Statuses</option>
+                <option value="new">New</option>
+                <option value="reviewed">Reviewed</option>
+                <option value="planned">Planned</option>
+                <option value="done">Done</option>
+                <option value="archived">Archived</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label for="filter_search">Search</label>
+              <input id="filter_search" type="search" placeholder="Search messages or email…">
+            </div>
+          </div>
+
+          <div id="status_banner_elem" class="feedback-banner info">Loading feedback…</div>
+
+          <div id="feedback_list_elem" class="feedback-list" aria-live="polite"></div>
+        </div>
+      </section>
+    </main>
+
+    <de-footer></de-footer>
+
+    <script src="js/jquery.min.js"></script>
+    <script src="js/bootstrap.min.js"></script>
+    <script src="js/swiper.min.js"></script>
+    <script src="js/fancybox.min.js"></script>
+    <script src="js/jquery.stellar.js"></script>
+    <script src="js/odometer.min.js"></script>
+    <script src="js/easings.js"></script>
+    <script src="js/isotope.min.js"></script>
+    <script src="js/wow.min.js"></script>
+    <script src="js/perspective.min.js"></script>
+    <script src="js/scripts.js"></script>
+  </body>
+
+</html>

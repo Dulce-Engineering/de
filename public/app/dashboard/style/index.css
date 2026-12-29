@@ -1,0 +1,391 @@
+/* ==========================================================================
+   Dulce Engineering — Feedback Dashboard Styles
+   Extends the parent website UI/UX (Fjalla One, Poppins, #131314 charcoal,
+   crisp white surfaces) for visual consistency.
+   ========================================================================== */
+
+.dashboard-hero img
+{
+  opacity: 0.35;
+}
+
+.dashboard-section
+{
+  background-color: #ffffff;
+  color: #131314;
+  padding: 56px 0 80px 0;
+  font-family: "Poppins", system-ui, -apple-system, sans-serif;
+}
+
+.dashboard-topbar
+{
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.dashboard-topbar h3
+{
+  margin: 0;
+  font-family: "Fjalla One", sans-serif;
+  text-transform: uppercase;
+  font-size: 2rem;
+  letter-spacing: 0.03em;
+  color: #131314;
+}
+
+.dashboard-topbar-actions
+{
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.dash-btn,
+.dashboard-topbar-actions .de-fb-trigger
+{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1.5px solid #131314;
+  border-radius: 4px;
+  background-color: #131314;
+  color: #ffffff;
+  font-family: "Poppins", sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.dash-btn:hover,
+.dashboard-topbar-actions .de-fb-trigger:hover
+{
+  background-color: #2f3136;
+  color: #ffffff;
+}
+
+.dash-btn-outline
+{
+  background-color: transparent;
+  color: #131314;
+}
+
+.dash-btn-outline:hover
+{
+  background-color: #131314;
+  color: #ffffff;
+}
+
+.dash-btn-danger
+{
+  border-color: #b91c1c;
+  background-color: transparent;
+  color: #b91c1c;
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 0.76rem;
+}
+
+.dash-btn-danger:hover
+{
+  background-color: #b91c1c;
+  color: #ffffff;
+}
+
+/* KPI Summary Strip */
+.stats-grid
+{
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.stat-card
+{
+  background-color: #f7f8fa;
+  border: 1px solid #e2e5ea;
+  border-top: 3px solid #131314;
+  padding: 18px 20px;
+}
+
+.stat-card-accent
+{
+  border-top-color: #d96712;
+}
+
+.stat-label
+{
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #5b636e;
+  margin-bottom: 6px;
+}
+
+.stat-value
+{
+  font-family: "Fjalla One", sans-serif;
+  font-size: 2.2rem;
+  line-height: 1;
+  color: #131314;
+}
+
+/* Filter Toolbar */
+.filter-bar
+{
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  padding: 18px;
+  background-color: #f7f8fa;
+  border: 1px solid #e2e5ea;
+  margin-bottom: 24px;
+}
+
+.filter-group
+{
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.filter-group label
+{
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #4b5563;
+  margin: 0;
+}
+
+.filter-group select,
+.filter-group input
+{
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid #cbd2d9;
+  border-radius: 4px;
+  background-color: #ffffff;
+  color: #131314;
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+
+/* Feedback List & Cards */
+.feedback-banner
+{
+  padding: 14px 18px;
+  margin-bottom: 20px;
+  border-radius: 4px;
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.feedback-banner.hidden
+{
+  display: none;
+}
+
+.feedback-banner.info
+{
+  background: #f3f4f6;
+  border: 1px solid #d1d5db;
+  color: #374151;
+}
+
+.feedback-banner.error
+{
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  color: #b91c1c;
+}
+
+.feedback-list
+{
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.feedback-card
+{
+  background-color: #ffffff;
+  border: 1px solid #dfe3e8;
+  border-left: 4px solid #131314;
+  padding: 20px 22px;
+  transition: box-shadow 0.15s ease;
+}
+
+.feedback-card:hover
+{
+  box-shadow: 0 6px 20px rgba(19, 19, 20, 0.07);
+}
+
+.feedback-card[data-type="bug"]
+{
+  border-left-color: #b91c1c;
+}
+
+.feedback-card[data-type="feature"]
+{
+  border-left-color: #d96712;
+}
+
+.feedback-card[data-type="praise"]
+{
+  border-left-color: #166534;
+}
+
+.feedback-card[data-type="contact"]
+{
+  border-left-color: #1d4ed8;
+}
+
+.feedback-card-head
+{
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.feedback-badges
+{
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.fb-pill
+{
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.fb-pill-app
+{
+  background: #131314;
+  color: #ffffff;
+}
+
+.fb-pill-feature
+{
+  background: #fdf1e6;
+  color: #c2560a;
+}
+
+.fb-pill-bug
+{
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.fb-pill-praise
+{
+  background: #e7f6ec;
+  color: #166534;
+}
+
+.fb-pill-comment
+{
+  background: #eef0f4;
+  color: #374151;
+}
+
+.fb-pill-contact
+{
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.feedback-date
+{
+  font-size: 0.82rem;
+  color: #6b7280;
+}
+
+.feedback-message
+{
+  margin: 0 0 14px 0;
+  font-size: 0.98rem;
+  line-height: 1.6;
+  color: #131314;
+  white-space: pre-wrap;
+}
+
+.feedback-card-foot
+{
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #eef0f4;
+  font-size: 0.84rem;
+  color: #5b636e;
+}
+
+.feedback-meta
+{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.feedback-meta a
+{
+  color: #131314;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.feedback-actions
+{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.status-select
+{
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 1px solid #cbd2d9;
+  border-radius: 4px;
+  background-color: #f7f8fa;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #131314;
+}
+
+.empty-state
+{
+  text-align: center;
+  padding: 48px 20px;
+  background: #f7f8fa;
+  border: 1px dashed #cbd2d9;
+  color: #5b636e;
+}

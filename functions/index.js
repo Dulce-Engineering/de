@@ -8,6 +8,7 @@ import cors from 'cors';
 import RPC_Buddy from 'rpc-buddy';
 import Server from './lib/Server.js';
 import Cms_Server from './app/cms/Cms_Server.js';
+import Dashboard_Server from './app/dashboard/Dashboard_Server.js';
 
 const api_options =
 {
@@ -21,3 +22,5 @@ export const api = functions.https.onRequest
   (api_options, Server.New_Express(express, cors, RPC_Buddy));
 export const cms = functions.https.onRequest
   (api_options, Cms_Server.New_Express(express, cors, RPC_Buddy, firebase));
+export const dashboard = functions.https.onRequest
+  (api_options, Dashboard_Server.New_Express(express, cors, RPC_Buddy, firebase));

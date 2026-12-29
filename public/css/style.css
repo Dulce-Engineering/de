@@ -797,6 +797,10 @@ de-footer
 {
 	pointer-events: auto;
 }
+de-footer dialog:not([open])
+{
+	display: none;
+}
 de-footer dialog
 {
 	background-color: #f00;

@@ -11,6 +11,7 @@ import "/component/DeDial/dedial.js";
 import "/component/DeIntersection/index.js";
 import "/component/DeDialogForm/index.js";
 import "/component/DeDialogConfirm/index.js";
+import "/component/de-feedback/index.js";
 import "../component/p-budgets/index.js";
 
 const STORAGE_KEY = "porottoz-budgets";
@@ -55,6 +56,33 @@ function Main()
   items.addEventListener("acquire", On_Click_Acquire_Btn);
   items.addEventListener("purchase", On_Click_Purchase_Btn);
   items.addEventListener("remove", On_Click_Delete_Btn);
+  feedback_elem.addEventListener("submitted", On_Feedback_Submitted);
+}
+
+/**
+ * Fires an anonymous Google Analytics event without sending any personal financial values.
+ *
+ * @param {string} event_name - GA4 event identifier.
+ * @param {Object} [params] - Non-sensitive event metadata.
+ * @returns {void}
+ */
+function Track_Event(event_name, params = {})
+{
+  if (typeof window.gtag === "function")
+  {
+    window.gtag("event", event_name, params);
+  }
+}
+
+/**
+ * Records an anonymous GA4 event when a user submits feedback.
+ *
+ * @param {CustomEvent} event - `submitted` event from `<de-feedback>`.
+ * @returns {void}
+ */
+function On_Feedback_Submitted(event)
+{
+  Track_Event("feedback_submitted", { app: "porottoz", feedback_type: event.detail?.type || "comment" });
 }
 
 /**
@@ -115,6 +143,7 @@ async function On_Click_Delete_Btn(event)
   {
     const budget = event.detail;
     items.Remove(budget);
+    Track_Event("budget_deleted", { app: "porottoz" });
   }
 }
 
@@ -147,6 +176,7 @@ async function On_Click_Purchase_Btn(event)
     const budget = event.detail;
     budget.balance = Round_Cents(Round_Cents(budget.balance) - amount);
     items.Add(budget);
+    Track_Event("purchase_logged", { app: "porottoz" });
   }
 }
 
@@ -168,6 +198,7 @@ async function On_Click_Acquire_Btn(event)
     const budget = event.detail;
     budget.balance = Round_Cents(Round_Cents(budget.balance) + amount);
     items.Add(budget);
+    Track_Event("income_logged", { app: "porottoz" });
   }
 }
 
@@ -186,6 +217,7 @@ async function On_Click_Add_Btn()
     new_budget.balance = Round_Cents(new_budget.balance);
     new_budget.reserve = Round_Cents(new_budget.reserve);
     items.Add(new_budget);
+    Track_Event("budget_created", { app: "porottoz", has_reserve: new_budget.reserve > 0 });
   }
 }
 

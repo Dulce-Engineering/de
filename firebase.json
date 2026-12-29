@@ -58,6 +58,16 @@
       "redirects": 
       [
         {
+          "source": "/dashboard/:path*",
+          "destination": "/app/dashboard/:path*",
+          "type": 301
+        },
+        {
+          "source": "/dashboard",
+          "destination": "/app/dashboard/index.html",
+          "type": 301
+        },
+        {
           "source": "/dedial/:path*",
           "destination": "/component/DeDial/:path*",
           "type": 301
@@ -130,6 +140,14 @@
       ],
       "rewrites":
       [
+        {
+          "source": "/api/dashboard/**",
+          "function":
+          {
+            "functionId": "dashboard",
+            "region": "australia-southeast1"
+          }
+        },
         {
           "source": "/api/cms/**",
           "function":
