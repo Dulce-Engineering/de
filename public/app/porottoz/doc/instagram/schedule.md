@@ -29,7 +29,7 @@ Posts are listed in **build and publish order** across a focused 2-week launch s
 
 | Order | Post ID | Title / Angle | Format | Carina Outfit | Target Publish | Build Status | Deploy Status | Post Spec |
 | :---: | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **1** | `POST-01` | Why You Run Out of Money 4 Days Before Payday | `4:5` Carousel (5 slides) | Blush Skirt Suit *(confirm)* | **Week 1 — Day 1** *(Launch)* | `Brief Ready` | `Not Deployed` | [post-01-payday-carousel.md](file:///c:/projects/company/public/app/porottoz/doc/instagram/post-01-payday-carousel.md) |
+| **1** | `POST-01` | Why You Run Out of Money 4 Days Before Payday | `3:4` / `4:5` Carousel (5 slides) | Blush Skirt Suit | **Week 1 — Day 1** *(Launch)* | `In Review` | `Not Deployed` | [post-01-payday-carousel.md](file:///c:/projects/company/public/app/porottoz/doc/instagram/post-01-payday-carousel.md) |
 | **2** | `POST-02` | Launch Day Poll, Quick Demo & Link Sticker | `9:16` Stories (3 frames) | Casual Mint Collar | **Week 1 — Day 1** *(+1 hr after Post 01)* | `Planned` | `Not Deployed` | `post-02-launch-stories.md` *(next)* |
 | **3** | `POST-03` | How Much Can You *Actually* Spend Today? (15s Demo) | `9:16` Reel (15 sec) | Casual Mint Collar | **Week 1 — Day 3** | `Planned` | `Not Deployed` | `post-03-demo-reel.md` *(TBD)* |
 | **4** | `POST-04` | Typical Budget Apps vs. Porottoz (Privacy Comparison) | `4:5` Carousel (4 slides) | Slate-Blue Trouser Suit | **Week 1 — Day 5** | `Planned` | `Not Deployed` | `post-04-privacy-comparison.md` *(TBD)* |
@@ -46,7 +46,7 @@ Track overall campaign progress at a glance:
 ### Phase 1 — Launch Kickoff (Week 1, Day 1)
 - [ ] **POST-01** — [Why You Run Out of Money 4 Days Before Payday](file:///c:/projects/company/public/app/porottoz/doc/instagram/post-01-payday-carousel.md)
   - [x] Creative brief & 5-slide copy finalized
-  - [ ] Generate 5 carousel slides (`4:5`, `1080 × 1350`)
+  - [x] Generate 5 carousel slides (`doc/instagram/assets/post-01/slide-01.jpg` … `slide-05.jpg`)
   - [ ] Visual QA & user sign-off
   - [ ] Published on Instagram Feed (Date: `____-__-__`)
 - [ ] **POST-02** — Launch Day Interactive Stories (3 frames + Poll + Link Sticker)
