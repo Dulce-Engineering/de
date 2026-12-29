@@ -1,6 +1,6 @@
 import '../vendor/header-buddy/Header_Buddy.js';
 import "../components_admin/De_Menu.js";
-import Utils from "../lib/Utils.js";
+import Utils from "../../../lib/Utils.js";
 import config from "../lib/config.js";
 
 class Menu_Header extends HTMLElement

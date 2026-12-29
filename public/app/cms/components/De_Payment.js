@@ -1,6 +1,6 @@
 import "https://sandbox.web.squarecdn.com/v1/square.js";
 import 'https://www.paypalobjects.com/api/checkout.js';
-import Utils from "../lib/Utils.js";
+import Utils from "../../../lib/Utils.js";
 import Square from "../lib/Square.js";
 
 class De_Payment extends HTMLElement 
