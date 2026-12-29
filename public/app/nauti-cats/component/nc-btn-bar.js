@@ -158,7 +158,7 @@ class Nc_Btn_Bar extends HTMLElement
       </div>
       <div class="bar-actions">
         <a cid="kofi_elem" title="Support me on ko-fi.com" class="kofi-button" href="https://ko-fi.com/Q8R825A1ZQ" target="_blank" rel="noopener noreferrer"><img src="/images-de/ko-fi/blue.webp" alt="Ko-fi support"></a>
-        <button cid="settings_btn" type="button" class="bar-btn">Settings</button>
+        <button cid="settings_btn" type="button" class="bar-btn" hidden>Settings</button>
         <button cid="details_btn" type="button" class="bar-btn" hidden>Details</button>
         <button cid="upload_btn" type="button" class="bar-btn" hidden>Load</button>
         <button cid="download_btn" type="button" class="bar-btn" hidden>Save</button>
@@ -425,7 +425,7 @@ class Nc_Btn_Bar extends HTMLElement
    *
    * @param {boolean} has_cannon - True if the active level contains a `Cannon` object.
    * @param {boolean} [running=true] - True if the level starts running immediately; false if starting paused.
-   * @param {boolean} [is_editor=false] - True when the active stage is the editor (shows Details, Download, Upload, and Restart when paused).
+   * @param {boolean} [is_editor=false] - True when the active stage is the editor (shows Details, Load, and Save; hides Settings and Restart).
    * @param {boolean} [has_story=false] - True when the active level has an intro cutscene available to replay.
    */
   Set_Reset_State(has_cannon, running = true, is_editor = false, has_story = false)
@@ -433,7 +433,7 @@ class Nc_Btn_Bar extends HTMLElement
     this.is_editor = Boolean(is_editor);
     this.has_story = Boolean(has_story);
     this.has_cannon = Boolean(has_cannon);
-    this.settings_btn.hidden = !this.is_editor && Boolean(running);
+    this.settings_btn.hidden = this.is_editor || Boolean(running);
     this.details_btn.hidden = !this.is_editor;
     this.download_btn.hidden = !this.is_editor;
     this.upload_btn.hidden = !this.is_editor;
@@ -442,7 +442,7 @@ class Nc_Btn_Bar extends HTMLElement
     this.start_btn.innerText = this.Get_Start_Label(running);
     this.fire_btn.hidden = !this.has_cannon || !running;
     this.fire_btn.disabled = !running;
-    this.reset_btn.hidden = !this.is_editor || running;
+    this.reset_btn.hidden = true;
     this.next_level_btn.hidden = true;
   }
 
@@ -453,11 +453,11 @@ class Nc_Btn_Bar extends HTMLElement
    */
   Set_Running(running)
   {
-    this.settings_btn.hidden = !this.is_editor && Boolean(running);
+    this.settings_btn.hidden = this.is_editor || Boolean(running);
     this.start_btn.innerText = this.Get_Start_Label(running);
     this.fire_btn.hidden = !this.has_cannon || !running;
     this.fire_btn.disabled = !running;
-    this.reset_btn.hidden = !this.is_editor || running;
+    this.reset_btn.hidden = true;
     this.replay_story_btn.hidden = this.is_editor || running || !this.has_story;
   }
 
@@ -469,11 +469,11 @@ class Nc_Btn_Bar extends HTMLElement
    */
   Set_Finish_State(show_next_level = false, show_reset = false)
   {
-    this.settings_btn.hidden = false;
+    this.settings_btn.hidden = this.is_editor;
     this.replay_story_btn.hidden = true;
     this.start_btn.hidden = true;
     this.fire_btn.hidden = true;
-    this.reset_btn.hidden = !this.is_editor && !show_reset;
+    this.reset_btn.hidden = this.is_editor || !show_reset;
     this.next_level_btn.hidden = this.is_editor || !show_next_level;
   }
 

@@ -14,27 +14,27 @@
     },
     {
       "class_name": "Home",
-      "x": 0.091,
-      "y": 0.097,
+      "x": 0.096,
+      "y": 0.128,
       "variant_idx": 2
     },
     {
       "class_name": "Cannon",
-      "x": 0.953,
-      "y": 0.957,
+      "x": 0.922,
+      "y": 0.925,
       "base_angle": 3.927,
       "swing_amplitude": 0.78,
       "phase_offset": 0,
       "angle": 3.927,
-      "launch_speed": 18,
+      "launch_speed": 20,
       "cat_count": 35
     },
     {
       "class_name": "Clock",
       "x": 0.935,
       "y": 0.065,
-      "max_clock": 90,
-      "clock": 90
+      "max_clock": 80,
+      "clock": 80
     },
     {
       "class_name": "Score",
