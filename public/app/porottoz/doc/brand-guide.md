@@ -53,6 +53,7 @@ background: radial-gradient(circle at bottom, #F3C07B 20%, #90EE90 50%, #DDDDDD 
 
 * **Wordmark:** `P🪙r🪙tt🪙z` rendered in `Sniglet` (`#90EE90` with dark outline/shadow), using crisp coin glyphs (`🪙` or vector coin icons) for the three `o`s.
 * **Compact Watermark:** Place a subtle `Porottoz` badge + `dulceeng.com.au/app/porottoz` in the bottom-center (above Instagram's safe-zone line) or top-center on Carousels.
+* **Official Mascot ("Carina"):** A cute, slim, clever & quirky Japanese pastel cartoon tabby cat wearing a mint-green coin collar — see the full character bible and master reference sheet in [mascot-guide.md](file:///c:/projects/company/public/app/porottoz/doc/mascot-guide.md).
 * **Signature Graphic Motifs:**
   * Circular **Daily Allowance Gauge** (green arc + big dollar value inside).
   * Concentric **Countdown Timer Dials** (red/gold rings).
