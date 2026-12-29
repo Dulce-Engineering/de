@@ -10,7 +10,7 @@
 | **Target Publish** | **Week 1 — Day 1** (Launch Day) |
 | **Carina Reference Sheet** | [carina-mascot-sheet-skirt.jpg](file:///c:/projects/company/public/app/porottoz/doc/assets/carina-mascot-sheet-skirt.jpg) *(Blush Business Skirt Suit — confirmed)* |
 | **Tracked Destination** | Bio link: `https://dulceeng.com.au/app/porottoz/?utm_source=instagram&utm_medium=bio&utm_campaign=launch&utm_content=post-01` |
-| **Build Status** | `In Review` *(5 slides generated & QA'd)* |
+| **Build Status** | `Ready to Post` *(Approved — 5 slides ready)* |
 | **Deploy Status** | `Not Deployed` |
 
 ---
@@ -24,7 +24,7 @@
   - [x] [slide-03.jpg](file:///c:/projects/company/public/app/porottoz/doc/instagram/assets/post-01/slide-03.jpg) (The Formula)
   - [x] [slide-04.jpg](file:///c:/projects/company/public/app/porottoz/doc/instagram/assets/post-01/slide-04.jpg) (The Payoff)
   - [x] [slide-05.jpg](file:///c:/projects/company/public/app/porottoz/doc/instagram/assets/post-01/slide-05.jpg) (CTA)
-- [ ] **Step 3 — Visual QA & User Sign-Off:** AI QA passed (exact spelling, margins, Carina likeness & white tail tip); awaiting final user approval
+- [x] **Step 3 — Visual QA & User Sign-Off:** Approved by user (exact spelling, margins, Carina likeness & white tail tip)
 - [ ] **Step 4 — Copy Final Review:** Confirm caption, hashtags, and alt text below
 - [ ] **Step 5 — Deploy to Instagram:** Upload all 5 slides in order, attach alt text per slide, paste caption, publish
 - [ ] **Step 6 — Cross-Promote:** Share Slide 1 to Instagram Stories immediately with a clickable Link Sticker pointing to Porottoz

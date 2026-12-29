@@ -14,7 +14,8 @@
 
 Complete these items before publishing **Post 01**:
 
-- [ ] **Profile Avatar:** Crop/generate a clean circular avatar of Carina (`wave` pose, pastel mint/sky backdrop)
+- [x] **Profile Avatar:** Generated circular-safe Carina avatar ([profile-avatar.jpg](file:///c:/projects/company/public/app/porottoz/doc/instagram/assets/profile-avatar.jpg)) — ready to upload to Instagram
+- [ ] **Instagram Account Type:** Switch to Professional Account (Creator or Business) for Insights
 - [ ] **Instagram Bio:** Add one-line Porottoz pitch (*"Know how much you can safely spend today before payday. 100% free • Zero login • Works offline 🪙"*)
 - [ ] **Tracked Bio Link:** Set bio URL to `https://dulceeng.com.au/app/porottoz/?utm_source=instagram&utm_medium=bio&utm_campaign=launch`
 - [ ] **Analytics Check:** Confirm GA4 Realtime logs `budget_created` and UTM parameters on mobile
@@ -29,8 +30,8 @@ Posts are listed in **build and publish order** across a focused 2-week launch s
 
 | Order | Post ID | Title / Angle | Format | Carina Outfit | Target Publish | Build Status | Deploy Status | Post Spec |
 | :---: | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **1** | `POST-01` | Why You Run Out of Money 4 Days Before Payday | `3:4` / `4:5` Carousel (5 slides) | Blush Skirt Suit | **Week 1 — Day 1** *(Launch)* | `In Review` | `Not Deployed` | [post-01-payday-carousel.md](file:///c:/projects/company/public/app/porottoz/doc/instagram/post-01-payday-carousel.md) |
-| **2** | `POST-02` | Launch Day Poll, Quick Demo & Link Sticker | `9:16` Stories (3 frames) | Casual Mint Collar | **Week 1 — Day 1** *(+1 hr after Post 01)* | `Planned` | `Not Deployed` | `post-02-launch-stories.md` *(next)* |
+| **1** | `POST-01` | Why You Run Out of Money 4 Days Before Payday | `3:4` / `4:5` Carousel (5 slides) | Blush Skirt Suit | **Week 1 — Day 1** *(Launch)* | `Ready to Post` | `Not Deployed` | [post-01-payday-carousel.md](file:///c:/projects/company/public/app/porottoz/doc/instagram/post-01-payday-carousel.md) |
+| **2** | `POST-02` | Launch Day Poll, Quick Demo & Link Sticker | `9:16` Stories (3 frames) | Casual Mint Collar | **Week 1 — Day 1** *(+1 hr after Post 01)* | `Assets In Progress` *(2/3)* | `Not Deployed` | [post-02-launch-stories.md](file:///c:/projects/company/public/app/porottoz/doc/instagram/post-02-launch-stories.md) |
 | **3** | `POST-03` | How Much Can You *Actually* Spend Today? (15s Demo) | `9:16` Reel (15 sec) | Casual Mint Collar | **Week 1 — Day 3** | `Planned` | `Not Deployed` | `post-03-demo-reel.md` *(TBD)* |
 | **4** | `POST-04` | Typical Budget Apps vs. Porottoz (Privacy Comparison) | `4:5` Carousel (4 slides) | Slate-Blue Trouser Suit | **Week 1 — Day 5** | `Planned` | `Not Deployed` | `post-04-privacy-comparison.md` *(TBD)* |
 | **5** | `POST-05` | Skip Spending Today → Spend More Tomorrow | `4:5` Mini Carousel (3 slides) | Casual Mint Collar | **Week 2 — Day 8** | `Planned` | `Not Deployed` | `post-05-skip-today.md` *(TBD)* |
@@ -47,11 +48,11 @@ Track overall campaign progress at a glance:
 - [ ] **POST-01** — [Why You Run Out of Money 4 Days Before Payday](file:///c:/projects/company/public/app/porottoz/doc/instagram/post-01-payday-carousel.md)
   - [x] Creative brief & 5-slide copy finalized
   - [x] Generate 5 carousel slides (`doc/instagram/assets/post-01/slide-01.jpg` … `slide-05.jpg`)
-  - [ ] Visual QA & user sign-off
+  - [x] Visual QA & user sign-off
   - [ ] Published on Instagram Feed (Date: `____-__-__`)
-- [ ] **POST-02** — Launch Day Interactive Stories (3 frames + Poll + Link Sticker)
-  - [ ] Write detailed brief (`post-02-launch-stories.md`)
-  - [ ] Create Story frames & short demo clip
+- [ ] **POST-02** — [Launch Day Interactive Stories](file:///c:/projects/company/public/app/porottoz/doc/instagram/post-02-launch-stories.md) (3 frames + Poll + Link Sticker)
+  - [x] Write detailed brief (`post-02-launch-stories.md`)
+  - [ ] Create Story frames (`story-01.jpg` & `story-03.jpg` done; `story-02.jpg` or 8s demo clip remaining)
   - [ ] Published on Instagram Stories (Date: `____-__-__`)
 
 ### Phase 2 — Reach & Differentiation (Week 1, Days 3–5)
