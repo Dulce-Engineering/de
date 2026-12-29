@@ -6,7 +6,7 @@
 | **Mascot** | Carina ([mascot-guide.md](file:///c:/projects/company/public/app/porottoz/doc/mascot-guide.md)) |
 | **Strategy & Brand Docs** | [marketing-brief.md](file:///c:/projects/company/public/app/porottoz/doc/marketing-brief.md) · [brand-guide.md](file:///c:/projects/company/public/app/porottoz/doc/brand-guide.md) · [instagram-campaign.md](file:///c:/projects/company/public/app/porottoz/doc/instagram-campaign.md) |
 | **Status Legend** | `Planned` → `Brief Ready` → `Assets In Progress` → `In Review` → `Ready to Post` → `Scheduled` → `Published` → `Boosted` |
-| **Last Updated** | December 29, 2026 |
+| **Last Updated** | December 30, 2026 |
 
 ---
 
@@ -18,7 +18,8 @@ Complete these items before publishing **Post 01**:
 - [ ] **Instagram Account Type:** Switch to Professional Account (Creator or Business) for Insights
 - [ ] **Instagram Bio:** Add one-line Porottoz pitch (*"Know how much you can safely spend today before payday. 100% free • Zero login • Works offline 🪙"*)
 - [ ] **Tracked Bio Link:** Set bio URL to `https://dulceeng.com.au/app/porottoz/?utm_source=instagram&utm_medium=bio&utm_campaign=launch`
-- [ ] **Analytics Check:** Confirm GA4 Realtime logs `budget_created` and UTM parameters on mobile
+- [ ] **Live Deploy Check:** Deploy latest `public/app/porottoz` and `dashboard` Cloud Function so Instagram visitors hit the updated landing CTA and `<de-feedback>` saves responses
+- [ ] **Analytics Check:** Confirm GA4 Realtime (`G-KMFPTFXKGX`) logs `budget_created` and UTM parameters on mobile
 - [ ] **Feedback Check:** Confirm `<de-feedback app="porottoz">` submissions appear in `/app/dashboard/`
 - [ ] **DM Link Preview Check:** Send `https://dulceeng.com.au/app/porottoz/` in a test DM and confirm `og:image` renders cleanly
 
@@ -93,3 +94,8 @@ Fill in 48–72 hours after each post goes live to see what actually drives tria
 | `POST-05` | — | — | — | — | — | — |
 | `POST-06` | — | — | — | — | — | — |
 | `POST-07` | — | — | — | — | — | — |
+
+### Where to Pull These Numbers
+* **IG Reach / Saves / Shares / Profile Visits:** Open the post → **View Insights** (requires free Instagram *Professional* account). For Stories, check *Professional Dashboard → Insights → Content you shared* for **Link Sticker Taps**.
+* **GA4 `budget_created`:** Open Google Analytics 4 (`G-KMFPTFXKGX`) → **Reports → Acquisition → Traffic acquisition** → filter `Session source = instagram` (and optionally secondary dimension `Session manual ad content` for `utm_content=post-01`, `post-02`, etc.) → select `budget_created` / `demo_budget_created` under **Event count**.
+* **Feedback Notes:** Open `/app/dashboard/` and filter by **`porottoz`**.
