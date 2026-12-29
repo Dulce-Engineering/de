@@ -58,6 +58,16 @@
       "redirects": 
       [
         {
+          "source": "/dedial/:path*",
+          "destination": "/component/DeDial/:path*",
+          "type": 301
+        },
+        {
+          "source": "/dedial",
+          "destination": "/component/DeDial/index.html",
+          "type": 301
+        },
+        {
           "source": "/cms/:path*",
           "destination": "/app/cms/:path*",
           "type": 301

@@ -195,7 +195,7 @@ class DeHeader extends HTMLElement
     this.innerHTML = `
       <ul cid="gNavItems" class="hamburger-navigation">
         <li><a href="/index.html">Home</a></li>
-        <li><a href="/dedial/index.html">DeDial Component</a></li>
+        <li><a href="/component/DeDial/index.html">DeDial Component</a></li>
         <li><a href="/app/tempustoi">TempusToi</a></li>
         <li><a href="/app/tempustrak">TempusTrak</a></li>
         <li><a href="/app/magnihube">Magnihube</a></li>

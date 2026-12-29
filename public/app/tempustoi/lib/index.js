@@ -1,4 +1,4 @@
-import DE from "/dedial/dedial.js?v=5";
+import DE from "/component/DeDial/dedial.js?v=5";
 import "../component/de-sun-moon/index.js?v=6";
 import "../component/de-event/index.js?v=6";
 import "../component/de-task/index.js?v=6";

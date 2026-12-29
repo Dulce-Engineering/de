@@ -4,7 +4,7 @@ const PRECACHE_URLS =
 [
   "/app/tempustoi/",
   "/app/tempustoi/index.html",
-  "/dedial/dedial.js?v=5",
+  "/component/DeDial/dedial.js?v=5",
   "/component/DeInputPeriod/index.js?v=5",
   "/component/DeInputRepeat/index.js?v=5",
   "/audio/alarm-1.wav",
