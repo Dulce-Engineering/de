@@ -8,7 +8,7 @@
 | **Date** | December 29, 2026 |
 | **Master Reference Sheet** | [carina-mascot-sheet.jpg](file:///c:/projects/company/public/app/porottoz/doc/assets/carina-mascot-sheet.jpg) |
 | **Business Suit Variant** | [carina-mascot-sheet-suit.jpg](file:///c:/projects/company/public/app/porottoz/doc/assets/carina-mascot-sheet-suit.jpg) |
-| **Business Skirt Variant** | [carina-mascot-sheet-business-skirt.jpg](file:///c:/projects/company/public/app/porottoz/doc/assets/carina-mascot-sheet-business-skirt.jpg) |
+| **Business Skirt Variant** | [carina-mascot-sheet-skirt.jpg](file:///c:/projects/company/public/app/porottoz/doc/assets/carina-mascot-sheet-skirt.jpg) |
 
 ---
 
@@ -105,4 +105,4 @@ with pastel mint (#90EE90), sky blue (#B0C4DE), warm sand (#F3C07B), and blush (
   * `doc/assets/carina-ref-4.jpg` (relaxed quirky belly-up lounge, leg stripes, prominent white tail tip)
 * **Master Character Sheet (Casual / Default):** [carina-mascot-sheet.jpg](file:///c:/projects/company/public/app/porottoz/doc/assets/carina-mascot-sheet.jpg)
 * **Outfit Variant — Business Suit (Trousers):** [carina-mascot-sheet-suit.jpg](file:///c:/projects/company/public/app/porottoz/doc/assets/carina-mascot-sheet-suit.jpg)
-* **Outfit Variant — Business Skirt Suit:** [carina-mascot-sheet-business-skirt.jpg](file:///c:/projects/company/public/app/porottoz/doc/assets/carina-mascot-sheet-business-skirt.jpg)
+* **Outfit Variant — Business Skirt Suit:** [carina-mascot-sheet-skirt.jpg](file:///c:/projects/company/public/app/porottoz/doc/assets/carina-mascot-sheet-skirt.jpg)

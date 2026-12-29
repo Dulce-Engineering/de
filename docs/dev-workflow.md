@@ -1,7 +1,10 @@
-# Development Workflow #
+# Workflow #
 
-## define ui ##
+## MArketing ##
+- establish dcumentation and assets
+- build a plan
+- execute plan on regular basis
 
-## define app logic ##
-
-## define persistence ##
+### define ui ###
+### define app logic ###
+### define persistence ###
