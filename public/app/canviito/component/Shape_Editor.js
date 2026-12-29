@@ -1,5 +1,5 @@
 import Canvas_Editor from "./Canvas_Editor.js";
-import Utils from "../lib/Utils.js";
+import Utils from "../../../lib/Utils.js";
 
 // Editor Def ======================================================================================
 

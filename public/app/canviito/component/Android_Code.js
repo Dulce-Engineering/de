@@ -1,5 +1,5 @@
 import { Bezier } from "../lib/bezierjs/bezier.js";
-import Utils from "../lib/Utils.js";
+import Utils from "../../../lib/Utils.js";
 
 class Android_Code extends HTMLElement 
 {

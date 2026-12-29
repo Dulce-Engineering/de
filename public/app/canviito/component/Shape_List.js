@@ -3,7 +3,7 @@ import "./Path_Code.js";
 import "./Android_Code.js";
 import "./Shape_Dlg.js";
 import * as pl from "../lib/Shapes.js";
-import Utils from "../lib/Utils.js";
+import Utils from "../../../lib/Utils.js";
 
 class Shape_List extends HTMLElement
 {

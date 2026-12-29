@@ -19,6 +19,15 @@
       "headers":
       [
         {
+          "source": "/lib/Utils.js",
+          "headers": [
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
+            }
+          ]
+        },
+        {
           "source": "/app/cms/components/**",
           "headers": [
             {

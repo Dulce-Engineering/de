@@ -463,6 +463,11 @@ class Utils
     return Utils.Get_From_Storage_JSON(localStorage, key, defaultValue);
   }
 
+  static getFromLocalStorgeJson(key, defaultValue)
+  {
+    return Utils.Get_From_Storage_JSON(localStorage, key, defaultValue);
+  }
+
   static Get_From_Storage(storage, key, defaultValue)
   {
     let res = defaultValue;
@@ -499,6 +504,19 @@ class Utils
   {
     const param_str = Utils.Get_Param(param_name);
     return Utils.To_Int(param_str, def_value);
+  }
+
+  static Get_Query_Param(param_name)
+  {
+    let param_val = null;
+
+    const params = new URL(document.location).searchParams;
+    if (params.has(param_name))
+    {
+      param_val = params.get(param_name);
+    }
+
+    return param_val;
   }
 
   static async Get_Storage_Download_URL(fb_strg, id)
@@ -582,12 +600,50 @@ class Utils
     localStorage.setItem(key, value_str);
   }
 
+  static setLocalStorgeJson(key, value)
+  {
+    Utils.Set_Local_Storge_Json(key, value);
+  }
+
+  static setOptions(method, xApiKey, contentType, body, auth)
+  {
+    const options =
+    {
+      method,
+      headers:
+      {
+        'Content-Type': contentType,
+        'x-api-key': xApiKey
+      }
+    };
+
+    if (body)
+    {
+      options.body = body;
+    }
+    if (auth)
+    {
+      options.headers.Authorization = auth;
+    }
+
+    return options;
+  }
+
   static Set_Query_Param(param_name, param_val)
   {
     const params = new URL(document.location).searchParams;
     params.set(param_name, param_val);
     
     return params;
+  }
+
+  static Set_Store_Id(user_uid, id)
+  {
+    if (user_uid)
+    {
+      const key = "store_id." + user_uid;
+      localStorage.setItem(key, id);
+    }
   }
 
   // #endregion
@@ -1876,6 +1932,22 @@ class Utils
       {
         res = parseInt(sign + digits, 10);
       }
+    }
+
+    return res;
+  }
+
+  static toInt(value, defaultValue)
+  {
+    let res = value;
+
+    if (Utils.isEmpty(value))
+    {
+      res = defaultValue;
+    }
+    else
+    {
+      res = parseInt(value);
     }
 
     return res;

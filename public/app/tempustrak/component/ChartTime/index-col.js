@@ -1,4 +1,4 @@
-import Utils from "../../lib/Utils.js";
+import Utils from "../../../../lib/Utils.js";
 import ChartTime from "./index.js";
 
 class ChartTimeColumn extends ChartTime
