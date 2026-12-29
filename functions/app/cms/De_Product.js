@@ -1,4 +1,4 @@
-import Utils from "./Utils.js";
+import Utils from "../../lib/Utils.js";
 //const Utils = require('./Utils.js');
 import De_Brand from "./De_Brand.js";
 

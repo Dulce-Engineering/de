@@ -9,7 +9,7 @@
  * @module functions/app/dashboard/Dashboard_Server
  */
 
-import De_Db_Firestore from "../cms/De_Db_Firestore.js";
+import Db_Firestore from "../../lib/db-buddy/Db_Firestore.js";
 import Feedback from "./Feedback.js";
 
 const HOSTING_PREFIX = "/api/dashboard";
@@ -39,7 +39,7 @@ class Dashboard_Server
     app.use(Dashboard_Server.Normalize_Hosting_Prefix);
 
     const fb_app = firebase.apps.length ? firebase.app() : firebase.initializeApp();
-    const db = new De_Db_Firestore(fb_app.firestore());
+    const db = new Db_Firestore(fb_app.firestore());
 
     const rpc_buddy = new RPC_Buddy
     (

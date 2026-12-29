@@ -8,7 +8,7 @@
  * @module functions/app/cms/Cms_Server
  */
 
-import De_Db_Firestore from "./De_Db_Firestore.js";
+import Db_Firestore from "../../lib/db-buddy/Db_Firestore.js";
 import De_Project from "./De_Project.js";
 import De_Component from "./De_Component.js";
 import De_Component_Link from "./De_Component_Link.js";
@@ -47,7 +47,7 @@ class Cms_Server
     app.use(Cms_Server.Normalize_Hosting_Prefix);
 
     const fb_app = firebase.apps.length ? firebase.app() : firebase.initializeApp();
-    const db = new De_Db_Firestore(fb_app.firestore());
+    const db = new Db_Firestore(fb_app.firestore());
 
     const rpc_buddy = new RPC_Buddy
     (

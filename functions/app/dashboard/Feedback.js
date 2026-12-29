@@ -2,7 +2,7 @@
  * @file Feedback.js — Feedback domain model and RPC_Buddy methods for the
  * Dulce Engineering Dashboard backend.
  *
- * Uses `De_Db_Firestore` (`functions/app/cms/De_Db_Firestore.js`) to isolate
+ * Uses `Db_Firestore` (`functions/lib/db-buddy/Db_Firestore.js`) to isolate
  * Firestore persistence so the data layer can be swapped during future refactoring.
  *
  * @module functions/app/dashboard/Feedback
@@ -100,7 +100,7 @@ class Feedback
    * Enforces a honeypot field (`website`), per-IP rate limiting, and field length bounds.
    *
    * @async
-   * @param {Object} db - `De_Db_Firestore` instance injected by `RPC_Buddy`.
+   * @param {Object} db - `Db_Firestore` instance injected by `RPC_Buddy`.
    * @param {Object} req_meta - Request metadata (`{ ip, user_agent }`) injected by `RPC_Buddy`.
    * @param {Object} data - Submitted payload (`{ app, version, type, message, email, page_url, website }`).
    * @returns {Promise<{ok: boolean, id?: string, error?: string}>} Submission result envelope.
@@ -173,7 +173,7 @@ class Feedback
    * sorted newest-first.
    *
    * @async
-   * @param {Object} db - `De_Db_Firestore` instance injected by `RPC_Buddy`.
+   * @param {Object} db - `Db_Firestore` instance injected by `RPC_Buddy`.
    * @param {Object} [filters] - Optional filter criteria (`{ app, type, status }`).
    * @returns {Promise<Array<Object>>} Array of feedback records sorted by `created_at` descending.
    */
@@ -206,7 +206,7 @@ class Feedback
    * Updates the triage status of an existing feedback record.
    *
    * @async
-   * @param {Object} db - `De_Db_Firestore` instance injected by `RPC_Buddy`.
+   * @param {Object} db - `Db_Firestore` instance injected by `RPC_Buddy`.
    * @param {string} id - Firestore document ID.
    * @param {string} status - New status (`"new"`, `"reviewed"`, `"planned"`, `"done"`, `"archived"`).
    * @returns {Promise<{ok: boolean, item?: Object, error?: string}>} Update result envelope.
@@ -240,7 +240,7 @@ class Feedback
    * Permanently deletes a feedback record by ID.
    *
    * @async
-   * @param {Object} db - `De_Db_Firestore` instance injected by `RPC_Buddy`.
+   * @param {Object} db - `Db_Firestore` instance injected by `RPC_Buddy`.
    * @param {string} id - Firestore document ID.
    * @returns {Promise<boolean>} `true` if deletion succeeded.
    */

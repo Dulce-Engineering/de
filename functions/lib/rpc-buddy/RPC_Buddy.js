@@ -9,7 +9,8 @@
  * @module rpc-buddy
  */
 
-const Utils = require("./Utils");
+const Utils_Mod = require("../Utils.js");
+const Utils = Utils_Mod.default || Utils_Mod;
 
 /**
  * Authorization predicate executed before an RPC method is invoked.

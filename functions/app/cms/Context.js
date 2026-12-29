@@ -6,7 +6,7 @@ import '/__/firebase/9.4.0/firebase-firestore-compat.js';
 import '/__/firebase/9.4.0/firebase-storage-compat.js';
 //import '/__/firebase/init.js?useEmulator=true';
 import '/__/firebase/init.js';
-import Db from "./De_Db_Firestore.js";
+import Db from "../../lib/db-buddy/Db_Firestore.js";
 //import Client_Cache_Local from "../node_modules/cache-buddy/Client_Cache_Local.js";
 
 class Context
