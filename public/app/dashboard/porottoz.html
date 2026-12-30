@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="format-detection" content="telephone=no">
+    <title>Porottoz Analytics — Dulce Engineering Dashboard</title>
+    <meta name="author" content="Dulce Engineering Pty. Ltd.">
+    <meta name="robots" content="noindex, nofollow">
+    <base href="../../" />
+
+    <!-- FAVICON FILES -->
+    <link href="ico/apple-touch-icon-144-precomposed.png" rel="apple-touch-icon" sizes="144x144">
+    <link href="ico/apple-touch-icon-114-precomposed.png" rel="apple-touch-icon" sizes="114x114">
+    <link href="ico/apple-touch-icon-72-precomposed.png" rel="apple-touch-icon" sizes="72x72">
+    <link href="ico/apple-touch-icon-57-precomposed.png" rel="apple-touch-icon">
+    <link href="favicon.ico" rel="shortcut icon">
+
+    <!-- PARENT WEBSITE CSS STACK -->
+    <link rel="stylesheet" href="css/animate.min.css">
+    <link rel="stylesheet" href="css/hamburger-menu.css">
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- DASHBOARD & COMPONENT STYLES -->
+    <link rel="stylesheet" href="component/DeLineChart/styles.css">
+    <link rel="stylesheet" href="app/dashboard/style/index.css">
+
+    <!-- WEB COMPONENTS & PAGE CONTROLLER -->
+    <script src="component/DeHeader/index.js" type="module"></script>
+    <script src="component/DeFooter/index.js" type="module"></script>
+    <script src="component/DeDial/dedial.js" type="module"></script>
+    <script src="component/DeLineChart/index.js" type="module"></script>
+    <script src="app/dashboard/page/porottoz.js" type="module"></script>
+  </head>
+
+  <body>
+    <div class="preloader">
+      <img src="images/preloader.gif" alt="Loading">
+      <ul class="text-rotater">
+        <li>Loading analytics</li>
+        <li>Gathering page views</li>
+        <li>Almost done</li>
+      </ul>
+    </div>
+    <div class="transition-overlay"></div>
+
+    <main>
+      <de-header></de-header>
+
+      <section class="project-hero dashboard-hero">
+        <figure>
+          <img src="images-de/dedial/placeholder.svg" alt="Porottoz Analytics Dashboard">
+          <figcaption><h2>Porottoz Analytics</h2></figcaption>
+        </figure>
+      </section>
+
+      <section class="content dashboard-section">
+        <div class="container">
+          <nav class="dashboard-subnav" aria-label="Dashboard sections">
+            <a href="app/dashboard/index.html" class="dash-tab">Feedback Inbox</a>
+            <a href="app/dashboard/porottoz.html" class="dash-tab active" aria-current="page">Porottoz Analytics</a>
+          </nav>
+
+          <div class="dashboard-topbar">
+            <div>
+              <h3>Porottoz Analytics</h3>
+              <p id="date_range_label_elem" class="dashboard-subtitle">First-party privacy-safe metrics</p>
+            </div>
+            <div class="dashboard-topbar-actions">
+              <button id="lock_btn" class="dash-btn dash-btn-outline hidden" type="button">Lock</button>
+              <button id="refresh_btn" class="dash-btn dash-btn-outline" type="button">Refresh</button>
+            </div>
+          </div>
+
+          <section id="auth_card_elem" class="auth-card hidden" aria-label="Dashboard administrator sign-in">
+            <h4>Admin Access Required</h4>
+            <p class="auth-card-desc">Enter the dashboard admin key to view Porottoz analytics.</p>
+            <form id="auth_form" class="auth-form">
+              <label class="sr-only" for="admin_key_input">Admin Key</label>
+              <input id="admin_key_input" type="password" autocomplete="current-password" placeholder="Enter dashboard admin key" required>
+              <button id="unlock_btn" class="dash-btn" type="submit">Unlock Analytics</button>
+            </form>
+            <p id="auth_error_elem" class="auth-error hidden" role="alert"></p>
+          </section>
+
+          <div id="analytics_body_elem">
+            <div id="timeframe_bar_elem" class="timeframe-bar" role="group" aria-label="Select analytics timeframe">
+              <span class="timeframe-label">Timeframe</span>
+              <div class="timeframe-buttons">
+                <button type="button" class="tf-btn" data-days="7">7 Days</button>
+                <button type="button" class="tf-btn active" data-days="14" aria-pressed="true">14 Days</button>
+                <button type="button" class="tf-btn" data-days="30">30 Days</button>
+                <button type="button" class="tf-btn" data-days="all">All Time</button>
+              </div>
+            </div>
+
+            <div id="status_banner_elem" class="feedback-banner info">Loading Porottoz analytics…</div>
+
+            <div class="analytics-visual-grid">
+              <article class="analytics-card analytics-gauge-card" aria-label="Total Page Views">
+                <header class="analytics-card-head">
+                  <h4>Total Page Views</h4>
+                  <span id="gauge_scale_elem" class="analytics-card-meta">Scale: 0–50</span>
+                </header>
+                <div class="analytics-gauge-wrap">
+                  <de-gauge
+                    id="views_gauge_elem"
+                    base-type="small"
+                    value="0"
+                    max-value="100"
+                    show-shadow
+                  ></de-gauge>
+                  <div class="analytics-gauge-label">
+                    <span id="views_total_elem" class="analytics-gauge-value">0</span>
+                    <span id="views_sublabel_elem" class="analytics-gauge-sub">Page Views</span>
+                  </div>
+                </div>
+              </article>
+
+              <article class="analytics-card analytics-chart-card" aria-label="Page Views per Day">
+                <header class="analytics-card-head">
+                  <h4>Page Views per Day</h4>
+                  <span id="chart_range_elem" class="analytics-card-meta">Last 14 days</span>
+                </header>
+                <de-line-chart
+                  id="views_chart_elem"
+                  title="Page Views per Day"
+                  chart-type="bar"
+                  name-x="date"
+                  name-y="page_view"
+                  date-format="day"
+                  timespan-millis="86400000"
+                  show-ticks
+                  show-grid
+                  x-label="Date"
+                  y-label="Page Views"
+                ></de-line-chart>
+              </article>
+            </div>
+
+            <article class="analytics-card analytics-table-card" aria-label="Campaign and Post Attribution">
+              <header class="analytics-card-head">
+                <h4>Campaign &amp; Post Attribution</h4>
+                <span id="attr_count_elem" class="analytics-card-meta">0 sources</span>
+              </header>
+              <div class="analytics-table-wrap">
+                <table class="analytics-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Source</th>
+                      <th scope="col">Medium</th>
+                      <th scope="col">Campaign</th>
+                      <th scope="col">Post / Content</th>
+                      <th scope="col" class="num">Visits</th>
+                      <th scope="col" class="num">Sample Budgets</th>
+                      <th scope="col" class="num">Real Budgets</th>
+                      <th scope="col" class="num">Spend / Income</th>
+                      <th scope="col" class="num">Feedback</th>
+                      <th scope="col" class="num">Conv. %</th>
+                    </tr>
+                  </thead>
+                  <tbody id="attribution_tbody_elem">
+                    <tr>
+                      <td colspan="10" class="table-empty">Loading campaign attribution…</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <de-footer></de-footer>
+
+    <script src="js/jquery.min.js"></script>
+    <script src="js/bootstrap.min.js"></script>
+    <script src="js/swiper.min.js"></script>
+    <script src="js/fancybox.min.js"></script>
+    <script src="js/jquery.stellar.js"></script>
+    <script src="js/odometer.min.js"></script>
+    <script src="js/easings.js"></script>
+    <script src="js/isotope.min.js"></script>
+    <script src="js/wow.min.js"></script>
+    <script src="js/perspective.min.js"></script>
+    <script src="js/scripts.js"></script>
+  </body>
+
+</html>

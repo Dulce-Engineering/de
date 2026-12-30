@@ -12,6 +12,7 @@
 import crypto from "crypto";
 import Db_Firestore from "../../lib/db-buddy/Db_Firestore.js";
 import Feedback from "./Feedback.js";
+import Analytics from "./Analytics.js";
 
 const HOSTING_PREFIX = "/api/dashboard";
 
@@ -55,13 +56,16 @@ class Dashboard_Server
       "/rpc-server",
       "/rpc-client",
       [
-        Feedback
+        Feedback,
+        Analytics
       ],
       [
         { name: "Feedback.Save", inject: [db, Dashboard_Server.Get_Request_Meta] },
         { name: "Feedback.Select_All", inject: [db], on_auth_fn: Dashboard_Server.Is_Admin },
         { name: "Feedback.Update_Status", inject: [db], on_auth_fn: Dashboard_Server.Is_Admin },
-        { name: "Feedback.Delete", inject: [db], on_auth_fn: Dashboard_Server.Is_Admin }
+        { name: "Feedback.Delete", inject: [db], on_auth_fn: Dashboard_Server.Is_Admin },
+        { name: "Analytics.Track", inject: [db, Dashboard_Server.Get_Request_Meta] },
+        { name: "Analytics.Select_Summary", inject: [db], on_auth_fn: Dashboard_Server.Is_Admin }
       ],
       RPC_Buddy.Express
     );

@@ -1,4 +1,4 @@
-const CACHE_NAME = "porottoz-v6";
+const CACHE_NAME = "porottoz-v7";
 const PRECACHE_URLS =
 [
   "/app/porottoz/",
@@ -8,6 +8,7 @@ const PRECACHE_URLS =
   "/app/porottoz/page/index.js",
   "/app/porottoz/component/p-budgets/index.js",
   "/app/porottoz/component/p-budgets/style.css",
+  "/app/dashboard/lib/analytics-helpers.js",
   "/component/de-feedback/index.js",
   "/component/de-feedback/style.css",
   "/app/porottoz/image/favicon.ico",
@@ -62,8 +63,9 @@ async function Activate_SW()
 async function Fetch_SW(request)
 {
   let res = null;
+  const req_url = new URL(request.url);
 
-  if (request.method !== "GET")
+  if (request.method !== "GET" || req_url.pathname.startsWith("/api/"))
   {
     res = await fetch(request);
   }

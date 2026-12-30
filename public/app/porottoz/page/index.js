@@ -7,6 +7,8 @@
  * @module app/porottoz/page/index
  */
 
+import Utils from "/lib/Utils.js";
+import { Extract_Attribution } from "/app/dashboard/lib/analytics-helpers.js";
 import "/component/DeDial/dedial.js";
 import "/component/DeIntersection/index.js";
 import "/component/DeDialogForm/index.js";
@@ -15,6 +17,15 @@ import "/component/de-feedback/index.js";
 import "../component/p-budgets/index.js";
 
 const STORAGE_KEY = "porottoz-budgets";
+const ANALYTICS_CFG =
+{
+  api_client_url: "/api/dashboard/rpc-client",
+  api_server_host: "/api/dashboard"
+};
+
+let analytics_api = null;
+let analytics_api_promise = null;
+let session_attribution = null;
 
 window.addEventListener("DOMContentLoaded", Main);
 
@@ -47,10 +58,17 @@ async function Init_Service_Worker()
 function Main()
 {
   Init_Service_Worker();
+  session_attribution = Extract_Attribution(
+    window.location.search,
+    document.referrer,
+    window.sessionStorage
+  );
 
   add_btn.addEventListener("click", On_Click_Add_Btn);
   hero_add_btn.addEventListener("click", On_Click_Add_Btn);
   hero_demo_btn.addEventListener("click", On_Click_Demo_Btn);
+  kofi_btn.addEventListener("click", On_Click_Kofi_Btn);
+  window.addEventListener("appinstalled", On_App_Installed);
 
   items.value = Load_Budgets();
   items.addEventListener("change", On_Change_Items);
@@ -61,6 +79,7 @@ function Main()
   feedback_elem.addEventListener("submitted", On_Feedback_Submitted);
 
   Update_UI_State();
+  Track_Event("page_view");
 }
 
 /**
@@ -102,29 +121,122 @@ function On_Click_Demo_Btn()
 }
 
 /**
- * Fires an anonymous Google Analytics event without sending any personal financial values.
+ * Lazy-loads the `Analytics` RPC_Buddy client from `/api/dashboard` once per session.
+ * Silently returns `null` when offline or unreachable.
  *
- * @param {string} event_name - GA4 event identifier.
- * @param {Object} [params] - Non-sensitive event metadata.
+ * @async
+ * @returns {Promise<Function|null>} Loaded `Analytics` client class, or `null`.
+ */
+async function Get_Analytics_API()
+{
+  let res = analytics_api;
+
+  if (!res)
+  {
+    if (!analytics_api_promise)
+    {
+      analytics_api_promise = Utils.Import_API(ANALYTICS_CFG)
+        .then(apis => apis?.Analytics || null)
+        .catch(() => null);
+    }
+
+    res = await analytics_api_promise;
+    if (res)
+    {
+      analytics_api = res;
+    }
+    else
+    {
+      analytics_api_promise = null;
+    }
+  }
+
+  return res;
+}
+
+/**
+ * Fires a first-party anonymous analytics event to `/api/dashboard` without sending
+ * any cookies, PII, or financial values. Failures are swallowed silently so offline
+ * usage is never disrupted.
+ *
+ * @param {string} event_name - Allowed analytics event identifier.
+ * @param {Object} [params] - Optional non-sensitive event flags (`has_reserve`, `feedback_type`).
  * @returns {void}
  */
 function Track_Event(event_name, params = {})
 {
-  if (typeof window.gtag === "function")
+  const attr = session_attribution || Extract_Attribution(
+    window.location.search,
+    document.referrer,
+    window.sessionStorage
+  );
+
+  const payload =
   {
-    window.gtag("event", event_name, params);
+    app: "porottoz",
+    event: event_name,
+    source: attr.source,
+    medium: attr.medium,
+    campaign: attr.campaign,
+    content: attr.content,
+    ...params
+  };
+
+  Send_Analytics_Event(payload);
+}
+
+/**
+ * Dispatches an analytics payload asynchronously, ignoring network/offline errors.
+ *
+ * @async
+ * @param {Object} payload - Sanitized analytics payload.
+ * @returns {Promise<void>}
+ */
+async function Send_Analytics_Event(payload)
+{
+  try
+  {
+    const api = await Get_Analytics_API();
+    if (api)
+    {
+      await api.Track(payload);
+    }
+  }
+  catch (err)
+  {
+    // Analytics is strictly best-effort and must never interrupt offline usage.
   }
 }
 
 /**
- * Records an anonymous GA4 event when a user submits feedback.
+ * Records an anonymous first-party event when the PWA is installed to the Home Screen.
+ *
+ * @returns {void}
+ */
+function On_App_Installed()
+{
+  Track_Event("pwa_installed");
+}
+
+/**
+ * Records an anonymous first-party event when the Ko-fi support button is clicked.
+ *
+ * @returns {void}
+ */
+function On_Click_Kofi_Btn()
+{
+  Track_Event("kofi_clicked");
+}
+
+/**
+ * Records an anonymous first-party event when a user submits feedback.
  *
  * @param {CustomEvent} event - `submitted` event from `<de-feedback>`.
  * @returns {void}
  */
 function On_Feedback_Submitted(event)
 {
-  Track_Event("feedback_submitted", { app: "porottoz", feedback_type: event.detail?.type || "comment" });
+  Track_Event("feedback_submitted", { feedback_type: event.detail?.type || "comment" });
 }
 
 /**
@@ -280,5 +392,6 @@ async function On_Click_Edit_Btn(event)
     new_budget.balance = Round_Cents(new_budget.balance);
     new_budget.reserve = Round_Cents(new_budget.reserve);
     items.Add(new_budget);
+    Track_Event("budget_edited");
   }
 }
