@@ -14,6 +14,7 @@ import Recurrence from "./Recurrence.js?v=5";
 import DB_SCHEMA from "../db/schema.js?v=6";
 import Idx_Db from "/lib/Idx_Db.js?v=6";
 import Utils from "/lib/Utils.js?v=5";
+import { Extract_Attribution } from "/app/dashboard/lib/analytics-helpers.js";
 
 /**
  * @typedef {object} Repeat
@@ -49,8 +50,16 @@ import Utils from "/lib/Utils.js?v=5";
 const EVENT_TABLE = "event";
 const TASK_TABLE = "task";
 const LEGACY_STORAGE_KEY = "tempustoi";
+const ANALYTICS_CFG =
+{
+  api_client_url: "/api/dashboard/rpc-client",
+  api_server_host: "/api/dashboard"
+};
 const active_alarms = new Map();
 let db = null;
+let analytics_api = null;
+let analytics_api_promise = null;
+let session_attribution = null;
 
 Main();
 async function Main()
@@ -59,6 +68,12 @@ async function Main()
   {
     await navigator.serviceWorker.register("./lib/tempustoi-service-worker.js");
   }
+
+  session_attribution = Extract_Attribution(
+    window.location.search,
+    document.referrer,
+    window.sessionStorage
+  );
 
   db = await Idx_Db.New(DB_SCHEMA);
   await Migrate_Local_Storage();
@@ -81,15 +96,16 @@ async function Main()
   download_ics_btn.addEventListener("click", On_Click_Download_Ics);
   load_btn.addEventListener("click", On_Click_Load_Btn);
   menu_close_btn.addEventListener("click", On_Click_Close_Menu);
+  feedback_elem.addEventListener("submitted", On_Feedback_Submitted);
+  kofi_btn.addEventListener("click", On_Click_Kofi_Btn);
+  window.addEventListener("appinstalled", On_App_Installed);
 
-  const landing_add_btn = document.getElementById("landing_add_btn");
-  if (landing_add_btn)
+  if (typeof landing_add_btn !== "undefined" && landing_add_btn)
   {
     landing_add_btn.addEventListener("click", On_Click_Add);
   }
 
-  const landing_demo_btn = document.getElementById("landing_demo_btn");
-  if (landing_demo_btn)
+  if (typeof landing_demo_btn !== "undefined" && landing_demo_btn)
   {
     landing_demo_btn.addEventListener("click", On_Click_Demo);
   }
@@ -100,6 +116,7 @@ async function Main()
   const timers = await Select_Timers();
   Render_Timers(timers);
   Update_Nav();
+  Track_Event("page_view");
 
   for (const timer of alarmed_timers)
   {
@@ -165,6 +182,7 @@ async function On_Consume_Launch_Queue(launchParams)
           const timers = await Select_Timers();
           Render_Timers(timers);
           Update_Nav();
+          Track_Event("file_imported");
         }
       }
     } 
@@ -243,6 +261,7 @@ function On_Click_Load_Btn()
           const timers = await Select_Timers();
           Render_Timers(timers);
           Update_Nav();
+          Track_Event("file_imported");
         }
         else
         {
@@ -259,6 +278,7 @@ function On_Click_Load_Btn()
         const saved_timers = await Select_Timers();
         Render_Timers(saved_timers);
         Update_Nav();
+        Track_Event("file_imported");
       }
       catch (e)
       {
@@ -299,6 +319,7 @@ async function On_Click_Download_Ics()
   else
   {
     ICS.Download(timers, "tempustoi.ics");
+    Track_Event("ics_exported");
   }
 }
 
@@ -308,6 +329,7 @@ async function On_Click_Demo()
   await Save_Timers(sample_timers);
   Render_Timers(sample_timers);
   Update_Nav();
+  Track_Event("demo_timers_loaded");
 }
 
 function Generate_Sample_Timers()
@@ -376,6 +398,7 @@ async function On_Click_Delete_Ok(e)
   }
   
   Update_Nav();
+  Track_Event("timer_deleted");
 }
 
 // Function referenced by the confirm delete all dialog
@@ -392,6 +415,150 @@ async function On_Click_Del_All_Ok()
   Update_Nav();
 
   await Delete_Timers();
+  Track_Event("timer_deleted");
+}
+
+// analytics ================================================================================
+
+/**
+ * Lazy-loads the `Analytics` RPC_Buddy client from `/api/dashboard` once per session.
+ * Silently returns `null` when offline or unreachable.
+ *
+ * @async
+ * @returns {Promise<Function|null>} Loaded `Analytics` client class, or `null`.
+ */
+async function Get_Analytics_API()
+{
+  let res = analytics_api;
+
+  if (!res)
+  {
+    if (!analytics_api_promise)
+    {
+      analytics_api_promise = Utils.Import_API(ANALYTICS_CFG)
+        .then(Resolve_Analytics_API)
+        .catch(Handle_Analytics_Import_Error);
+    }
+
+    res = await analytics_api_promise;
+    if (res)
+    {
+      analytics_api = res;
+    }
+    else
+    {
+      analytics_api_promise = null;
+    }
+  }
+
+  return res;
+}
+
+/**
+ * Extracts the `Analytics` proxy from the imported API map.
+ *
+ * @param {Object|null} apis - Imported RPC_Buddy client map.
+ * @returns {Function|null} `Analytics` client class or `null`.
+ */
+function Resolve_Analytics_API(apis)
+{
+  const res = apis?.Analytics || null;
+  return res;
+}
+
+/**
+ * Fallback handler when the analytics API cannot be reached (e.g. offline mode).
+ *
+ * @returns {null} Always returns `null`.
+ */
+function Handle_Analytics_Import_Error()
+{
+  return null;
+}
+
+/**
+ * Fires a first-party anonymous analytics event to `/api/dashboard` without sending
+ * any cookies, PII, or schedule content. Failures are swallowed silently so offline
+ * usage is never disrupted.
+ *
+ * @param {string} event_name - Allowed analytics event identifier.
+ * @param {Object} [params] - Optional non-sensitive metadata (`feedback_type`).
+ * @returns {void}
+ */
+function Track_Event(event_name, params = {})
+{
+  const attr = session_attribution || Extract_Attribution(
+    window.location.search,
+    document.referrer,
+    window.sessionStorage
+  );
+
+  const payload =
+  {
+    app: "tempustoi",
+    event: event_name,
+    source: attr.source,
+    medium: attr.medium,
+    campaign: attr.campaign,
+    content: attr.content,
+    ...params
+  };
+
+  Send_Analytics_Event(payload);
+}
+
+/**
+ * Dispatches an analytics payload asynchronously, ignoring network/offline errors.
+ *
+ * @async
+ * @param {Object} payload - Sanitized analytics payload.
+ * @returns {Promise<void>}
+ */
+async function Send_Analytics_Event(payload)
+{
+  try
+  {
+    const api = await Get_Analytics_API();
+    if (api)
+    {
+      await api.Track(payload);
+    }
+  }
+  catch (err)
+  {
+    // Analytics is strictly best-effort and must never interrupt offline usage.
+  }
+}
+
+/**
+ * Records an anonymous first-party event when the PWA is installed.
+ *
+ * @returns {void}
+ */
+function On_App_Installed()
+{
+  Track_Event("pwa_installed");
+}
+
+/**
+ * Records an anonymous first-party event when the Ko-fi support link is clicked.
+ *
+ * @returns {void}
+ */
+function On_Click_Kofi_Btn()
+{
+  Track_Event("kofi_clicked");
+}
+
+/**
+ * Records an anonymous first-party event when a user submits feedback.
+ *
+ * @param {CustomEvent} event - `submitted` event from `<de-feedback>`.
+ * @returns {void}
+ */
+function On_Feedback_Submitted(event)
+{
+  Track_Event("feedback_submitted", { feedback_type: event.detail?.type || "comment" });
 }
 
 // rendering ================================================================================
@@ -1023,7 +1190,8 @@ async function On_Click_Ok()
 {
   const dlg = timer_edit_dlg;
   const timer = dlg.value;
-  if (dlg.timer)
+  const is_edit = Boolean(dlg.timer);
+  if (is_edit)
   {
     timer.id = dlg.timer.id;
     timer.calendar_id = dlg.timer.calendar_id || `${timer.id}@tempustoi`;
@@ -1048,6 +1216,7 @@ async function On_Click_Ok()
   const timers = await Select_Timers();
   Render_Timers(timers);
   Update_Nav();
+  Track_Event(is_edit ? "timer_edited" : "timer_created");
 }
 
 // de-task component ========================================================================
@@ -1169,6 +1338,10 @@ async function On_Click_Task_Check(e)
   if (task)
   {
     await Save_Task(task);
+    if (task.completed_at)
+    {
+      Track_Event("task_completed");
+    }
   }
 }
 
@@ -1234,8 +1407,9 @@ async function On_Click_Task_Ok()
   const dlg = task_edit_dlg;
   const task = dlg.value;
   const now = Date.now();
+  const is_edit = Boolean(dlg.task);
 
-  if (dlg.task)
+  if (is_edit)
   {
     task.id = dlg.task.id;
     task.created_at = dlg.task.created_at || now;
@@ -1255,6 +1429,10 @@ async function On_Click_Task_Ok()
   const tasks = await Select_Tasks();
   Render_Tasks(tasks);
   Update_Nav();
+  if (!is_edit)
+  {
+    Track_Event("task_created");
+  }
 }
 
 /**

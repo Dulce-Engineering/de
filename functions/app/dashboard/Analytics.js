@@ -18,6 +18,14 @@ const ALLOWED_EVENTS =
   "budget_deleted",
   "purchase_logged",
   "income_logged",
+  "demo_timers_loaded",
+  "timer_created",
+  "timer_edited",
+  "timer_deleted",
+  "task_created",
+  "task_completed",
+  "ics_exported",
+  "file_imported",
   "feedback_submitted",
   "pwa_installed",
   "kofi_clicked"
@@ -417,6 +425,14 @@ class Analytics
         budget_deleted: item.events.budget_deleted,
         purchase_logged: item.events.purchase_logged,
         income_logged: item.events.income_logged,
+        demo_timers_loaded: item.events.demo_timers_loaded,
+        timer_created: item.events.timer_created,
+        timer_edited: item.events.timer_edited,
+        timer_deleted: item.events.timer_deleted,
+        task_created: item.events.task_created,
+        task_completed: item.events.task_completed,
+        ics_exported: item.events.ics_exported,
+        file_imported: item.events.file_imported,
         feedback_submitted: item.events.feedback_submitted,
         pwa_installed: item.events.pwa_installed,
         kofi_clicked: item.events.kofi_clicked,
@@ -430,7 +446,9 @@ class Analytics
       let cmp = b.page_view - a.page_view;
       if (cmp === 0)
       {
-        cmp = (b.budget_created + b.demo_budget_created) - (a.budget_created + a.demo_budget_created);
+        const b_act = b.budget_created + b.demo_budget_created + b.timer_created + b.demo_timers_loaded + b.task_created;
+        const a_act = a.budget_created + a.demo_budget_created + a.timer_created + a.demo_timers_loaded + a.task_created;
+        cmp = b_act - a_act;
       }
       if (cmp === 0)
       {

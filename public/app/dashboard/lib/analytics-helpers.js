@@ -256,3 +256,76 @@ export function Build_Attribution_Rows(attribution_list)
 
   return rows;
 }
+
+/**
+ * Maps a single raw backend attribution item into a TempusToi display row.
+ *
+ * @param {Object} item - Raw attribution object from `Analytics.Select_Summary`.
+ * @returns {Object} Formatted TempusToi table row object.
+ */
+function Map_Tempustoi_Attribution_Row(item)
+{
+  const page_view = Number(item?.page_view) || 0;
+  const demo_timers_loaded = Number(item?.demo_timers_loaded) || 0;
+  const timer_created = Number(item?.timer_created) || 0;
+  const task_created = Number(item?.task_created) || 0;
+  const ics_activity = (Number(item?.ics_exported) || 0) + (Number(item?.file_imported) || 0);
+  const feedback_submitted = Number(item?.feedback_submitted) || 0;
+  const activations = demo_timers_loaded + timer_created + task_created;
+  const conv_rate = Calc_Conversion_Rate(activations, page_view);
+
+  const row =
+  {
+    source: item?.source || "direct",
+    medium: item?.medium || "none",
+    campaign: item?.campaign || "none",
+    content: item?.content || "none",
+    page_view,
+    demo_timers_loaded,
+    timer_created,
+    task_created,
+    ics_activity,
+    feedback_submitted,
+    conv_rate
+  };
+  return row;
+}
+
+/**
+ * Comparator sorting TempusToi attribution rows by page views descending, then activations descending.
+ *
+ * @param {Object} a - First row.
+ * @param {Object} b - Second row.
+ * @returns {number} Sort order difference.
+ */
+function Compare_Tempustoi_Rows(a, b)
+{
+  let cmp = b.page_view - a.page_view;
+  if (cmp === 0)
+  {
+    const b_act = b.demo_timers_loaded + b.timer_created + b.task_created;
+    const a_act = a.demo_timers_loaded + a.timer_created + a.task_created;
+    cmp = b_act - a_act;
+  }
+  return cmp;
+}
+
+/**
+ * Formats and sorts raw backend attribution objects for the TempusToi Campaign & Post
+ * Attribution table.
+ *
+ * @param {Array<Object>} attribution_list - Attribution array returned by `Analytics.Select_Summary`.
+ * @returns {Array<Object>} Display-ready TempusToi table row objects sorted by `page_view` descending.
+ */
+export function Build_Tempustoi_Attribution_Rows(attribution_list)
+{
+  let rows = [];
+
+  if (Array.isArray(attribution_list))
+  {
+    rows = attribution_list.map(Map_Tempustoi_Attribution_Row);
+    rows.sort(Compare_Tempustoi_Rows);
+  }
+
+  return rows;
+}

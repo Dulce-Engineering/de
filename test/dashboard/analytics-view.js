@@ -7,6 +7,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   Build_Attribution_Rows,
+  Build_Tempustoi_Attribution_Rows,
   Calc_Conversion_Rate,
   Calc_Gauge_Scale,
   Extract_Attribution
@@ -39,6 +40,7 @@ test("analytics-helpers.Calc_Conversion_Rate()", Test_Calc_Conversion_Rate);
 test("analytics-helpers.Calc_Gauge_Scale()", Test_Calc_Gauge_Scale);
 test("analytics-helpers.Extract_Attribution()", Test_Extract_Attribution);
 test("analytics-helpers.Build_Attribution_Rows()", Test_Build_Attribution_Rows);
+test("analytics-helpers.Build_Tempustoi_Attribution_Rows()", Test_Build_Tempustoi_Attribution_Rows);
 
 function Test_Calc_Conversion_Rate()
 {
@@ -134,4 +136,47 @@ function Test_Build_Attribution_Rows()
   assert.strictEqual(rows[0].conv_rate, 50);
   assert.strictEqual(rows[1].source, "direct");
   assert.strictEqual(rows[1].conv_rate, 25);
+}
+
+function Test_Build_Tempustoi_Attribution_Rows()
+{
+  const rows = Build_Tempustoi_Attribution_Rows([
+    {
+      source: "direct",
+      medium: "none",
+      campaign: "none",
+      content: "none",
+      page_view: 5,
+      demo_timers_loaded: 1,
+      timer_created: 0,
+      task_created: 0,
+      ics_exported: 0,
+      file_imported: 0,
+      feedback_submitted: 0
+    },
+    {
+      source: "instagram",
+      medium: "bio",
+      campaign: "launch",
+      content: "post-01",
+      page_view: 10,
+      demo_timers_loaded: 2,
+      timer_created: 2,
+      task_created: 1,
+      ics_exported: 3,
+      file_imported: 1,
+      feedback_submitted: 2
+    }
+  ]);
+
+  assert.strictEqual(rows.length, 2);
+  assert.strictEqual(rows[0].source, "instagram");
+  assert.strictEqual(rows[0].demo_timers_loaded, 2);
+  assert.strictEqual(rows[0].timer_created, 2);
+  assert.strictEqual(rows[0].task_created, 1);
+  assert.strictEqual(rows[0].ics_activity, 4);
+  assert.strictEqual(rows[0].feedback_submitted, 2);
+  assert.strictEqual(rows[0].conv_rate, 50);
+  assert.strictEqual(rows[1].source, "direct");
+  assert.strictEqual(rows[1].conv_rate, 20);
 }

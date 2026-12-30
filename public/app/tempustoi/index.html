@@ -3,28 +3,37 @@
 
   <head>
 
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-PBDX6F4VCB"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-PBDX6F4VCB');
-    </script>
-
     <link rel="manifest" href="/app/tempustoi/manifest.json">
-    <title>TempusToi</title>
+    <title>TempusToi — Free Privacy-First Visual Countdown Timers &amp; Task Scheduler</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <meta name="description" content="TempusToi is a simple and efficient task scheduling tool that helps you stay on top of deadlines. It displays a sorted list of countdown timers, visually representing the time remaining for each task at a glance. Unlike cloud-based planners, TempusToi requires no online account or subscription—it runs entirely on your PC or mobile device, keeping your tasks private and accessible anytime.">
-    <meta name="keywords" content="Online countdown timer,Countdown timer app,Event countdown timer,Countdown clock online,Free countdown timer,Timer for events,Custom countdown timer,Countdown timer for website,Countdown timer with alarm,Set a countdown timer,Productivity timer,Focus timer app,Pomodoro timer alternative,Work countdown clock,Time tracking app,Time blocking tool,Task countdown app,Stay focused timer,Countdown to New Year,Birthday countdown app,Wedding countdown timer,Retirement countdown clock,Vacation countdown tool,Deadline countdown app,Exam countdown timer">
+    <meta name="description" content="TempusToi is a free, privacy-first visual countdown timer and task scheduler with animated mechanical dials, recurring alarms, and one-click .ics calendar export. Zero login, zero cookies, runs 100% offline on your device.">
+    <meta name="keywords" content="Online countdown timer,Countdown timer app,Event countdown timer,Countdown clock online,Free countdown timer,Timer for events,Custom countdown timer,Countdown timer with alarm,Set a countdown timer,Productivity timer,Focus timer app,Pomodoro timer alternative,Work countdown clock,Time blocking tool,Task countdown app,Deadline countdown app,Exam countdown timer,ICS calendar export,Offline PWA timer">
     <meta name="author" content="Dulce Engineering Pty. Ltd.">
-    <meta name="robots" content="index, follow"> 
-    <meta property="og:title" content="TempusToi">
-    <meta property="og:description" content="TempusToi is a simple and efficient task scheduling tool that helps you stay on top of deadlines. It displays a sorted list of countdown timers, visually representing the time remaining for each task at a glance. Unlike cloud-based planners, TempusToi requires no online account or subscription—it runs entirely on your PC or mobile device, keeping your tasks private and accessible anytime.">
-    <meta property="og:image" content="https://dulceeng.com.au/tempustoi/screenshot-1.png">
-    <meta property="og:url" content="https://dulceeng.com.au/tempustoi">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://dulceeng.com.au/app/tempustoi/">
+
+    <!-- Open Graph -->
+    <meta property="og:site_name" content="TempusToi">
     <meta property="og:type" content="website">
+    <meta property="og:url" content="https://dulceeng.com.au/app/tempustoi/">
+    <meta property="og:title" content="TempusToi — Free Visual Countdown Timers &amp; Task Scheduler">
+    <meta property="og:description" content="Track deadlines, focus sprints, recurring alarms, and tasks with live mechanical rotary dials. 100% free, zero login, zero trackers, offline PWA with .ics export.">
+    <meta property="og:image" content="https://dulceeng.com.au/app/tempustoi/screenshot-1.png">
+    <meta property="og:image:alt" content="TempusToi Mechanical Rotary Countdown Dials">
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="TempusToi — Visual Countdown Timers &amp; Task Scheduler">
+    <meta name="twitter:description" content="A privacy-first, local-first countdown timer and task PWA with animated Victorian mechanical dials, recurring alarms, and .ics calendar export. Runs 100% offline.">
+    <meta name="twitter:image" content="https://dulceeng.com.au/app/tempustoi/screenshot-1.png">
+    <meta name="twitter:image:alt" content="TempusToi Mechanical Rotary Countdown Dials">
+
+    <!-- Mobile Browser & OS Theming -->
+    <meta name="theme-color" content="#0B3F30">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="TempusToi">
     <link rel="shortcut icon" href="/app/tempustoi/favicon.ico">
 
     <script type="application/ld+json">
@@ -33,8 +42,9 @@
       "@type": "WebApplication",
       "name": "TempusToi",
       "softwareVersion": "5",
-      "url": "https://dulceengineering.com.au/tempustoi",
-      "description": "A privacy-first, local-first countdown timer and task scheduling PWA with vintage mechanical dials and recurring alarms.",
+      "url": "https://dulceeng.com.au/app/tempustoi/",
+      "image": "https://dulceeng.com.au/app/tempustoi/screenshot-1.png",
+      "description": "A privacy-first, local-first visual countdown timer and task scheduling PWA with vintage mechanical dials, recurring alarms, and RFC 5545 .ics calendar portability.",
       "applicationCategory": "ProductivityApplication",
       "operatingSystem": "All (Web, Windows, macOS, Linux, iOS, Android)",
       "browserRequirements": "Requires JavaScript and modern Web Components support",
@@ -44,17 +54,60 @@
         "priceCurrency": "USD"
       },
       "featureList": [
-        "Rotary dial countdown timers (Days, Hours, Minutes, Seconds)",
-        "Recurring alarms with interval and weekly weekday scheduling",
-        "RFC 5545 iCalendar (.ics) export and import",
+        "Rotary mechanical countdown dials (Days, Hours, Minutes, Seconds)",
+        "Fixed target date deadlines and relative duration focus sprint timers",
+        "Recurring alarms with Daily, Weekly (weekday picker), Monthly, and Yearly rollover",
+        "Built-in task checklist alongside chronological urgency-sorted timers",
+        "RFC 5545 iCalendar (.ics) export and import with revision tracking",
         "100% offline-ready Progressive Web App (PWA)",
-        "Zero account creation, local-first privacy"
+        "Zero login, zero cookies, local-first IndexedDB storage"
       ],
       "author": {
         "@type": "Organization",
         "name": "Dulce Engineering Pty. Ltd.",
-        "url": "https://dulceengineering.com.au"
+        "url": "https://dulceeng.com.au"
       }
+    }
+    </script>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How does TempusToi help me track deadlines and countdowns?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "TempusToi displays every upcoming deadline and relative focus timer as live mechanical rotary dials showing Days, Hours, Minutes, and Seconds, automatically sorted in chronological order with overdue alerts and recurring rollover."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is my schedule and task data kept private?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, 100%. TempusToi requires no account, email, password, or third-party trackers. All timers, alarms, and tasks are stored locally in your device's IndexedDB storage."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I export my timers to Google Calendar or Apple Calendar?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Tap Export as ICS in the menu to download a standard RFC 5545 .ics calendar file compatible with Google Calendar, Apple Calendar, and Outlook, complete with persistent UIDs and revision tracking to prevent duplicates."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I use TempusToi offline without an app store download?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. TempusToi opens immediately in any modern browser and installs as an offline-capable Progressive Web App (PWA) on desktop and mobile devices."
+          }
+        }
+      ]
     }
     </script>
 
@@ -1332,21 +1385,9 @@
       }
     </style>
 
-    <!-- metadata -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Website",
-      "name": "TempusToi",
-      "url": "https://dulceeng.com.au/tempustoi",
-      "description": "TempusToi is a simple and efficient task scheduling tool that helps you stay on top of deadlines. It displays a sorted list of countdown timers, visually representing the time remaining for each task at a glance. Unlike cloud-based planners, TempusToi requires no online account or subscription—it runs entirely on your PC or mobile device, keeping your tasks private and accessible anytime.",
-      "image": "https://dulceeng.com.au/app/tempustoi/screenshot-1.png"
-    }
-    </script>
-  
     <!-- page code -->
     <link rel="stylesheet" href="/component/de-feedback/style.css">
-    <script id="main" type="module" src="./lib/index.js?v=6"></script>
+    <script id="main" type="module" src="./lib/index.js?v=7"></script>
 
   </head>
 
@@ -1400,6 +1441,7 @@
           btn-title="Send Feedback"
         ></de-feedback>
         <a 
+          id="kofi_btn"
           title="Support me on ko-fi.com" 
           class="kofi-button" 
           href="https://ko-fi.com/Q8R825A1ZQ" 

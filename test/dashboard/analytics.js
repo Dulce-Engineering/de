@@ -158,6 +158,46 @@ async function Test_Track()
   assert.strictEqual(saved.feedback_types.feature, 1);
   assert.strictEqual(saved.attribution["instagram|bio|launch|post-01"].events.page_view, 2);
 
+  // TempusToi events are tracked in an isolated daily document
+  const tt_events =
+  [
+    "page_view",
+    "demo_timers_loaded",
+    "timer_created",
+    "timer_edited",
+    "timer_deleted",
+    "task_created",
+    "task_completed",
+    "ics_exported",
+    "file_imported",
+    "feedback_submitted",
+    "pwa_installed",
+    "kofi_clicked"
+  ];
+  for (const ev of tt_events)
+  {
+    const tt_res = await Analytics.Track(db, { ip: "10.0.0.3" }, {
+      app: "tempustoi",
+      event: ev,
+      source: "linkedin",
+      medium: "post",
+      campaign: "launch",
+      content: "li-post-01",
+      now_ms: day_ms
+    });
+    assert.strictEqual(tt_res.ok, true);
+    assert.strictEqual(tt_res.id, "tempustoi_2026-12-30");
+  }
+
+  const saved_tt = db.store.get("analytics_daily/tempustoi_2026-12-30");
+  assert.ok(saved_tt);
+  assert.strictEqual(saved_tt.events.page_view, 1);
+  assert.strictEqual(saved_tt.events.demo_timers_loaded, 1);
+  assert.strictEqual(saved_tt.events.timer_created, 1);
+  assert.strictEqual(saved_tt.events.task_created, 1);
+  assert.strictEqual(saved_tt.events.ics_exported, 1);
+  assert.strictEqual(saved_tt.events.file_imported, 1);
+
   // Zero PII persisted
   const serialized = JSON.stringify(saved);
   assert.strictEqual(serialized.includes("10.0.0.2"), false);
@@ -223,4 +263,18 @@ async function Test_Select_Summary()
   assert.strictEqual(sum_all.end_date, "2026-12-30");
   assert.strictEqual(sum_all.daily.length, 21);
   assert.strictEqual(sum_all.total_page_views, 4);
+
+  // TempusToi summary isolates app events cleanly and exposes TempusToi attribution counters
+  await Analytics.Track(db, {}, { app: "tempustoi", event: "page_view", source: "instagram", medium: "story", campaign: "launch", content: "post-02", now_ms: day_30 });
+  await Analytics.Track(db, {}, { app: "tempustoi", event: "demo_timers_loaded", source: "instagram", medium: "story", campaign: "launch", content: "post-02", now_ms: day_30 });
+  await Analytics.Track(db, {}, { app: "tempustoi", event: "ics_exported", source: "instagram", medium: "story", campaign: "launch", content: "post-02", now_ms: day_30 });
+
+  const sum_tt = await Analytics.Select_Summary(db, "tempustoi", 7, now_ms);
+  assert.strictEqual(sum_tt.app, "tempustoi");
+  assert.strictEqual(sum_tt.total_page_views, 1);
+  assert.strictEqual(sum_tt.events.demo_timers_loaded, 1);
+  assert.strictEqual(sum_tt.events.ics_exported, 1);
+  assert.strictEqual(sum_tt.attribution.length, 1);
+  assert.strictEqual(sum_tt.attribution[0].demo_timers_loaded, 1);
+  assert.strictEqual(sum_tt.attribution[0].ics_exported, 1);
 }

@@ -1,9 +1,10 @@
-const CACHE_NAME = "tempustoi-v6";
+const CACHE_NAME = "tempustoi-v7";
 
 const PRECACHE_URLS =
 [
   "/app/tempustoi/",
   "/app/tempustoi/index.html",
+  "/app/dashboard/lib/analytics-helpers.js",
   "/component/DeDial/dedial.js?v=5",
   "/component/DeInputPeriod/index.js?v=5",
   "/component/DeInputRepeat/index.js?v=5",
@@ -50,11 +51,18 @@ function On_Fetch(event)
 
 async function Handle_Fetch(request)
 {
-  const response = await caches.match(request);
-  if (response)
+  let res = null;
+  const req_url = new URL(request.url);
+
+  if (request.method !== "GET" || req_url.pathname.startsWith("/api/"))
   {
-    return response;
+    res = await fetch(request);
+  }
+  else
+  {
+    const cached = await caches.match(request);
+    res = cached || await fetch(request);
   }
 
-  return fetch(request);
+  return res;
 }
