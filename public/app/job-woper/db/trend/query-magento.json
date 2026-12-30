@@ -844,5 +844,11 @@
     "datetime": 1798445615481,
     "id": "80d5bf25-6dd4-4bbf-9b51-e8d3676d37e9",
     "query_id": "-magento"
+  },
+  {
+    "count": 12,
+    "datetime": 1798599559598,
+    "id": "b2a6abe9-03a3-413d-996d-61e3f0a44bce",
+    "query_id": "-magento"
   }
 ]

@@ -808,5 +808,11 @@
     "datetime": 1798445503237,
     "id": "6c3bb988-9227-4b4c-86ae-61211e78f09e",
     "query_id": "-nuxt"
+  },
+  {
+    "count": 1,
+    "datetime": 1798599450582,
+    "id": "1c615091-a5f4-4cc4-a9e5-2a07d43669b1",
+    "query_id": "-nuxt"
   }
 ]

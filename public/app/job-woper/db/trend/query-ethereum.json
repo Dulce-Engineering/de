@@ -832,5 +832,11 @@
     "datetime": 1798445315645,
     "id": "f7a2481b-0bc8-4951-9b52-98c9cd7a75be",
     "query_id": "-ethereum"
+  },
+  {
+    "count": 0,
+    "datetime": 1798599265820,
+    "id": "b5060647-0dd3-40fe-acf2-3300b99d8520",
+    "query_id": "-ethereum"
   }
 ]

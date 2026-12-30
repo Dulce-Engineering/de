@@ -832,5 +832,11 @@
     "datetime": 1798445324370,
     "id": "43cf6ee9-9c0b-4816-a088-0e88dca17439",
     "query_id": "-bitcoin"
+  },
+  {
+    "count": 2,
+    "datetime": 1798599274328,
+    "id": "faa011a5-bf54-48c8-bce2-1508b6cd886f",
+    "query_id": "-bitcoin"
   }
 ]
