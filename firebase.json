@@ -192,8 +192,8 @@
       ".git",
       "firebase-debug.log",
       "firebase-debug.*.log",
-      "*.local"
-
+      "*.local",
+      "**/doc/**"
     ],
     "redirects": 
     [
