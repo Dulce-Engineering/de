@@ -1,6 +1,6 @@
 # POST-01 — "Why You Run Out of Money 4 Days Before Payday"
 
-> **Parent Tracker:** [schedule.md](file:///c:/projects/company/public/app/porottoz/doc/instagram/schedule.md)
+> **Parent Tracker:** [schedule.md](file:///c:/projects/company/public/app/porottoz/doc/marketing/instagram/schedule.md)
 
 | Attribute | Value |
 | :---- | :---- |
@@ -8,7 +8,7 @@
 | **Format** | Instagram Feed Carousel (`4:5` Portrait, `1080 × 1350 px`, 5 slides) |
 | **Campaign Role** | Launch Hero Post — Relatable Hook + Education + Saves/Shares |
 | **Target Publish** | **Week 1 — Day 1** (Launch Day) |
-| **Carina Reference Sheet** | [carina-mascot-sheet-skirt.jpg](file:///c:/projects/company/public/app/porottoz/doc/assets/carina-mascot-sheet-skirt.jpg) *(Blush Business Skirt Suit — confirmed)* |
+| **Carina Reference Sheet** | [carina-mascot-sheet-skirt.jpg](file:///c:/projects/company/public/app/porottoz/doc/marketing/assets/carina-mascot-sheet-skirt.jpg) *(Blush Business Skirt Suit — confirmed)* |
 | **Tracked Destination** | Bio link: `https://dulceeng.com.au/app/porottoz/?utm_source=instagram&utm_medium=bio&utm_campaign=launch&utm_content=post-01` |
 | **Build Status** | `Published` *(Live on Instagram — 2026-12-30)* |
 | **Deploy Status** | `Deployed (2026-12-30)` |
@@ -17,18 +17,18 @@
 
 ## 1. Post Production & Deployment Checklist
 
-- [x] **Step 1 — Confirm Outfit:** Blush Business Skirt Suit ([carina-mascot-sheet-skirt.jpg](file:///c:/projects/company/public/app/porottoz/doc/assets/carina-mascot-sheet-skirt.jpg))
-- [x] **Step 2 — Generate Slides 1–5:** Produced all 5 matching portrait slides under `doc/instagram/assets/post-01/`
-  - [x] [slide-01.jpg](file:///c:/projects/company/public/app/porottoz/doc/instagram/assets/post-01/slide-01.jpg) (Hook)
-  - [x] [slide-02.jpg](file:///c:/projects/company/public/app/porottoz/doc/instagram/assets/post-01/slide-02.jpg) (The Problem)
-  - [x] [slide-03.jpg](file:///c:/projects/company/public/app/porottoz/doc/instagram/assets/post-01/slide-03.jpg) (The Formula)
-  - [x] [slide-04.jpg](file:///c:/projects/company/public/app/porottoz/doc/instagram/assets/post-01/slide-04.jpg) (The Payoff)
-  - [x] [slide-05.jpg](file:///c:/projects/company/public/app/porottoz/doc/instagram/assets/post-01/slide-05.jpg) (CTA)
+- [x] **Step 1 — Confirm Outfit:** Blush Business Skirt Suit ([carina-mascot-sheet-skirt.jpg](file:///c:/projects/company/public/app/porottoz/doc/marketing/assets/carina-mascot-sheet-skirt.jpg))
+- [x] **Step 2 — Generate Slides 1–5:** Produced all 5 matching portrait slides under `doc/marketing/instagram/assets/post-01/`
+  - [x] [slide-01.jpg](file:///c:/projects/company/public/app/porottoz/doc/marketing/instagram/assets/post-01/slide-01.jpg) (Hook)
+  - [x] [slide-02.jpg](file:///c:/projects/company/public/app/porottoz/doc/marketing/instagram/assets/post-01/slide-02.jpg) (The Problem)
+  - [x] [slide-03.jpg](file:///c:/projects/company/public/app/porottoz/doc/marketing/instagram/assets/post-01/slide-03.jpg) (The Formula)
+  - [x] [slide-04.jpg](file:///c:/projects/company/public/app/porottoz/doc/marketing/instagram/assets/post-01/slide-04.jpg) (The Payoff)
+  - [x] [slide-05.jpg](file:///c:/projects/company/public/app/porottoz/doc/marketing/instagram/assets/post-01/slide-05.jpg) (CTA)
 - [x] **Step 3 — Visual QA & User Sign-Off:** Approved by user (exact spelling, margins, Carina likeness & white tail tip)
 - [x] **Step 4 — Copy Final Review:** Confirmed personal maker-voice caption, hashtags, and alt text
 - [x] **Step 5 — Deploy to Instagram:** Published all 5 slides live on `2026-12-30`
 - [ ] **Step 6 — Cross-Promote:** Share Slide 1 to Instagram Stories immediately with a clickable Link Sticker pointing to Porottoz
-- [ ] **Step 7 — Log Performance:** Record 48-hour reach, saves, link clicks, and GA4 `budget_created` in [schedule.md](file:///c:/projects/company/public/app/porottoz/doc/instagram/schedule.md)
+- [ ] **Step 7 — Log Performance:** Record 48-hour reach, saves, link clicks, and GA4 `budget_created` in [schedule.md](file:///c:/projects/company/public/app/porottoz/doc/marketing/instagram/schedule.md)
 
 ---
 
@@ -49,7 +49,7 @@
 * **Sub-pill / Cue:** `Swipe →` (dark `#1A221A` rounded pill with white text in bottom-right)
 * **Carina Pose & Expression:** Carina doing her playful, quirky wide-mouth surprised/dramatic reaction (`quirky-yawn` / comedic shock), paws near cheeks or holding an empty coin purse, pastel sweat-drop & sparkles — funny and cute, never stressful.
 * **Visual Motif:** A mini Porottoz countdown ring / low-balance gauge badge floating beside her (`4d left`).
-* **Target Asset Path:** `doc/instagram/assets/post-01/slide-01.jpg`
+* **Target Asset Path:** `doc/marketing/instagram/assets/post-01/slide-01.jpg`
 
 ### Slide 2 — The Problem ("Your Bank Balance Lies")
 * **Goal:** Reframe why checking your bank app doesn't stop overspending.
@@ -58,7 +58,7 @@
   * `Seeing "$480" feels safe on Tuesday...`
   * `Until rent, bills, and 9 more days sneak up on you.`
 * **Carina Pose & Expression:** Clever, skeptical head-tilt (`curious` pose), holding up a shiny gold coin and squinting thoughtfully at a glowing bank-balance bubble showing `$480` with little floating bill icons (`🏠 Rent`, `⚡ Bills`) sneaking behind it.
-* **Target Asset Path:** `doc/instagram/assets/post-01/slide-02.jpg`
+* **Target Asset Path:** `doc/marketing/instagram/assets/post-01/slide-02.jpg`
 
 ### Slide 3 — The 10-Second Fix (The Formula)
 * **Goal:** Give a clear, save-worthy formula that immediately explains how Porottoz works.
@@ -68,7 +68,7 @@
   * `= Today's Safe Spend`
   * Example strip below: `($600 − $150) ÷ 10 days = $45 / day`
 * **Carina Pose & Expression:** Carina proudly hugging her pastel mint-green piggy bank (`guard` pose) protecting the `$150 Reserve` bills pile, smiling knowingly.
-* **Target Asset Path:** `doc/instagram/assets/post-01/slide-03.jpg`
+* **Target Asset Path:** `doc/marketing/instagram/assets/post-01/slide-03.jpg`
 
 ### Slide 4 — The Gamified Payoff
 * **Goal:** Highlight Porottoz's unique feel-good mechanic (positive reinforcement, not guilt).
@@ -77,7 +77,7 @@
   * `Hold off on a coffee today and watch tomorrow's daily allowance grow automatically.`
 * **Visual Motif:** Bright green Porottoz circular **Daily Allowance Gauge** ticking upward (`$45.00 → $50.00/day`) with soft pastel upward sparkles.
 * **Carina Pose & Expression:** Carina joyfully celebrating (`celebrate` pose — both paws raised, huge happy smile, pastel stars & coins floating around her).
-* **Target Asset Path:** `doc/instagram/assets/post-01/slide-04.jpg`
+* **Target Asset Path:** `doc/marketing/instagram/assets/post-01/slide-04.jpg`
 
 ### Slide 5 — Clear Zero-Friction CTA
 * **Goal:** Convert interested readers into mobile trials (and invite feedback).
@@ -89,7 +89,7 @@
   * `📱 Works offline in your browser`
 * **Bottom CTA Box:** `Try it in 10 seconds → Link in bio` · `dulceeng.com.au/app/porottoz`
 * **Carina Pose & Expression:** Full-body waving Carina (`wave` pose), big warm smile, bright white-tipped tail curled happily, inviting the viewer to try the app.
-* **Target Asset Path:** `doc/instagram/assets/post-01/slide-05.jpg`
+* **Target Asset Path:** `doc/marketing/instagram/assets/post-01/slide-05.jpg`
 
 ---
 

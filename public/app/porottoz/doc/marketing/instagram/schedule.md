@@ -1,10 +1,12 @@
 # Porottoz — Instagram Content Roadmap & Deployment Tracker
 
+> **Master Marketing Hub:** [marketing-tracker.md](file:///c:/projects/company/public/app/porottoz/doc/marketing/marketing-tracker.md)
+
 | Document Attribute | Specification |
 | :---- | :---- |
 | **Product** | Porottoz (`https://dulceeng.com.au/app/porottoz/`) |
-| **Mascot** | Carina ([mascot-guide.md](file:///c:/projects/company/public/app/porottoz/doc/mascot-guide.md)) |
-| **Strategy & Brand Docs** | [marketing-brief.md](file:///c:/projects/company/public/app/porottoz/doc/marketing-brief.md) · [brand-guide.md](file:///c:/projects/company/public/app/porottoz/doc/brand-guide.md) · [instagram-campaign.md](file:///c:/projects/company/public/app/porottoz/doc/instagram-campaign.md) |
+| **Mascot** | Carina ([mascot-guide.md](file:///c:/projects/company/public/app/porottoz/doc/marketing/mascot-guide.md)) |
+| **Strategy & Brand Docs** | [marketing-brief.md](file:///c:/projects/company/public/app/porottoz/doc/marketing/marketing-brief.md) · [brand-guide.md](file:///c:/projects/company/public/app/porottoz/doc/marketing/brand-guide.md) · [instagram-campaign.md](file:///c:/projects/company/public/app/porottoz/doc/marketing/instagram-campaign.md) |
 | **Status Legend** | `Planned` → `Brief Ready` → `Assets In Progress` → `In Review` → `Ready to Post` → `Scheduled` → `Published` → `Boosted` |
 | **Last Updated** | December 30, 2026 |
 
@@ -14,7 +16,7 @@
 
 Complete these items before publishing **Post 01**:
 
-- [x] **Profile Avatar:** Keep personal avatar *(saved [profile-avatar.jpg](file:///c:/projects/company/public/app/porottoz/doc/instagram/assets/profile-avatar.jpg) for future dedicated account if needed)*
+- [x] **Profile Avatar:** Keep personal avatar *(saved [profile-avatar.jpg](file:///c:/projects/company/public/app/porottoz/doc/marketing/instagram/assets/profile-avatar.jpg) for future dedicated account if needed)*
 - [x] **Instagram Bio Link:** Add a bio link titled `Porottoz — Free Daily Budget App` pointing to `https://dulceeng.com.au/app/porottoz/?utm_source=instagram&utm_medium=bio&utm_campaign=launch` *(Instagram supports up to 5 bio links — no need to rewrite your personal bio)*
 - [x] **Instagram Insights *(optional)*:** Active (`View insights` visible on live post)
 - [x] **Live Deploy Check:** Deploy latest `public/app/porottoz` and `dashboard` Cloud Function so Instagram visitors hit the updated landing CTA, first-party analytics, and `<de-feedback>`
@@ -30,8 +32,8 @@ Posts are listed in **build and publish order** across a focused 2-week launch s
 
 | Order | Post ID | Title / Angle | Format | Carina Outfit | Target Publish | Build Status | Deploy Status | Post Spec |
 | :---: | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **1** | `POST-01` | Why You Run Out of Money 4 Days Before Payday | `3:4` / `4:5` Carousel (5 slides) | Blush Skirt Suit | **Week 1 — Day 1** *(Launch)* | `Published` | `Deployed (2026-12-30)` | [post-01-payday-carousel.md](file:///c:/projects/company/public/app/porottoz/doc/instagram/post-01-payday-carousel.md) |
-| **2** | `POST-02` | Launch Day Poll, Quick Demo & Link Sticker | `9:16` Stories (3 frames) | Casual Mint Collar | **Week 1 — Day 1** *(+1 hr after Post 01)* | `Ready to Post` | `Not Deployed` | [post-02-launch-stories.md](file:///c:/projects/company/public/app/porottoz/doc/instagram/post-02-launch-stories.md) |
+| **1** | `POST-01` | Why You Run Out of Money 4 Days Before Payday | `3:4` / `4:5` Carousel (5 slides) | Blush Skirt Suit | **Week 1 — Day 1** *(Launch)* | `Published` | `Deployed (2026-12-30)` | [post-01-payday-carousel.md](file:///c:/projects/company/public/app/porottoz/doc/marketing/instagram/post-01-payday-carousel.md) |
+| **2** | `POST-02` | Launch Day Poll, Quick Demo & Link Sticker | `9:16` Stories (3 frames) | Casual Mint Collar | **Week 1 — Day 1** *(+1 hr after Post 01)* | `Ready to Post` | `Not Deployed` | [post-02-launch-stories.md](file:///c:/projects/company/public/app/porottoz/doc/marketing/instagram/post-02-launch-stories.md) |
 | **3** | `POST-03` | How Much Can You *Actually* Spend Today? (15s Demo) | `9:16` Reel (15 sec) | Casual Mint Collar | **Week 1 — Day 3** | `Planned` | `Not Deployed` | `post-03-demo-reel.md` *(TBD)* |
 | **4** | `POST-04` | Typical Budget Apps vs. Porottoz (Privacy Comparison) | `4:5` Carousel (4 slides) | Slate-Blue Trouser Suit | **Week 1 — Day 5** | `Planned` | `Not Deployed` | `post-04-privacy-comparison.md` *(TBD)* |
 | **5** | `POST-05` | Skip Spending Today → Spend More Tomorrow | `4:5` Mini Carousel (3 slides) | Casual Mint Collar | **Week 2 — Day 8** | `Planned` | `Not Deployed` | `post-05-skip-today.md` *(TBD)* |
@@ -45,14 +47,14 @@ Posts are listed in **build and publish order** across a focused 2-week launch s
 Track overall campaign progress at a glance:
 
 ### Phase 1 — Launch Kickoff (Week 1, Day 1)
-- [x] **POST-01** — [Why You Run Out of Money 4 Days Before Payday](file:///c:/projects/company/public/app/porottoz/doc/instagram/post-01-payday-carousel.md)
+- [x] **POST-01** — [Why You Run Out of Money 4 Days Before Payday](file:///c:/projects/company/public/app/porottoz/doc/marketing/instagram/post-01-payday-carousel.md)
   - [x] Creative brief & 5-slide copy finalized
-  - [x] Generate 5 carousel slides (`doc/instagram/assets/post-01/slide-01.jpg` … `slide-05.jpg`)
+  - [x] Generate 5 carousel slides (`doc/marketing/instagram/assets/post-01/slide-01.jpg` … `slide-05.jpg`)
   - [x] Visual QA & user sign-off
   - [x] Published on Instagram Feed (Date: `2026-12-30`)
-- [ ] **POST-02** — [Launch Day Interactive Stories](file:///c:/projects/company/public/app/porottoz/doc/instagram/post-02-launch-stories.md) (3 frames + Poll + Link Sticker)
+- [ ] **POST-02** — [Launch Day Interactive Stories](file:///c:/projects/company/public/app/porottoz/doc/marketing/instagram/post-02-launch-stories.md) (3 frames + Poll + Link Sticker)
   - [x] Write detailed brief (`post-02-launch-stories.md`)
-  - [x] Create 3 Story frames (`doc/instagram/assets/post-02/story-01.jpg` … `story-03.jpg`)
+  - [x] Create 3 Story frames (`doc/marketing/instagram/assets/post-02/story-01.jpg` … `story-03.jpg`)
   - [x] Visual QA & user sign-off
   - [ ] Published on Instagram Stories (Date: `____-__-__`)
 

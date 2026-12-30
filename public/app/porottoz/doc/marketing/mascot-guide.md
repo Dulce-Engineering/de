@@ -6,16 +6,16 @@
 | **Mascot Name** | **Carina** |
 | **Role** | Pocket Payday Buddy & Brand Ambassador |
 | **Date** | December 29, 2026 |
-| **Master Reference Sheet** | [carina-mascot-sheet.jpg](file:///c:/projects/company/public/app/porottoz/doc/assets/carina-mascot-sheet.jpg) |
-| **Business Suit Variant** | [carina-mascot-sheet-suit.jpg](file:///c:/projects/company/public/app/porottoz/doc/assets/carina-mascot-sheet-suit.jpg) |
-| **Business Skirt Variant** | [carina-mascot-sheet-skirt.jpg](file:///c:/projects/company/public/app/porottoz/doc/assets/carina-mascot-sheet-skirt.jpg) |
+| **Master Reference Sheet** | [carina-mascot-sheet.jpg](file:///c:/projects/company/public/app/porottoz/doc/marketing/assets/carina-mascot-sheet.jpg) |
+| **Business Suit Variant** | [carina-mascot-sheet-suit.jpg](file:///c:/projects/company/public/app/porottoz/doc/marketing/assets/carina-mascot-sheet-suit.jpg) |
+| **Business Skirt Variant** | [carina-mascot-sheet-skirt.jpg](file:///c:/projects/company/public/app/porottoz/doc/marketing/assets/carina-mascot-sheet-skirt.jpg) |
 
 ---
 
 ## 1. Character Identity & Personality
 
 * **Name:** Carina
-* **Form:** Cute, slim young female mackerel tabby/torbie cat (inspired by the real Carina — see reference photos in `doc/assets/carina-ref-1.jpg` through `carina-ref-4.jpg`).
+* **Form:** Cute, slim young female mackerel tabby/torbie cat (inspired by the real Carina — see reference photos in `doc/marketing/assets/carina-ref-1.jpg` through `carina-ref-4.jpg`).
 * **Personality Traits:** **Clever, funny, quirky** — a sharp-witted, playful pocket buddy who celebrates small wins, makes budgeting feel light and fun, and never guilt-trips users about buying a coffee.
 * **Voice in Marketing Copy:** Cheeky, encouraging, observant, and warm (e.g., *"Skip the $9 pastry today and watch tomorrow's budget purr louder."*).
 
@@ -68,7 +68,7 @@ Map Carina's expressions directly to Porottoz marketing hooks and app screens:
 
 ## 5. Canonical AI Generation Prompt Block
 
-When generating new Instagram posts, stickers, or app illustrations with AI tools, **always attach [carina-mascot-sheet.jpg](file:///c:/projects/company/public/app/porottoz/doc/assets/carina-mascot-sheet.jpg) as a visual reference** and prepend this locked character prompt:
+When generating new Instagram posts, stickers, or app illustrations with AI tools, **always attach [carina-mascot-sheet.jpg](file:///c:/projects/company/public/app/porottoz/doc/marketing/assets/carina-mascot-sheet.jpg) as a visual reference** and prepend this locked character prompt:
 
 ```text
 Japanese kawaii pastel cartoon character illustration of Carina, a cute slim female
@@ -99,10 +99,10 @@ with pastel mint (#90EE90), sky blue (#B0C4DE), warm sand (#F3C07B), and blush (
 ## 7. Asset Inventory
 
 * **Real-Life Reference Photos:**
-  * `doc/assets/carina-ref-1.jpg` (face, whiskers, golden-amber eyes, side angle)
-  * `doc/assets/carina-ref-2.jpg` (front portrait, forehead M, terracotta nose, ear shape)
-  * `doc/assets/carina-ref-3.jpg` (slim full body, quirky wide-mouth yawn, striped tail + white tip)
-  * `doc/assets/carina-ref-4.jpg` (relaxed quirky belly-up lounge, leg stripes, prominent white tail tip)
-* **Master Character Sheet (Casual / Default):** [carina-mascot-sheet.jpg](file:///c:/projects/company/public/app/porottoz/doc/assets/carina-mascot-sheet.jpg)
-* **Outfit Variant — Business Suit (Trousers):** [carina-mascot-sheet-suit.jpg](file:///c:/projects/company/public/app/porottoz/doc/assets/carina-mascot-sheet-suit.jpg)
-* **Outfit Variant — Business Skirt Suit:** [carina-mascot-sheet-skirt.jpg](file:///c:/projects/company/public/app/porottoz/doc/assets/carina-mascot-sheet-skirt.jpg)
+  * `doc/marketing/assets/carina-ref-1.jpg` (face, whiskers, golden-amber eyes, side angle)
+  * `doc/marketing/assets/carina-ref-2.jpg` (front portrait, forehead M, terracotta nose, ear shape)
+  * `doc/marketing/assets/carina-ref-3.jpg` (slim full body, quirky wide-mouth yawn, striped tail + white tip)
+  * `doc/marketing/assets/carina-ref-4.jpg` (relaxed quirky belly-up lounge, leg stripes, prominent white tail tip)
+* **Master Character Sheet (Casual / Default):** [carina-mascot-sheet.jpg](file:///c:/projects/company/public/app/porottoz/doc/marketing/assets/carina-mascot-sheet.jpg)
+* **Outfit Variant — Business Suit (Trousers):** [carina-mascot-sheet-suit.jpg](file:///c:/projects/company/public/app/porottoz/doc/marketing/assets/carina-mascot-sheet-suit.jpg)
+* **Outfit Variant — Business Skirt Suit:** [carina-mascot-sheet-skirt.jpg](file:///c:/projects/company/public/app/porottoz/doc/marketing/assets/carina-mascot-sheet-skirt.jpg)

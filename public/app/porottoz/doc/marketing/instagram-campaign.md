@@ -5,7 +5,7 @@
 | **Product** | Porottoz (`https://dulceeng.com.au/app/porottoz/`) |
 | **Channel** | Instagram (Reels, 4:5 Carousels, Interactive Stories) |
 | **Primary Goal** | Drive real mobile trials (`budget_created` in GA4) & gather user feedback (`<de-feedback>`) |
-| **Live Schedule & Tracker** | [doc/instagram/schedule.md](file:///c:/projects/company/public/app/porottoz/doc/instagram/schedule.md) |
+| **Live Schedule & Tracker** | [doc/marketing/instagram/schedule.md](file:///c:/projects/company/public/app/porottoz/doc/marketing/instagram/schedule.md) · [Master Tracker](file:///c:/projects/company/public/app/porottoz/doc/marketing/marketing-tracker.md) |
 | **Date** | December 29, 2026 |
 
 ---

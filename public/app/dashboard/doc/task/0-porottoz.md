@@ -20,7 +20,7 @@ Create a single analytics page in the Dulce Engineering Dashboard (`public/app/d
 - [x] Timeframe selector widget (`7 Days` · `14 Days` *(default)* · `30 Days` · `All Time`)
 - [x] **1 Gauge:** Total **Page Views** (`page_view`) for the selected date range using the existing `<de-dial>` Web Component (`public/component/DeDial/dedial.js` -> `<de-gauge>`) (no additional gauges)
 - [x] **1 Chart:** Daily **Page Views per day** across the selected date range using the existing `<de-line-chart>` Web Component (`public/component/DeLineChart/index.js` + `styles.css`, configured with `chart-type="bar"`, `name-x="date"`, `name-y="page_view"`, `date-format="day"`, `timespan-millis="86400000"`, `show-ticks`, `show-grid`) with continuous zero-filled dates (no additional charts)
-- [x] **1 Table:** **Campaign & Post Attribution Table** grouped by `Source` (`utm_source`), `Medium` (`utm_medium`), `Campaign` (`utm_campaign`), and `Post / Content` (`utm_content`), showing `Visits (page_view)`, `Sample Budgets`, `Real Budgets`, `Spend / Income Logged`, `Feedback`, and `Conv. %` (feeding Section 4 of `public/app/porottoz/doc/instagram/schedule.md`)
+- [x] **1 Table:** **Campaign & Post Attribution Table** grouped by `Source` (`utm_source`), `Medium` (`utm_medium`), `Campaign` (`utm_campaign`), and `Post / Content` (`utm_content`), showing `Visits (page_view)`, `Sample Budgets`, `Real Budgets`, `Spend / Income Logged`, `Feedback`, and `Conv. %` (feeding Section 4 of `public/app/porottoz/doc/marketing/instagram/schedule.md`)
 - [x] Clean loading, empty, error, and locked (`RPC_ERROR_NO_AUTH`) states matching `public/app/dashboard/style/index.css`
 
 ---
