@@ -10,8 +10,8 @@
 | **Target Publish** | **Week 1 — Day 1** *(~1 hour after `POST-01`, right after sharing `POST-01` to Stories)* |
 | **Carina Reference Sheet** | [carina-mascot-sheet.jpg](file:///c:/projects/company/public/app/porottoz/doc/marketing/assets/carina-mascot-sheet.jpg) *(Casual Mint Collar)* |
 | **Tracked Link Sticker URL** | `https://dulceeng.com.au/app/porottoz/?utm_source=instagram&utm_medium=story&utm_campaign=launch&utm_content=post-02` |
-| **Build Status** | `Ready to Post` *(Approved — 3/3 Story frames ready)* |
-| **Deploy Status** | `Not Deployed` |
+| **Build Status** | `Published` *(Live on Instagram Stories & Highlight — 2026-12-30)* |
+| **Deploy Status** | `Deployed (2026-12-30)` |
 
 ---
 
@@ -23,11 +23,11 @@
   - [x] [story-02.jpg](file:///c:/projects/company/public/app/porottoz/doc/marketing/instagram/assets/post-02/story-02.jpg) (10-Second Visual Demo)
   - [x] [story-03.jpg](file:///c:/projects/company/public/app/porottoz/doc/marketing/instagram/assets/post-02/story-03.jpg) (Direct Link Sticker CTA)
 - [x] **Step 3 — Visual QA & User Sign-Off:** Approved by user (exact spelling, safe zones, sticker zones, Carina likeness)
-- [ ] **Step 4 — Deploy to Instagram Stories:**
-  - [ ] Upload `story-01.jpg` + place native Instagram **Poll Sticker** (`Yes, exact $` / `Honestly, no idea`) in the open lower zone
-  - [ ] Upload `story-02.jpg` *(optional: attach upbeat acoustic music sticker at low volume)*
-  - [ ] Upload `story-03.jpg` + place native Instagram **Link Sticker** (`Try Porottoz Free` → UTM URL above) in the open lower zone
-- [ ] **Step 5 — Save to Highlight:** Pin all 3 frames to a permanent Profile Highlight named **`Start Here`** (or **`Porottoz`**) so future profile visitors can always tap the Link Sticker
+- [x] **Step 4 — Deploy to Instagram Stories:** Published `2026-12-30`
+  - [x] Upload `story-01.jpg` + place native Instagram **Poll Sticker** (`Yes, exact $` / `Honestly, no idea`) in the open lower zone
+  - [x] Upload `story-02.jpg` *(optional: attach upbeat acoustic music sticker at low volume)*
+  - [x] Upload `story-03.jpg` + place native Instagram **Link Sticker** (`Try Porottoz Free` → UTM URL above) in the open lower zone
+- [x] **Step 5 — Save to Highlight:** Pinned to `Porottoz` Highlight (`2026-12-30`)
 - [ ] **Step 6 — Log Performance:** Record Reach, Link Sticker Taps, Poll votes, and GA4 `budget_created` (`utm_content=post-02`) in [schedule.md](file:///c:/projects/company/public/app/porottoz/doc/marketing/instagram/schedule.md)
 
 ---

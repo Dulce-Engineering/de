@@ -25,8 +25,7 @@ When asked to review this document and determine next steps:
 ## 2. Active & Upcoming Marketing Queue *(In Priority Order)*
 
 ### Immediate — Finish Week 1 Launch (Now / Dec 30–31)
-- [ ] **IG / `POST-02` — Publish Launch Day Interactive Stories** *(3 frames ready in Drive)*
-  - Upload `story-01.jpg` (+ Poll Sticker), `story-02.jpg`, `story-03.jpg` (+ tracked Link Sticker) and pin to a `Porottoz` Highlight.
+- [x] **IG / `POST-02` — Publish Launch Day Interactive Stories** *(Published & pinned to Highlight — 2026-12-30)*
   - Spec: [instagram/post-02-launch-stories.md](file:///c:/projects/company/public/app/porottoz/doc/marketing/instagram/post-02-launch-stories.md)
 - [ ] **Verify DM Link Preview (`og:image`):** Send `https://dulceeng.com.au/app/porottoz/` in a test DM and confirm the preview card renders cleanly.
 
@@ -94,4 +93,5 @@ Run once per week to keep momentum without burning out:
 | **2026-12-30** | **Analytics** | Removed Google Analytics (GA4) completely; built zero-cookie first-party Firestore analytics capturing all 10 Porottoz events + UTM attribution on `/app/dashboard/porottoz.html` (`<de-gauge>`, `<de-line-chart>`, Campaign Attribution Table). |
 | **2026-12-30** | **Hosting & Drive** | Excluded `**/doc/**` from Firebase Hosting; deployed Porottoz + Dashboard live; uploaded Day 1 Launch Kit Google Doc + assets to Google Drive (`Projects / Porottoz`). |
 | **2026-12-30** | **Instagram (`POST-01`)** | **Published `POST-01` live on personal Instagram profile** with tracked bio link & Instagram Insights active. |
+| **2026-12-30** | **Instagram (`POST-02`)** | **Published `POST-02` (3 Interactive Stories + Poll & Link Sticker)** and pinned to `Porottoz` Highlight on personal Instagram profile. |
 | **2026-12-30** | **Organization** | Consolidated all marketing docs into `doc/marketing/`, created `doc/marketing/linkedin/` + `LI-POST-01` brief, and established this master tracker. |

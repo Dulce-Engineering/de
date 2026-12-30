@@ -33,7 +33,7 @@ Posts are listed in **build and publish order** across a focused 2-week launch s
 | Order | Post ID | Title / Angle | Format | Carina Outfit | Target Publish | Build Status | Deploy Status | Post Spec |
 | :---: | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **1** | `POST-01` | Why You Run Out of Money 4 Days Before Payday | `3:4` / `4:5` Carousel (5 slides) | Blush Skirt Suit | **Week 1 — Day 1** *(Launch)* | `Published` | `Deployed (2026-12-30)` | [post-01-payday-carousel.md](file:///c:/projects/company/public/app/porottoz/doc/marketing/instagram/post-01-payday-carousel.md) |
-| **2** | `POST-02` | Launch Day Poll, Quick Demo & Link Sticker | `9:16` Stories (3 frames) | Casual Mint Collar | **Week 1 — Day 1** *(+1 hr after Post 01)* | `Ready to Post` | `Not Deployed` | [post-02-launch-stories.md](file:///c:/projects/company/public/app/porottoz/doc/marketing/instagram/post-02-launch-stories.md) |
+| **2** | `POST-02` | Launch Day Poll, Quick Demo & Link Sticker | `9:16` Stories (3 frames) | Casual Mint Collar | **Week 1 — Day 1** *(+1 hr after Post 01)* | `Published` | `Deployed (2026-12-30)` | [post-02-launch-stories.md](file:///c:/projects/company/public/app/porottoz/doc/marketing/instagram/post-02-launch-stories.md) |
 | **3** | `POST-03` | How Much Can You *Actually* Spend Today? (15s Demo) | `9:16` Reel (15 sec) | Casual Mint Collar | **Week 1 — Day 3** | `Planned` | `Not Deployed` | `post-03-demo-reel.md` *(TBD)* |
 | **4** | `POST-04` | Typical Budget Apps vs. Porottoz (Privacy Comparison) | `4:5` Carousel (4 slides) | Slate-Blue Trouser Suit | **Week 1 — Day 5** | `Planned` | `Not Deployed` | `post-04-privacy-comparison.md` *(TBD)* |
 | **5** | `POST-05` | Skip Spending Today → Spend More Tomorrow | `4:5` Mini Carousel (3 slides) | Casual Mint Collar | **Week 2 — Day 8** | `Planned` | `Not Deployed` | `post-05-skip-today.md` *(TBD)* |
@@ -52,11 +52,11 @@ Track overall campaign progress at a glance:
   - [x] Generate 5 carousel slides (`doc/marketing/instagram/assets/post-01/slide-01.jpg` … `slide-05.jpg`)
   - [x] Visual QA & user sign-off
   - [x] Published on Instagram Feed (Date: `2026-12-30`)
-- [ ] **POST-02** — [Launch Day Interactive Stories](file:///c:/projects/company/public/app/porottoz/doc/marketing/instagram/post-02-launch-stories.md) (3 frames + Poll + Link Sticker)
+- [x] **POST-02** — [Launch Day Interactive Stories](file:///c:/projects/company/public/app/porottoz/doc/marketing/instagram/post-02-launch-stories.md) (3 frames + Poll + Link Sticker)
   - [x] Write detailed brief (`post-02-launch-stories.md`)
   - [x] Create 3 Story frames (`doc/marketing/instagram/assets/post-02/story-01.jpg` … `story-03.jpg`)
   - [x] Visual QA & user sign-off
-  - [ ] Published on Instagram Stories (Date: `____-__-__`)
+  - [x] Published on Instagram Stories & pinned to Highlight (Date: `2026-12-30`)
 
 ### Phase 2 — Reach & Differentiation (Week 1, Days 3–5)
 - [ ] **POST-03** — 15-Second Product Demo Reel
@@ -90,7 +90,7 @@ Fill in 48–72 hours after each post goes live to see what actually drives tria
 | Post ID | Published Date | IG Reach | Saves / Shares | Profile Visits / Clicks | GA4 `budget_created` | Feedback Notes |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | `POST-01` | 2026-12-30 | — | — | — | — | — |
-| `POST-02` | — | — | — | — | — | — |
+| `POST-02` | 2026-12-30 | — | — | — | — | — |
 | `POST-03` | — | — | — | — | — | — |
 | `POST-04` | — | — | — | — | — | — |
 | `POST-05` | — | — | — | — | — | — |
