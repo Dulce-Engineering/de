@@ -4,7 +4,7 @@ title: Porottoz initial dashboard analytics page
 app: Dashboard
 app_folder: public\app\dashboard
 type: feature # [feature, bug]
-status: review # [todo, in-progress, review, done]
+status: done # [todo, in-progress, review, done]
 priority: medium # [low, medium, high]
 created: 2026-12-30
 test_command: node --test test/dashboard/analytics.js test/dashboard/analytics-view.js
@@ -108,3 +108,4 @@ Following project standards (`AGENTS.md`: one test file per class/module, one `T
 - **2026-12-30:** Completed UI, App Logic, DB, Unit Test, and Scope sections: scoped initial UI strictly to 1 gauge (page views), 1 chart (page views per day), and 1 attribution table while capturing all 10 first-party Porottoz events (`page_view`, `demo_budget_created`, `budget_created`, `budget_edited`, `budget_deleted`, `purchase_logged`, `income_logged`, `feedback_submitted`, `pwa_installed`, `kofi_clicked`) + UTM attribution in Firestore (`analytics_daily`) and removing GA4.
 - **2026-12-30:** Locked gauge and chart components to existing Web Components `<de-dial>` (`public/component/DeDial/dedial.js`) and `<de-line-chart>` (`public/component/DeLineChart/index.js` + `styles.css`, daily bar mode with `name-x="date"`, `name-y="page_view"`, `date-format="day"`, `timespan-millis="86400000"`, `show-ticks`, `show-grid`).
 - **2026-12-30:** Implemented full Task 0 end-to-end (backend `Analytics.js` + `Dashboard_Server.js`, GA4 removed from Porottoz, all 10 first-party events & UTM attribution wired, `porottoz.html` + `page/porottoz.js` + styles built, 18/18 unit tests passing across dashboard and Porottoz). Status set to `review`.
+- **2026-12-30:** Verified working by user; marked `status: done`.

@@ -10,15 +10,14 @@
 
 ---
 
-## 1. Pre-Launch Account Setup Checklist
+## 1. Pre-Launch Setup Checklist (Personal Account Launch)
 
 Complete these items before publishing **Post 01**:
 
-- [x] **Profile Avatar:** Generated circular-safe Carina avatar ([profile-avatar.jpg](file:///c:/projects/company/public/app/porottoz/doc/instagram/assets/profile-avatar.jpg)) — ready to upload to Instagram
-- [ ] **Instagram Account Type:** Switch to Professional Account (Creator or Business) for Insights
-- [ ] **Instagram Bio:** Add one-line Porottoz pitch (*"Know how much you can safely spend today before payday. 100% free • Zero login • Works offline 🪙"*)
-- [ ] **Tracked Bio Link:** Set bio URL to `https://dulceeng.com.au/app/porottoz/?utm_source=instagram&utm_medium=bio&utm_campaign=launch`
-- [ ] **Live Deploy Check:** Deploy latest `public/app/porottoz` and `dashboard` Cloud Function so Instagram visitors hit the updated landing CTA and `<de-feedback>` saves responses
+- [x] **Profile Avatar:** Keep personal avatar *(saved [profile-avatar.jpg](file:///c:/projects/company/public/app/porottoz/doc/instagram/assets/profile-avatar.jpg) for future dedicated account if needed)*
+- [ ] **Instagram Bio Link:** Add a bio link titled `Porottoz — Free Daily Budget App` pointing to `https://dulceeng.com.au/app/porottoz/?utm_source=instagram&utm_medium=bio&utm_campaign=launch` *(Instagram supports up to 5 bio links — no need to rewrite your personal bio)*
+- [ ] **Instagram Insights *(optional)*:** Switch to a free *Creator* account only if you want IG Reach/Saves stats; visits & conversions are already tracked first-party in `/app/dashboard/porottoz.html`
+- [ ] **Live Deploy Check:** Deploy latest `public/app/porottoz` and `dashboard` Cloud Function so Instagram visitors hit the updated landing CTA, first-party analytics, and `<de-feedback>`
 - [ ] **Analytics Check:** Confirm `/app/dashboard/porottoz.html` logs `page_view`, `demo_budget_created`, and UTM attribution on mobile (first-party Firestore analytics — GA4 removed)
 - [ ] **Feedback Check:** Confirm `<de-feedback app="porottoz">` submissions appear in `/app/dashboard/`
 - [ ] **DM Link Preview Check:** Send `https://dulceeng.com.au/app/porottoz/` in a test DM and confirm `og:image` renders cleanly

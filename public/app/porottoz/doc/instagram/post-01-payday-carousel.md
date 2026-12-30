@@ -93,26 +93,26 @@
 
 ---
 
-## 4. Ready-to-Paste Instagram Caption
+## 4. Ready-to-Paste Instagram Caption (Personal / Maker Voice)
 
 > Ever see "$480" in your bank account on Tuesday… and somehow hit $0 four days before payday? 😿
 >
-> Your bank balance mixes bill money with spending money — and doesn't tell you how many days it has to last.
+> I got tired of bloated budgeting apps asking for bank logins and subscriptions, so I built a tiny free web app called **Porottoz** — and turned my cat Carina into the mascot 🐾
 >
-> Meet **Porottoz** (and our pocket budget buddy, Carina 🐾):
+> How it works in 10 seconds:
 > 1️⃣ Enter your balance & lock away bills in **Reserve**
 > 2️⃣ Pick your next payday (or trip end date)
 > 3️⃣ Get ONE live number: **how much you can safely spend today**
 >
 > Best part? Skip spending today, and tomorrow's allowance grows automatically. ✨
 >
-> ✅ 100% Free
+> ✅ 100% Free — no ads, no cookies, no trackers
 > ✅ Zero login & no bank passwords
 > ✅ Works offline right from your phone browser
 >
-> Try it in 10 seconds via the **link in bio** — and tap 💬 inside the app to tell us what feature to build next!
+> Give it a spin via the **link in my bio** — and if you have any ideas, tap 💬 inside the app to tell me what feature to build next!
 >
-> #budgetingapp #dailybudget #paydaybudget #personalfinance #moneyhabits #savingmoney #privacyfirst
+> #indiedev #budgetingapp #dailybudget #paydaybudget #personalfinance #savingmoney #privacyfirst
 
 ---
 
