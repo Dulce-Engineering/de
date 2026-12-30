@@ -10,7 +10,7 @@
 | **Target Publish** | **Week 1 — Day 1** *(~1 hour after `POST-01`, right after sharing `POST-01` to Stories)* |
 | **Carina Reference Sheet** | [carina-mascot-sheet.jpg](file:///c:/projects/company/public/app/porottoz/doc/assets/carina-mascot-sheet.jpg) *(Casual Mint Collar)* |
 | **Tracked Link Sticker URL** | `https://dulceeng.com.au/app/porottoz/?utm_source=instagram&utm_medium=story&utm_campaign=launch&utm_content=post-02` |
-| **Build Status** | `Assets In Progress` *(Story 1 & Story 3 ready; Story 2 pending)* |
+| **Build Status** | `Ready to Post` *(Approved — 3/3 Story frames ready)* |
 | **Deploy Status** | `Not Deployed` |
 
 ---
@@ -18,11 +18,11 @@
 ## 1. Story Production & Deployment Checklist
 
 - [x] **Step 1 — Creative Brief Finalized:** 3-frame sequence with native Instagram Poll & Link Sticker safe zones
-- [ ] **Step 2 — Generate 3 Story Frames (`9:16`):** Save under `doc/instagram/assets/post-02/`
+- [x] **Step 2 — Generate 3 Story Frames (`9:16`):** Saved under `doc/instagram/assets/post-02/`
   - [x] [story-01.jpg](file:///c:/projects/company/public/app/porottoz/doc/instagram/assets/post-02/story-01.jpg) (Poll Hook)
-  - [ ] `story-02.jpg` (10-Second Visual Demo — *paused on image-gen quota, or replace with an 8s live Porottoz screen recording*)
+  - [x] [story-02.jpg](file:///c:/projects/company/public/app/porottoz/doc/instagram/assets/post-02/story-02.jpg) (10-Second Visual Demo)
   - [x] [story-03.jpg](file:///c:/projects/company/public/app/porottoz/doc/instagram/assets/post-02/story-03.jpg) (Direct Link Sticker CTA)
-- [ ] **Step 3 — Visual QA & User Sign-Off:** Check top/bottom Story safe margins, open sticker zones, exact spelling, and Carina likeness
+- [x] **Step 3 — Visual QA & User Sign-Off:** Approved by user (exact spelling, safe zones, sticker zones, Carina likeness)
 - [ ] **Step 4 — Deploy to Instagram Stories:**
   - [ ] Upload `story-01.jpg` + place native Instagram **Poll Sticker** (`Yes, exact $` / `Honestly, no idea`) in the open lower zone
   - [ ] Upload `story-02.jpg` *(optional: attach upbeat acoustic music sticker at low volume)*

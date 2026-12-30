@@ -32,7 +32,7 @@ Posts are listed in **build and publish order** across a focused 2-week launch s
 | Order | Post ID | Title / Angle | Format | Carina Outfit | Target Publish | Build Status | Deploy Status | Post Spec |
 | :---: | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **1** | `POST-01` | Why You Run Out of Money 4 Days Before Payday | `3:4` / `4:5` Carousel (5 slides) | Blush Skirt Suit | **Week 1 — Day 1** *(Launch)* | `Ready to Post` | `Not Deployed` | [post-01-payday-carousel.md](file:///c:/projects/company/public/app/porottoz/doc/instagram/post-01-payday-carousel.md) |
-| **2** | `POST-02` | Launch Day Poll, Quick Demo & Link Sticker | `9:16` Stories (3 frames) | Casual Mint Collar | **Week 1 — Day 1** *(+1 hr after Post 01)* | `Assets In Progress` *(2/3)* | `Not Deployed` | [post-02-launch-stories.md](file:///c:/projects/company/public/app/porottoz/doc/instagram/post-02-launch-stories.md) |
+| **2** | `POST-02` | Launch Day Poll, Quick Demo & Link Sticker | `9:16` Stories (3 frames) | Casual Mint Collar | **Week 1 — Day 1** *(+1 hr after Post 01)* | `Ready to Post` | `Not Deployed` | [post-02-launch-stories.md](file:///c:/projects/company/public/app/porottoz/doc/instagram/post-02-launch-stories.md) |
 | **3** | `POST-03` | How Much Can You *Actually* Spend Today? (15s Demo) | `9:16` Reel (15 sec) | Casual Mint Collar | **Week 1 — Day 3** | `Planned` | `Not Deployed` | `post-03-demo-reel.md` *(TBD)* |
 | **4** | `POST-04` | Typical Budget Apps vs. Porottoz (Privacy Comparison) | `4:5` Carousel (4 slides) | Slate-Blue Trouser Suit | **Week 1 — Day 5** | `Planned` | `Not Deployed` | `post-04-privacy-comparison.md` *(TBD)* |
 | **5** | `POST-05` | Skip Spending Today → Spend More Tomorrow | `4:5` Mini Carousel (3 slides) | Casual Mint Collar | **Week 2 — Day 8** | `Planned` | `Not Deployed` | `post-05-skip-today.md` *(TBD)* |
@@ -53,7 +53,8 @@ Track overall campaign progress at a glance:
   - [ ] Published on Instagram Feed (Date: `____-__-__`)
 - [ ] **POST-02** — [Launch Day Interactive Stories](file:///c:/projects/company/public/app/porottoz/doc/instagram/post-02-launch-stories.md) (3 frames + Poll + Link Sticker)
   - [x] Write detailed brief (`post-02-launch-stories.md`)
-  - [ ] Create Story frames (`story-01.jpg` & `story-03.jpg` done; `story-02.jpg` or 8s demo clip remaining)
+  - [x] Create 3 Story frames (`doc/instagram/assets/post-02/story-01.jpg` … `story-03.jpg`)
+  - [x] Visual QA & user sign-off
   - [ ] Published on Instagram Stories (Date: `____-__-__`)
 
 ### Phase 2 — Reach & Differentiation (Week 1, Days 3–5)

@@ -62,68 +62,82 @@
               <h3>User Feedback Inbox</h3>
             </div>
             <div class="dashboard-topbar-actions">
+              <button id="lock_btn" class="dash-btn dash-btn-outline hidden" type="button">Lock</button>
               <button id="refresh_btn" class="dash-btn dash-btn-outline" type="button">Refresh</button>
               <de-feedback id="test_feedback_elem" app="dashboard" version="1.0" label="Send Test Feedback"></de-feedback>
             </div>
           </div>
 
-          <div class="stats-grid" aria-label="Feedback summary counts">
-            <div class="stat-card">
-              <span class="stat-label">Total Feedback</span>
-              <span id="stat_total_elem" class="stat-value">0</span>
+          <section id="auth_card_elem" class="auth-card hidden" aria-label="Dashboard administrator sign-in">
+            <h4>Admin Access Required</h4>
+            <p class="auth-card-desc">Enter the dashboard admin key to view and manage user feedback.</p>
+            <form id="auth_form" class="auth-form">
+              <label class="sr-only" for="admin_key_input">Admin Key</label>
+              <input id="admin_key_input" type="password" autocomplete="current-password" placeholder="Enter dashboard admin key" required>
+              <button id="unlock_btn" class="dash-btn" type="submit">Unlock Inbox</button>
+            </form>
+            <p id="auth_error_elem" class="auth-error hidden" role="alert"></p>
+          </section>
+
+          <div id="dashboard_body_elem">
+            <div class="stats-grid" aria-label="Feedback summary counts">
+              <div class="stat-card">
+                <span class="stat-label">Total Feedback</span>
+                <span id="stat_total_elem" class="stat-value">0</span>
+              </div>
+              <div class="stat-card stat-card-accent">
+                <span class="stat-label">New / Unread</span>
+                <span id="stat_new_elem" class="stat-value">0</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-label">Feature Ideas</span>
+                <span id="stat_feature_elem" class="stat-value">0</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-label">Bug Reports</span>
+                <span id="stat_bug_elem" class="stat-value">0</span>
+              </div>
             </div>
-            <div class="stat-card stat-card-accent">
-              <span class="stat-label">New / Unread</span>
-              <span id="stat_new_elem" class="stat-value">0</span>
+
+            <div class="filter-bar" aria-label="Filter feedback">
+              <div class="filter-group">
+                <label for="filter_app">App</label>
+                <select id="filter_app">
+                  <option value="all">All Apps</option>
+                </select>
+              </div>
+              <div class="filter-group">
+                <label for="filter_type">Category</label>
+                <select id="filter_type">
+                  <option value="all">All Categories</option>
+                  <option value="feature">Feature Idea</option>
+                  <option value="bug">Bug Report</option>
+                  <option value="contact">Contact Us</option>
+                  <option value="comment">Comment</option>
+                  <option value="praise">Praise</option>
+                </select>
+              </div>
+              <div class="filter-group">
+                <label for="filter_status">Status</label>
+                <select id="filter_status">
+                  <option value="all">All Statuses</option>
+                  <option value="new">New</option>
+                  <option value="reviewed">Reviewed</option>
+                  <option value="planned">Planned</option>
+                  <option value="done">Done</option>
+                  <option value="archived">Archived</option>
+                </select>
+              </div>
+              <div class="filter-group">
+                <label for="filter_search">Search</label>
+                <input id="filter_search" type="search" placeholder="Search messages or email…">
+              </div>
             </div>
-            <div class="stat-card">
-              <span class="stat-label">Feature Ideas</span>
-              <span id="stat_feature_elem" class="stat-value">0</span>
-            </div>
-            <div class="stat-card">
-              <span class="stat-label">Bug Reports</span>
-              <span id="stat_bug_elem" class="stat-value">0</span>
-            </div>
+
+            <div id="status_banner_elem" class="feedback-banner info">Loading feedback…</div>
+
+            <div id="feedback_list_elem" class="feedback-list" aria-live="polite"></div>
           </div>
-
-          <div class="filter-bar" aria-label="Filter feedback">
-            <div class="filter-group">
-              <label for="filter_app">App</label>
-              <select id="filter_app">
-                <option value="all">All Apps</option>
-              </select>
-            </div>
-            <div class="filter-group">
-              <label for="filter_type">Category</label>
-              <select id="filter_type">
-                <option value="all">All Categories</option>
-                <option value="feature">Feature Idea</option>
-                <option value="bug">Bug Report</option>
-                <option value="contact">Contact Us</option>
-                <option value="comment">Comment</option>
-                <option value="praise">Praise</option>
-              </select>
-            </div>
-            <div class="filter-group">
-              <label for="filter_status">Status</label>
-              <select id="filter_status">
-                <option value="all">All Statuses</option>
-                <option value="new">New</option>
-                <option value="reviewed">Reviewed</option>
-                <option value="planned">Planned</option>
-                <option value="done">Done</option>
-                <option value="archived">Archived</option>
-              </select>
-            </div>
-            <div class="filter-group">
-              <label for="filter_search">Search</label>
-              <input id="filter_search" type="search" placeholder="Search messages or email…">
-            </div>
-          </div>
-
-          <div id="status_banner_elem" class="feedback-banner info">Loading feedback…</div>
-
-          <div id="feedback_list_elem" class="feedback-list" aria-live="polite"></div>
         </div>
       </section>
     </main>

@@ -389,3 +389,64 @@
   border: 1px dashed #cbd2d9;
   color: #5b636e;
 }
+
+.hidden
+{
+  display: none !important;
+}
+
+/* Admin Unlock Card */
+.auth-card
+{
+  max-width: 520px;
+  margin: 24px auto 40px auto;
+  padding: 28px 30px;
+  background-color: #f7f8fa;
+  border: 1px solid #dfe3e8;
+  border-top: 4px solid #131314;
+}
+
+.auth-card h4
+{
+  margin: 0 0 8px 0;
+  font-family: "Fjalla One", sans-serif;
+  text-transform: uppercase;
+  font-size: 1.45rem;
+  letter-spacing: 0.03em;
+  color: #131314;
+}
+
+.auth-card-desc
+{
+  margin: 0 0 18px 0;
+  font-size: 0.92rem;
+  color: #4b5563;
+}
+
+.auth-form
+{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.auth-form input
+{
+  flex: 1 1 240px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #cbd2d9;
+  border-radius: 4px;
+  background-color: #ffffff;
+  color: #131314;
+  font-family: inherit;
+  font-size: 0.95rem;
+}
+
+.auth-error
+{
+  margin: 12px 0 0 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #b91c1c;
+}

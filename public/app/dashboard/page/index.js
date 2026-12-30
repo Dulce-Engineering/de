@@ -12,6 +12,7 @@ import Utils from "../../../lib/Utils.js";
 import config from "../lib/config.js";
 
 const STATUS_OPTIONS = ["new", "reviewed", "planned", "done", "archived"];
+const AUTH_STORAGE_KEY = "de-dashboard-admin-key";
 let all_items = [];
 let feedback_api = null;
 
@@ -27,6 +28,8 @@ window.addEventListener("DOMContentLoaded", Init_Dashboard);
 async function Init_Dashboard()
 {
   refresh_btn.addEventListener("click", On_Click_Refresh);
+  lock_btn.addEventListener("click", On_Click_Lock);
+  auth_form.addEventListener("submit", On_Submit_Auth);
   filter_app.addEventListener("change", Render_List);
   filter_type.addEventListener("change", Render_List);
   filter_status.addEventListener("change", Render_List);
@@ -40,6 +43,93 @@ async function Init_Dashboard()
   test_feedback_elem.setAttribute("api-server-host", api_cfg.api_server_host);
 
   await Load_Feedback();
+}
+
+/**
+ * Applies the current session admin key (if any) to the loaded `Feedback` RPC client headers.
+ *
+ * @param {Function} api - Loaded `Feedback` RPC_Buddy client class.
+ * @returns {void}
+ */
+function Apply_Auth_Headers(api)
+{
+  const key = sessionStorage.getItem(AUTH_STORAGE_KEY) || "";
+  api.headers = key ? { "X-Dashboard-Key": key } : {};
+}
+
+/**
+ * Handles the Admin Key unlock form submission.
+ *
+ * @async
+ * @param {SubmitEvent} event - Form submit event.
+ * @returns {Promise<void>}
+ */
+async function On_Submit_Auth(event)
+{
+  event.preventDefault();
+  const key = admin_key_input.value.trim();
+
+  if (key)
+  {
+    sessionStorage.setItem(AUTH_STORAGE_KEY, key);
+    admin_key_input.value = "";
+    auth_error_elem.classList.add("hidden");
+    await Load_Feedback(true);
+  }
+}
+
+/**
+ * Clears the stored session admin key and locks the dashboard UI.
+ *
+ * @returns {void}
+ */
+function On_Click_Lock()
+{
+  sessionStorage.removeItem(AUTH_STORAGE_KEY);
+  all_items = [];
+  if (feedback_api)
+  {
+    feedback_api.headers = {};
+  }
+  Show_Auth_Card("");
+}
+
+/**
+ * Displays the admin key prompt and hides inbox data until authenticated.
+ *
+ * @param {string} error_msg - Optional validation message shown below the form.
+ * @returns {void}
+ */
+function Show_Auth_Card(error_msg)
+{
+  dashboard_body_elem.classList.add("hidden");
+  lock_btn.classList.add("hidden");
+  auth_card_elem.classList.remove("hidden");
+
+  if (error_msg)
+  {
+    auth_error_elem.textContent = error_msg;
+    auth_error_elem.classList.remove("hidden");
+  }
+  else
+  {
+    auth_error_elem.textContent = "";
+    auth_error_elem.classList.add("hidden");
+  }
+}
+
+/**
+ * Reveals the dashboard inbox once authentication succeeds.
+ *
+ * @returns {void}
+ */
+function Show_Dashboard_Body()
+{
+  auth_card_elem.classList.add("hidden");
+  dashboard_body_elem.classList.remove("hidden");
+
+  const has_key = Boolean(sessionStorage.getItem(AUTH_STORAGE_KEY));
+  lock_btn.classList.toggle("hidden", !has_key);
 }
 
 /**
@@ -72,7 +162,7 @@ async function Get_API()
  * @async
  * @returns {Promise<void>}
  */
-async function Load_Feedback()
+async function Load_Feedback(from_unlock = false)
 {
   Show_Banner("info", "Loading user feedback…");
 
@@ -81,21 +171,34 @@ async function Load_Feedback()
     const api = await Get_API();
     if (!api)
     {
+      Show_Dashboard_Body();
       Show_Banner("error", "Could not load the dashboard RPC client. Check that the `dashboard` function is running.");
     }
     else
     {
+      Apply_Auth_Headers(api);
       const rows = await api.Select_All();
-      all_items = Array.isArray(rows) ? rows : [];
-      Hide_Banner();
-      Update_App_Filter_Options();
-      Update_Stats();
-      Render_List();
+
+      if (api.last_rpc?.error?.code === "RPC_ERROR_NO_AUTH")
+      {
+        sessionStorage.removeItem(AUTH_STORAGE_KEY);
+        Show_Auth_Card(from_unlock ? "Invalid admin key. Please try again." : "");
+      }
+      else
+      {
+        Show_Dashboard_Body();
+        all_items = Array.isArray(rows) ? rows : [];
+        Hide_Banner();
+        Update_App_Filter_Options();
+        Update_Stats();
+        Render_List();
+      }
     }
   }
   catch (err)
   {
     console.error("Dashboard.Load_Feedback():", err);
+    Show_Dashboard_Body();
     Show_Banner("error", "Unable to reach /api/dashboard. Start the Firebase Functions emulator or deploy the `dashboard` function.");
   }
 }
