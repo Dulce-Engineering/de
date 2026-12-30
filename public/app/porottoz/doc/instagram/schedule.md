@@ -15,11 +15,11 @@
 Complete these items before publishing **Post 01**:
 
 - [x] **Profile Avatar:** Keep personal avatar *(saved [profile-avatar.jpg](file:///c:/projects/company/public/app/porottoz/doc/instagram/assets/profile-avatar.jpg) for future dedicated account if needed)*
-- [ ] **Instagram Bio Link:** Add a bio link titled `Porottoz — Free Daily Budget App` pointing to `https://dulceeng.com.au/app/porottoz/?utm_source=instagram&utm_medium=bio&utm_campaign=launch` *(Instagram supports up to 5 bio links — no need to rewrite your personal bio)*
-- [ ] **Instagram Insights *(optional)*:** Switch to a free *Creator* account only if you want IG Reach/Saves stats; visits & conversions are already tracked first-party in `/app/dashboard/porottoz.html`
-- [ ] **Live Deploy Check:** Deploy latest `public/app/porottoz` and `dashboard` Cloud Function so Instagram visitors hit the updated landing CTA, first-party analytics, and `<de-feedback>`
-- [ ] **Analytics Check:** Confirm `/app/dashboard/porottoz.html` logs `page_view`, `demo_budget_created`, and UTM attribution on mobile (first-party Firestore analytics — GA4 removed)
-- [ ] **Feedback Check:** Confirm `<de-feedback app="porottoz">` submissions appear in `/app/dashboard/`
+- [x] **Instagram Bio Link:** Add a bio link titled `Porottoz — Free Daily Budget App` pointing to `https://dulceeng.com.au/app/porottoz/?utm_source=instagram&utm_medium=bio&utm_campaign=launch` *(Instagram supports up to 5 bio links — no need to rewrite your personal bio)*
+- [x] **Instagram Insights *(optional)*:** Active (`View insights` visible on live post)
+- [x] **Live Deploy Check:** Deploy latest `public/app/porottoz` and `dashboard` Cloud Function so Instagram visitors hit the updated landing CTA, first-party analytics, and `<de-feedback>`
+- [x] **Analytics Check:** Confirm `/app/dashboard/porottoz.html` logs `page_view`, `demo_budget_created`, and UTM attribution on mobile (first-party Firestore analytics — GA4 removed)
+- [x] **Feedback Check:** Confirm `<de-feedback app="porottoz">` submissions appear in `/app/dashboard/`
 - [ ] **DM Link Preview Check:** Send `https://dulceeng.com.au/app/porottoz/` in a test DM and confirm `og:image` renders cleanly
 
 ---
@@ -30,7 +30,7 @@ Posts are listed in **build and publish order** across a focused 2-week launch s
 
 | Order | Post ID | Title / Angle | Format | Carina Outfit | Target Publish | Build Status | Deploy Status | Post Spec |
 | :---: | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **1** | `POST-01` | Why You Run Out of Money 4 Days Before Payday | `3:4` / `4:5` Carousel (5 slides) | Blush Skirt Suit | **Week 1 — Day 1** *(Launch)* | `Ready to Post` | `Not Deployed` | [post-01-payday-carousel.md](file:///c:/projects/company/public/app/porottoz/doc/instagram/post-01-payday-carousel.md) |
+| **1** | `POST-01` | Why You Run Out of Money 4 Days Before Payday | `3:4` / `4:5` Carousel (5 slides) | Blush Skirt Suit | **Week 1 — Day 1** *(Launch)* | `Published` | `Deployed (2026-12-30)` | [post-01-payday-carousel.md](file:///c:/projects/company/public/app/porottoz/doc/instagram/post-01-payday-carousel.md) |
 | **2** | `POST-02` | Launch Day Poll, Quick Demo & Link Sticker | `9:16` Stories (3 frames) | Casual Mint Collar | **Week 1 — Day 1** *(+1 hr after Post 01)* | `Ready to Post` | `Not Deployed` | [post-02-launch-stories.md](file:///c:/projects/company/public/app/porottoz/doc/instagram/post-02-launch-stories.md) |
 | **3** | `POST-03` | How Much Can You *Actually* Spend Today? (15s Demo) | `9:16` Reel (15 sec) | Casual Mint Collar | **Week 1 — Day 3** | `Planned` | `Not Deployed` | `post-03-demo-reel.md` *(TBD)* |
 | **4** | `POST-04` | Typical Budget Apps vs. Porottoz (Privacy Comparison) | `4:5` Carousel (4 slides) | Slate-Blue Trouser Suit | **Week 1 — Day 5** | `Planned` | `Not Deployed` | `post-04-privacy-comparison.md` *(TBD)* |
@@ -45,11 +45,11 @@ Posts are listed in **build and publish order** across a focused 2-week launch s
 Track overall campaign progress at a glance:
 
 ### Phase 1 — Launch Kickoff (Week 1, Day 1)
-- [ ] **POST-01** — [Why You Run Out of Money 4 Days Before Payday](file:///c:/projects/company/public/app/porottoz/doc/instagram/post-01-payday-carousel.md)
+- [x] **POST-01** — [Why You Run Out of Money 4 Days Before Payday](file:///c:/projects/company/public/app/porottoz/doc/instagram/post-01-payday-carousel.md)
   - [x] Creative brief & 5-slide copy finalized
   - [x] Generate 5 carousel slides (`doc/instagram/assets/post-01/slide-01.jpg` … `slide-05.jpg`)
   - [x] Visual QA & user sign-off
-  - [ ] Published on Instagram Feed (Date: `____-__-__`)
+  - [x] Published on Instagram Feed (Date: `2026-12-30`)
 - [ ] **POST-02** — [Launch Day Interactive Stories](file:///c:/projects/company/public/app/porottoz/doc/instagram/post-02-launch-stories.md) (3 frames + Poll + Link Sticker)
   - [x] Write detailed brief (`post-02-launch-stories.md`)
   - [x] Create 3 Story frames (`doc/instagram/assets/post-02/story-01.jpg` … `story-03.jpg`)
@@ -87,7 +87,7 @@ Fill in 48–72 hours after each post goes live to see what actually drives tria
 
 | Post ID | Published Date | IG Reach | Saves / Shares | Profile Visits / Clicks | GA4 `budget_created` | Feedback Notes |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| `POST-01` | — | — | — | — | — | — |
+| `POST-01` | 2026-12-30 | — | — | — | — | — |
 | `POST-02` | — | — | — | — | — | — |
 | `POST-03` | — | — | — | — | — | — |
 | `POST-04` | — | — | — | — | — | — |

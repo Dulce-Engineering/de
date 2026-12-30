@@ -10,8 +10,8 @@
 | **Target Publish** | **Week 1 — Day 1** (Launch Day) |
 | **Carina Reference Sheet** | [carina-mascot-sheet-skirt.jpg](file:///c:/projects/company/public/app/porottoz/doc/assets/carina-mascot-sheet-skirt.jpg) *(Blush Business Skirt Suit — confirmed)* |
 | **Tracked Destination** | Bio link: `https://dulceeng.com.au/app/porottoz/?utm_source=instagram&utm_medium=bio&utm_campaign=launch&utm_content=post-01` |
-| **Build Status** | `Ready to Post` *(Approved — 5 slides ready)* |
-| **Deploy Status** | `Not Deployed` |
+| **Build Status** | `Published` *(Live on Instagram — 2026-12-30)* |
+| **Deploy Status** | `Deployed (2026-12-30)` |
 
 ---
 
@@ -25,8 +25,8 @@
   - [x] [slide-04.jpg](file:///c:/projects/company/public/app/porottoz/doc/instagram/assets/post-01/slide-04.jpg) (The Payoff)
   - [x] [slide-05.jpg](file:///c:/projects/company/public/app/porottoz/doc/instagram/assets/post-01/slide-05.jpg) (CTA)
 - [x] **Step 3 — Visual QA & User Sign-Off:** Approved by user (exact spelling, margins, Carina likeness & white tail tip)
-- [ ] **Step 4 — Copy Final Review:** Confirm caption, hashtags, and alt text below
-- [ ] **Step 5 — Deploy to Instagram:** Upload all 5 slides in order, attach alt text per slide, paste caption, publish
+- [x] **Step 4 — Copy Final Review:** Confirmed personal maker-voice caption, hashtags, and alt text
+- [x] **Step 5 — Deploy to Instagram:** Published all 5 slides live on `2026-12-30`
 - [ ] **Step 6 — Cross-Promote:** Share Slide 1 to Instagram Stories immediately with a clickable Link Sticker pointing to Porottoz
 - [ ] **Step 7 — Log Performance:** Record 48-hour reach, saves, link clicks, and GA4 `budget_created` in [schedule.md](file:///c:/projects/company/public/app/porottoz/doc/instagram/schedule.md)
 
