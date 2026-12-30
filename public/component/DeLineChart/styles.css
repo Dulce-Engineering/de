@@ -1,4 +1,11 @@
 de-line-chart {
+  --c0: #000;
+  --c1: #2563eb;
+  --c2: #16a34a;
+  --c3: #d97706;
+  --c4: #dc2626;
+  --c5: #9333ea;
+
   .input-mask {
     stroke: none;
     fill: #0000;
@@ -6,8 +13,13 @@ de-line-chart {
 
   .highlight {
     visibility: hidden;
+    pointer-events: none;
     stroke: none;
     fill: #ff08;
+  }
+
+  .highlight.on {
+    visibility: visible;
   }
 
   .title {
@@ -15,10 +27,19 @@ de-line-chart {
   }
 
   .data-line {
-    --c0: #000;
-
     stroke-width: 1px;
     fill: none;
+  }
+
+  .data-bar,
+  .data-span {
+    stroke: none;
+    opacity: 0.9;
+  }
+
+  .data-bar:hover,
+  .data-span:hover {
+    opacity: 1;
   }
 
   .data-point {
@@ -32,8 +53,21 @@ de-line-chart {
     font-size: 1rem;
   }
 
-  .axis-line {
+  .axis-line,
+  .axis-tick {
     stroke: #000;
+    stroke-width: 1px;
+  }
+
+  .tick-label {
+    stroke: none;
+    fill: #000;
+    font-size: 0.75rem;
+  }
+
+  .grid-line {
+    stroke: currentColor;
+    stroke-opacity: 0.15;
     stroke-width: 1px;
   }
 }

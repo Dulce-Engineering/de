@@ -21,7 +21,39 @@ class Mock_Element
     this._value = "";
     this.checked = false;
     this._text = "";
+    this.style = {};
+    this.isConnected = false;
+    this.clientWidth = 0;
+    this.clientHeight = 0;
     this.classList = Create_Class_List();
+  }
+
+  get innerHTML()
+  {
+    const res = this._text;
+
+    return res;
+  }
+
+  set innerHTML(val)
+  {
+    this.children = [];
+    this._text = String(val ?? "");
+  }
+
+  getBoundingClientRect()
+  {
+    const rect =
+    {
+      left: 0,
+      top: 0,
+      width: this.clientWidth,
+      height: this.clientHeight,
+      right: this.clientWidth,
+      bottom: this.clientHeight
+    };
+
+    return rect;
   }
 
   get value()
@@ -88,7 +120,18 @@ class Mock_Element
 
   setAttribute(name, value)
   {
-    this.attributes[name] = String(value);
+    const str_val = String(value);
+    this.attributes[name] = str_val;
+    if (name === "class")
+    {
+      for (const cls of str_val.split(/\s+/))
+      {
+        if (cls)
+        {
+          this.classList.add(cls);
+        }
+      }
+    }
   }
 
   hasAttribute(name)
@@ -273,7 +316,33 @@ function Create_Class_List()
   {
     add: (name) => { classes.add(name); },
     remove: (name) => { classes.delete(name); },
-    contains: (name) => classes.has(name)
+    contains: (name) => classes.has(name),
+    toggle: (name, force) =>
+    {
+      let next_state = false;
+      if (force === true)
+      {
+        classes.add(name);
+        next_state = true;
+      }
+      else if (force === false)
+      {
+        classes.delete(name);
+        next_state = false;
+      }
+      else if (classes.has(name))
+      {
+        classes.delete(name);
+        next_state = false;
+      }
+      else
+      {
+        classes.add(name);
+        next_state = true;
+      }
+
+      return next_state;
+    }
   };
 
   return list;
@@ -294,6 +363,10 @@ function Matches_Selector(node, selector)
     else if (attr_has)
     {
       matched = node.hasAttribute(attr_has[1]);
+    }
+    else if (selector.startsWith("."))
+    {
+      matched = node.classList.contains(selector.slice(1));
     }
     else
     {
@@ -395,6 +468,7 @@ globalThis.customElements =
 globalThis.document =
 {
   querySelectorAll: () => [],
+  createElementNS: (_ns, tag) => new Mock_Element(tag),
   createElement: (tag) =>
   {
     let elem = null;

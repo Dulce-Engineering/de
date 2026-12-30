@@ -35,7 +35,7 @@ It includes general-purpose components residing directly in `public/component/`,
 | [DeInputRepeat](./DeInputRepeat) | `DeInputRepeat` | `<de-input-repeat>` | *None* | Recurrence scheduler component for configuring event repeat rules across daily, weekly, monthly, and yearly intervals. |
 | [DeInputTree](./DeInputTree) | `DeInputTree` | `<de-input-tree>` | *None* | Hierarchical tree input control rendering nested items with checkboxes for multiple selection. |
 | [DeIntersection](./DeIntersection) | `DeIntersection` | `<de-intersection>` | [readme.md](./DeIntersection/readme.md) | Viewport observer wrapping `IntersectionObserver` to toggle CSS classes on target elements as they scroll into view. |
-| [DeLineChart](./DeLineChart) | `DeLineChart` | `<de-line-chart>` | [readme.md](./DeLineChart/readme.md) | Interactive SVG line chart supporting multiple data series, curve interpolation, axis labels, highlight ranges, and clicks. |
+| [DeLineChart](./DeLineChart) | `DeLineChart` | `<de-line-chart>` | [readme.md](./DeLineChart/readme.md) | Interactive SVG chart supporting smooth curves, straight lines, vertical bar/column charts, horizontal time-span charts, multi-series data, optional ticks/gridlines, date formatting, highlight ranges, and click selection. |
 | [DeLink](./DeLink) | `DeLink` | `<de-link>` | [readme.md](./DeLink/readme.md) | Hyperlink component wrapping an anchor (`<a>`) tag targeting a new tab (`target="_blank"`) with dynamic `.value` binding. |
 | [DeRange](./DeRange) | `DeRange` | `<de-range>` | [readme.md](./DeRange/readme.md) | Range slider combining a native `<input type="range">` with a synchronized real-time numeric and percentage display. |
 | [DeSelectImg](./DeSelectImg) | `DeSelectImg` | `<de-select-img>` | *None* | Image dropdown component displaying the currently selected image and expanding an options picker to select another. |
@@ -240,7 +240,7 @@ It includes general-purpose components residing directly in `public/component/`,
 - **Tag Name**: `<de-line-chart>`
 - **Directory**: `public/component/DeLineChart`
 - **Documentation**: [readme.md](./DeLineChart/readme.md)
-- **Description**: Interactive vector SVG line chart component. Supports single or multi-series datasets, smooth interpolation, axis labels, highlight ranges, and custom click interaction events.
+- **Description**: Interactive vector SVG chart component supporting `smooth`, `line`, `bar`/`column`, and `span` modes. Handles single or multi-series datasets, custom `name-x`/`name-y` field mapping, date parsing/formatting, optional axis ticks and horizontal gridlines, highlight ranges, and click selection events.
 
 ### DeLink
 - **Class Name**: `DeLink`
