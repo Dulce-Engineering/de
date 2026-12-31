@@ -1,0 +1,198 @@
+de-input-period
+{
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+de-input-period .period-summary
+{
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  width: 100%;
+  border-bottom: 1px solid var(--period-border-color, var(--red, #ccc));
+  padding-bottom: 4px;
+  margin-top: 8px;
+}
+
+de-input-period .period-summary:focus-within
+{
+  border-bottom-color: var(--period-focus-color, var(--white, currentColor));
+}
+
+de-input-period .period-display
+{
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+de-input-period .period-display:focus-visible
+{
+  border-bottom: none;
+  outline: none;
+}
+
+de-input-period .period-open-btn
+{
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  margin: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--period-icon-color, var(--white, currentColor));
+  cursor: pointer;
+  line-height: 0;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+de-input-period .period-open-btn:hover,
+de-input-period .period-open-btn:focus-visible
+{
+  color: var(--period-accent-color, var(--orange, currentColor));
+  transform: scale(1.08);
+  outline: none;
+}
+
+de-input-period .period-open-btn svg
+{
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+de-input-period dialog.period-dlg
+{
+  width: min(560px, 94vw);
+  padding: 0;
+}
+
+de-input-period .period-dlg-panel
+{
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: calc(100vh - 90px);
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 24px 24px;
+  color: var(--white, inherit);
+  border: 10px double var(--orange, #888);
+}
+
+de-input-period .period-dlg-panel main
+{
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 0;
+  padding: 0 0 8px 0;
+}
+
+de-input-period .period-fields
+{
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  align-items: start;
+}
+
+de-input-period .period-unit
+{
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
+}
+
+de-input-period .period-unit > label
+{
+  justify-content: center;
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--orange, inherit);
+}
+
+de-input-period .period-unit de-input-int
+{
+  width: 100%;
+}
+
+de-input-period .period-unit de-input-int .int-input
+{
+  text-align: center;
+}
+
+/* Stack quick-add and reset buttons vertically below each integer input */
+de-input-period .period-unit de-input-int .int-btns
+{
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+
+de-input-period .period-unit de-input-int .int-add-btn,
+de-input-period .period-unit de-input-int .int-reset-btn
+{
+  width: 100%;
+  min-width: 0;
+  padding: 5px 6px;
+  text-align: center;
+}
+
+de-input-period .period-dlg-panel footer
+{
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 4px;
+  flex-shrink: 0;
+}
+
+@media screen and (max-width: 768px)
+{
+  de-input-period dialog.period-dlg
+  {
+    width: 94vw;
+  }
+
+  de-input-period .period-dlg-panel
+  {
+    padding: 16px 12px;
+    border-width: 6px;
+  }
+
+  de-input-period .period-fields
+  {
+    gap: 8px;
+  }
+
+  de-input-period .period-unit > label
+  {
+    font-size: 0.9rem;
+  }
+}

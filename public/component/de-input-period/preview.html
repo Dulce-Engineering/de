@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>de-input-period Preview</title>
+    <link rel="stylesheet" href="../de-input-int/style.css">
+    <link rel="stylesheet" href="./style.css">
+    <style>
+      :root
+      {
+        --green: #0B3F30;
+        --orange: #E39828;
+        --red: #EA572A;
+        --white: #EBD5B8;
+      }
+
+      *
+      {
+        box-sizing: border-box;
+      }
+
+      body
+      {
+        margin: 0;
+        padding: 24px;
+        min-height: 100vh;
+        font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+        background: radial-gradient(circle at 50% 10%, var(--green) 10%, #051F18 100%);
+        color: var(--white);
+      }
+
+      .preview-wrap
+      {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 22px 26px;
+        border: 6px double var(--orange);
+        border-radius: 8px;
+        background: rgba(11, 63, 48, 0.72);
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      h1
+      {
+        margin: 0;
+        font-size: 1.35rem;
+        color: var(--orange);
+      }
+
+      .field-card
+      {
+        padding: 14px 16px;
+        border: 1px solid rgba(227, 152, 40, 0.45);
+        border-radius: 6px;
+        background: rgba(5, 31, 24, 0.55);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .field-card > label
+      {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--orange);
+      }
+
+      input[type="text"],
+      input[type="number"]
+      {
+        border: none;
+        border-bottom: 1px solid var(--red);
+        background: transparent;
+        color: var(--white);
+        font-size: 1.15rem;
+        padding: 4px 2px;
+      }
+
+      input:focus-visible
+      {
+        outline: none;
+        border-bottom-color: var(--white);
+      }
+
+      dialog
+      {
+        background: radial-gradient(circle farthest-corner at 50% 10%, var(--green) 10%, #051F18 100%) no-repeat;
+        border: none;
+        color: var(--white);
+      }
+
+      dialog::backdrop
+      {
+        background: radial-gradient(circle farthest-corner at center, #000a, #0004);
+      }
+
+      dialog header
+      {
+        text-align: center;
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: var(--red);
+      }
+
+      button
+      {
+        background-color: var(--orange);
+        color: var(--green);
+        border: 2px solid transparent;
+        border-radius: 999px;
+        padding: 8px 18px;
+        font-size: 0.9rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .readout
+      {
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        font-size: 0.82rem;
+        opacity: 0.88;
+      }
+    </style>
+    <script type="module">
+      import "./index.js";
+
+      function Update_Readouts()
+      {
+        empty_readout.textContent = `value: "${empty_period.value}"`;
+        preset_readout.textContent = `value: "${preset_period.value}"`;
+      }
+
+      empty_period.addEventListener("change", Update_Readouts);
+      preset_period.addEventListener("change", Update_Readouts);
+
+      preset_period.value = { days: 0, hours: 1, minutes: 30, seconds: 0 };
+      Update_Readouts();
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("open") === "1")
+      {
+        preset_period.Open_Dialog();
+      }
+    </script>
+  </head>
+
+  <body>
+    <main class="preview-wrap">
+      <h1>&lt;de-input-period&gt; Preview</h1>
+
+      <section class="field-card">
+        <label>Default (Empty)</label>
+        <de-input-period id="empty_period"></de-input-period>
+        <div id="empty_readout" class="readout">value: ""</div>
+      </section>
+
+      <section class="field-card">
+        <label>Pre-filled (1 hour, 30 minutes)</label>
+        <de-input-period id="preset_period"></de-input-period>
+        <div id="preset_readout" class="readout">value: "5400000"</div>
+      </section>
+    </main>
+  </body>
+
+</html>

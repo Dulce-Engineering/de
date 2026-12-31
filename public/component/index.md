@@ -31,7 +31,7 @@ It includes general-purpose components residing directly in `public/component/`,
 | [DeInputList](./DeInputList) | `DeInputList` | `<de-input-list>` | [readme.md](./DeInputList/readme.md) | Dynamic list manager that maintains an array of items and renders each item using an internal template and render events. |
 | [DeInputPassword](./DeInputPassword) | `DeInputPassword` | `<de-input-password>` | *None* | Password input control with an interactive toggle button to switch between hidden and plain text visibility. |
 | [DeInputPdf](./DeInputPdf) | `DeInputPdf` | `<de-input-pdf>` | *None* | File input control restricted to selecting and validating PDF documents (`application/pdf`). |
-| [DeInputPeriod](./DeInputPeriod) | `DeInputPeriod` | `<de-input-period>` | *None* | Duration input component with separate fields for Days, Hours, Minutes, and Seconds, converting values to total milliseconds. |
+| [de-input-period](./de-input-period) | `DeInputPeriod` | `<de-input-period>` | [readme.md](./de-input-period/readme.md) | Duration input displaying a read-only period summary with an edit button opening a modal dialog of four `<de-input-int>` controls (Days, Hours, Minutes, Seconds) with vertical quick-add buttons. |
 | [DeInputRefNo](./DeInputRefNo) | `DeInputRefNo` | `<de-input-refno>` | *None* | Reference number input field that strictly restricts and sanitizes input to numeric digits only. |
 | [de-input-repeat](./de-input-repeat) | `DeInputRepeat` | `<de-input-repeat>` | [readme.md](./de-input-repeat/readme.md) | Recurrence scheduler component for configuring event repeat rules across daily, weekly, monthly, and yearly intervals. |
 | [DeInputTree](./DeInputTree) | `DeInputTree` | `<de-input-tree>` | *None* | Hierarchical tree input control rendering nested items with checkboxes for multiple selection. |
@@ -208,12 +208,12 @@ It includes general-purpose components residing directly in `public/component/`,
 - **Documentation**: *None*
 - **Description**: PDF file upload element restricted to `application/pdf` MIME types with client-side file type validation.
 
-### DeInputPeriod
+### de-input-period
 - **Class Name**: `DeInputPeriod`
 - **Tag Name**: `<de-input-period>`
-- **Directory**: `public/component/DeInputPeriod`
-- **Documentation**: *None*
-- **Description**: Duration input component with four numeric inputs (Days, Hours, Minutes, Seconds). Calculates and returns the cumulative time period in milliseconds via `.value`.
+- **Directory**: `public/component/de-input-period`
+- **Documentation**: [readme.md](./de-input-period/readme.md)
+- **Description**: Relative duration input rendering a compact read-only summary (`"No period"`, `"25 minutes"`, `"1 hour, 30 minutes"`) with an edit trigger button that opens a modal `<dialog>` containing four `<de-input-int>` components (Days, Hours, Minutes, Seconds) with vertical quick-add button stacks, converting values to total milliseconds.
 
 ### DeInputRefNo
 - **Class Name**: `DeInputRefNo`
