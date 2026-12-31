@@ -5,7 +5,7 @@ import "../component/de-task/index.js?v=6";
 import "../component/de-event-dlg/index.js?v=6";
 import "../component/de-task-dlg/index.js?v=6";
 import "/component/DeInputPeriod/index.js?v=5";
-import "/component/DeInputRepeat/index.js?v=5";
+import "/component/de-input-repeat/index.js?v=5";
 import "/component/DeDialogForm/index.js?v=5";
 import "/component/de-feedback/index.js";
 import "/app/jopr/component/de-field/index.js?v=5";

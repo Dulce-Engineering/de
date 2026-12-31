@@ -122,6 +122,10 @@ Refactor persistence behind a clean storage provider interface so users can choo
 
 ## 4. UI/UX Backlog
 
+- [ ] Upgrade de-input-repeat component to open a separate dialog
+- [ ] Upgrade de-input-period component to open a separate dialog
+- [ ] create separate dialogs for events, timers, and tasks
+
 - [ ] Group events by day with collapsible chronological headers
 - [ ] Show an import preview & conflict dialog before saving loaded `.ics` / `.json` events and tasks
 - [ ] Add list / Kanban board view switcher and compact filter bar styled in the Victorian brass/enamel palette ([design-brief.md](./design-brief.md))

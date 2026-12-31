@@ -1,5 +1,46 @@
+/**
+ * @file index.js — `DeInputRepeat` (`<de-input-repeat>`) Web Component for configuring
+ * event and timer recurrence rules (repeat interval, time scale, weekly weekdays, and
+ * monthly recurrence mode).
+ *
+ * @module component/de-input-repeat
+ */
+
 import Utils from "../../lib/Utils.js";
 
+/**
+ * Valid recurrence time scale identifiers.
+ *
+ * @typedef {"SCALE_DAY"|"SCALE_WEEK"|"SCALE_MONTH"|"SCALE_YEAR"} RepeatScale
+ */
+
+/**
+ * Valid weekly recurrence weekday identifiers.
+ *
+ * @typedef {"WEEKDAYS_MONDAY"|"WEEKDAYS_TUESDAY"|"WEEKDAYS_WEDNESDAY"|"WEEKDAYS_THURSDAY"|"WEEKDAYS_FRIDAY"|"WEEKDAYS_SATURDAY"|"WEEKDAYS_SUNDAY"} RepeatWeekday
+ */
+
+/**
+ * Valid monthly recurrence mode identifiers.
+ *
+ * @typedef {"MONTH_DAY"|"MONTH_WEEK"} RepeatMonthMode
+ */
+
+/**
+ * Recurrence rule payload read from and written to `DeInputRepeat.prototype.value`.
+ *
+ * @typedef {Object} RepeatValue
+ * @property {number} rate - Repeat interval count (`0` means non-recurring / one-time).
+ * @property {RepeatScale} scale - Time unit scale (`SCALE_DAY`, `SCALE_WEEK`, `SCALE_MONTH`, or `SCALE_YEAR`).
+ * @property {RepeatWeekday[]|null} weekdays - Selected weekdays when `scale` is `"SCALE_WEEK"`, or `null` otherwise (or if none checked).
+ * @property {RepeatMonthMode|null} month - Selected monthly mode (`"MONTH_DAY"` or `"MONTH_WEEK"`) when `scale` is `"SCALE_MONTH"`, or `null` otherwise.
+ */
+
+/**
+ * Weekday shortcut property keys ordered by `Date.prototype.getDay()` index (`0 = sunday` .. `6 = saturday`).
+ *
+ * @type {string[]}
+ */
 const DAY_KEYS =
 [
   "sunday",
@@ -11,6 +52,11 @@ const DAY_KEYS =
   "saturday"
 ];
 
+/**
+ * Lookup map from serialized `WEEKDAYS_*` value strings to internal checkbox `cid` shortcut property names.
+ *
+ * @type {Object<RepeatWeekday, string>}
+ */
 const WEEKDAY_VALUE_TO_KEY =
 {
   "WEEKDAYS_MONDAY": "monday",
@@ -23,17 +69,57 @@ const WEEKDAY_VALUE_TO_KEY =
 };
 
 /**
- * DeInputRepeat is a custom web component for configuring timer recurrence rules
- * (repeat interval, time scale, and weekly weekdays).
+ * `DeInputRepeat` is a custom Web Component for configuring event and timer recurrence rules
+ * (repeat interval, time scale, weekly weekday checkboxes, and monthly mode).
  *
  * @customElement de-input-repeat
- * @property {number|string|Date|null} date - Anchor start date used for default weekday and monthly labels.
- * @property {{ rate: number, scale: string, weekdays: string[]|null, month: string|null }} value - Current recurrence configuration.
+ * @extends HTMLElement
+ * @slot header - Optional content prepended inside the primary `"Repeat every"` `<label>` (such as an info button and popover).
+ * @property {number|string|Date|null} date - Write-only anchor start date used for default weekly day selection and monthly label text.
+ * @property {RepeatValue} value - Gets or sets the current recurrence configuration.
+ * @property {number|string|Date|null} start_date - Stored anchor start date timestamp or value.
+ * @property {boolean} weekdays_touched - Whether weekday checkboxes have been manually changed or loaded via `value`.
+ * @property {HTMLInputElement} repeat_every - Numeric repeat interval input (`cid="repeat_every"`).
+ * @property {HTMLSelectElement} repeat_scale - Time scale dropdown (`cid="repeat_scale"`).
+ * @property {HTMLDivElement} repeat_weekdays - Weekly weekday checkbox container (`cid="repeat_weekdays"`).
+ * @property {HTMLInputElement} monday - Monday checkbox (`cid="monday"`).
+ * @property {HTMLInputElement} tuesday - Tuesday checkbox (`cid="tuesday"`).
+ * @property {HTMLInputElement} wednesday - Wednesday checkbox (`cid="wednesday"`).
+ * @property {HTMLInputElement} thursday - Thursday checkbox (`cid="thursday"`).
+ * @property {HTMLInputElement} friday - Friday checkbox (`cid="friday"`).
+ * @property {HTMLInputElement} saturday - Saturday checkbox (`cid="saturday"`).
+ * @property {HTMLInputElement} sunday - Sunday checkbox (`cid="sunday"`).
+ * @property {HTMLSelectElement} repeat_month - Monthly recurrence mode dropdown (`cid="repeat_month"`).
+ * @property {HTMLSpanElement} month_day - Day-of-month label span (`cid="month_day"`).
+ * @property {HTMLSpanElement} position - Ordinal week-of-month label span (`cid="position"`).
+ * @property {HTMLSpanElement} day_name - Weekday name label span (`cid="day_name"`).
+ *
+ * @example
+ * <de-input-repeat id="repeat_input">
+ *   <button slot="header" type="button">i</button>
+ * </de-input-repeat>
+ *
+ * @example
+ * repeat_input.date = "2026-12-30";
+ * repeat_input.value = {
+ *   rate: 1,
+ *   scale: "SCALE_WEEK",
+ *   weekdays: ["WEEKDAYS_MONDAY", "WEEKDAYS_FRIDAY"],
+ *   month: null
+ * };
  */
 class DeInputRepeat extends HTMLElement
 {
+  /**
+   * Custom element tag name registered via `Utils.Register_Element`.
+   *
+   * @type {string}
+   */
   static tname = "de-input-repeat";
 
+  /**
+   * Initializes the `DeInputRepeat` instance, binds `On_*` event handlers, and sets default state.
+   */
   constructor()
   {
     super();
@@ -42,6 +128,12 @@ class DeInputRepeat extends HTMLElement
     this.weekdays_touched = false;
   }
 
+  /**
+   * Lifecycle callback invoked when the element is inserted into the DOM.
+   * Renders internal controls and attaches a `reset` listener to any enclosing `<form>`.
+   *
+   * @returns {void}
+   */
   connectedCallback()
   {
     this.Render();
@@ -54,6 +146,15 @@ class DeInputRepeat extends HTMLElement
 
   // properties ===================================================================================
 
+  /**
+   * Sets the anchor start date used to refresh monthly option labels and—when weekly recurrence
+   * is active and untouched—auto-select the anchor date's weekday.
+   *
+   * Accepts an ISO date string (`"YYYY-MM-DD"`), millisecond timestamp, `Date`, or falsy value
+   * (which falls back to `Date.now()`).
+   *
+   * @param {number|string|Date|null|undefined} value - Anchor start date.
+   */
   set date(value)
   {
     if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.trim()))
@@ -73,6 +174,11 @@ class DeInputRepeat extends HTMLElement
     }
   }
 
+  /**
+   * Reads the current recurrence rule from the component's form controls.
+   *
+   * @returns {RepeatValue} Normalized recurrence configuration object.
+   */
   get value()
   {
     let weekdays = null;
@@ -101,6 +207,15 @@ class DeInputRepeat extends HTMLElement
     return res;
   }
 
+  /**
+   * Populates the component's controls from a recurrence configuration object, or resets
+   * to a non-recurring default (`rate: 0`, `scale: "SCALE_DAY"`) when falsy.
+   *
+   * Supports `occurrence.weekdays` as either an array of `WEEKDAYS_*` strings or a
+   * comma-separated string.
+   *
+   * @param {Partial<RepeatValue>|null|undefined} occurrence - Recurrence rule to load, or `null` to reset.
+   */
   set value(occurrence)
   {
     this.Clear_Weekdays();
@@ -146,6 +261,11 @@ class DeInputRepeat extends HTMLElement
 
   // helpers ======================================================================================
 
+  /**
+   * Unchecks all seven weekday checkboxes (`monday` through `sunday`).
+   *
+   * @returns {void}
+   */
   Clear_Weekdays()
   {
     for (const key of DAY_KEYS)
@@ -157,11 +277,22 @@ class DeInputRepeat extends HTMLElement
     }
   }
 
+  /**
+   * Checks whether at least one weekday checkbox is currently selected.
+   *
+   * @returns {boolean} `true` if any weekday checkbox is checked, otherwise `false`.
+   */
   Has_Selected_Weekday()
   {
     return DAY_KEYS.some(key => this[key]?.checked);
   }
 
+  /**
+   * Clears all weekday checkboxes and selects the single weekday matching `this.start_date`
+   * (or today's date when `start_date` is unset).
+   *
+   * @returns {void}
+   */
   Select_Default_Weekday()
   {
     this.Clear_Weekdays();
@@ -174,7 +305,14 @@ class DeInputRepeat extends HTMLElement
   }
 
   // events =======================================================================================
-  
+
+  /**
+   * Handles changes on the `repeat_scale` `<select>`.
+   * Shows or hides `repeat_weekdays` for `"SCALE_WEEK"` and selects a default weekday
+   * if weekly mode is entered with no days checked.
+   *
+   * @returns {void}
+   */
   On_Repeat_Scale_Change()
   {
     const is_weekly = this.repeat_scale.value == "SCALE_WEEK";
@@ -186,11 +324,23 @@ class DeInputRepeat extends HTMLElement
     }
   }
 
+  /**
+   * Marks weekday selection as user-modified so subsequent `date` updates do not
+   * overwrite the user's chosen days.
+   *
+   * @returns {void}
+   */
   On_Weekday_Change()
   {
     this.weekdays_touched = true;
   }
 
+  /**
+   * Handles enclosing `<form>` `reset` events by clearing weekday selections, hiding
+   * scale-specific sub-controls, resetting `start_date` to now, and refreshing monthly labels.
+   *
+   * @returns {void}
+   */
   On_Reset()
   {
     this.weekdays_touched = false;
@@ -203,6 +353,12 @@ class DeInputRepeat extends HTMLElement
 
   // rendering ====================================================================================
 
+  /**
+   * Updates the dynamic monthly option label spans (`month_day`, `position`, `day_name`)
+   * based on `this.start_date` (e.g., day `30`, ordinal `"fifth"`, weekday `"Wednesday"`).
+   *
+   * @returns {void}
+   */
   Update_Month()
   {
     let day = "", position = "", day_name = "";
@@ -241,6 +397,12 @@ class DeInputRepeat extends HTMLElement
     if (this.day_name) this.day_name.innerText = day_name;
   }
 
+  /**
+   * Renders the component template, projects any slotted `header` content via `Utils.toDocument`,
+   * binds `cid` element shortcuts, and attaches `change` listeners to scale and weekday controls.
+   *
+   * @returns {void}
+   */
   Render()
   {
     const html = `

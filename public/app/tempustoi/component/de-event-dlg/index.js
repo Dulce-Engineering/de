@@ -1,6 +1,6 @@
 import DE from "/component/DeDial/dedial.js?v=5";
 import "/component/DeInputPeriod/index.js?v=5";
-import "/component/DeInputRepeat/index.js?v=5";
+import "/component/de-input-repeat/index.js?v=5";
 import Recurrence from "../../lib/Recurrence.js?v=5";
 import Utils from "/lib/Utils.js?v=5";
 

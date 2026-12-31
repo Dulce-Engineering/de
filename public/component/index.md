@@ -32,7 +32,7 @@ It includes general-purpose components residing directly in `public/component/`,
 | [DeInputPdf](./DeInputPdf) | `DeInputPdf` | `<de-input-pdf>` | *None* | File input control restricted to selecting and validating PDF documents (`application/pdf`). |
 | [DeInputPeriod](./DeInputPeriod) | `DeInputPeriod` | `<de-input-period>` | *None* | Duration input component with separate fields for Days, Hours, Minutes, and Seconds, converting values to total milliseconds. |
 | [DeInputRefNo](./DeInputRefNo) | `DeInputRefNo` | `<de-input-refno>` | *None* | Reference number input field that strictly restricts and sanitizes input to numeric digits only. |
-| [DeInputRepeat](./DeInputRepeat) | `DeInputRepeat` | `<de-input-repeat>` | *None* | Recurrence scheduler component for configuring event repeat rules across daily, weekly, monthly, and yearly intervals. |
+| [de-input-repeat](./de-input-repeat) | `DeInputRepeat` | `<de-input-repeat>` | [readme.md](./de-input-repeat/readme.md) | Recurrence scheduler component for configuring event repeat rules across daily, weekly, monthly, and yearly intervals. |
 | [DeInputTree](./DeInputTree) | `DeInputTree` | `<de-input-tree>` | *None* | Hierarchical tree input control rendering nested items with checkboxes for multiple selection. |
 | [DeIntersection](./DeIntersection) | `DeIntersection` | `<de-intersection>` | [readme.md](./DeIntersection/readme.md) | Viewport observer wrapping `IntersectionObserver` to toggle CSS classes on target elements as they scroll into view. |
 | [DeLineChart](./DeLineChart) | `DeLineChart` | `<de-line-chart>` | [readme.md](./DeLineChart/readme.md) | Interactive SVG chart supporting smooth curves, straight lines, vertical bar/column charts, horizontal time-span charts, multi-series data, optional ticks/gridlines, date formatting, highlight ranges, and click selection. |
@@ -214,12 +214,12 @@ It includes general-purpose components residing directly in `public/component/`,
 - **Documentation**: *None*
 - **Description**: Specialized reference number text input that enforces numeric-only characters by intercepting keyboard strokes, paste events, and input mutations.
 
-### DeInputRepeat
+### de-input-repeat
 - **Class Name**: `DeInputRepeat`
 - **Tag Name**: `<de-input-repeat>`
-- **Directory**: `public/component/DeInputRepeat`
-- **Documentation**: *None*
-- **Description**: Event recurrence selector allowing users to configure repetition rules (rate, daily/weekly/monthly/yearly scale, days of week, month day, end date or occurrences).
+- **Directory**: `public/component/de-input-repeat`
+- **Documentation**: [readme.md](./de-input-repeat/readme.md)
+- **Description**: Event and timer recurrence selector allowing users to configure repeat interval (`rate`), scale (`SCALE_DAY`, `SCALE_WEEK`, `SCALE_MONTH`, `SCALE_YEAR`), weekly weekday multi-selection, and monthly recurrence mode (`MONTH_DAY`, `MONTH_WEEK`).
 
 ### DeInputTree
 - **Class Name**: `DeInputTree`
