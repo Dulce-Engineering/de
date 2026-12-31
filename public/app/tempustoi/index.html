@@ -519,14 +519,16 @@
         font-size: 1.4rem;
         padding: 5% 10%;
       }
-      #tasks_elem
+      #tasks_elem,
+      #timers_elem
       {
         width: 100%;
         display: flex;
         flex-direction: column;
         align-items: center;
       }
-      #tasks_elem:empty
+      #tasks_elem:empty,
+      #timers_elem:empty
       {
         display: none;
       }
@@ -544,7 +546,9 @@
       {
         border-top: none;
       }
-      #tasks_elem:not(:empty) + #timers_elem .timer-panel:first-child
+      #tasks_elem:not(:empty) ~ #timers_elem .timer-panel:first-child,
+      #tasks_elem:not(:empty) ~ #events_elem .timer-panel:first-child,
+      #timers_elem:not(:empty) ~ #events_elem .timer-panel:first-child
       {
         border-top: 1px dashed var(--orange);
       }
@@ -1326,7 +1330,7 @@
     <link rel="stylesheet" href="/component/de-input-int/style.css?v=1">
     <link rel="stylesheet" href="/component/de-input-period/style.css?v=6">
     <link rel="stylesheet" href="/component/de-input-repeat/style.css?v=6">
-    <script id="main" type="module" src="./lib/index.js?v=10"></script>
+    <script id="main" type="module" src="./lib/index.js?v=11"></script>
   </head>
 
   <body>
@@ -1577,7 +1581,9 @@
 
     <section id="tasks_elem"></section>
 
-    <main id="timers_elem"></main>
+    <section id="timers_elem"></section>
+
+    <main id="events_elem"></main>
 
     <de-event-dlg id="timer_edit_dlg"></de-event-dlg>
 

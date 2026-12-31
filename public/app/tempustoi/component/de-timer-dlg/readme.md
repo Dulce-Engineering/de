@@ -32,7 +32,7 @@ timer_dlg.addEventListener("ok", (e) =>
 timer_dlg.Show_Modal(null);
 
 // Edit an existing timer
-timer_dlg.Show_Modal({ id: "t1", title: "Focus Sprint", description: "Deep work", time: 1500000 });
+timer_dlg.Show_Modal({ id: "t1", title: "Focus Sprint", description: "Deep work", time: Date.now() + 1500000 });
 ```
 
 ## Slots
@@ -47,7 +47,7 @@ None.
 
 | Property | Access | Type | Description |
 | :--- | :--- | :--- | :--- |
-| `value` | Read / Write | `{ title: string, description: string \| null, time: number }` | Reads and writes timer form fields (`time` is integer milliseconds). Setting `null` resets the form. |
+| `value` | Read / Write | `{ title: string, description: string \| null, time: number }` | Reads and writes timer form fields (`time` is the target occurrence epoch timestamp in milliseconds, computed as `Date.now() + duration`). Setting `null` resets the form. |
 | `timer` | Read | `Object \| null` | Original timer record being edited, or `null` when creating a new timer. |
 | `dlg` | Read | `HTMLDialogElement` | Underlying `<dialog>` element (`cid="dlg"`). |
 | `form_elem` | Read | `HTMLFormElement` | Underlying `<form method="dialog">` (`cid="form_elem"`). |

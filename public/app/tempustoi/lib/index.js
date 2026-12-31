@@ -4,7 +4,7 @@ import "../component/de-event/index.js?v=6";
 import "../component/de-task/index.js?v=6";
 import "../component/de-event-dlg/index.js?v=9";
 import "../component/de-task-dlg/index.js?v=6";
-import "../component/de-timer-dlg/index.js?v=1";
+import "../component/de-timer-dlg/index.js?v=2";
 import "/component/de-input-period/index.js?v=6";
 import "/component/de-input-repeat/index.js?v=6";
 import "/component/DeDialogForm/index.js?v=5";
@@ -124,6 +124,8 @@ async function Main()
   const alarmed_timers = await Check_Startup_Alarms();
   const tasks = await Select_Tasks();
   Render_Tasks(tasks);
+  const duration_timers = await Select_Duration_Timers();
+  Render_Duration_Timers(duration_timers);
   const timers = await Select_Timers();
   Render_Timers(timers);
   Update_Nav();
@@ -422,10 +424,12 @@ async function On_Click_Del_All_Ok()
     event_elem.Stop();
   }
 
+  events_elem.replaceChildren();
   timers_elem.replaceChildren();
   Update_Nav();
 
   await Delete_Timers();
+  await Delete_Duration_Timers();
   Track_Event("timer_deleted");
 }
 
@@ -578,7 +582,7 @@ function Render_Timers(timers)
 {
   if (timers)
   {
-    document.querySelectorAll(".timer-panel").forEach((elem) => elem.remove());
+    events_elem.replaceChildren();
 
     Sort_Timers(timers);
     for (const timer of timers)
@@ -596,11 +600,10 @@ function Render_Timers(timers)
 
 function Update_Nav()
 {
-  const event_elems = document.querySelectorAll("de-event");
-  const task_elems = document.querySelectorAll("de-task");
-  const has_timers = event_elems.length > 0;
-  const has_tasks = task_elems.length > 0;
-  const has_items = has_timers || has_tasks;
+  const has_events = events_elem.querySelectorAll("de-event").length > 0;
+  const has_duration_timers = timers_elem.querySelectorAll("de-event").length > 0;
+  const has_tasks = tasks_elem.querySelectorAll("de-task").length > 0;
+  const has_items = has_events || has_duration_timers || has_tasks;
 
   if (typeof landing_elem !== "undefined" && landing_elem)
   {
@@ -609,9 +612,9 @@ function Update_Nav()
 
   bk.hidden = has_items;
   about_btn.hidden = !has_items;
-  del_all_btn.hidden = !has_timers;
-  save_btn.hidden = !has_timers;
-  download_ics_btn.hidden = !has_timers;
+  del_all_btn.hidden = !(has_events || has_duration_timers);
+  save_btn.hidden = !has_events;
+  download_ics_btn.hidden = !has_events;
 
   if (window.matchMedia("(display-mode: standalone)").matches)
   {
@@ -644,7 +647,7 @@ function Alarm_On(timer)
     const timeout_id = setTimeout(() => Alarm_Off(timer), 30000);
     active_alarms.set(timer.id, timeout_id);
 
-    const panel_elem = document.getElementById("panel_" + timer.id);
+    const panel_elem = document.getElementById("panel_" + timer.id) || document.getElementById("timer_panel_" + timer.id);
     if (panel_elem)
     {
       panel_elem.Set_Alarm(true);
@@ -668,7 +671,7 @@ async function Alarm_Off(timer)
       alarm.currentTime = 0;
     }
 
-    const panel_elem = document.getElementById("panel_" + timer.id);
+    const panel_elem = document.getElementById("panel_" + timer.id) || document.getElementById("timer_panel_" + timer.id);
     if (panel_elem)
     {
       panel_elem.Set_Alarm(false);
@@ -1168,7 +1171,7 @@ function Render_Timer(timer)
   const event_elem = document.createElement("de-event");
   event_elem.id = "panel_" + timer.id;
   event_elem.classList.add("timer-panel");
-  timers_elem.append(event_elem);
+  events_elem.append(event_elem);
 
   event_elem.value = timer;
   if (active_alarms.has(timer.id))
@@ -1496,6 +1499,180 @@ async function Delete_Task(id)
   await db.Delete(TASK_TABLE, [id]);
 }
 
+// duration timers ==========================================================================
+
+/**
+ * Comparator that sorts duration timers by their target occurrence timestamp ascending
+ * (earliest occurrence at the top; timers without a valid time placed last).
+ *
+ * @param {DurationTimer} t1 - First duration timer.
+ * @param {DurationTimer} t2 - Second duration timer.
+ * @returns {number} Sort order difference.
+ */
+function By_Occurrence_Time(t1, t2)
+{
+  let res = 0;
+
+  if (!t1.time && !t2.time)
+  {
+    res = 0;
+  }
+  else if (!t1.time)
+  {
+    res = 1;
+  }
+  else if (!t2.time)
+  {
+    res = -1;
+  }
+  else
+  {
+    res = t1.time - t2.time;
+  }
+
+  return res;
+}
+
+/**
+ * Sorts duration timers in place so the earliest occurrence appears at the top.
+ *
+ * @param {Array<DurationTimer>} timers - Array of duration timers to sort.
+ * @returns {void}
+ */
+function Sort_Duration_Timers(timers)
+{
+  if (Array.isArray(timers))
+  {
+    timers.sort(By_Occurrence_Time);
+  }
+}
+
+/**
+ * Renders all duration timers into `<section id="timers_elem">` ordered earliest-first.
+ *
+ * @param {Array<DurationTimer>} timers - Array of duration timers to render.
+ * @returns {void}
+ */
+function Render_Duration_Timers(timers)
+{
+  if (timers)
+  {
+    timers_elem.replaceChildren();
+    Sort_Duration_Timers(timers);
+    for (const timer of timers)
+    {
+      Render_Duration_Timer(timer);
+    }
+  }
+}
+
+/**
+ * Creates, appends, and wires a `<de-event>` panel for a single duration timer inside `timers_elem`.
+ *
+ * @param {DurationTimer} timer - Duration timer record to render.
+ * @returns {void}
+ */
+function Render_Duration_Timer(timer)
+{
+  const panel_elem = document.createElement("de-event");
+  panel_elem.id = "timer_panel_" + timer.id;
+  panel_elem.classList.add("timer-panel");
+  timers_elem.append(panel_elem);
+
+  panel_elem.value = timer;
+  if (active_alarms.has(timer.id))
+  {
+    panel_elem.Set_Alarm(true);
+  }
+
+  panel_elem.addEventListener("view", On_Click_View_Btn);
+  panel_elem.addEventListener("edit", On_Click_Duration_Timer_Edit);
+  panel_elem.addEventListener("delete", On_Click_Duration_Timer_Delete);
+  panel_elem.addEventListener("quiet", On_Click_Duration_Timer_Quiet);
+  panel_elem.addEventListener("completed", On_Duration_Timer_Completed);
+}
+
+/**
+ * Opens `timer_dlg` to edit an existing duration timer.
+ *
+ * @param {CustomEvent} e - Edit event dispatched by `<de-event>` inside `timers_elem`.
+ * @returns {void}
+ */
+function On_Click_Duration_Timer_Edit(e)
+{
+  const timer = e.detail.timer;
+  timer_dlg.Show_Modal(timer);
+}
+
+/**
+ * Prompts the user for confirmation before deleting a duration timer.
+ *
+ * @param {CustomEvent} e - Delete event dispatched by `<de-event>` inside `timers_elem`.
+ * @returns {void}
+ */
+function On_Click_Duration_Timer_Delete(e)
+{
+  const timer = e.detail.timer;
+
+  confirm_msg.innerText =
+    timer.title ?
+      " you want to delete the \"" + timer.title + "\" timer" :
+      " you want to delete this timer";
+
+  confirm_ok_btn.onclick = On_Click_Duration_Timer_Delete_Ok;
+  confirm_ok_btn.timer = timer;
+  confirm_dlg.showModal();
+}
+
+/**
+ * Deletes the confirmed duration timer from IndexedDB and removes it from `timers_elem`.
+ *
+ * @param {MouseEvent} e - Click event from the confirmation OK button.
+ * @returns {Promise<void>}
+ */
+async function On_Click_Duration_Timer_Delete_Ok(e)
+{
+  const btn_elem = e.target;
+  const timer_id = btn_elem.timer.id;
+
+  Alarm_Stop(timer_id);
+  await Delete_Duration_Timer(timer_id);
+
+  const panel_elem = document.getElementById("timer_panel_" + timer_id);
+  if (panel_elem)
+  {
+    panel_elem.Stop();
+    panel_elem.remove();
+  }
+
+  Update_Nav();
+  Track_Event("timer_deleted");
+}
+
+/**
+ * Silences an active alarm on a duration timer panel.
+ *
+ * @param {CustomEvent} e - Quiet event dispatched by `<de-event>` inside `timers_elem`.
+ * @returns {void}
+ */
+function On_Click_Duration_Timer_Quiet(e)
+{
+  const timer = e.detail.timer;
+  Alarm_Off(timer);
+}
+
+/**
+ * Fires the alarm when a duration timer reaches zero.
+ *
+ * @param {CustomEvent} e - Completed event dispatched by `<de-event>` inside `timers_elem`.
+ * @returns {void}
+ */
+function On_Duration_Timer_Completed(e)
+{
+  const timer = e.detail.timer;
+  Alarm_On(timer);
+}
+
 // duration timer dlg =======================================================================
 
 /**
@@ -1510,7 +1687,8 @@ function On_Click_Add_Timer()
 }
 
 /**
- * Persists a created or edited duration timer into the IndexedDB `timer` store.
+ * Persists a created or edited duration timer into the IndexedDB `timer` store
+ * and re-renders `<section id="timers_elem">` sorted earliest-first.
  *
  * @returns {Promise<void>}
  */
@@ -1525,10 +1703,19 @@ async function On_Click_Timer_Dlg_Ok()
     id: is_edit ? dlg.timer.id : crypto.randomUUID(),
     title: val.title || "",
     description: val.description || null,
-    time: Number.isFinite(val.time) && val.time > 0 ? Math.floor(val.time) : 0
+    time: Number.isFinite(val.time) && val.time > 0 ? Math.floor(val.time) : Date.now()
   };
 
+  if (timer.time > Date.now())
+  {
+    Alarm_Stop(timer.id);
+  }
+
   await Save_Duration_Timer(timer);
+
+  const duration_timers = await Select_Duration_Timers();
+  Render_Duration_Timers(duration_timers);
+  Update_Nav();
   Track_Event(is_edit ? "timer_edited" : "timer_created");
 }
 
@@ -1580,4 +1767,14 @@ async function Save_Duration_Timer(timer)
 async function Delete_Duration_Timer(id)
 {
   await db.Delete(TIMER_TABLE, [id]);
+}
+
+/**
+ * Removes all duration timer records from the IndexedDB `timer` store.
+ *
+ * @returns {Promise<void>}
+ */
+async function Delete_Duration_Timers()
+{
+  await db.Clear_Table(TIMER_TABLE);
 }

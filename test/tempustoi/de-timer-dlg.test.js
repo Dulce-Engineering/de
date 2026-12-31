@@ -56,28 +56,33 @@ function Test_Constructor()
 function Test_Value()
 {
   const comp = Create_Wired_Timer_Dlg();
+  const future_time = Date.now() + 1500000;
 
-  comp.value = { id: "t1", title: "Focus Sprint", description: "Deep work", time: 1500000 };
+  comp.value = { id: "t1", title: "Focus Sprint", description: "Deep work", time: future_time };
   assert.strictEqual(comp.title_input.value, "Focus Sprint");
   assert.strictEqual(comp.description_input.value, "Deep work");
-  assert.strictEqual(comp.duration_input.value, 1500000);
-  assert.deepStrictEqual(comp.value, {
-    title: "Focus Sprint",
-    description: "Deep work",
-    time: 1500000
-  });
+  assert.ok(comp.duration_input.value > 1495000 && comp.duration_input.value <= 1500000);
 
-  // Setting null clears all fields and yields 0 ms time
+  comp.duration_input.value = "1500000";
+  const before = Date.now();
+  const out = comp.value;
+  const after = Date.now();
+  assert.strictEqual(out.title, "Focus Sprint");
+  assert.strictEqual(out.description, "Deep work");
+  assert.ok(out.time >= before + 1500000 && out.time <= after + 1500000);
+
+  // Setting null clears all fields and yields ~Date.now()
   comp.value = null;
   assert.strictEqual(comp.timer, null);
   assert.strictEqual(comp.title_input.value, "");
   assert.strictEqual(comp.description_input.value, "");
   assert.strictEqual(comp.duration_input.value, null);
-  assert.deepStrictEqual(comp.value, {
-    title: "",
-    description: null,
-    time: 0
-  });
+  const empty_before = Date.now();
+  const empty_out = comp.value;
+  const empty_after = Date.now();
+  assert.strictEqual(empty_out.title, "");
+  assert.strictEqual(empty_out.description, null);
+  assert.ok(empty_out.time >= empty_before && empty_out.time <= empty_after);
 }
 
 function Test_Show_Modal()
@@ -88,11 +93,11 @@ function Test_Show_Modal()
   assert.strictEqual(comp.dlg.open, true);
   assert.strictEqual(comp.header_elem.innerText, "Create Timer");
 
-  comp.Show_Modal({ id: "t2", title: "Tea", description: null, time: 180000 });
+  comp.Show_Modal({ id: "t2", title: "Tea", description: null, time: Date.now() + 180000 });
   assert.strictEqual(comp.dlg.open, true);
   assert.strictEqual(comp.header_elem.innerText, "Edit Timer");
   assert.strictEqual(comp.title_input.value, "Tea");
-  assert.strictEqual(comp.duration_input.value, 180000);
+  assert.ok(comp.duration_input.value > 175000 && comp.duration_input.value <= 180000);
 }
 
 function Test_Close()
@@ -115,15 +120,15 @@ function Test_On_Click_Ok()
   comp.description_input.value = "Write code";
   comp.duration_input.value = "1500000";
 
+  const before = Date.now();
   comp.On_Click_Ok();
+  const after = Date.now();
 
   assert.strictEqual(dispatched.length, 1);
   assert.strictEqual(dispatched[0].type, "ok");
-  assert.deepStrictEqual(dispatched[0].detail, {
-    title: "Pomodoro",
-    description: "Write code",
-    time: 1500000
-  });
+  assert.strictEqual(dispatched[0].detail.title, "Pomodoro");
+  assert.strictEqual(dispatched[0].detail.description, "Write code");
+  assert.ok(dispatched[0].detail.time >= before + 1500000 && dispatched[0].detail.time <= after + 1500000);
 }
 
 function Test_Layout_HTML()

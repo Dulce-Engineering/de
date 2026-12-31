@@ -17,7 +17,7 @@ let instance_counter = 0;
  * @typedef {Object} TimerDialogValue
  * @property {string} title - Timer title.
  * @property {string|null} description - Optional timer description.
- * @property {number} time - Timer duration in milliseconds (`int >= 0`).
+ * @property {number} time - Target occurrence epoch timestamp in milliseconds (`int`).
  */
 
 /**
@@ -76,6 +76,8 @@ class DeTimerDlg extends HTMLElement
 
   /**
    * Populates the dialog form inputs from a timer object, or resets the form when `null`/falsy.
+   * When editing an existing timer, computes the remaining duration (`Math.max(0, timer.time - Date.now())`)
+   * to display in `<de-input-period>`.
    *
    * @param {Object|null|undefined} timer - Timer data object to populate, or `null` to reset.
    */
@@ -91,7 +93,8 @@ class DeTimerDlg extends HTMLElement
       {
         this.title_input.value = this.timer.title || "";
         this.description_input.value = this.timer.description || "";
-        this.duration_input.value = this.timer.time || null;
+        const remaining = this.timer.time ? Math.max(0, this.timer.time - Date.now()) : 0;
+        this.duration_input.value = remaining > 0 ? remaining : null;
       }
     }
     else
@@ -103,14 +106,15 @@ class DeTimerDlg extends HTMLElement
 
   /**
    * Reads the current form inputs and returns a normalized timer data object
-   * with `time` as an integer duration in milliseconds.
+   * with `time` as the target occurrence epoch timestamp in milliseconds (`Date.now() + duration`).
    *
    * @returns {TimerDialogValue} Current timer form values.
    */
   get value()
   {
-    const parsed_time = parseInt(this.duration_input?.value, 10);
-    const time = Number.isFinite(parsed_time) && parsed_time > 0 ? parsed_time : 0;
+    const parsed_duration = parseInt(this.duration_input?.value, 10);
+    const duration_ms = Number.isFinite(parsed_duration) && parsed_duration > 0 ? parsed_duration : 0;
+    const time = Date.now() + duration_ms;
 
     const res =
     {
