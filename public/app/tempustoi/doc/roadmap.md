@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Product** | TempusToi (`public/app/tempustoi/`) |
 | **Current Schema** | IndexedDB `tempustoi` v2 (`event`, `task` stores in [schema.js](../db/schema.js)) |
-| **Related Docs** | [features.md](./features.md) · [design-brief.md](./design-brief.md) · [proximity-highlight.md](./proximity-highlight.md) |
+| **Related Docs** | [features.md](./features.md) · [design-brief.md](./design-brief.md) · [competitors.md](./competitors.md) · [proximity-highlight.md](./proximity-highlight.md) |
 | **Last Updated** | December 30, 2026 |
 
 ---
