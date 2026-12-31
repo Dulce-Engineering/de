@@ -1,4 +1,4 @@
-const CACHE_NAME = "tempustoi-v7";
+const CACHE_NAME = "tempustoi-v8";
 
 const PRECACHE_URLS =
 [
@@ -7,7 +7,8 @@ const PRECACHE_URLS =
   "/app/dashboard/lib/analytics-helpers.js",
   "/component/DeDial/dedial.js?v=5",
   "/component/DeInputPeriod/index.js?v=5",
-  "/component/de-input-repeat/index.js?v=5",
+  "/component/de-input-repeat/index.js?v=6",
+  "/component/de-input-repeat/style.css?v=6",
   "/component/de-feedback/index.js",
   "/component/de-feedback/style.css",
   "/audio/alarm-1.wav",

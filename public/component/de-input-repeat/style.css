@@ -1,0 +1,202 @@
+de-input-repeat
+{
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+de-input-repeat .repeat-summary
+{
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  width: 100%;
+  border-bottom: 1px solid var(--repeat-border-color, var(--red, #ccc));
+  padding-bottom: 4px;
+  margin-top: 8px;
+}
+
+de-input-repeat .repeat-summary:focus-within
+{
+  border-bottom-color: var(--repeat-focus-color, var(--white, currentColor));
+}
+
+de-input-repeat .repeat-display
+{
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+de-input-repeat .repeat-display:focus-visible
+{
+  border-bottom: none;
+  outline: none;
+}
+
+de-input-repeat .repeat-open-btn
+{
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  margin: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--repeat-icon-color, var(--white, currentColor));
+  cursor: pointer;
+  line-height: 0;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+de-input-repeat .repeat-open-btn:hover,
+de-input-repeat .repeat-open-btn:focus-visible
+{
+  color: var(--repeat-accent-color, var(--orange, currentColor));
+  transform: scale(1.08);
+  outline: none;
+}
+
+de-input-repeat .repeat-open-btn svg
+{
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+de-input-repeat dialog.repeat-dlg
+{
+  width: min(520px, 92vw);
+  padding: 0;
+}
+
+de-input-repeat .repeat-dlg-panel
+{
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: calc(100vh - 100px);
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 24px 28px;
+  color: var(--white, inherit);
+  border: 10px double var(--orange, #888);
+}
+
+de-input-repeat .repeat-dlg-panel main
+{
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 20px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 0;
+  padding: 0 0 8px 0;
+}
+
+de-input-repeat .repeat-interval
+{
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+de-input-repeat .repeat-interval-controls
+{
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 12px;
+}
+
+de-input-repeat input[cid="repeat_every"]
+{
+  width: 5ch;
+}
+
+de-input-repeat [cid="repeat_weekdays"]
+{
+  margin-top: 4px;
+}
+
+de-input-repeat [cid="repeat_weekdays"][hidden]
+{
+  display: none;
+}
+
+de-input-repeat [cid="repeat_weekdays"] > label
+{
+  margin-bottom: 10px;
+}
+
+de-input-repeat .weekdays
+{
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px 14px;
+}
+
+de-input-repeat .day
+{
+  color: var(--white, inherit);
+  font-size: 1.05rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+de-input-repeat .day input[type="checkbox"]
+{
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  padding: 0;
+  border: initial;
+  accent-color: var(--orange, auto);
+  cursor: pointer;
+}
+
+de-input-repeat .repeat-dlg-panel footer
+{
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 8px;
+  flex-shrink: 0;
+}
+
+@media screen and (max-width: 768px)
+{
+  de-input-repeat dialog.repeat-dlg
+  {
+    width: 90vw;
+  }
+
+  de-input-repeat .repeat-dlg-panel
+  {
+    padding: 18px 16px;
+    border-width: 6px;
+  }
+
+  de-input-repeat .weekdays
+  {
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  }
+}

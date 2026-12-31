@@ -571,58 +571,6 @@
       {
         border-top: none;
       }
-      input[cid=repeat_every]
-      {
-        width: 5ch;
-      }
-      de-input-repeat
-      {
-        display: block;
-
-        [cid="repeat_weekdays"]
-        {
-          margin-top: 12px;
-
-          &[hidden]
-          {
-            display: none;
-          }
-
-          > label
-          {
-            xfont-size: 1.2rem;
-            margin-bottom: 6px;
-          }
-
-          .weekdays
-          {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-            gap: 6px 12px;
-          }
-
-          .day
-          {
-            color: var(--white);
-            xfont-size: 1rem;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            cursor: pointer;
-          }
-
-          input[type="checkbox"]
-          {
-            width: 1rem;
-            height: 1rem;
-            margin: 0;
-            padding: 0;
-            border: initial;
-            accent-color: var(--orange);
-            cursor: pointer;
-          }
-        }
-      }
       de-event-dlg [cid="description_input"],
       de-task-dlg [cid="description_input"]
       {
@@ -1386,7 +1334,8 @@
 
     <!-- page code -->
     <link rel="stylesheet" href="/component/de-feedback/style.css">
-    <script id="main" type="module" src="./lib/index.js?v=7"></script>
+    <link rel="stylesheet" href="/component/de-input-repeat/style.css?v=6">
+    <script id="main" type="module" src="./lib/index.js?v=8"></script>
   </head>
 
   <body>
