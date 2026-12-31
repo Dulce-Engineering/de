@@ -276,16 +276,18 @@ class DeEventDlg extends HTMLElement
             </div>
             <!-- repeat -->
             <div class="field">
-              <de-input-repeat cid="repeat_input">
-                <button slot="header" class="info" popovertarget="${p}_repeat_info" type="button">i</button>
-                <div slot="header" popover id="${p}_repeat_info">
+              <label>
+                <button class="info" popovertarget="${p}_repeat_info" type="button">i</button>
+                <div popover id="${p}_repeat_info">
                   <button class="img close" popovertarget="${p}_repeat_info" popovertargetaction="hide" type="button">
                     <img src="/images/close.svg" alt="Close">
                   </button>
                   Set how often this timer repeats (leave at 0 for a one-time timer).
                   When repeating weekly, select one or more days of the week under "Repeat on".
                 </div>
-              </de-input-repeat>
+                Repeat
+              </label>
+              <de-input-repeat cid="repeat_input"></de-input-repeat>
             </div>
           </main>
 

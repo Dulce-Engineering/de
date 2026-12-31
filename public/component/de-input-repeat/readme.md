@@ -18,14 +18,15 @@ import "/component/de-input-repeat/index.js";
 
 ```html
 <form id="event_form">
-  <input id="date_input" type="date">
+  <div class="field">
+    <label>Date</label>
+    <input id="date_input" type="date">
+  </div>
 
-  <de-input-repeat id="repeat_input">
-    <button slot="header" class="info" popovertarget="repeat_info" type="button">i</button>
-    <div slot="header" popover id="repeat_info">
-      Set how often this event repeats (leave at 0 for a one-time event).
-    </div>
-  </de-input-repeat>
+  <div class="field">
+    <label>Repeat</label>
+    <de-input-repeat id="repeat_input"></de-input-repeat>
+  </div>
 </form>
 ```
 
@@ -65,13 +66,11 @@ repeat_input.value = null;
 
 ## Slots
 
-| Slot | Description |
-| :--- | :--- |
-| `header` | Optional inline content prepended inside the field's `"Repeat"` `<label>` (commonly used for an info tooltip trigger and popover). |
+None. Place any field `<label>` or help tooltip outside `<de-input-repeat>` in the host form (consistent with native `<input>` controls and `<de-input-period>`).
 
 ## Attributes
 
-None. All configuration is managed through JavaScript properties (`.value`, `.date`), CSS custom properties, and slotted content.
+None. All configuration is managed through JavaScript properties (`.value`, `.date`) and CSS custom properties.
 
 ## Value Schema (`RepeatValue`)
 
@@ -108,7 +107,6 @@ Reading `.value` returns a copy of the committed recurrence configuration:
 
 ```html
 <de-input-repeat>
-  <label><!-- slot="header" -->Repeat</label>
   <div class="repeat-summary">
     <input cid="display_input" class="repeat-display" type="text" readonly value="Does not repeat">
     <button cid="open_btn" class="repeat-open-btn" type="button" title="Configure repeat schedule">
@@ -208,7 +206,7 @@ Reading `.value` returns a copy of the committed recurrence configuration:
 | `Update_Display()` | — | `void` | Updates `display_input.value` and `display_input.title` using `Format_Display(current_value)`. |
 | `Update_Month()` | — | `void` | Computes day-of-month, ordinal week (`first`–`fifth`), and weekday name from `start_date` and writes them to `month_day`, `position`, and `day_name`. |
 | `Layout_HTML()` | — | `string` | Returns the component's inline HTML template string. |
-| `Render()` | — | `void` | Renders the template, projects the `header` slot, binds `cid` shortcuts, syncs initial state, and wires listeners. |
+| `Render()` | — | `void` | Renders the template, binds `cid` shortcuts, syncs initial state, and wires listeners. |
 | `On_Click_Open()` | — | `void` | Opens the recurrence dialog when `open_btn` or `display_input` is clicked. |
 | `On_Click_Ok()` | — | `void` | Commits draft control values into `current_value`, refreshes `display_input`, closes `dlg`, and dispatches `change`. |
 | `On_Click_Reset()` | — | `void` | Clears dialog controls to non-recurring defaults without closing `dlg`. |

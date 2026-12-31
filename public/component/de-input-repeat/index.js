@@ -158,7 +158,6 @@ const DEFAULT_DISPLAY_TEXT = "Does not repeat";
  *
  * @customElement de-input-repeat
  * @extends HTMLElement
- * @slot header - Optional content prepended inside the field's `"Repeat"` `<label>` (such as an info button and popover).
  * @property {number|string|Date|null} date - Write-only anchor start date used for default weekly day selection and monthly label text.
  * @property {RepeatValue} value - Gets or sets the current committed recurrence configuration.
  * @property {RepeatValue} current_value - Committed recurrence configuration backed by the read-only summary input.
@@ -189,9 +188,10 @@ const DEFAULT_DISPLAY_TEXT = "Does not repeat";
  *
  * @example
  * <link rel="stylesheet" href="/component/de-input-repeat/style.css">
- * <de-input-repeat id="repeat_input">
- *   <button slot="header" type="button">i</button>
- * </de-input-repeat>
+ * <div class="field">
+ *   <label>Repeat</label>
+ *   <de-input-repeat id="repeat_input"></de-input-repeat>
+ * </div>
  *
  * @example
  * repeat_input.date = "2026-12-31";
@@ -834,7 +834,6 @@ class DeInputRepeat extends HTMLElement
   Layout_HTML()
   {
     const html = `
-      <label><slot name="header"></slot>Repeat</label>
       <div class="repeat-summary">
         <input
           cid="display_input"
@@ -934,8 +933,8 @@ class DeInputRepeat extends HTMLElement
   }
 
   /**
-   * Renders the component template, projects any slotted `header` content via `Utils.toDocument`,
-   * binds `cid` element shortcuts, syncs initial state, and attaches event listeners.
+   * Renders the component template, binds `cid` element shortcuts, syncs initial state,
+   * and attaches event listeners.
    *
    * @returns {void}
    */
