@@ -8,7 +8,6 @@
     "deploy": "firebase deploy --only hosting,functions",
     "deploy:rules": "firebase deploy --only firestore,storage",
     "startem": "firebase emulators:start --only hosting,functions,firestore,auth,storage --import=.emulator-data --export-on-exit=.emulator-data",
-    "docs": "node script/generate-docs.js",
     "neck-saver": "node script/neck-saver-server.mjs"
   },
   "devDependencies": 

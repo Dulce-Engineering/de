@@ -1,6 +1,10 @@
 # `<de-input-int>` (`DeInputInt`)
 
+![de-input-int preview](./preview.png)
+
 A reusable, frameworkless Web Component for entering non-negative / positive integer values. It renders a native `<input type="number" min="0" step="1">` alongside quick-add buttons (`+1`, `+2`, `+5`, `+10`, `+20`, `+50`) and a `Reset` button that sets the value to `0`. The `.value` property accepts and returns `null` when empty.
+
+*Interactive preview:* [preview.html](./preview.html)
 
 ## Usage
 

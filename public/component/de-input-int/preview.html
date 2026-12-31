@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>de-input-int Preview</title>
+    <link rel="stylesheet" href="./style.css">
+    <style>
+      :root
+      {
+        --green: #0B3F30;
+        --orange: #E39828;
+        --red: #EA572A;
+        --white: #EBD5B8;
+      }
+
+      *
+      {
+        box-sizing: border-box;
+      }
+
+      body
+      {
+        margin: 0;
+        padding: 28px;
+        min-height: 100vh;
+        font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+        background: radial-gradient(circle at 50% 10%, var(--green) 10%, #051F18 100%);
+        color: var(--white);
+      }
+
+      .preview-wrap
+      {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 24px 28px;
+        border: 6px double var(--orange);
+        border-radius: 8px;
+        background: rgba(11, 63, 48, 0.72);
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      h1
+      {
+        margin: 0;
+        font-size: 1.4rem;
+        color: var(--orange);
+        letter-spacing: 0.02em;
+      }
+
+      .demo-grid
+      {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 20px;
+      }
+
+      .demo-card
+      {
+        padding: 16px;
+        border: 1px solid rgba(227, 152, 40, 0.45);
+        border-radius: 6px;
+        background: rgba(5, 31, 24, 0.55);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .demo-card label
+      {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--orange);
+      }
+
+      .demo-card de-input-int
+      {
+        width: 100%;
+      }
+
+      .demo-card input[type="number"]
+      {
+        border: none;
+        border-bottom: 2px solid var(--red);
+        background: transparent;
+        color: var(--white);
+        font-size: 1.25rem;
+        padding: 4px 2px;
+      }
+
+      .demo-card input[type="number"]:focus-visible
+      {
+        outline: none;
+        border-bottom-color: var(--white);
+      }
+
+      .demo-card .int-add-btn
+      {
+        background: var(--orange);
+        color: var(--green);
+        border: 2px solid transparent;
+        font-weight: 700;
+      }
+
+      .demo-card .int-add-btn:hover
+      {
+        filter: brightness(1.08);
+      }
+
+      .demo-readout
+      {
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        font-size: 0.85rem;
+        color: var(--white);
+        opacity: 0.9;
+      }
+
+      .demo-actions
+      {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding-top: 4px;
+      }
+
+      .demo-action-btn
+      {
+        background: transparent;
+        color: var(--white);
+        border: 1px solid var(--orange);
+        border-radius: 999px;
+        padding: 4px 12px;
+        font-size: 0.8rem;
+        cursor: pointer;
+      }
+
+      .demo-action-btn:hover
+      {
+        background: var(--orange);
+        color: var(--green);
+      }
+    </style>
+    <script type="module">
+      import "./index.js";
+
+      function Update_Readouts()
+      {
+        const v1 = default_input.value;
+        const v2 = capped_input.value;
+        default_readout.textContent = `value: ${v1 === null ? "null" : v1}`;
+        capped_readout.textContent = `value: ${v2 === null ? "null" : v2} (max: 59)`;
+      }
+
+      function On_Click_Clear_Default()
+      {
+        default_input.Clear();
+        Update_Readouts();
+      }
+
+      function On_Click_Set_Default()
+      {
+        default_input.value = 12;
+        Update_Readouts();
+      }
+
+      default_input.addEventListener("input", Update_Readouts);
+      default_input.addEventListener("change", Update_Readouts);
+      capped_input.addEventListener("input", Update_Readouts);
+      capped_input.addEventListener("change", Update_Readouts);
+      clear_default_btn.addEventListener("click", On_Click_Clear_Default);
+      set_default_btn.addEventListener("click", On_Click_Set_Default);
+
+      Update_Readouts();
+    </script>
+  </head>
+
+  <body>
+    <main class="preview-wrap">
+      <h1>&lt;de-input-int&gt; Preview</h1>
+
+      <div class="demo-grid">
+        <section class="demo-card">
+          <label>Default (Empty / null)</label>
+          <de-input-int id="default_input" placeholder="Days"></de-input-int>
+          <div id="default_readout" class="demo-readout">value: null</div>
+          <div class="demo-actions">
+            <button id="set_default_btn" class="demo-action-btn" type="button">Set 12</button>
+            <button id="clear_default_btn" class="demo-action-btn" type="button">Set null</button>
+          </div>
+        </section>
+
+        <section class="demo-card">
+          <label>Pre-filled &amp; Capped (max="59")</label>
+          <de-input-int id="capped_input" placeholder="Minutes" value="25" max="59"></de-input-int>
+          <div id="capped_readout" class="demo-readout">value: 25 (max: 59)</div>
+        </section>
+      </div>
+    </main>
+  </body>
+
+</html>

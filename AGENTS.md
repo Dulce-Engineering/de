@@ -14,6 +14,8 @@ This repository is built around high-performance, frameworkless web applications
    - Classes must be prefixed with `De` (e.g., `DeField`, `DeContactDetails`, `DeInputList`).
    - Custom element tag names must be hyphenated, lowercase, and prefixed with `de-` (e.g., `de-field`, `de-contact-details`).
    - Register custom elements using `Utils.Register_Element(DeClassName)` from `public/lib/Utils.js`.
+   - Before creating a new component, check `public/component/index.md` to avoid duplication; keep `public/component/index.md` updated whenever shared components are added, renamed, or removed.
+   - Each component must maintain its own `readme.md`, `preview.html`, `preview.png`, and associated unit test file (see `.agents/rules/web-components.md`).
 3. **PWA Architecture (`public/app/*`)**:
    - Progressive Web Apps reside in `public/app/<app-name>/` (e.g., `public/app/jopr`, `public/app/crm`, `public/app/blottolog`).
    - Each app uses modular page layouts, standalone CSS, and local IndexedDB or LocalStorage persistence via a central context / state manager (e.g., `ctx.js` or `app.js`).
