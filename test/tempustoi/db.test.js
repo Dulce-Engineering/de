@@ -5,8 +5,8 @@ import Idx_Db from '../../public/lib/Idx_Db.js';
 
 test('DB_SCHEMA structure', Test_Schema_Structure);
 test('Idx_Db.New() with TempusToi schema', Test_Idx_Db_New);
-test('DB_SCHEMA.On_Upgrade_Needed() v1 to v2', Test_Schema_Upgrade_V1_To_V2);
-test('Idx_Db event CRUD and migration flow', Test_Event_Crud_And_Migration);
+test('DB_SCHEMA.On_Upgrade_Needed() v1 and v2 to v3', Test_Schema_Upgrade_To_V3);
+test('Idx_Db event and timer CRUD flow', Test_Event_Crud_And_Migration);
 
 function Create_Mock_IndexedDB()
 {
@@ -134,13 +134,22 @@ function Create_Mock_IndexedDB()
 function Test_Schema_Structure()
 {
   assert.strictEqual(DB_SCHEMA.name, 'tempustoi');
-  assert.strictEqual(DB_SCHEMA.version, 2);
+  assert.strictEqual(DB_SCHEMA.version, 3);
   assert.ok(DB_SCHEMA.stores.event);
   assert.strictEqual(DB_SCHEMA.stores.event.keyPath, 'id');
   assert.strictEqual(DB_SCHEMA.stores.event.autoIncrement, false);
   assert.ok(DB_SCHEMA.stores.task);
   assert.strictEqual(DB_SCHEMA.stores.task.keyPath, 'id');
   assert.strictEqual(DB_SCHEMA.stores.task.autoIncrement, false);
+  assert.ok(DB_SCHEMA.stores.timer);
+  assert.strictEqual(DB_SCHEMA.stores.timer.keyPath, 'id');
+  assert.strictEqual(DB_SCHEMA.stores.timer.autoIncrement, false);
+  assert.deepStrictEqual(DB_SCHEMA.stores.timer.fields, {
+    id: 'string',
+    title: 'string',
+    description: 'string',
+    time: 'int'
+  });
 }
 
 async function Test_Idx_Db_New()
@@ -153,6 +162,7 @@ async function Test_Idx_Db_New()
     assert.strictEqual(db.schema, DB_SCHEMA);
     assert.strictEqual(db.db.objectStoreNames.contains('event'), true);
     assert.strictEqual(db.db.objectStoreNames.contains('task'), true);
+    assert.strictEqual(db.db.objectStoreNames.contains('timer'), true);
   }
   finally
   {
@@ -160,31 +170,39 @@ async function Test_Idx_Db_New()
   }
 }
 
-function Test_Schema_Upgrade_V1_To_V2()
+function Test_Schema_Upgrade_To_V3()
 {
-  const created = [];
-  const existing = new Set(['event']);
-  const mock_db =
+  // Upgrade from v1 creates task and timer without altering event
+  const created_v1 = [];
+  const existing_v1 = new Set(['event']);
+  const mock_db_v1 =
   {
-    objectStoreNames:
-    {
-      contains(name)
-      {
-        return existing.has(name);
-      }
-    },
-    createObjectStore(name)
-    {
-      existing.add(name);
-      created.push(name);
-    }
+    objectStoreNames: { contains(name) { return existing_v1.has(name); } },
+    createObjectStore(name) { existing_v1.add(name); created_v1.push(name); }
   };
 
-  Idx_Db.On_Upgrade_Needed({ oldVersion: 1, target: { result: mock_db, transaction: null } }, DB_SCHEMA);
+  Idx_Db.On_Upgrade_Needed({ oldVersion: 1, target: { result: mock_db_v1, transaction: null } }, DB_SCHEMA);
 
-  assert.deepStrictEqual(created, ['task']);
-  assert.strictEqual(existing.has('event'), true);
-  assert.strictEqual(existing.has('task'), true);
+  assert.deepStrictEqual(created_v1, ['task', 'timer']);
+  assert.strictEqual(existing_v1.has('event'), true);
+  assert.strictEqual(existing_v1.has('task'), true);
+  assert.strictEqual(existing_v1.has('timer'), true);
+
+  // Upgrade from v2 creates timer only (no migration of existing events)
+  const created_v2 = [];
+  const existing_v2 = new Set(['event', 'task']);
+  const mock_db_v2 =
+  {
+    objectStoreNames: { contains(name) { return existing_v2.has(name); } },
+    createObjectStore(name) { existing_v2.add(name); created_v2.push(name); }
+  };
+
+  Idx_Db.On_Upgrade_Needed({ oldVersion: 2, target: { result: mock_db_v2, transaction: null } }, DB_SCHEMA);
+
+  assert.deepStrictEqual(created_v2, ['timer']);
+  assert.strictEqual(existing_v2.has('event'), true);
+  assert.strictEqual(existing_v2.has('task'), true);
+  assert.strictEqual(existing_v2.has('timer'), true);
 }
 
 async function Test_Event_Crud_And_Migration()
@@ -218,6 +236,17 @@ async function Test_Event_Crud_And_Migration()
     await db.Clear_Table('event');
     const empty = await db.Get_All('event');
     assert.strictEqual(empty.length, 0);
+
+    // Timer store CRUD
+    const duration_timer = { id: 'dt1', title: 'Focus Sprint', description: 'Deep work', time: 1500000 };
+    await Idx_Db.Put(db.db, 'timer', duration_timer);
+    const saved_timers = await db.Get_All('timer');
+    assert.strictEqual(saved_timers.length, 1);
+    assert.deepStrictEqual(saved_timers[0], duration_timer);
+
+    await db.Delete('timer', ['dt1']);
+    const after_delete = await db.Get_All('timer');
+    assert.strictEqual(after_delete.length, 0);
   }
   finally
   {

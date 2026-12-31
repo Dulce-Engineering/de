@@ -2,8 +2,9 @@ import DE from "/component/DeDial/dedial.js?v=5";
 import "../component/de-sun-moon/index.js?v=6";
 import "../component/de-event/index.js?v=6";
 import "../component/de-task/index.js?v=6";
-import "../component/de-event-dlg/index.js?v=8";
+import "../component/de-event-dlg/index.js?v=9";
 import "../component/de-task-dlg/index.js?v=6";
+import "../component/de-timer-dlg/index.js?v=1";
 import "/component/de-input-period/index.js?v=6";
 import "/component/de-input-repeat/index.js?v=6";
 import "/component/DeDialogForm/index.js?v=5";
@@ -11,7 +12,7 @@ import "/component/de-feedback/index.js";
 import "/app/jopr/component/de-field/index.js?v=5";
 import ICS from "./ICS.js?v=5";
 import Recurrence from "./Recurrence.js?v=5";
-import DB_SCHEMA from "../db/schema.js?v=6";
+import DB_SCHEMA from "../db/schema.js?v=7";
 import Idx_Db from "/lib/Idx_Db.js?v=6";
 import Utils from "/lib/Utils.js?v=5";
 import { Extract_Attribution } from "/app/dashboard/lib/analytics-helpers.js";
@@ -47,8 +48,17 @@ import { Extract_Attribution } from "/app/dashboard/lib/analytics-helpers.js";
  * @property {number|null} [completed_at] - Timestamp in milliseconds when the task was completed, or null if incomplete.
  */
 
+/**
+ * @typedef {object} DurationTimer
+ * @property {number|string} id - Unique identifier for the timer.
+ * @property {string} title - Timer title.
+ * @property {string|null} [description] - Optional timer description.
+ * @property {number} time - Timer duration in milliseconds (`int >= 0`).
+ */
+
 const EVENT_TABLE = "event";
 const TASK_TABLE = "task";
+const TIMER_TABLE = "timer";
 const LEGACY_STORAGE_KEY = "tempustoi";
 const ANALYTICS_CFG =
 {
@@ -84,12 +94,13 @@ async function Main()
   }
 
   add_btn.addEventListener("click", On_Click_Add);
-  add_timer_btn.addEventListener("click", On_Click_Add);
+  add_timer_btn.addEventListener("click", On_Click_Add_Timer);
   add_event_btn.addEventListener("click", On_Click_Add);
   add_task_btn.addEventListener("click", On_Click_Add_Task);
   del_all_btn.addEventListener("click", On_Click_Del_All);
   timer_edit_dlg.addEventListener("ok", On_Click_Ok);
   task_edit_dlg.addEventListener("ok", On_Click_Task_Ok);
+  timer_dlg.addEventListener("ok", On_Click_Timer_Dlg_Ok);
   sound_btn.addEventListener("click", On_Click_Sound);
   about_btn.addEventListener("click", On_Click_About);
   save_btn.addEventListener("click", On_Click_Save);
@@ -1483,4 +1494,90 @@ async function Save_Task(task)
 async function Delete_Task(id)
 {
   await db.Delete(TASK_TABLE, [id]);
+}
+
+// duration timer dlg =======================================================================
+
+/**
+ * Opens the duration timer dialog to create a new timer.
+ *
+ * @returns {void}
+ */
+function On_Click_Add_Timer()
+{
+  menu_panel.hidePopover();
+  timer_dlg.Show_Modal(null);
+}
+
+/**
+ * Persists a created or edited duration timer into the IndexedDB `timer` store.
+ *
+ * @returns {Promise<void>}
+ */
+async function On_Click_Timer_Dlg_Ok()
+{
+  const dlg = timer_dlg;
+  const val = dlg.value;
+  const is_edit = Boolean(dlg.timer);
+
+  const timer =
+  {
+    id: is_edit ? dlg.timer.id : crypto.randomUUID(),
+    title: val.title || "",
+    description: val.description || null,
+    time: Number.isFinite(val.time) && val.time > 0 ? Math.floor(val.time) : 0
+  };
+
+  await Save_Duration_Timer(timer);
+  Track_Event(is_edit ? "timer_edited" : "timer_created");
+}
+
+/**
+ * Retrieves all duration timer records from the IndexedDB `timer` store.
+ *
+ * @returns {Promise<Array<DurationTimer>>} Array of stored duration timers.
+ */
+async function Select_Duration_Timers()
+{
+  let timers = [];
+  try
+  {
+    const stored_timers = await db.Get_All(TIMER_TABLE);
+    if (Array.isArray(stored_timers))
+    {
+      timers = stored_timers;
+    }
+  }
+  catch (e)
+  {
+    console.error("Failed to select timers from IndexedDB:", e);
+  }
+
+  return timers;
+}
+
+/**
+ * Inserts or updates a duration timer record in the IndexedDB `timer` store.
+ *
+ * @param {DurationTimer} timer - Duration timer record (`id`, `title`, `description`, `time`).
+ * @returns {Promise<void>}
+ */
+async function Save_Duration_Timer(timer)
+{
+  if (!timer.id)
+  {
+    timer.id = crypto.randomUUID();
+  }
+  await Idx_Db.Put(db.db, TIMER_TABLE, timer);
+}
+
+/**
+ * Deletes a single duration timer record from the IndexedDB `timer` store.
+ *
+ * @param {number|string} id - Duration timer identifier to delete.
+ * @returns {Promise<void>}
+ */
+async function Delete_Duration_Timer(id)
+{
+  await db.Delete(TIMER_TABLE, [id]);
 }

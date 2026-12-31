@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>de-timer-dlg Preview</title>
+    <link rel="stylesheet" href="/component/de-input-int/style.css">
+    <link rel="stylesheet" href="/component/de-input-period/style.css">
+    <link rel="stylesheet" href="./style.css">
+    <style>
+      :root
+      {
+        --white: #EBD5B8;
+        --pink: #EFBC9C;
+        --red: #EA572A;
+        --green: #0B3F30;
+        --orange: #E39828;
+      }
+
+      *
+      {
+        box-sizing: border-box;
+      }
+
+      html
+      {
+        font-size: 18px;
+        min-height: 100vh;
+        background: radial-gradient(circle farthest-corner at 50% 10%, var(--green) 10%, #051F18 100%) no-repeat;
+      }
+
+      body
+      {
+        margin: 0;
+        padding: 28px;
+        font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+        color: var(--white);
+      }
+
+      .preview-bar
+      {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 18px 22px;
+        border: 4px double var(--orange);
+        border-radius: 8px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+      }
+
+      dialog
+      {
+        width: min(580px, 92vw);
+        max-height: calc(100vh - 60px);
+        overflow: hidden;
+        padding: 0;
+        border: none;
+        background: radial-gradient(circle farthest-corner at 50% 10%, var(--green) 10%, #051F18 100%) no-repeat;
+        color: var(--white);
+      }
+
+      dialog::backdrop
+      {
+        background: radial-gradient(circle farthest-corner at center, #000a, #0004);
+      }
+
+      dialog form
+      {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding: 28px 32px;
+        border: 10px double var(--orange);
+      }
+
+      dialog header
+      {
+        text-align: center;
+        font-size: 1.9rem;
+        font-weight: 700;
+        color: var(--red);
+      }
+
+      dialog main
+      {
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+      }
+
+      dialog .field
+      {
+        display: flex;
+        flex-direction: column;
+      }
+
+      dialog label
+      {
+        color: var(--orange);
+        font-size: 1.15rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      input, textarea
+      {
+        border: none;
+        border-bottom: 1px solid var(--red);
+        background: transparent;
+        color: var(--white);
+        padding: 4px 0 5px 0;
+        margin-top: 6px;
+        font-size: 1.1rem;
+        font-family: inherit;
+      }
+
+      input:focus-visible, textarea:focus-visible
+      {
+        outline: none;
+        border-bottom-color: var(--white);
+      }
+
+      button
+      {
+        background-color: var(--orange);
+        color: var(--green);
+        border: 2px solid transparent;
+        border-radius: 100px;
+        padding: 9px 20px;
+        cursor: pointer;
+        font-size: 0.9rem;
+        font-weight: 700;
+      }
+
+      button.info
+      {
+        padding: 0;
+        width: 24px;
+        height: 24px;
+        line-height: 20px;
+        font-weight: 900;
+      }
+
+      [popover]
+      {
+        background-color: var(--orange);
+        color: var(--green);
+        padding: 18px;
+        border-radius: 6px;
+      }
+
+      dialog footer
+      {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 8px;
+      }
+
+      .result-box
+      {
+        width: 100%;
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        font-size: 0.85rem;
+        opacity: 0.9;
+      }
+    </style>
+    <script type="module">
+      import "./index.js";
+
+      function On_Click_Create()
+      {
+        demo_timer_dlg.Show_Modal(null);
+      }
+
+      function On_Click_Edit()
+      {
+        demo_timer_dlg.Show_Modal({
+          id: "timer-1",
+          title: "Focus Sprint",
+          description: "25-minute deep work session.",
+          time: 25 * 60 * 1000
+        });
+      }
+
+      function On_Ok(e)
+      {
+        result_elem.textContent = `Last OK: ${JSON.stringify(e.detail)}`;
+      }
+
+      create_btn.addEventListener("click", On_Click_Create);
+      edit_btn.addEventListener("click", On_Click_Edit);
+      demo_timer_dlg.addEventListener("ok", On_Ok);
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("open") === "1")
+      {
+        On_Click_Edit();
+      }
+    </script>
+  </head>
+
+  <body>
+    <div class="preview-bar">
+      <button id="create_btn" type="button">Create Timer</button>
+      <button id="edit_btn" type="button">Edit Timer</button>
+      <div id="result_elem" class="result-box">Last OK: —</div>
+    </div>
+
+    <de-timer-dlg id="demo_timer_dlg"></de-timer-dlg>
+  </body>
+
+</html>

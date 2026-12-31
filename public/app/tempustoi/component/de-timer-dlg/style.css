@@ -1,0 +1,7 @@
+de-timer-dlg [cid="description_input"]
+{
+  min-height: 0;
+  field-sizing: content;
+  resize: none;
+  overflow-y: auto;
+}

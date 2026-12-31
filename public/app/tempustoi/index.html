@@ -572,7 +572,8 @@
         border-top: none;
       }
       de-event-dlg [cid="description_input"],
-      de-task-dlg [cid="description_input"]
+      de-task-dlg [cid="description_input"],
+      de-timer-dlg [cid="description_input"]
       {
         min-height: 0;
         field-sizing: content;
@@ -1325,7 +1326,7 @@
     <link rel="stylesheet" href="/component/de-input-int/style.css?v=1">
     <link rel="stylesheet" href="/component/de-input-period/style.css?v=6">
     <link rel="stylesheet" href="/component/de-input-repeat/style.css?v=6">
-    <script id="main" type="module" src="./lib/index.js?v=9"></script>
+    <script id="main" type="module" src="./lib/index.js?v=10"></script>
   </head>
 
   <body>
@@ -1581,6 +1582,8 @@
     <de-event-dlg id="timer_edit_dlg"></de-event-dlg>
 
     <de-task-dlg id="task_edit_dlg"></de-task-dlg>
+
+    <de-timer-dlg id="timer_dlg"></de-timer-dlg>
 
     <de-dialog-form id="timer_view_dlg" hide-clr hide-cancel>
       <span slot="header">View Timer</span>

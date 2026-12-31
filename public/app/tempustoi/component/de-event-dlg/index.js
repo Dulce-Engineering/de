@@ -1,5 +1,4 @@
 import DE from "/component/DeDial/dedial.js?v=5";
-import "/component/de-input-period/index.js?v=6";
 import "/component/de-input-repeat/index.js?v=6";
 import Recurrence from "../../lib/Recurrence.js?v=5";
 import Utils from "/lib/Utils.js?v=5";
@@ -23,7 +22,6 @@ let instance_counter = 0;
  * @property {HTMLTextAreaElement} description_input - Timer notes textarea element.
  * @property {HTMLInputElement} date_input - Target date input element.
  * @property {HTMLInputElement} time_input - Target time input element.
- * @property {HTMLElement} millis_input - `<de-input-period>` countdown period input element.
  * @property {HTMLElement} repeat_input - `<de-input-repeat>` recurrence input element.
  * @property {HTMLButtonElement} ok_btn - Submit/OK button.
  * @property {HTMLButtonElement} clr_btn - Reset button.
@@ -112,7 +110,7 @@ class DeEventDlg extends HTMLElement
     let time = DE.Utils.Time_Strs_To_Millis(
       this.date_input.value,
       this.time_input.value,
-      this.millis_input.value
+      ""
     );
     if (!time)
     {
@@ -137,9 +135,9 @@ class DeEventDlg extends HTMLElement
 
   /**
    * Opens the modal dialog. When `timer` is passed (including `null`), updates `this.value`
-   * before opening and sets the header title to "Edit Timer" or "Create Timer".
+   * before opening and sets the header title to "Edit Event" or "Create Event".
    *
-   * @param {Object|null} [timer] - Optional timer to edit, or null to create a new timer.
+   * @param {Object|null} [timer] - Optional event to edit, or null to create a new event.
    */
   Show_Modal(timer)
   {
@@ -150,7 +148,7 @@ class DeEventDlg extends HTMLElement
 
     if (this.header_elem)
     {
-      this.header_elem.innerText = this.timer ? "Edit Timer" : "Create Timer";
+      this.header_elem.innerText = this.timer ? "Edit Event" : "Create Event";
     }
 
     this.dlg.showModal();
@@ -197,7 +195,7 @@ class DeEventDlg extends HTMLElement
     return `
       <dialog cid="dlg">
         <form cid="form_elem" method="dialog">
-          <header cid="header_elem">Create Timer</header>
+          <header cid="header_elem">Create Event</header>
 
           <main>
             <!-- title -->
@@ -258,21 +256,6 @@ class DeEventDlg extends HTMLElement
                 </label>
                 <input cid="time_input" type="time">
               </div>
-            </div>
-            <!-- period -->
-            <div class="field">
-              <label>
-                <button class="info" popovertarget="${p}_period_info" type="button">i</button>
-                <div popover id="${p}_period_info">
-                  <button class="img close" popovertarget="${p}_period_info" popovertargetaction="hide" type="button">
-                    <img src="/images/close.svg" alt="Close">
-                  </button>
-                  Periods are optional. If provided, they will override any date or time setting.
-                  A period indicates that the timer should count down a specific amount of time, rather than TO a set date or time.
-                </div>
-                Period
-              </label>
-              <de-input-period cid="millis_input"></de-input-period>
             </div>
             <!-- repeat -->
             <div class="field">

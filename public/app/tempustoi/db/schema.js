@@ -1,7 +1,7 @@
 const DB_SCHEMA =
 {
   name: "tempustoi",
-  version: 2,
+  version: 3,
   stores:
   {
     event:
@@ -34,6 +34,18 @@ const DB_SCHEMA =
         updated_at: "int",
         completed_at: "int"
       }
+    },
+    timer:
+    {
+      keyPath: "id",
+      autoIncrement: false,
+      fields:
+      {
+        id: "string",
+        title: "string",
+        description: "string",
+        time: "int"
+      }
     }
   },
 
@@ -55,6 +67,11 @@ const DB_SCHEMA =
 
       case 1:
         db_class.Create_Table(idxdb, schema, "task");
+        db_class.Create_Table(idxdb, schema, "timer");
+        break;
+
+      case 2:
+        db_class.Create_Table(idxdb, schema, "timer");
         break;
     }
   }
