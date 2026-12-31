@@ -27,6 +27,7 @@ It includes general-purpose components residing directly in `public/component/`,
 | [DeHeader](./DeHeader) | `DeHeader` | `<de-header>` | *None* | Responsive application header with an animated SVG morphing overlay navigation menu toggled via hamburger button. |
 | [DeImage](./DeImage) | `DeImage` | `<de-image>` | [readme.md](./DeImage/readme.md) | Image wrapper component providing a reactive `.value` property for getting and setting image `src` URLs. |
 | [DeInputImage](./DeInputImage) | `DeInputImage` | `<de-input-image>` | *None* | Image file upload component providing instant local previews via `FileReader` and exposing the raw `File` and data URL. |
+| [de-input-int](./de-input-int) | `DeInputInt` | `<de-input-int>` | [readme.md](./de-input-int/readme.md) | Positive/non-negative integer input combining a native `<input type="number">` with `+1`, `+2`, `+5`, `+10`, `+20`, `+50` quick-add buttons, a reset-to-`0` button, and `null` support. |
 | [DeInputList](./DeInputList) | `DeInputList` | `<de-input-list>` | [readme.md](./DeInputList/readme.md) | Dynamic list manager that maintains an array of items and renders each item using an internal template and render events. |
 | [DeInputPassword](./DeInputPassword) | `DeInputPassword` | `<de-input-password>` | *None* | Password input control with an interactive toggle button to switch between hidden and plain text visibility. |
 | [DeInputPdf](./DeInputPdf) | `DeInputPdf` | `<de-input-pdf>` | *None* | File input control restricted to selecting and validating PDF documents (`application/pdf`). |
@@ -178,6 +179,13 @@ It includes general-purpose components residing directly in `public/component/`,
 - **Directory**: `public/component/DeInputImage`
 - **Documentation**: *None*
 - **Description**: Image file input component that allows users to pick image files, generates an instant client-side preview via `FileReader`, and exposes the raw `File` reference and data URL.
+
+### de-input-int
+- **Class Name**: `DeInputInt`
+- **Tag Name**: `<de-input-int>`
+- **Directory**: `public/component/de-input-int`
+- **Documentation**: [readme.md](./de-input-int/readme.md)
+- **Description**: Non-negative / positive integer input component built on a native `<input type="number" min="0" step="1">` paired with quick-add buttons (`+1`, `+2`, `+5`, `+10`, `+20`, `+50`) and a reset-to-`0` button. Accepts and returns `null` when empty and supports optional `placeholder` and `max` attributes.
 
 ### DeInputList
 - **Class Name**: `DeInputList`

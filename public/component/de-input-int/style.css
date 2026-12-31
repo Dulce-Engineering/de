@@ -1,0 +1,48 @@
+de-input-int
+{
+  display: inline-flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+de-input-int .int-input
+{
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+}
+
+de-input-int .int-btns
+{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+de-input-int .int-add-btn,
+de-input-int .int-reset-btn
+{
+  flex: 1 1 auto;
+  min-width: 2.6rem;
+  padding: 4px 8px;
+  margin: 0;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+de-input-int .int-reset-btn
+{
+  background-color: var(--int-reset-bg, transparent);
+  color: var(--int-reset-color, var(--orange, currentColor));
+  border: 2px solid var(--int-reset-border, var(--orange, currentColor));
+}
+
+de-input-int .int-reset-btn:hover,
+de-input-int .int-reset-btn:focus-visible
+{
+  background-color: var(--int-reset-hover-bg, var(--orange, currentColor));
+  color: var(--int-reset-hover-color, var(--green, #fff));
+}
