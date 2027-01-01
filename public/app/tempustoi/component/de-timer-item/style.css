@@ -50,6 +50,17 @@ de-timer-item header.timer label [cid="title_text_elem"]
   font-size: 1.8rem;
 }
 
+de-timer-item header.timer .type-icon
+{
+  display: inline-block;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  background-color: var(--orange, #E39828);
+  -webkit-mask: url("/images/timer.svg") center / contain no-repeat;
+  mask: url("/images/timer.svg") center / contain no-repeat;
+}
+
 de-timer-item de-toolbar-menu
 {
   gap: 5px;
@@ -133,6 +144,7 @@ de-timer-item de-toolbar-menu dialog[popover] main > [cid="close_btn"]
 {
   width: auto;
   padding: 8px;
+  font-size: 0;
 }
 
 de-timer-item de-toolbar-menu:not([compact]) button:has(img) .label

@@ -171,20 +171,14 @@ class DeTask extends HTMLElement
   }
 
   /**
-   * Updates the reserved completion timestamp line and the task title text.
+   * Updates the completion timestamp line (hiding it when empty) and the task title text.
    */
   Render_Title()
   {
-    if (this.task)
-    {
-      this.completed_elem.textContent = DeTask.Format_Completed_At(this.task.completed_at);
-      this.title_text_elem.textContent = this.task.title || "";
-    }
-    else
-    {
-      this.completed_elem.textContent = "";
-      this.title_text_elem.textContent = "";
-    }
+    const completed_text = this.task ? DeTask.Format_Completed_At(this.task.completed_at) : "";
+    this.completed_elem.textContent = completed_text;
+    this.completed_elem.hidden = !completed_text;
+    this.title_text_elem.textContent = this.task ? (this.task.title || "") : "";
   }
 
   /**
@@ -297,8 +291,9 @@ class DeTask extends HTMLElement
   {
     const html = `
       <header class="task">
+        <span class="type-icon" role="img" aria-label="Task" title="Task"></span>
         <label cid="title_elem">
-          <span cid="completed_elem" class="time"></span>
+          <span cid="completed_elem" class="time" hidden></span>
           <div cid="title_text_elem"></div>
         </label>
         <de-toolbar-menu cid="menu_elem" compact img-base="/images">

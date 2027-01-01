@@ -1,4 +1,4 @@
-const CACHE_NAME = "tempustoi-v19";
+const CACHE_NAME = "tempustoi-v22";
 
 const PRECACHE_URLS =
 [

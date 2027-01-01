@@ -21,7 +21,7 @@ function Create_Wired_Task()
   const classes = new Set();
   const comp = new DeTask();
   comp.rendered = true;
-  comp.completed_elem = { textContent: "" };
+  comp.completed_elem = { textContent: "", hidden: true };
   comp.title_text_elem = { textContent: "" };
   comp.menu_elem = { event_data: null };
   comp.check_btn = { checked: false };
@@ -45,7 +45,17 @@ function Test_Update()
   comp.value = task;
 
   assert.strictEqual(comp.title_text_elem.textContent, "Ship toolbar");
+  assert.strictEqual(comp.completed_elem.textContent, "");
+  assert.strictEqual(comp.completed_elem.hidden, true);
   assert.strictEqual(comp.menu_elem.event_data, task);
+
+  comp.Set_Completed(Date.now());
+  assert.ok(comp.completed_elem.textContent.startsWith("Completed:"));
+  assert.strictEqual(comp.completed_elem.hidden, false);
+
+  comp.Set_Completed(null);
+  assert.strictEqual(comp.completed_elem.textContent, "");
+  assert.strictEqual(comp.completed_elem.hidden, true);
 }
 
 function Test_Update_Completed_State()
@@ -142,6 +152,8 @@ function Test_Layout_HTML()
   const html = comp.Layout_HTML();
 
   assert.strictEqual(html.includes('class="btns"'), false);
+  assert.ok(html.includes('<span class="type-icon" role="img" aria-label="Task" title="Task"></span>'));
+  assert.ok(html.indexOf('class="type-icon"') < html.indexOf('cid="title_elem"'));
   assert.ok(html.includes('<de-toolbar-menu cid="menu_elem" compact img-base="/images">'));
   assert.ok(html.includes('<de-toolbar-btn event-id="view" btn-label="View Task"'));
   assert.ok(html.includes('<de-toolbar-btn event-id="edit" btn-label="Edit Task"'));

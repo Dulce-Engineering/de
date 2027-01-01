@@ -439,6 +439,7 @@ class DeTimerItem extends HTMLElement
   {
     const html = `
       <header class="timer">
+        <span class="type-icon" role="img" aria-label="Timer" title="Timer"></span>
         <label cid="title_elem" style="display:none;">
           <span cid="time_elem" class="time"></span>
           <span cid="overdue_elem" class="time overdue" style="display:none;">(overdue)</span>
