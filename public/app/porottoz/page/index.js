@@ -1,8 +1,9 @@
 /**
  * @file index.js — Main page controller for the Porottoz budgeting PWA.
  *
- * Handles service worker registration, localStorage persistence, and CRUD
- * dialog flows for budgets, purchases, and income adjustments.
+ * Handles service worker registration, IndexedDB persistence (`lib/ctx.js`),
+ * first-party anonymous analytics, and CRUD dialog flows for budgets,
+ * purchases, and income adjustments.
  *
  * @module app/porottoz/page/index
  */
@@ -15,8 +16,8 @@ import "/component/DeDialogForm/index.js";
 import "/component/DeDialogConfirm/index.js";
 import "/component/de-feedback/index.js";
 import "../component/p-budgets/index.js";
+import ctx from "../lib/ctx.js";
 
-const STORAGE_KEY = "porottoz-budgets";
 const ANALYTICS_CFG =
 {
   api_client_url: "/api/dashboard/rpc-client",
@@ -51,11 +52,13 @@ async function Init_Service_Worker()
 }
 
 /**
- * Entry point: registers service worker, hydrates saved budgets, and wires page events.
+ * Entry point: registers service worker, opens IndexedDB (migrating any legacy
+ * `localStorage` budgets), hydrates saved budgets, and wires page events.
  *
- * @returns {void}
+ * @async
+ * @returns {Promise<void>}
  */
-function Main()
+async function Main()
 {
   Init_Service_Worker();
   session_attribution = Extract_Attribution(
@@ -70,7 +73,17 @@ function Main()
   kofi_btn.addEventListener("click", On_Click_Kofi_Btn);
   window.addEventListener("appinstalled", On_App_Installed);
 
-  items.value = Load_Budgets();
+  try
+  {
+    await ctx.Init();
+    items.value = await ctx.Load_Budgets();
+  }
+  catch (err)
+  {
+    console.error("Failed to initialize Porottoz IndexedDB:", err);
+    items.value = [];
+  }
+
   items.addEventListener("change", On_Change_Items);
   items.addEventListener("edit", On_Click_Edit_Btn);
   items.addEventListener("acquire", On_Click_Acquire_Btn);
@@ -100,9 +113,10 @@ function Update_UI_State()
  * Creates a realistic 10-day inclusive sample budget so first-time visitors can
  * immediately see the animated allowance gauge and countdown timer in action.
  *
- * @returns {void}
+ * @async
+ * @returns {Promise<void>}
  */
-function On_Click_Demo_Btn()
+async function On_Click_Demo_Btn()
 {
   const today = new Date();
   const target_date = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 9);
@@ -116,7 +130,8 @@ function On_Click_Demo_Btn()
     reserve: 150
   };
 
-  items.Add(demo_budget);
+  const saved_budget = await ctx.Save_Budget(demo_budget) || demo_budget;
+  items.Add(saved_budget);
   Track_Event("demo_budget_created", { app: "porottoz" });
 }
 
@@ -240,36 +255,6 @@ function On_Feedback_Submitted(event)
 }
 
 /**
- * Safely parses stored budget records from `localStorage`.
- *
- * @returns {Array<Object>} Array of stored budget objects, or an empty array on failure.
- */
-function Load_Budgets()
-{
-  let res = [];
-
-  try
-  {
-    const json_str = localStorage.getItem(STORAGE_KEY);
-    if (json_str)
-    {
-      const parsed = JSON.parse(json_str);
-      if (Array.isArray(parsed))
-      {
-        res = parsed;
-      }
-    }
-  }
-  catch (err)
-  {
-    console.error("Failed to parse saved Porottoz budgets:", err);
-    res = [];
-  }
-
-  return res;
-}
-
-/**
  * Coerces a numeric input to a finite number rounded to 2 decimal places (cents).
  *
  * @param {number|string|null|undefined} value - Raw numeric input.
@@ -296,20 +281,19 @@ async function On_Click_Delete_Btn(event)
   if (yes)
   {
     const budget = event.detail;
+    await ctx.Delete_Budget(budget.id);
     items.Remove(budget);
     Track_Event("budget_deleted", { app: "porottoz" });
   }
 }
 
 /**
- * Persists the current budget list to `localStorage` whenever items change.
+ * Updates page UI visibility whenever the rendered budget list changes.
  *
  * @returns {void}
  */
 function On_Change_Items()
 {
-  const json_str = JSON.stringify(items.value);
-  localStorage.setItem(STORAGE_KEY, json_str);
   Update_UI_State();
 }
 
@@ -330,7 +314,8 @@ async function On_Click_Purchase_Btn(event)
   {
     const budget = event.detail;
     budget.balance = Round_Cents(Round_Cents(budget.balance) - amount);
-    items.Add(budget);
+    const saved_budget = await ctx.Save_Budget(budget) || budget;
+    items.Add(saved_budget);
     Track_Event("purchase_logged", { app: "porottoz" });
   }
 }
@@ -352,7 +337,8 @@ async function On_Click_Acquire_Btn(event)
   {
     const budget = event.detail;
     budget.balance = Round_Cents(Round_Cents(budget.balance) + amount);
-    items.Add(budget);
+    const saved_budget = await ctx.Save_Budget(budget) || budget;
+    items.Add(saved_budget);
     Track_Event("income_logged", { app: "porottoz" });
   }
 }
@@ -371,8 +357,9 @@ async function On_Click_Add_Btn()
     new_budget.id = crypto.randomUUID();
     new_budget.balance = Round_Cents(new_budget.balance);
     new_budget.reserve = Round_Cents(new_budget.reserve);
-    items.Add(new_budget);
-    Track_Event("budget_created", { app: "porottoz", has_reserve: new_budget.reserve > 0 });
+    const saved_budget = await ctx.Save_Budget(new_budget) || new_budget;
+    items.Add(saved_budget);
+    Track_Event("budget_created", { app: "porottoz", has_reserve: saved_budget.reserve > 0 });
   }
 }
 
@@ -389,9 +376,15 @@ async function On_Click_Edit_Btn(event)
   const new_budget = await budget_form.Show_Async(budget);
   if (new_budget)
   {
+    new_budget.id = new_budget.id || budget.id;
+    if (!Number.isFinite(new_budget.created_at) && Number.isFinite(budget.created_at))
+    {
+      new_budget.created_at = budget.created_at;
+    }
     new_budget.balance = Round_Cents(new_budget.balance);
     new_budget.reserve = Round_Cents(new_budget.reserve);
-    items.Add(new_budget);
+    const saved_budget = await ctx.Save_Budget(new_budget) || new_budget;
+    items.Add(saved_budget);
     Track_Event("budget_edited");
   }
 }
