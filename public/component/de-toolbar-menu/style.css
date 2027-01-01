@@ -120,6 +120,7 @@ de-toolbar-menu main > :first-child
 }
 
 de-toolbar-menu dialog[popover] button,
+de-toolbar-menu dialog[popover] button.img,
 de-toolbar-menu dialog[popover] de-btn-check button.check-btn,
 de-toolbar-menu dialog[popover] de-btn-check button.check-btn.has-label
 {
@@ -128,6 +129,7 @@ de-toolbar-menu dialog[popover] de-btn-check button.check-btn.has-label
   border-color: transparent;
   background: transparent;
   padding: 7px 10px;
+  font-size: 0.875rem;
 }
 
 de-toolbar-menu dialog[popover] de-btn-check button.check-btn,

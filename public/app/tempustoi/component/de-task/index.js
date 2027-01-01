@@ -301,16 +301,16 @@ class DeTask extends HTMLElement
           <span cid="completed_elem" class="time"></span>
           <div cid="title_text_elem"></div>
         </label>
-        <de-toolbar-menu cid="menu_elem">
-          <de-toolbar-btn event-id="view" btn-label="View" btn-img="/app/tempustoi/image/zoom.svg"></de-toolbar-btn>
-          <de-toolbar-btn event-id="edit" btn-label="Edit" btn-img="/app/tempustoi/image/edit.svg"></de-toolbar-btn>
+        <de-toolbar-menu cid="menu_elem" compact img-base="/images">
+          <de-toolbar-btn event-id="view" btn-label="View Task" btn-img="/app/tempustoi/image/zoom.svg"></de-toolbar-btn>
+          <de-toolbar-btn event-id="edit" btn-label="Edit Task" btn-img="/app/tempustoi/image/edit.svg"></de-toolbar-btn>
           <de-btn-check
             cid="check_btn"
             event-id="check"
-            label-unchecked="Complete"
-            label-checked="Mark incomplete"
+            label-unchecked="Complete Task"
+            label-checked="Reopen Task"
           ></de-btn-check>
-          <de-toolbar-btn event-id="delete" btn-label="Delete" btn-img="/images/bin.svg"></de-toolbar-btn>
+          <de-toolbar-btn event-id="delete" btn-label="Delete Task" btn-img="/images/bin.svg"></de-toolbar-btn>
         </de-toolbar-menu>
       </header>
     `;

@@ -226,14 +226,16 @@ function Test_Layout_HTML()
   const html = comp.Layout_HTML();
 
   assert.strictEqual(html.includes('class="btns"'), false);
-  assert.ok(html.includes('<de-toolbar-menu cid="menu_elem">'));
+  assert.ok(html.includes('<de-toolbar-menu cid="menu_elem" compact img-base="/images">'));
   assert.ok(html.includes('<de-toolbar-btn cid="quiet_btn" event-id="quiet" btn-label="Silence!" hidden>'));
-  assert.ok(html.includes('<de-toolbar-btn event-id="view"'));
-  assert.ok(html.includes('<de-toolbar-btn event-id="edit"'));
-  assert.ok(html.includes('<de-toolbar-btn event-id="delete"'));
+  assert.ok(html.includes('<de-toolbar-btn event-id="view" btn-label="View Event"'));
+  assert.ok(html.includes('<de-toolbar-btn event-id="edit" btn-label="Edit Event"'));
+  assert.ok(html.includes('<de-toolbar-btn event-id="delete" btn-label="Delete Event"'));
   assert.ok(html.includes("<de-btn-check"));
   assert.ok(html.includes('cid="stop_btn"'));
   assert.ok(html.includes('event-id="stop"'));
+  assert.ok(html.includes('label-unchecked="Pause Event"'));
+  assert.ok(html.includes('label-checked="Resume Event"'));
   assert.ok(html.includes('src-unchecked="/images/pause.svg"'));
   assert.ok(html.includes('src-checked="/images/play.svg"'));
   assert.ok(html.includes("close-menu"));

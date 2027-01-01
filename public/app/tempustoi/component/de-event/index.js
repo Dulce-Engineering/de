@@ -442,20 +442,20 @@ class DeEvent extends HTMLElement
           <span cid="overdue_elem" class="time overdue" style="display:none;">(overdue)</span>
           <div cid="title_text_elem"></div>
         </label>
-        <de-toolbar-menu cid="menu_elem">
-          <de-toolbar-btn cid="quiet_btn" event-id="quiet" btn-label="Silence!" hidden></de-toolbar-btn>
-          <de-toolbar-btn event-id="view" btn-label="View" btn-img="/app/tempustoi/image/zoom.svg"></de-toolbar-btn>
-          <de-toolbar-btn event-id="edit" btn-label="Edit" btn-img="/app/tempustoi/image/edit.svg"></de-toolbar-btn>
+        <de-toolbar-btn cid="quiet_btn" event-id="quiet" btn-label="Silence!" hidden></de-toolbar-btn>
+        <de-toolbar-menu cid="menu_elem" compact img-base="/images">
+          <de-toolbar-btn event-id="view" btn-label="View Event" btn-img="/app/tempustoi/image/zoom.svg"></de-toolbar-btn>
+          <de-toolbar-btn event-id="edit" btn-label="Edit Event" btn-img="/app/tempustoi/image/edit.svg"></de-toolbar-btn>
           <de-btn-check
             cid="stop_btn"
             event-id="stop"
             src-unchecked="/images/pause.svg"
             src-checked="/images/play.svg"
-            label-unchecked="Pause"
-            label-checked="Resume"
+            label-unchecked="Pause Event"
+            label-checked="Resume Event"
             close-menu
           ></de-btn-check>
-          <de-toolbar-btn event-id="delete" btn-label="Delete" btn-img="/images/bin.svg"></de-toolbar-btn>
+          <de-toolbar-btn event-id="delete" btn-label="Delete Event" btn-img="/images/bin.svg"></de-toolbar-btn>
         </de-toolbar-menu>
       </header>
       <de-timer cid="timer_elem" show-labels></de-timer>
@@ -475,7 +475,7 @@ class DeEvent extends HTMLElement
     Utils.Set_Id_Shortcuts(html_elements, this, "cid");
     this.replaceChildren(html_elements);
 
-    this.menu_elem.addEventListener("quiet", this.On_Click_Quiet);
+    this.quiet_btn.addEventListener("quiet", this.On_Click_Quiet);
     this.menu_elem.addEventListener("view", this.On_Click_View);
     this.menu_elem.addEventListener("edit", this.On_Click_Edit);
     this.menu_elem.addEventListener("stop", this.On_Click_Stop);

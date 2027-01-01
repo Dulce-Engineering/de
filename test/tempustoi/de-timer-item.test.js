@@ -236,9 +236,14 @@ function Test_Layout_HTML()
   const html = comp.Layout_HTML();
 
   assert.strictEqual(html.includes('class="btns"'), false);
-  assert.ok(html.includes('<de-toolbar-menu cid="menu_elem">'));
+  assert.ok(html.includes('<de-toolbar-menu cid="menu_elem" compact img-base="/images">'));
   assert.ok(html.includes('<de-toolbar-btn cid="quiet_btn" event-id="quiet" btn-label="Silence!" hidden>'));
+  assert.ok(html.includes('<de-toolbar-btn event-id="view" btn-label="View Timer"'));
+  assert.ok(html.includes('<de-toolbar-btn event-id="edit" btn-label="Edit Timer"'));
+  assert.ok(html.includes('<de-toolbar-btn event-id="delete" btn-label="Delete Timer"'));
   assert.ok(html.includes('<de-btn-check'));
   assert.ok(html.includes('cid="stop_btn"'));
+  assert.ok(html.includes('label-unchecked="Pause Timer"'));
+  assert.ok(html.includes('label-checked="Resume Timer"'));
   assert.ok(html.includes('<de-timer cid="timer_elem" show-labels></de-timer>'));
 }

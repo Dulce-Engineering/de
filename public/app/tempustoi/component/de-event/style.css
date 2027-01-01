@@ -57,23 +57,27 @@ de-event de-toolbar-menu
   flex-shrink: 0;
 }
 
+de-event [cid="quiet_btn"] button,
 de-event de-toolbar-menu button,
-de-event de-toolbar-menu de-btn-check button.check-btn
+de-event de-toolbar-menu de-btn-check button.check-btn,
+de-event de-toolbar-menu de-btn-check button.check-btn.has-label
 {
   background-color: var(--orange, #E39828);
   color: var(--green, #0B3F30);
   border: 2px solid transparent;
   border-radius: 100px;
   padding: 10px;
-}
-
-de-event de-toolbar-menu [cid="quiet_btn"] button
-{
-  padding: 10px 20px;
   font-size: 0.9rem;
   font-weight: 600;
+  cursor: pointer;
 }
 
+de-event [cid="quiet_btn"] button
+{
+  padding: 10px 20px;
+}
+
+de-event [cid="quiet_btn"] button:hover:not(:disabled),
 de-event de-toolbar-menu button:hover:not(:disabled),
 de-event de-toolbar-menu de-btn-check button.check-btn:hover:not(:disabled)
 {
@@ -87,6 +91,48 @@ de-event de-toolbar-menu de-btn-check button.check-btn img
   width: 24px;
   height: 24px;
   filter: none;
+}
+
+de-event de-toolbar-menu dialog[popover]
+{
+  width: fit-content;
+  min-width: 210px;
+  padding: 14px;
+  border: 6px double var(--orange, #E39828);
+  border-radius: 10px;
+  background: var(--green, #0B3F30);
+  color: var(--white, #EBD5B8);
+}
+
+de-event de-toolbar-menu dialog[popover] main
+{
+  gap: 8px;
+  padding: 0;
+}
+
+de-event de-toolbar-menu dialog[popover] button,
+de-event de-toolbar-menu dialog[popover] button.img,
+de-event de-toolbar-menu dialog[popover] de-btn-check button.check-btn,
+de-event de-toolbar-menu dialog[popover] de-btn-check button.check-btn.has-label
+{
+  background-color: var(--orange, #E39828);
+  color: var(--green, #0B3F30);
+  border: 2px solid transparent;
+  padding: 10px 16px;
+  font-size: 0.9rem;
+}
+
+de-event de-toolbar-menu dialog[popover] button:hover:not(:disabled),
+de-event de-toolbar-menu dialog[popover] de-btn-check button.check-btn:hover:not(:disabled)
+{
+  background-color: var(--orange, #E39828);
+  border-color: var(--white, #EBD5B8);
+}
+
+de-event de-toolbar-menu dialog[popover] main > [cid="close_btn"]
+{
+  width: auto;
+  padding: 8px;
 }
 
 de-event de-toolbar-menu:not([compact]) button:has(img) .label

@@ -102,6 +102,12 @@
     {
       document.body.addEventListener(evt, Log_Event);
     }
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("open") === "1")
+    {
+      task_open.menu_elem.Open();
+    }
   </script>
 </body>
 </html>

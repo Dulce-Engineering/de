@@ -63,13 +63,16 @@ de-task de-toolbar-menu
 }
 
 de-task de-toolbar-menu button,
-de-task de-toolbar-menu de-btn-check button.check-btn
+de-task de-toolbar-menu de-btn-check button.check-btn,
+de-task de-toolbar-menu de-btn-check button.check-btn.has-label
 {
   background-color: var(--orange, #E39828);
   color: var(--green, #0B3F30);
   border: 2px solid transparent;
   border-radius: 100px;
   padding: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
 }
 
 de-task de-toolbar-menu button:hover:not(:disabled),
@@ -87,7 +90,49 @@ de-task de-toolbar-menu de-btn-check button.check-btn img
   filter: none;
 }
 
-de-task de-toolbar-menu:not([compact]) button .label
+de-task de-toolbar-menu dialog[popover]
+{
+  width: fit-content;
+  min-width: 210px;
+  padding: 14px;
+  border: 6px double var(--orange, #E39828);
+  border-radius: 10px;
+  background: var(--green, #0B3F30);
+  color: var(--white, #EBD5B8);
+}
+
+de-task de-toolbar-menu dialog[popover] main
+{
+  gap: 8px;
+  padding: 0;
+}
+
+de-task de-toolbar-menu dialog[popover] button,
+de-task de-toolbar-menu dialog[popover] button.img,
+de-task de-toolbar-menu dialog[popover] de-btn-check button.check-btn,
+de-task de-toolbar-menu dialog[popover] de-btn-check button.check-btn.has-label
+{
+  background-color: var(--orange, #E39828);
+  color: var(--green, #0B3F30);
+  border: 2px solid transparent;
+  padding: 10px 16px;
+  font-size: 0.9rem;
+}
+
+de-task de-toolbar-menu dialog[popover] button:hover:not(:disabled),
+de-task de-toolbar-menu dialog[popover] de-btn-check button.check-btn:hover:not(:disabled)
+{
+  background-color: var(--orange, #E39828);
+  border-color: var(--white, #EBD5B8);
+}
+
+de-task de-toolbar-menu dialog[popover] main > [cid="close_btn"]
+{
+  width: auto;
+  padding: 8px;
+}
+
+de-task de-toolbar-menu:not([compact]) button:has(img) .label
 {
   display: none;
 }

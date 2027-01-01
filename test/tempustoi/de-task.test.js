@@ -142,11 +142,13 @@ function Test_Layout_HTML()
   const html = comp.Layout_HTML();
 
   assert.strictEqual(html.includes('class="btns"'), false);
-  assert.ok(html.includes('<de-toolbar-menu cid="menu_elem">'));
-  assert.ok(html.includes('<de-toolbar-btn event-id="view"'));
-  assert.ok(html.includes('<de-toolbar-btn event-id="edit"'));
-  assert.ok(html.includes('<de-toolbar-btn event-id="delete"'));
+  assert.ok(html.includes('<de-toolbar-menu cid="menu_elem" compact img-base="/images">'));
+  assert.ok(html.includes('<de-toolbar-btn event-id="view" btn-label="View Task"'));
+  assert.ok(html.includes('<de-toolbar-btn event-id="edit" btn-label="Edit Task"'));
+  assert.ok(html.includes('<de-toolbar-btn event-id="delete" btn-label="Delete Task"'));
   assert.ok(html.includes("<de-btn-check"));
   assert.ok(html.includes('cid="check_btn"'));
   assert.ok(html.includes('event-id="check"'));
+  assert.ok(html.includes('label-unchecked="Complete Task"'));
+  assert.ok(html.includes('label-checked="Reopen Task"'));
 }
