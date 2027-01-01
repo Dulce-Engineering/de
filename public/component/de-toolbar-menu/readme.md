@@ -162,29 +162,11 @@ item_menu.addEventListener("delete", (e) => {
 
 ---
 
-## CSS Custom Properties
+## Styling (`style.css`)
 
-| Variable | Default | Description |
-|---|---|---|
-| `--toolbar-menu-gap` | `6px` | Spacing between inline toolbar buttons. |
-| `--toolbar-menu-btn-gap` | `8px` | Spacing between icon and label inside a button. |
-| `--toolbar-menu-btn-padding` | `6px 8px` | Button inner padding. |
-| `--toolbar-menu-btn-border` | `rgba(255, 255, 255, 0.16)` | Button border color. |
-| `--toolbar-menu-btn-border-hover` | `rgba(255, 255, 255, 0.35)` | Button hover border color. |
-| `--toolbar-menu-btn-radius` | `6px` | Button border radius. |
-| `--toolbar-menu-btn-bg` | `#1e293b` | Button background color. |
-| `--toolbar-menu-btn-bg-hover` | `#334155` | Button hover background color. |
-| `--toolbar-menu-btn-color` | `#f1f5f9` | Button text color. |
-| `--toolbar-menu-font-size` | `0.875rem` | Button font size. |
-| `--toolbar-menu-icon-size` | `20px` | Width and height of icon images. |
-| `--toolbar-menu-icon-filter` | `none` | Optional CSS filter for recoloring light SVG icons (e.g., `brightness(0)` for light themes). |
-| `--toolbar-menu-check-icon-filter` | `brightness(0) invert(0.9)` | CSS filter applied to `<de-btn-check>` SVG icons inside toolbars so dark checkbox icons stay visible on dark toolbar surfaces (set `none` on light themes). |
-| `--toolbar-menu-dialog-min-width` | `190px` | Minimum width of compact popover dialog. |
-| `--toolbar-menu-dialog-padding` | `10px` | Padding inside compact popover dialog. |
-| `--toolbar-menu-dialog-border` | `rgba(255, 255, 255, 0.2)` | Compact popover border color. |
-| `--toolbar-menu-dialog-radius` | `10px` | Compact popover corner radius. |
-| `--toolbar-menu-dialog-bg` | `#0f172a` | Compact popover background color. |
-| `--toolbar-menu-dialog-color` | `#f1f5f9` | Compact popover text color. |
-| `--toolbar-menu-dialog-shadow` | `0 12px 32px rgba(0, 0, 0, 0.45)` | Compact popover elevation shadow. |
-| `--toolbar-menu-dialog-gap` | `4px` | Vertical gap between actions inside the compact popover. |
-| `--toolbar-menu-backdrop` | `rgba(0, 0, 0, 0.35)` | Backdrop color when the popover is open. |
+`style.css` provides clean default dark-surface styles using standard CSS selectors that apps can override directly:
+
+- `de-toolbar-menu` — Flex container for inline toolbars (`gap: 6px`).
+- `de-toolbar-menu button` / `de-toolbar-menu de-btn-check button.check-btn` — Shared button appearance (padding, border, radius, background, color, hover/active/disabled states).
+- `de-toolbar-menu button img` / `de-toolbar-menu de-btn-check button.check-btn img` — Icon sizing (`20px × 20px`) and default light filter on `<de-btn-check>` icons (`filter: brightness(0) invert(0.9)`, override with `filter: none` on light button themes).
+- `de-toolbar-menu dialog[popover]` — Floating popover container, backdrop, and full-width vertical action rows for `compact` mode.

@@ -1,5 +1,6 @@
 import Utils from "../../../../lib/Utils.js";
 import "../../../../component/de-btn-check/index.js";
+import "../../../../component/de-toolbar-menu/index.js";
 
 /**
  * Data structure representing a Task entity.
@@ -25,10 +26,8 @@ import "../../../../component/de-btn-check/index.js";
  * @property {HTMLElement} title_elem - Header label container for the completion timestamp and task title.
  * @property {HTMLElement} completed_elem - Reserved smaller element above the title displaying the formatted completion date and time.
  * @property {HTMLElement} title_text_elem - Element displaying the task title text.
- * @property {HTMLButtonElement} view_btn - Button to view detailed task information.
- * @property {HTMLButtonElement} edit_btn - Button to open the task editing dialog.
+ * @property {HTMLElement} menu_elem - `<de-toolbar-menu>` action toolbar containing view, edit, check, and delete controls.
  * @property {HTMLElement} check_btn - `<de-btn-check>` component toggling the task's completed state.
- * @property {HTMLButtonElement} del_btn - Button to trigger task deletion confirmation.
  * @property {Task|null} task - The current task data object.
  *
  * @fires CustomEvent#view - Dispatched when the user clicks the view button.
@@ -204,12 +203,16 @@ class DeTask extends HTMLElement
   }
 
   /**
-   * Synchronizes all visual elements with the current task state.
+   * Synchronizes all visual elements and toolbar `event_data` with the current task state.
    */
   Update()
   {
     this.Render_Title();
     this.Update_Completed_State();
+    if (this.menu_elem)
+    {
+      this.menu_elem.event_data = this.task;
+    }
   }
 
   // events ===================================================================
@@ -245,9 +248,10 @@ class DeTask extends HTMLElement
   }
 
   /**
-   * Handles the `change` event from `<de-btn-check>`, updates completion state, and dispatches a `check` event.
+   * Handles the `check` event from `<de-btn-check>` inside `<de-toolbar-menu>`,
+   * updates completion state, and dispatches a `check` event carrying `{ task }`.
    *
-   * @param {CustomEvent} [e] - Change event from `<de-btn-check>`.
+   * @param {CustomEvent} [e] - Check/change event from `<de-btn-check>`.
    */
   On_Click_Check(e)
   {
@@ -297,22 +301,17 @@ class DeTask extends HTMLElement
           <span cid="completed_elem" class="time"></span>
           <div cid="title_text_elem"></div>
         </label>
-        <div class="btns">
-          <button cid="view_btn" class="view-btn img" title="View">
-            <img src="/app/tempustoi/image/zoom.svg" alt="View">
-          </button>
-          <button cid="edit_btn" class="edit-btn img" title="Edit">
-            <img src="/app/tempustoi/image/edit.svg" alt="Edit">
-          </button>
+        <de-toolbar-menu cid="menu_elem">
+          <de-toolbar-btn event-id="view" btn-label="View" btn-img="/app/tempustoi/image/zoom.svg"></de-toolbar-btn>
+          <de-toolbar-btn event-id="edit" btn-label="Edit" btn-img="/app/tempustoi/image/edit.svg"></de-toolbar-btn>
           <de-btn-check
             cid="check_btn"
+            event-id="check"
             label-unchecked="Complete"
             label-checked="Mark incomplete"
           ></de-btn-check>
-          <button cid="del_btn" class="del-btn img" title="Delete">
-            <img src="/images/bin.svg" alt="Delete">
-          </button>
-        </div>
+          <de-toolbar-btn event-id="delete" btn-label="Delete" btn-img="/images/bin.svg"></de-toolbar-btn>
+        </de-toolbar-menu>
       </header>
     `;
 
@@ -321,7 +320,7 @@ class DeTask extends HTMLElement
 
   /**
    * Renders the inline layout template into the component, binds `cid` shortcuts,
-   * attaches event listeners, and applies any pending task value.
+   * attaches toolbar event listeners, and applies any pending task value.
    */
   Render()
   {
@@ -330,10 +329,10 @@ class DeTask extends HTMLElement
     Utils.Set_Id_Shortcuts(html_elements, this, "cid");
     this.replaceChildren(html_elements);
 
-    this.view_btn.addEventListener("click", this.On_Click_View);
-    this.edit_btn.addEventListener("click", this.On_Click_Edit);
-    this.check_btn.addEventListener("change", this.On_Click_Check);
-    this.del_btn.addEventListener("click", this.On_Click_Delete);
+    this.menu_elem.addEventListener("view", this.On_Click_View);
+    this.menu_elem.addEventListener("edit", this.On_Click_Edit);
+    this.menu_elem.addEventListener("check", this.On_Click_Check);
+    this.menu_elem.addEventListener("delete", this.On_Click_Delete);
 
     this.rendered = true;
     if (this.pending_value)

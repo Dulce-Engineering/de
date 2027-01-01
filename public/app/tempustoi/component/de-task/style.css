@@ -55,37 +55,39 @@ de-task.completed header.task label [cid="title_text_elem"]
   opacity: 0.7;
 }
 
-de-task .btns
+de-task de-toolbar-menu
 {
-  display: flex;
-  flex-wrap: wrap;
   gap: 5px;
   justify-content: flex-end;
+  flex-shrink: 0;
 }
 
-de-task button
+de-task de-toolbar-menu button,
+de-task de-toolbar-menu de-btn-check button.check-btn
 {
   background-color: var(--orange, #E39828);
-  color: var(--green, #23342C);
+  color: var(--green, #0B3F30);
   border: 2px solid transparent;
-  width: fit-content;
   border-radius: 100px;
-  margin: 0;
-  padding: 10px 20px;
-  cursor: pointer;
-  font-size: 0.9rem;
-  font-weight: 600;
-}
-
-de-task button.img
-{
   padding: 10px;
-  font-size: 0;
 }
 
-de-task button img
+de-task de-toolbar-menu button:hover:not(:disabled),
+de-task de-toolbar-menu de-btn-check button.check-btn:hover:not(:disabled)
+{
+  background-color: var(--orange, #E39828);
+  border-color: var(--white, #EBD5B8);
+}
+
+de-task de-toolbar-menu button img,
+de-task de-toolbar-menu de-btn-check button.check-btn img
 {
   width: 24px;
   height: 24px;
-  pointer-events: none;
+  filter: none;
+}
+
+de-task de-toolbar-menu:not([compact]) button .label
+{
+  display: none;
 }
