@@ -1,5 +1,5 @@
 import Utils from "../../../../lib/Utils.js";
-import DeToolbarMenu from "../de-toolbar-menu/index.js";
+import DeToolbarMenu from "../../../../component/de-toolbar-menu/index.js";
 
 class DeSearchMultiSelect extends HTMLElement
 {

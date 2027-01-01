@@ -44,7 +44,6 @@ public/app/jopr/
 │   ├── de-project-list/
 │   ├── de-search-select/
 │   ├── de-select-status/
-│   ├── de-toolbar-menu/
 │   ├── jopr-chart/
 │   └── jopr-header/
 ├── db/                         # Database schema definitions and seed data
@@ -173,7 +172,7 @@ The following diagram illustrates the entity structures and relational associati
 - **Application Shell & Feedback:**
   - `jopr-header`: Global branding, active clock, and top-level navigation.
   - `jopr-chart`: Live SVG/Canvas metrics chart visualizing market trends and application stats.
-  - `de-toolbar-menu`: Action and page navigation toolbar.
+  - `de-toolbar-menu` (shared from `public/component/de-toolbar-menu`): Action and page navigation toolbar.
   - `de-info`: Toast/notification system for user actions and background task progress.
 
 ---

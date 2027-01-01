@@ -47,6 +47,7 @@ It includes general-purpose components residing directly in `public/component/`,
 | [de-text](./de-text) | `DeText` | `<de-text>` | [readme.md](./de-text/readme.md) | Lightweight reactive text display component that updates its inner text dynamically via the `.value` property. |
 | [DeTextAnims](./DeTextAnims) | `DeTextReveal`, `DeTextSnake`, `DeTextTypewriter` | `<de-text-reveal>`, `<de-text-snake>`, `<de-text-typewriter>` | [readme.md](./DeTextAnims/de-text-typewriter/readme.md) | Text animation suite providing cursor mask reveal (`de-text-reveal`), curved SVG path text motion (`de-text-snake`), and multi-line typewriter effects with optional sound (`de-text-typewriter`). |
 | [DeTextEffect](./DeTextEffect) | `DeTextEffect` | `<de-text-effect>` | [README.md](./DeTextEffect/README.md) | SVG text distortion component rendering typography along curved paths with gradient fills and variable font scaling. |
+| [de-toolbar-menu](./de-toolbar-menu) | `DeToolbarMenu`, `DeToolbarBtn` | `<de-toolbar-menu>`, `<de-toolbar-btn>` | [readme.md](./de-toolbar-menu/readme.md) | Configurable action toolbar and popover menu rendering standard icon action buttons and custom `<de-toolbar-btn>` items in inline or compact popover layout. |
 | [DeTree](./DeTree) | `DeInputTree` | `<de-tree>` | *None* | Hierarchical tree view widget for displaying and navigating nested folder/item structures. |
 | [DeViewport](./DeViewport) | `De_Viewport` | `<de-viewport>` | [readme.md](./DeViewport/readme.md) | Canvas-based 2D graphic viewport supporting pan, zoom, marquee selection, and grid navigation with mouse and touch input. |
 | [jopr/de-clock-2](../app/jopr/component/de-clock-2) | `DeClock2` | `<de-clock-2>` | [readme.md](../app/jopr/component/de-clock-2/readme.md) | Multi-dial clock combining circular dials for seconds, minutes, and hours with localized textual date and time readouts. |
@@ -56,7 +57,6 @@ It includes general-purpose components residing directly in `public/component/`,
 | [jopr/de-info](../app/jopr/component/de-info) | `DeInfo` | `<de-info>` | [readme.md](../app/jopr/component/de-info/readme.md) | Sequential message queue progress modal displaying animated status notifications and processing updates. |
 | [jopr/de-search-multi-select](../app/jopr/component/de-search-multi-select) | `DeSearchMultiSelect` | `<de-search-multi-select>` | [readme.md](../app/jopr/component/de-search-multi-select/readme.md) | Searchable combobox dropdown with multi-selection support, rendered entries list, and per-item edit/delete action toolbars. |
 | [jopr/de-search-select](../app/jopr/component/de-search-select) | `DeSearchSelect` | `<de-search-select>` | [readme.md](../app/jopr/component/de-search-select/readme.md) | Single-select auto-complete combobox dropdown with live search filtering, clear option, and add new item action. |
-| [jopr/de-toolbar-menu](../app/jopr/component/de-toolbar-menu) | `DeToolbarMenu`, `DeToolbarBtn` | `<de-toolbar-menu>`, `<de-toolbar-btn>` | [readme.md](../app/jopr/component/de-toolbar-menu/readme.md) | Configurable action toolbar and popover menu rendering standard icon action buttons in inline or dropdown popover layout. |
 
 ---
 
@@ -321,6 +321,13 @@ It includes general-purpose components residing directly in `public/component/`,
 - **Documentation**: [README.md](./DeTextEffect/README.md)
 - **Description**: Typographic effect component that renders text along curved SVG bezier paths with gradient fills and variable font sizing per character.
 
+### de-toolbar-menu
+- **Class Name**: `DeToolbarMenu`, `DeToolbarBtn`
+- **Tag Name**: `<de-toolbar-menu>`, `<de-toolbar-btn>`
+- **Directory**: `public/component/de-toolbar-menu`
+- **Documentation**: [readme.md](./de-toolbar-menu/readme.md)
+- **Description**: Action toolbar and popover menu widget with bundled SVG icons and optional `img-base` override. Renders configurable built-in action buttons (`show-*`, `label-*`) and custom `<de-toolbar-btn>` children in either an inline toolbar layout or a compact `<dialog popover>` dropdown menu.
+
 ### DeTree
 - **Class Name**: `DeInputTree`
 - **Tag Name**: `<de-tree>`
@@ -383,10 +390,3 @@ It includes general-purpose components residing directly in `public/component/`,
 - **Directory**: `public/app/jopr/component/de-search-select`
 - **Documentation**: [readme.md](../app/jopr/component/de-search-select/readme.md)
 - **Description**: Auto-complete searchable combobox for single item selection. Supports filtering options via text input, selection via popover listbox, clearing selection with a default "None" option, and triggering creation of new items via an integrated add button.
-
-### jopr/de-toolbar-menu
-- **Class Name**: `DeToolbarMenu`, `DeToolbarBtn`
-- **Tag Name**: `<de-toolbar-menu>`, `<de-toolbar-btn>`
-- **Directory**: `public/app/jopr/component/de-toolbar-menu`
-- **Documentation**: [readme.md](../app/jopr/component/de-toolbar-menu/readme.md)
-- **Description**: Action toolbar and popover menu widget. Renders configurable action icon buttons (such as add, edit, delete, copy, sort, filter, AI assistant, download, and upload) in either an inline toolbar format or a compact popover dropdown menu.

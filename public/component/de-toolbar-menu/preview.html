@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>de-toolbar-menu — Component Preview</title>
+  <link rel="stylesheet" href="./style.css">
+  <style>
+    *
+    {
+      box-sizing: border-box;
+    }
+
+    body
+    {
+      margin: 0;
+      padding: 24px 28px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: #0b1120;
+      color: #e2e8f0;
+      display: grid;
+      gap: 16px;
+      max-width: 860px;
+    }
+
+    h1
+    {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .subtitle
+    {
+      margin: 4px 0 0 0;
+      font-size: 0.9rem;
+      color: #94a3b8;
+    }
+
+    .card
+    {
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 12px;
+      padding: 14px 18px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .card h2
+    {
+      margin: 0;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+    }
+
+    .row
+    {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 14px;
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+    }
+
+    .row de-toolbar-menu
+    {
+      flex-shrink: 0;
+    }
+
+    .item-title
+    {
+      font-weight: 600;
+      color: #f8fafc;
+    }
+
+    .item-meta
+    {
+      font-size: 0.82rem;
+      color: #94a3b8;
+    }
+
+    .preview-open de-toolbar-menu#compact_menu dialog[popover]:popover-open
+    {
+      inset: auto;
+      right: 28px;
+      bottom: 24px;
+      margin: 0;
+    }
+
+    #event_log
+    {
+      margin: 0;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: #020617;
+      border: 1px solid #1e293b;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.82rem;
+      color: #38bdf8;
+      min-height: 40px;
+    }
+  </style>
+  <script type="module" src="./index.js"></script>
+</head>
+<body>
+  <header>
+    <h1>&lt;de-toolbar-menu&gt; &amp; &lt;de-toolbar-btn&gt;</h1>
+    <p class="subtitle">Configurable inline action toolbars and compact HTML Popover dropdown menus.</p>
+  </header>
+
+  <section class="card">
+    <h2>Inline Icon Toolbar</h2>
+    <div class="row">
+      <div>
+        <div class="item-title">Project Specification</div>
+        <div class="item-meta">Built-in icon actions: add, edit, copy, download, delete</div>
+      </div>
+      <de-toolbar-menu
+        id="inline_icon_menu"
+        show-add
+        show-edit
+        show-copy
+        show-download
+        show-delete
+      ></de-toolbar-menu>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Labeled Action Toolbar</h2>
+    <de-toolbar-menu
+      id="labeled_menu"
+      show-upload label-upload="Upload"
+      show-filter label-filter="Filter"
+      show-sort label-sort="Sort"
+      show-ai label-ai="AI Assist"
+    ></de-toolbar-menu>
+  </section>
+
+  <section class="card">
+    <h2>Compact Popover Menu with Custom &lt;de-toolbar-btn&gt; Items</h2>
+    <div class="row">
+      <div>
+        <div class="item-title">Senior Frontend Engineer — Acme Corp</div>
+        <div class="item-meta">Click the menu button to open the popover action list</div>
+      </div>
+      <de-toolbar-menu id="compact_menu" compact>
+        <de-toolbar-btn event-id="status" btn-label="Update Status" btn-img="./image/note-add.svg"></de-toolbar-btn>
+        <de-toolbar-btn event-id="attach" btn-label="Attach Files" btn-img="./image/attach.svg"></de-toolbar-btn>
+        <de-toolbar-btn event-id="view" btn-label="View Details" btn-img="./image/zoom.svg"></de-toolbar-btn>
+        <de-toolbar-btn event-id="edit" btn-label="Edit Entry" btn-img="./image/edit.svg"></de-toolbar-btn>
+        <de-toolbar-btn event-id="delete" btn-label="Delete Entry" btn-img="./image/delete.svg"></de-toolbar-btn>
+      </de-toolbar-menu>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Event Log</h2>
+    <output id="event_log">Click any toolbar action button to inspect the dispatched CustomEvent...</output>
+  </section>
+
+  <script type="module">
+    const events = [
+      "list", "status", "download", "upload", "ai", "attach",
+      "gencv", "genletter", "filter", "sort", "remove", "view",
+      "edit", "copy", "add", "delete"
+    ];
+
+    inline_icon_menu.event_data = { source: "inline_icon_menu", item_id: 101 };
+    labeled_menu.event_data = { source: "labeled_menu" };
+    compact_menu.event_data = { source: "compact_menu", job_id: "JOB-42" };
+
+    function Log_Action(event)
+    {
+      const payload = JSON.stringify(event.detail);
+      event_log.textContent = `Event "${event.type}" | detail: ${payload}`;
+    }
+
+    for (const evt of events)
+    {
+      document.body.addEventListener(evt, Log_Action);
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("open") === "1")
+    {
+      document.body.classList.add("preview-open");
+      compact_menu.Open();
+    }
+  </script>
+</body>
+</html>

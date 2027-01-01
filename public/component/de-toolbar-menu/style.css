@@ -1,0 +1,132 @@
+de-toolbar-menu
+{
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--toolbar-menu-gap, 6px);
+}
+
+de-toolbar-menu[hidden]
+{
+  display: none;
+}
+
+de-toolbar-menu button
+{
+  display: inline-flex;
+  align-items: center;
+  gap: var(--toolbar-menu-btn-gap, 8px);
+  padding: var(--toolbar-menu-btn-padding, 6px 8px);
+  border: 1px solid var(--toolbar-menu-btn-border, rgba(255, 255, 255, 0.16));
+  border-radius: var(--toolbar-menu-btn-radius, 6px);
+  background: var(--toolbar-menu-btn-bg, #1e293b);
+  color: var(--toolbar-menu-btn-color, #f1f5f9);
+  font: inherit;
+  font-size: var(--toolbar-menu-font-size, 0.875rem);
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+de-toolbar-menu button:hover:not(:disabled)
+{
+  background: var(--toolbar-menu-btn-bg-hover, #334155);
+  border-color: var(--toolbar-menu-btn-border-hover, rgba(255, 255, 255, 0.35));
+}
+
+de-toolbar-menu button:active:not(:disabled)
+{
+  transform: scale(0.97);
+}
+
+de-toolbar-menu button:disabled
+{
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+de-toolbar-menu button img
+{
+  width: var(--toolbar-menu-icon-size, 20px);
+  height: var(--toolbar-menu-icon-size, 20px);
+  display: block;
+  flex-shrink: 0;
+  pointer-events: none;
+  filter: var(--toolbar-menu-icon-filter, none);
+}
+
+de-toolbar-menu button .label:empty
+{
+  display: none;
+}
+
+de-toolbar-menu dialog[popover]
+{
+  width: fit-content;
+  min-width: var(--toolbar-menu-dialog-min-width, 190px);
+  padding: var(--toolbar-menu-dialog-padding, 10px);
+  border: 1px solid var(--toolbar-menu-dialog-border, rgba(255, 255, 255, 0.2));
+  border-radius: var(--toolbar-menu-dialog-radius, 10px);
+  background: var(--toolbar-menu-dialog-bg, #0f172a);
+  color: var(--toolbar-menu-dialog-color, #f1f5f9);
+  box-shadow: var(--toolbar-menu-dialog-shadow, 0 12px 32px rgba(0, 0, 0, 0.45));
+}
+
+de-toolbar-menu dialog[popover]::backdrop
+{
+  background: var(--toolbar-menu-backdrop, rgba(0, 0, 0, 0.35));
+}
+
+de-toolbar-menu main
+{
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--toolbar-menu-dialog-gap, 4px);
+  padding: 0;
+}
+
+de-toolbar-menu main > :first-child
+{
+  align-self: flex-end;
+  padding: 4px;
+  border-color: transparent;
+  background: transparent;
+}
+
+de-toolbar-menu dialog[popover] button
+{
+  width: 100%;
+  justify-content: flex-start;
+  border-color: transparent;
+  background: transparent;
+  padding: 7px 10px;
+}
+
+de-toolbar-menu dialog[popover] main > :first-child
+{
+  width: auto;
+  justify-content: center;
+  padding: 4px;
+}
+
+de-toolbar-menu dialog[popover] button:hover:not(:disabled)
+{
+  background: var(--toolbar-menu-btn-bg-hover, rgba(255, 255, 255, 0.1));
+}
+
+de-toolbar-menu[compact] button .label
+{
+  display: inline-block;
+}
+
+de-toolbar-btn
+{
+  display: inline-flex;
+}
+
+de-toolbar-menu dialog[popover] de-toolbar-btn
+{
+  display: block;
+  width: 100%;
+}
