@@ -51,8 +51,8 @@ When asked to review this document and determine next steps:
 
 ### App Store & Web Directory Listings *(Free / $0 — Excludes Android & Apple Store)*
 - [ ] **Prepare Store & Directory Submission Kit + PWABuilder Audit:**
-  - Audit `public/app/porottoz/manifest.json` on [pwabuilder.com](https://www.pwabuilder.com) (192/512/maskable icons, `screenshots`, `categories`, `description`).
-  - Assemble reusable submission kit: 50-char tagline, 1-sentence & 1-paragraph descriptions, 512×512 icon, 3–5 clean screenshots, and zero-data privacy summary.
+  - [x] Assemble reusable submission kit & AlternativeTo walkthrough ([directory-submission-kit.md](file:///c:/projects/company/public/app/porottoz/doc/marketing/directory-submission-kit.md)) and add `categories` to `manifest.json`.
+  - [ ] Run live audit of `https://dulceeng.com.au/app/porottoz/` on [pwabuilder.com](https://www.pwabuilder.com) after next deploy.
 - [ ] **Microsoft Store (Windows PWA — $0):** Generate `.msixbundle` via PWABuilder and publish through Microsoft Partner Center (Firebase Hosting updates roll out automatically).
 - [ ] **Evergreen "Alternative To" Directories (Free SEO):**
   - Submit to **AlternativeTo** (`alternativeto.net`) positioned as a free, zero-login, local-first web alternative to YNAB, PocketGuard, and Mint.
@@ -86,6 +86,7 @@ Run once per week to keep momentum without burning out:
 | **Instagram Plan** | [instagram-campaign.md](file:///c:/projects/company/public/app/porottoz/doc/marketing/instagram-campaign.md) | High-level IG concepts, caption templates, rotating hashtag sets |
 | **Instagram Tracker** | [instagram/schedule.md](file:///c:/projects/company/public/app/porottoz/doc/marketing/instagram/schedule.md) | Ordered IG posts (`POST-01`–`POST-07`), build/deploy status, results log |
 | **LinkedIn Tracker** | [linkedin/schedule.md](file:///c:/projects/company/public/app/porottoz/doc/marketing/linkedin/schedule.md) | Ordered LinkedIn posts (`LI-POST-01`–`LI-POST-03`), posting rules, results log |
+| **Directory Kit** | [directory-submission-kit.md](file:///c:/projects/company/public/app/porottoz/doc/marketing/directory-submission-kit.md) | Copy-paste submission kit, step-by-step AlternativeTo guide, and directory status tracker |
 | **Product Backlog** | [../features.md](file:///c:/projects/company/public/app/porottoz/doc/features.md) | Planned Porottoz features (JSON backup/restore, transaction history, etc.) |
 
 ---
