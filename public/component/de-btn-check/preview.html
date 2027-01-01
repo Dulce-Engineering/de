@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>de-btn-check Preview</title>
+    <link rel="stylesheet" href="./style.css">
+    <style>
+      :root
+      {
+        --green: #0B3F30;
+        --orange: #E39828;
+        --red: #EA572A;
+        --white: #EBD5B8;
+      }
+
+      *
+      {
+        box-sizing: border-box;
+      }
+
+      body
+      {
+        margin: 0;
+        padding: 28px;
+        min-height: 100vh;
+        font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+        background: radial-gradient(circle at 50% 10%, var(--green) 10%, #051F18 100%);
+        color: var(--white);
+      }
+
+      .preview-wrap
+      {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 24px 28px;
+        border: 6px double var(--orange);
+        border-radius: 8px;
+        background: rgba(11, 63, 48, 0.72);
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      h1
+      {
+        margin: 0;
+        font-size: 1.35rem;
+        color: var(--orange);
+      }
+
+      .state-grid
+      {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .state-card
+      {
+        padding: 16px 12px;
+        border: 1px solid rgba(227, 152, 40, 0.45);
+        border-radius: 6px;
+        background: rgba(5, 31, 24, 0.55);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        text-align: center;
+      }
+
+      .state-title
+      {
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: var(--orange);
+      }
+
+      .state-readout
+      {
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        font-size: 0.8rem;
+        opacity: 0.9;
+      }
+    </style>
+    <script type="module">
+      import "./index.js";
+
+      function Update_Readouts()
+      {
+        unchecked_readout.textContent = `checked: ${btn_unchecked.checked}`;
+        checked_readout.textContent = `checked: ${btn_checked.checked}`;
+        labeled_readout.textContent = `checked: ${btn_labeled.checked}`;
+        disabled_readout.textContent = `disabled: ${btn_disabled.disabled}`;
+      }
+
+      btn_unchecked.addEventListener("change", Update_Readouts);
+      btn_checked.addEventListener("change", Update_Readouts);
+      btn_labeled.addEventListener("change", Update_Readouts);
+      Update_Readouts();
+    </script>
+  </head>
+
+  <body>
+    <main class="preview-wrap">
+      <h1>&lt;de-btn-check&gt; Preview</h1>
+
+      <div class="state-grid">
+        <section class="state-card">
+          <div class="state-title">Unchecked</div>
+          <de-btn-check id="btn_unchecked" label-unchecked="Complete" label-checked="Mark incomplete"></de-btn-check>
+          <div id="unchecked_readout" class="state-readout">checked: false</div>
+        </section>
+
+        <section class="state-card">
+          <div class="state-title">Checked</div>
+          <de-btn-check id="btn_checked" checked label-unchecked="Complete" label-checked="Mark incomplete"></de-btn-check>
+          <div id="checked_readout" class="state-readout">checked: true</div>
+        </section>
+
+        <section class="state-card">
+          <div class="state-title">With Label</div>
+          <de-btn-check id="btn_labeled" label="Sound" label-unchecked="Enable Sound" label-checked="Disable Sound"></de-btn-check>
+          <div id="labeled_readout" class="state-readout">checked: false</div>
+        </section>
+
+        <section class="state-card">
+          <div class="state-title">Disabled</div>
+          <de-btn-check id="btn_disabled" disabled></de-btn-check>
+          <div id="disabled_readout" class="state-readout">disabled: true</div>
+        </section>
+      </div>
+    </main>
+  </body>
+
+</html>

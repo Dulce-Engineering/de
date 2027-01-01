@@ -121,28 +121,35 @@ Refactor persistence behind a clean storage provider interface so users can choo
 ---
 
 ## 4. UI/UX Backlog
-
-- [ ] Upgrade de-input-repeat component to open a separate dialog
-- [x] Upgrade de-input-period component to open a separate dialog
-- [ ] create separate dialogs for events, timers, and tasks
-
-- [ ] Group events by day with collapsible chronological headers
-- [ ] Show an import preview & conflict dialog before saving loaded `.ics` / `.json` events and tasks
-- [ ] Add list / Kanban board view switcher and compact filter bar styled in the Victorian brass/enamel palette ([design-brief.md](./design-brief.md))
-- [ ] Support keyboard shortcuts for quick task creation, search focus, and dialog dismissal
-- [ ] Display attachment thumbnails, Markdown note rendering, and comment history inside `#task_view_dlg`
-- [ ] Add subtle visual indicator for workspace sync status (Local Only / Folder Connected / External Update Available)
+- [ ] consolidate event/task/timer menus
+- [ ] consolidate header menu
+- [ ] separate tasks page
+- [ ] separate timers page
+- [ ] separate events page
+- [ ] convert index page into dashboard
+- [ ] add left edge indicator
 
 ---
 
-## 5. Known Bugs & Technical Debt
+## 5. Features for Review
+- [ ] Group events by day with collapsible chronological headers
+- [ ] Support keyboard shortcuts for quick task creation, search focus, and dialog dismissal
+- [ ] Display attachment thumbnails, Markdown note rendering, and comment history inside `#task_view_dlg`
+- [ ] Add subtle visual indicator for workspace sync status (Local Only / Folder Connected / External Update Available)
+- [ ] Add list / Kanban board view switcher and compact filter bar styled in the Victorian brass/enamel palette ([design-brief.md](./design-brief.md))
+- [ ] Show an import preview & conflict dialog before saving loaded `.ics` / `.json` events and tasks
 
+---
+
+## 6. Known Bugs & Technical Debt
 - *(None currently tracked — log issues here as they arise.)*
 
 ---
 
-## 6. Completed Milestones (Done)
-
+## 7. Completed Milestones (Done)
+- [x] create separate dialogs for events, timers, and tasks
+- [x] Upgrade de-input-repeat component to open a separate dialog
+- [x] Upgrade de-input-period component to open a separate dialog
 - [x] Render event details `\n` as HTML `<br>` elements
 - [x] Add initial tasks support (`DB_SCHEMA` v2 `task` store, `<de-task>`, `<de-task-dlg>`, `#task_view_dlg`)
 - [x] Export events as RFC 5545 `.ics`

@@ -1,4 +1,5 @@
 import Utils from "../../../../lib/Utils.js";
+import "../../../../component/de-btn-check/index.js";
 
 /**
  * Data structure representing a Task entity.
@@ -26,8 +27,7 @@ import Utils from "../../../../lib/Utils.js";
  * @property {HTMLElement} title_text_elem - Element displaying the task title text.
  * @property {HTMLButtonElement} view_btn - Button to view detailed task information.
  * @property {HTMLButtonElement} edit_btn - Button to open the task editing dialog.
- * @property {HTMLButtonElement} check_btn - Button to toggle the task's completed state.
- * @property {HTMLImageElement} check_btn_img - Icon image inside the check/uncheck button.
+ * @property {HTMLElement} check_btn - `<de-btn-check>` component toggling the task's completed state.
  * @property {HTMLButtonElement} del_btn - Button to trigger task deletion confirmation.
  * @property {Task|null} task - The current task data object.
  *
@@ -189,7 +189,7 @@ class DeTask extends HTMLElement
   }
 
   /**
-   * Synchronizes the `.completed` CSS class and the check/uncheck button icon and labels
+   * Synchronizes the `.completed` CSS class and the `<de-btn-check>` checked state
    * with the task's completed state.
    */
   Update_Completed_State()
@@ -199,15 +199,7 @@ class DeTask extends HTMLElement
 
     if (this.check_btn)
     {
-      const label = is_completed ? "Mark incomplete" : "Complete";
-      this.check_btn.title = label;
-      this.check_btn.setAttribute("aria-pressed", String(is_completed));
-    }
-
-    if (this.check_btn_img)
-    {
-      this.check_btn_img.src = is_completed ? "/images/checkbox-checked.svg" : "/images/checkbox-unchecked.svg";
-      this.check_btn_img.alt = is_completed ? "Mark incomplete" : "Complete";
+      this.check_btn.checked = is_completed;
     }
   }
 
@@ -253,14 +245,21 @@ class DeTask extends HTMLElement
   }
 
   /**
-   * Handles click on the Check/Uncheck button, toggles completion state, and dispatches a 'check' event.
+   * Handles the `change` event from `<de-btn-check>`, updates completion state, and dispatches a `check` event.
    *
-   * @param {MouseEvent} [e] - Click event.
+   * @param {CustomEvent} [e] - Change event from `<de-btn-check>`.
    */
   On_Click_Check(e)
   {
     e?.stopPropagation?.();
-    this.Toggle_Completed();
+    if (e?.detail && typeof e.detail.checked === "boolean")
+    {
+      this.Set_Completed(e.detail.checked ? Date.now() : null);
+    }
+    else
+    {
+      this.Toggle_Completed();
+    }
     this.dispatchEvent(new CustomEvent("check", {
       detail: { task: this.task },
       bubbles: true,
@@ -305,9 +304,11 @@ class DeTask extends HTMLElement
           <button cid="edit_btn" class="edit-btn img" title="Edit">
             <img src="/app/tempustoi/image/edit.svg" alt="Edit">
           </button>
-          <button cid="check_btn" class="check-btn img" title="Complete" aria-pressed="false">
-            <img cid="check_btn_img" src="/images/checkbox-unchecked.svg" alt="Complete">
-          </button>
+          <de-btn-check
+            cid="check_btn"
+            label-unchecked="Complete"
+            label-checked="Mark incomplete"
+          ></de-btn-check>
           <button cid="del_btn" class="del-btn img" title="Delete">
             <img src="/images/bin.svg" alt="Delete">
           </button>
@@ -331,7 +332,7 @@ class DeTask extends HTMLElement
 
     this.view_btn.addEventListener("click", this.On_Click_View);
     this.edit_btn.addEventListener("click", this.On_Click_Edit);
-    this.check_btn.addEventListener("click", this.On_Click_Check);
+    this.check_btn.addEventListener("change", this.On_Click_Check);
     this.del_btn.addEventListener("click", this.On_Click_Delete);
 
     this.rendered = true;

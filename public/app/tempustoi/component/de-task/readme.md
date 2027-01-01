@@ -68,8 +68,7 @@ taskElem.addEventListener("delete", (e) => {
 | `title_text_elem` | `HTMLElement` | Shortcut reference (`cid="title_text_elem"`) to the element displaying the task title string. |
 | `view_btn` | `HTMLButtonElement` | Shortcut reference (`cid="view_btn"`) to the zoom/view button. |
 | `edit_btn` | `HTMLButtonElement` | Shortcut reference (`cid="edit_btn"`) to the edit pencil button. |
-| `check_btn` | `HTMLButtonElement` | Shortcut reference (`cid="check_btn"`) to the check/uncheck completion toggle button. |
-| `check_btn_img` | `HTMLImageElement` | Shortcut reference (`cid="check_btn_img"`) to the checkbox icon inside `check_btn`. |
+| `check_btn` | `DeBtnCheck` | Shortcut reference (`cid="check_btn"`) to the `<de-btn-check>` completion toggle component. |
 | `del_btn` | `HTMLButtonElement` | Shortcut reference (`cid="del_btn"`) to the delete bin button. |
 
 ### `Task` Data Model
@@ -106,7 +105,7 @@ interface Task {
 | `Render()` | None | `void` | Synchronously renders `Layout_HTML()`, establishes `cid` shortcuts, attaches event listeners, and applies any pending task value. Invoked automatically in `connectedCallback()`. |
 | `Update()` | None | `void` | Updates the title, completion timestamp, and checked button/visual state. |
 | `Render_Title()` | None | `void` | Updates `completed_elem` and `title_text_elem` from `this.task`. |
-| `Update_Completed_State()` | None | `void` | Toggles `.completed` on the host element and updates the checkbox icon, title, and `aria-pressed` state. |
+| `Update_Completed_State()` | None | `void` | Toggles `.completed` on the host element and syncs `check_btn.checked`. |
 | `Is_Completed()` | None | `boolean` | Returns `true` when `this.task.completed_at` is set. |
 | `Set_Completed(completed_at)` | `completed_at: number \| null` | `void` | Sets or clears `this.task.completed_at` and updates the component display. |
 | `Toggle_Completed()` | None | `boolean` | Toggles completion state (`Date.now()` vs. `null`) and returns the resulting completion state. |

@@ -1,7 +1,7 @@
 import DE from "/component/DeDial/dedial.js?v=5";
 import "../component/de-sun-moon/index.js?v=6";
 import "../component/de-event/index.js?v=6";
-import "../component/de-task/index.js?v=6";
+import "../component/de-task/index.js?v=7";
 import "../component/de-event-dlg/index.js?v=9";
 import "../component/de-task-dlg/index.js?v=6";
 import "../component/de-timer-dlg/index.js?v=2";
@@ -101,7 +101,7 @@ async function Main()
   timer_edit_dlg.addEventListener("ok", On_Click_Ok);
   task_edit_dlg.addEventListener("ok", On_Click_Task_Ok);
   timer_dlg.addEventListener("ok", On_Click_Timer_Dlg_Ok);
-  sound_btn.addEventListener("click", On_Click_Sound);
+  sound_btn.addEventListener("change", On_Change_Sound);
   about_btn.addEventListener("click", On_Click_About);
   save_btn.addEventListener("click", On_Click_Save);
   download_ics_btn.addEventListener("click", On_Click_Download_Ics);
@@ -389,10 +389,19 @@ function On_Click_Del_All()
   confirm_dlg.showModal();
 }
 
-function On_Click_Sound()
+/**
+ * Handles sound toggle changes from `<de-btn-check id="sound_btn">`.
+ * Silences any playing alarm audio immediately when toggled off.
+ *
+ * @returns {void}
+ */
+function On_Change_Sound()
 {
-  sound_btn.innerText = "Sound On";
-  sound_btn.classList.add("on");
+  if (!sound_btn.checked)
+  {
+    alarm.pause();
+    alarm.currentTime = 0;
+  }
 }
 
 async function On_Click_Delete_Ok(e)
@@ -631,17 +640,20 @@ function Alarm_On(timer)
       clearTimeout(active_alarms.get(timer.id));
     }
 
-    try
+    if (sound_btn.hidden || sound_btn.checked)
     {
-      const playPromise = alarm.play();
-      if (playPromise !== undefined)
+      try
       {
-        playPromise.catch((err) => console.warn("Alarm audio play error:", err));
+        const playPromise = alarm.play();
+        if (playPromise !== undefined)
+        {
+          playPromise.catch((err) => console.warn("Alarm audio play error:", err));
+        }
       }
-    }
-    catch (e)
-    {
-      console.warn("Alarm audio play error:", e);
+      catch (e)
+      {
+        console.warn("Alarm audio play error:", e);
+      }
     }
 
     const timeout_id = setTimeout(() => Alarm_Off(timer), 30000);

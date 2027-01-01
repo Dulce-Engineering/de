@@ -1,0 +1,62 @@
+de-btn-check
+{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+de-btn-check[hidden]
+{
+  display: none;
+}
+
+de-btn-check button.check-btn
+{
+  background-color: var(--btn-check-bg, var(--orange, #E39828));
+  color: var(--btn-check-color, var(--green, #0B3F30));
+  border: 2px solid transparent;
+  width: fit-content;
+  border-radius: 100px;
+  margin: 0;
+  padding: 10px;
+  cursor: pointer;
+  font-size: 0;
+  line-height: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s ease, opacity 0.15s ease;
+}
+
+de-btn-check button.check-btn.has-label
+{
+  padding: 10px 16px;
+  gap: 8px;
+  font-size: var(--btn-check-font-size, 0.9rem);
+  font-weight: 600;
+  line-height: 1;
+}
+
+de-btn-check .check-btn-label[hidden]
+{
+  display: none;
+}
+
+de-btn-check button.check-btn:hover:not(:disabled)
+{
+  transform: scale(1.04);
+}
+
+de-btn-check button.check-btn:disabled
+{
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+de-btn-check button.check-btn img
+{
+  width: var(--btn-check-icon-size, 24px);
+  height: var(--btn-check-icon-size, 24px);
+  pointer-events: none;
+  display: block;
+}

@@ -1,0 +1,410 @@
+/**
+ * @file index.js — `DeBtnCheck` (`<de-btn-check>`) reusable toggleable check-button
+ * Web Component that renders an accessible icon button switching between unchecked and
+ * checked SVG states.
+ *
+ * Built from the `de-component-inline` template.
+ *
+ * @module component/de-btn-check
+ */
+
+import Utils from "../../lib/Utils.js";
+
+const DEFAULT_SRC_UNCHECKED = "/images/checkbox-unchecked.svg";
+const DEFAULT_SRC_CHECKED = "/images/checkbox-checked.svg";
+const DEFAULT_LABEL_UNCHECKED = "Complete";
+const DEFAULT_LABEL_CHECKED = "Mark incomplete";
+
+/**
+ * `DeBtnCheck` is a reusable toggleable icon check-button Web Component.
+ * It wraps a `<button type="button" class="check-btn img">` with an `<img>` icon
+ * that toggles between unchecked and checked SVG states, updates `title`, `alt`,
+ * `aria-pressed`, and the host `.checked` class, and dispatches a bubbling `change`
+ * `CustomEvent` when clicked.
+ *
+ * @customElement de-btn-check
+ * @extends HTMLElement
+ * @attribute {boolean} [checked] - When present, initializes/sets the button in the checked state.
+ * @attribute {boolean} [disabled] - When present, disables clicking the button.
+ * @attribute {string} [label] - Optional visible text label rendered inside the button before the check icon.
+ * @attribute {string} [label-unchecked="Complete"] - Tooltip `title` and icon `alt` when unchecked.
+ * @attribute {string} [label-checked="Mark incomplete"] - Tooltip `title` and icon `alt` when checked.
+ * @attribute {string} [src-unchecked="/images/checkbox-unchecked.svg"] - Icon URL when unchecked.
+ * @attribute {string} [src-checked="/images/checkbox-checked.svg"] - Icon URL when checked.
+ * @property {boolean} checked - Gets or sets the boolean checked state.
+ * @property {boolean} value - Alias for `checked` for consistent component data binding.
+ * @property {boolean} disabled - Gets or sets the disabled state.
+ * @property {string} label - Gets or sets the optional visible label rendered before the check icon.
+ * @property {boolean} rendered - Whether `Render()` has completed.
+ * @property {HTMLButtonElement} btn_elem - Inner `<button>` element (`cid="btn_elem"`).
+ * @property {HTMLSpanElement} label_elem - Optional text label span (`cid="label_elem"`).
+ * @property {HTMLImageElement} img_elem - Inner `<img>` icon element (`cid="img_elem"`).
+ * @fires CustomEvent#change - Dispatched (bubbling, composed) when toggled via user click; `event.detail` is `{ checked, value }`.
+ *
+ * @example
+ * <link rel="stylesheet" href="/component/de-btn-check/style.css">
+ * <de-btn-check id="done_btn" label-unchecked="Complete" label-checked="Mark incomplete"></de-btn-check>
+ *
+ * @example
+ * done_btn.addEventListener("change", (e) => {
+ *   console.log("Checked:", e.detail.checked);
+ * });
+ * done_btn.checked = true;
+ */
+class DeBtnCheck extends HTMLElement
+{
+  /**
+   * Custom element tag name registered via `Utils.Register_Element`.
+   *
+   * @type {string}
+   */
+  static tname = "de-btn-check";
+
+  /**
+   * Observed HTML attributes reflected onto the component.
+   *
+   * @type {string[]}
+   */
+  static observedAttributes =
+  [
+    "checked",
+    "disabled",
+    "label",
+    "label-unchecked",
+    "label-checked",
+    "src-unchecked",
+    "src-checked"
+  ];
+
+  /**
+   * Initializes the `DeBtnCheck` instance, binds `On_*` event handlers, and sets default state.
+   */
+  constructor()
+  {
+    super();
+    Utils.Bind(this, "On_");
+
+    this.rendered = false;
+    this.is_checked = false;
+    this.is_disabled = false;
+    this.label_text = "";
+    this.has_pending_label = false;
+    this.has_pending_value = false;
+    this.pending_value = false;
+  }
+
+  /**
+   * Lifecycle callback invoked when the element is connected to the DOM.
+   *
+   * @returns {void}
+   */
+  connectedCallback()
+  {
+    this.Render();
+  }
+
+  // properties ===============================================================
+
+  /**
+   * Sets the checked state (`true` or `false`) and refreshes the button visuals.
+   *
+   * @param {boolean} v - Desired checked state.
+   */
+  set checked(v)
+  {
+    const next = Boolean(v);
+    this.is_checked = next;
+
+    if (this.rendered)
+    {
+      this.Update_Display();
+    }
+    else
+    {
+      this.has_pending_value = true;
+      this.pending_value = next;
+    }
+  }
+
+  /**
+   * Gets the current boolean checked state.
+   *
+   * @returns {boolean} `true` when checked, otherwise `false`.
+   */
+  get checked()
+  {
+    return this.is_checked;
+  }
+
+  /**
+   * Alias setter for `checked` supporting standard `.value` binding.
+   *
+   * @param {boolean} v - Desired checked state.
+   */
+  set value(v)
+  {
+    this.checked = v;
+  }
+
+  /**
+   * Alias getter for `checked` supporting standard `.value` binding.
+   *
+   * @returns {boolean} `true` when checked, otherwise `false`.
+   */
+  get value()
+  {
+    return this.is_checked;
+  }
+
+  /**
+   * Sets the disabled state and updates the inner button element.
+   *
+   * @param {boolean} v - Whether the button is disabled.
+   */
+  set disabled(v)
+  {
+    this.is_disabled = Boolean(v);
+    if (this.rendered)
+    {
+      this.Update_Display();
+    }
+  }
+
+  /**
+   * Gets the current disabled state.
+   *
+   * @returns {boolean} `true` when disabled, otherwise `false`.
+   */
+  get disabled()
+  {
+    return this.is_disabled;
+  }
+
+  /**
+   * Sets the optional visible label text rendered before the check icon.
+   *
+   * @param {string|null|undefined} v - Label text (empty/null hides the label).
+   */
+  set label(v)
+  {
+    this.label_text = v ? String(v) : "";
+    this.has_pending_label = true;
+    if (this.rendered)
+    {
+      this.Update_Display();
+    }
+  }
+
+  /**
+   * Gets the current visible label text.
+   *
+   * @returns {string} Current label text, or `""` if none is set.
+   */
+  get label()
+  {
+    const res = this.has_pending_label
+      ? this.label_text
+      : this.Get_Attr("label", "");
+    return res;
+  }
+
+  // attributes ===============================================================
+
+  /**
+   * Handles changes to observed attributes.
+   *
+   * @param {string} name - Attribute name.
+   * @param {string|null} old_value - Previous attribute value.
+   * @param {string|null} new_value - New attribute value.
+   * @returns {void}
+   */
+  attributeChangedCallback(name, old_value, new_value)
+  {
+    if (old_value !== new_value)
+    {
+      if (name === "checked")
+      {
+        this.checked = new_value !== null && new_value !== "false";
+      }
+      else if (name === "disabled")
+      {
+        this.disabled = new_value !== null && new_value !== "false";
+      }
+      else if (name === "label")
+      {
+        this.label = new_value;
+      }
+      else if (this.rendered)
+      {
+        this.Update_Display();
+      }
+    }
+  }
+
+  // methods ==================================================================
+
+  /**
+   * Reads a string attribute with a default fallback when unset or blank.
+   *
+   * @param {string} attr_name - Host attribute name.
+   * @param {string} fallback - Default value when attribute is absent.
+   * @returns {string} Attribute value or fallback.
+   */
+  Get_Attr(attr_name, fallback)
+  {
+    let res = fallback;
+    if (typeof this.getAttribute === "function")
+    {
+      const raw = this.getAttribute(attr_name);
+      if (raw !== null && raw !== "")
+      {
+        res = raw;
+      }
+    }
+    return res;
+  }
+
+  /**
+   * Toggles the checked state and returns the resulting boolean value.
+   *
+   * @returns {boolean} New checked state after toggling.
+   */
+  Toggle()
+  {
+    this.checked = !this.is_checked;
+    return this.is_checked;
+  }
+
+  /**
+   * Synchronizes host classes, optional label visibility, button `title`/`aria-pressed`/`disabled`,
+   * and icon `src`/`alt` with the current `checked`, `disabled`, and `label` state.
+   *
+   * @returns {void}
+   */
+  Update_Display()
+  {
+    const checked = this.is_checked;
+    const visible_label = this.label;
+    const has_label = visible_label.length > 0;
+
+    if (this.classList)
+    {
+      this.classList.toggle("checked", checked);
+      this.classList.toggle("disabled", this.is_disabled);
+    }
+
+    const tooltip = checked
+      ? this.Get_Attr("label-checked", DEFAULT_LABEL_CHECKED)
+      : this.Get_Attr("label-unchecked", DEFAULT_LABEL_UNCHECKED);
+    const src = checked
+      ? this.Get_Attr("src-checked", DEFAULT_SRC_CHECKED)
+      : this.Get_Attr("src-unchecked", DEFAULT_SRC_UNCHECKED);
+
+    if (this.btn_elem)
+    {
+      this.btn_elem.title = tooltip;
+      this.btn_elem.disabled = this.is_disabled;
+      this.btn_elem.setAttribute("aria-pressed", String(checked));
+      if (this.btn_elem.classList)
+      {
+        this.btn_elem.classList.toggle("has-label", has_label);
+        this.btn_elem.classList.toggle("img", !has_label);
+      }
+    }
+
+    if (this.label_elem)
+    {
+      this.label_elem.textContent = visible_label;
+      this.label_elem.hidden = !has_label;
+    }
+
+    if (this.img_elem)
+    {
+      this.img_elem.src = src;
+      this.img_elem.alt = tooltip;
+    }
+  }
+
+  // events ===================================================================
+
+  /**
+   * Handles clicks on `btn_elem`, toggling the checked state and dispatching a `change` event.
+   *
+   * @param {MouseEvent} [e] - Click event.
+   * @returns {void}
+   */
+  On_Click_Btn(e)
+  {
+    e?.stopPropagation?.();
+    if (!this.is_disabled)
+    {
+      this.Toggle();
+      this.dispatchEvent(new CustomEvent("change", {
+        detail: { checked: this.is_checked, value: this.is_checked },
+        bubbles: true,
+        composed: true
+      }));
+    }
+  }
+
+  // rendering ================================================================
+
+  /**
+   * Returns the component's inline HTML template string.
+   *
+   * @returns {string} HTML markup for `<de-btn-check>`.
+   */
+  Layout_HTML()
+  {
+    const tooltip = this.Get_Attr("label-unchecked", DEFAULT_LABEL_UNCHECKED);
+    const src = this.Get_Attr("src-unchecked", DEFAULT_SRC_UNCHECKED);
+
+    const html = `
+      <button cid="btn_elem" class="check-btn img" type="button" title="${tooltip}" aria-pressed="false">
+        <span cid="label_elem" class="check-btn-label" hidden></span>
+        <img cid="img_elem" src="${src}" alt="${tooltip}">
+      </button>
+    `;
+    return html;
+  }
+
+  /**
+   * Renders the inline template, binds `cid` shortcuts, applies initial attributes and
+   * pending checked state, and registers the click listener.
+   *
+   * @returns {void}
+   */
+  Render()
+  {
+    const html = this.Layout_HTML();
+    const html_elements = Utils.To_Document(html, this);
+    this.replaceChildren(html_elements);
+    Utils.Set_Id_Shortcuts(this, this, "cid");
+
+    this.btn_elem.addEventListener("click", this.On_Click_Btn);
+
+    if (typeof this.hasAttribute === "function")
+    {
+      if (!this.has_pending_value && this.hasAttribute("checked"))
+      {
+        this.is_checked = this.getAttribute("checked") !== "false";
+      }
+      if (this.hasAttribute("disabled"))
+      {
+        this.is_disabled = this.getAttribute("disabled") !== "false";
+      }
+    }
+
+    this.rendered = true;
+    if (this.has_pending_value)
+    {
+      this.has_pending_value = false;
+      this.is_checked = this.pending_value;
+    }
+
+    this.Update_Display();
+  }
+}
+
+Utils.Register_Element(DeBtnCheck);
+export default DeBtnCheck;

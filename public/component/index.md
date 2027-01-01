@@ -12,6 +12,7 @@ It includes general-purpose components residing directly in `public/component/`,
 |---|---|---|---|---|
 | [de-anim-fireworks](./de-anim-fireworks) | `DeAnimFireworks` | `<de-anim-fireworks>` | [readme.md](./de-anim-fireworks/readme.md) | Transparent, click-through canvas overlay component rendering celebratory multi-style fireworks over a page or container. |
 | [de-anim-storm](./de-anim-storm) | `DeAnimStorm` | `<de-anim-storm>` | [readme.md](./de-anim-storm/readme.md) | Click-through canvas overlay component rendering a vicious storm with rolling clouds, driving wind and rain, forked lightning, and synthesized thunder. |
+| [de-btn-check](./de-btn-check) | `DeBtnCheck` | `<de-btn-check>` | [readme.md](./de-btn-check/readme.md) | Toggleable icon check-button switching between unchecked and checked SVG states with `aria-pressed`, tooltips, and `change` events. |
 | [DeCarousel](./DeCarousel) | `DeCarousel` | `<de-carousel>` | *None* | Modal dialog carousel that cycles through slotted elements with Next and Close navigation controls. |
 | [de-component](./de-component) | `DeComponent` | `<de-component>` | [readme.md](./de-component/readme.md) | Component scaffold and template implementing standard lifecycle hooks, property caching, and event binding patterns with an external `layout.html`. |
 | [de-component-inline](./de-component-inline) | `DeComponent` | `<de-component>` | [readme.md](./de-component-inline/readme.md) | Component scaffold and template implementing standard lifecycle hooks, property caching, and event binding patterns with an inline `Layout_HTML()` method. |
@@ -74,6 +75,13 @@ It includes general-purpose components residing directly in `public/component/`,
 - **Directory**: `public/component/de-anim-storm`
 - **Documentation**: [readme.md](./de-anim-storm/readme.md)
 - **Description**: Click-through canvas overlay Web Component rendering a vicious storm with rolling illuminated storm clouds, surging wind gusts and air ribbons, multi-depth driving rain with splashes, forked lightning bolts with sheet flashes, and optional procedural Web Audio rain, howling wind, and rolling thunder.
+
+### de-btn-check
+- **Class Name**: `DeBtnCheck`
+- **Tag Name**: `<de-btn-check>`
+- **Directory**: `public/component/de-btn-check`
+- **Documentation**: [readme.md](./de-btn-check/readme.md)
+- **Description**: Toggleable checkbox icon button Web Component switching between unchecked and checked SVG icons (`/images/checkbox-unchecked.svg` and `/images/checkbox-checked.svg`), updating `title`, `alt`, `aria-pressed`, and `.checked` state, and dispatching a bubbling `change` event.
 
 ### DeCarousel
 - **Class Name**: `DeCarousel`

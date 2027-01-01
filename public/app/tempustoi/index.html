@@ -501,18 +501,6 @@
         z-index: -1;
         overflow: hidden;
       }
-      #sound_btn
-      {
-        background-color: transparent;
-        color: var(--orange);
-        border: 2px solid var(--orange);
-      }
-      #sound_btn.on
-      {
-        background-color: var(--orange);
-        color: var(--green);
-        border: 2px solid transparent;
-      }
       #about_panel
       {
         text-align: justify;
@@ -1327,10 +1315,11 @@
 
     <!-- page code -->
     <link rel="stylesheet" href="/component/de-feedback/style.css">
+    <link rel="stylesheet" href="/component/de-btn-check/style.css?v=2">
     <link rel="stylesheet" href="/component/de-input-int/style.css?v=1">
     <link rel="stylesheet" href="/component/de-input-period/style.css?v=6">
     <link rel="stylesheet" href="/component/de-input-repeat/style.css?v=6">
-    <script id="main" type="module" src="./lib/index.js?v=11"></script>
+    <script id="main" type="module" src="./lib/index.js?v=13"></script>
   </head>
 
   <body>
@@ -1372,7 +1361,12 @@
         <button id="menu_btn" class="img" popovertarget="menu_panel">
           <img src="/images/menu.svg" alt="Menu">
         </button>
-        <button id="sound_btn">Sound Off</button>
+        <de-btn-check
+          id="sound_btn"
+          label="Sound"
+          label-unchecked="Enable Sound"
+          label-checked="Disable Sound"
+        ></de-btn-check>
         <de-feedback
           id="feedback_elem"
           app="tempustoi"
