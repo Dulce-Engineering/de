@@ -552,7 +552,8 @@
         opacity: 0.7;
       }
       de-task de-toolbar-menu,
-      de-event de-toolbar-menu
+      de-event de-toolbar-menu,
+      de-timer-item de-toolbar-menu
       {
         gap: 5px;
         justify-content: flex-end;
@@ -561,7 +562,9 @@
       de-task de-toolbar-menu button,
       de-task de-toolbar-menu de-btn-check button.check-btn,
       de-event de-toolbar-menu button,
-      de-event de-toolbar-menu de-btn-check button.check-btn
+      de-event de-toolbar-menu de-btn-check button.check-btn,
+      de-timer-item de-toolbar-menu button,
+      de-timer-item de-toolbar-menu de-btn-check button.check-btn
       {
         background-color: var(--orange);
         color: var(--green);
@@ -569,7 +572,8 @@
         border-radius: 100px;
         padding: 10px;
       }
-      de-event de-toolbar-menu [cid="quiet_btn"] button
+      de-event de-toolbar-menu [cid="quiet_btn"] button,
+      de-timer-item de-toolbar-menu [cid="quiet_btn"] button
       {
         padding: 10px 20px;
         font-size: 0.9rem;
@@ -578,7 +582,9 @@
       de-task de-toolbar-menu button:hover:not(:disabled),
       de-task de-toolbar-menu de-btn-check button.check-btn:hover:not(:disabled),
       de-event de-toolbar-menu button:hover:not(:disabled),
-      de-event de-toolbar-menu de-btn-check button.check-btn:hover:not(:disabled)
+      de-event de-toolbar-menu de-btn-check button.check-btn:hover:not(:disabled),
+      de-timer-item de-toolbar-menu button:hover:not(:disabled),
+      de-timer-item de-toolbar-menu de-btn-check button.check-btn:hover:not(:disabled)
       {
         background-color: var(--orange);
         border-color: var(--white);
@@ -586,14 +592,17 @@
       de-task de-toolbar-menu button img,
       de-task de-toolbar-menu de-btn-check button.check-btn img,
       de-event de-toolbar-menu button img,
-      de-event de-toolbar-menu de-btn-check button.check-btn img
+      de-event de-toolbar-menu de-btn-check button.check-btn img,
+      de-timer-item de-toolbar-menu button img,
+      de-timer-item de-toolbar-menu de-btn-check button.check-btn img
       {
         width: 24px;
         height: 24px;
         filter: none;
       }
       de-task de-toolbar-menu:not([compact]) button:has(img) .label,
-      de-event de-toolbar-menu:not([compact]) button:has(img) .label
+      de-event de-toolbar-menu:not([compact]) button:has(img) .label,
+      de-timer-item de-toolbar-menu:not([compact]) button:has(img) .label
       {
         display: none;
       }
@@ -841,7 +850,8 @@
           animation: dedial-spin-y 1s forwards linear;
         } 
       }
-      de-event.paused
+      de-event.paused,
+      de-timer-item.paused
       {
         .anim-border
         {
@@ -1366,7 +1376,7 @@
     <link rel="stylesheet" href="/component/de-input-int/style.css?v=1">
     <link rel="stylesheet" href="/component/de-input-period/style.css?v=6">
     <link rel="stylesheet" href="/component/de-input-repeat/style.css?v=6">
-    <script id="main" type="module" src="./lib/index.js?v=15"></script>
+    <script id="main" type="module" src="./lib/index.js?v=16"></script>
   </head>
 
   <body>

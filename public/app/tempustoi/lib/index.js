@@ -1,6 +1,7 @@
 import DE from "/component/DeDial/dedial.js?v=5";
 import "../component/de-sun-moon/index.js?v=6";
 import "../component/de-event/index.js?v=7";
+import "../component/de-timer-item/index.js?v=1";
 import "../component/de-task/index.js?v=8";
 import "../component/de-event-dlg/index.js?v=9";
 import "../component/de-task-dlg/index.js?v=6";
@@ -428,9 +429,9 @@ async function On_Click_Del_All_Ok()
 {
   Alarm_Stop_All();
 
-  for (const event_elem of document.querySelectorAll("de-event"))
+  for (const panel_elem of document.querySelectorAll("de-event, de-timer-item"))
   {
-    event_elem.Stop();
+    panel_elem.Stop();
   }
 
   events_elem.replaceChildren();
@@ -610,7 +611,7 @@ function Render_Timers(timers)
 function Update_Nav()
 {
   const has_events = events_elem.querySelectorAll("de-event").length > 0;
-  const has_duration_timers = timers_elem.querySelectorAll("de-event").length > 0;
+  const has_duration_timers = timers_elem.querySelectorAll("de-timer-item").length > 0;
   const has_tasks = tasks_elem.querySelectorAll("de-task").length > 0;
   const has_items = has_events || has_duration_timers || has_tasks;
 
@@ -1579,14 +1580,14 @@ function Render_Duration_Timers(timers)
 }
 
 /**
- * Creates, appends, and wires a `<de-event>` panel for a single duration timer inside `timers_elem`.
+ * Creates, appends, and wires a `<de-timer-item>` panel for a single duration timer inside `timers_elem`.
  *
  * @param {DurationTimer} timer - Duration timer record to render.
  * @returns {void}
  */
 function Render_Duration_Timer(timer)
 {
-  const panel_elem = document.createElement("de-event");
+  const panel_elem = document.createElement("de-timer-item");
   panel_elem.id = "timer_panel_" + timer.id;
   panel_elem.classList.add("timer-panel");
   timers_elem.append(panel_elem);
@@ -1607,7 +1608,7 @@ function Render_Duration_Timer(timer)
 /**
  * Opens `timer_dlg` to edit an existing duration timer.
  *
- * @param {CustomEvent} e - Edit event dispatched by `<de-event>` inside `timers_elem`.
+ * @param {CustomEvent} e - Edit event dispatched by `<de-timer-item>` inside `timers_elem`.
  * @returns {void}
  */
 function On_Click_Duration_Timer_Edit(e)
@@ -1619,7 +1620,7 @@ function On_Click_Duration_Timer_Edit(e)
 /**
  * Prompts the user for confirmation before deleting a duration timer.
  *
- * @param {CustomEvent} e - Delete event dispatched by `<de-event>` inside `timers_elem`.
+ * @param {CustomEvent} e - Delete event dispatched by `<de-timer-item>` inside `timers_elem`.
  * @returns {void}
  */
 function On_Click_Duration_Timer_Delete(e)
@@ -1664,7 +1665,7 @@ async function On_Click_Duration_Timer_Delete_Ok(e)
 /**
  * Silences an active alarm on a duration timer panel.
  *
- * @param {CustomEvent} e - Quiet event dispatched by `<de-event>` inside `timers_elem`.
+ * @param {CustomEvent} e - Quiet event dispatched by `<de-timer-item>` inside `timers_elem`.
  * @returns {void}
  */
 function On_Click_Duration_Timer_Quiet(e)
@@ -1676,7 +1677,7 @@ function On_Click_Duration_Timer_Quiet(e)
 /**
  * Fires the alarm when a duration timer reaches zero.
  *
- * @param {CustomEvent} e - Completed event dispatched by `<de-event>` inside `timers_elem`.
+ * @param {CustomEvent} e - Completed event dispatched by `<de-timer-item>` inside `timers_elem`.
  * @returns {void}
  */
 function On_Duration_Timer_Completed(e)

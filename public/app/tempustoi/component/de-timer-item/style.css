@@ -1,0 +1,111 @@
+de-timer-item
+{
+  display: block;
+  width: 100%;
+  max-width: 1000px;
+  overflow: hidden;
+  margin: 0 0 10px 0;
+  border-top: 1px dashed var(--orange, #E39828);
+}
+
+de-timer-item:first-child
+{
+  border-top: none;
+}
+
+de-timer-item header.timer
+{
+  justify-content: flex-end;
+  font-family: "Roboto Slab", serif;
+  font-size: 0;
+  margin: 0;
+  padding: 10px 0 0 0;
+  gap: 10px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  position: relative;
+  width: 100%;
+}
+
+de-timer-item header.timer label
+{
+  margin: 0 auto 0 0;
+  color: var(--orange, #E39828);
+  font-size: 1rem;
+}
+
+de-timer-item header.timer label .time
+{
+  font-size: 1rem;
+}
+
+de-timer-item header.timer label .overdue
+{
+  color: var(--overdue, #BF211E);
+}
+
+de-timer-item header.timer label [cid="title_text_elem"]
+{
+  font-size: 1.8rem;
+}
+
+de-timer-item de-toolbar-menu
+{
+  gap: 5px;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+
+de-timer-item de-toolbar-menu button,
+de-timer-item de-toolbar-menu de-btn-check button.check-btn
+{
+  background-color: var(--orange, #E39828);
+  color: var(--green, #0B3F30);
+  border: 2px solid transparent;
+  border-radius: 100px;
+  padding: 10px;
+}
+
+de-timer-item de-toolbar-menu [cid="quiet_btn"] button
+{
+  padding: 10px 20px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+de-timer-item de-toolbar-menu button:hover:not(:disabled),
+de-timer-item de-toolbar-menu de-btn-check button.check-btn:hover:not(:disabled)
+{
+  background-color: var(--orange, #E39828);
+  border-color: var(--white, #EBD5B8);
+}
+
+de-timer-item de-toolbar-menu button img,
+de-timer-item de-toolbar-menu de-btn-check button.check-btn img
+{
+  width: 24px;
+  height: 24px;
+  filter: none;
+}
+
+de-timer-item de-toolbar-menu:not([compact]) button:has(img) .label
+{
+  display: none;
+}
+
+de-timer-item.alarm .counter
+{
+  animation: pulsate-red 0.4s infinite alternate ease-in-out;
+  border-radius: 100%;
+}
+
+de-timer-item.paused .anim-border
+{
+  animation-play-state: paused;
+}
+
+de-timer-item.paused de-timer
+{
+  opacity: 0.65;
+}
