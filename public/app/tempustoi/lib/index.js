@@ -94,20 +94,19 @@ async function Main()
     window.launchQueue.setConsumer(On_Consume_Launch_Queue);
   }
 
-  add_btn.addEventListener("click", On_Click_Add);
-  add_timer_btn.addEventListener("click", On_Click_Add_Timer);
-  add_event_btn.addEventListener("click", On_Click_Add);
-  add_task_btn.addEventListener("click", On_Click_Add_Task);
-  del_all_btn.addEventListener("click", On_Click_Del_All);
+  nav_menu.addEventListener("sound", On_Change_Sound);
+  nav_menu.addEventListener("add_timer", On_Click_Add_Timer);
+  nav_menu.addEventListener("add_event", On_Click_Add);
+  nav_menu.addEventListener("add_task", On_Click_Add_Task);
+  nav_menu.addEventListener("load", On_Click_Load_Btn);
+  nav_menu.addEventListener("save", On_Click_Save);
+  nav_menu.addEventListener("download_ics", On_Click_Download_Ics);
+  nav_menu.addEventListener("del_all", On_Click_Del_All);
+  nav_menu.addEventListener("feedback", On_Click_Feedback);
+  nav_menu.addEventListener("about", On_Click_About);
   timer_edit_dlg.addEventListener("ok", On_Click_Ok);
   task_edit_dlg.addEventListener("ok", On_Click_Task_Ok);
   timer_dlg.addEventListener("ok", On_Click_Timer_Dlg_Ok);
-  sound_btn.addEventListener("change", On_Change_Sound);
-  about_btn.addEventListener("click", On_Click_About);
-  save_btn.addEventListener("click", On_Click_Save);
-  download_ics_btn.addEventListener("click", On_Click_Download_Ics);
-  load_btn.addEventListener("click", On_Click_Load_Btn);
-  menu_close_btn.addEventListener("click", On_Click_Close_Menu);
   feedback_elem.addEventListener("submitted", On_Feedback_Submitted);
   kofi_btn.addEventListener("click", On_Click_Kofi_Btn);
   window.addEventListener("appinstalled", On_App_Installed);
@@ -207,9 +206,9 @@ async function On_Consume_Launch_Queue(launchParams)
   }
 }
 
-function On_Click_Close_Menu()
+function On_Click_Feedback()
 {
-  menu_panel.hidePopover();
+  feedback_elem.Open();
 }
 
 function On_Click_About()
@@ -219,8 +218,6 @@ function On_Click_About()
 
 function On_Click_Load_Btn()
 {
-  menu_panel.hidePopover();
-
   const input = document.createElement("input");
   input.type = "file";
   input.accept = ".json,.tt,.ics,application/json,text/calendar";
@@ -323,8 +320,6 @@ async function On_Click_Save()
 
 async function On_Click_Download_Ics()
 {
-  menu_panel.hidePopover();
-
   const timers = await Select_Timers();
   if (!timers || timers.length === 0)
   {
@@ -1420,7 +1415,6 @@ async function On_Click_Task_Delete_Ok(e)
  */
 function On_Click_Add_Task()
 {
-  menu_panel.hidePopover();
   task_edit_dlg.Show_Modal(null);
 }
 
@@ -1695,7 +1689,6 @@ function On_Duration_Timer_Completed(e)
  */
 function On_Click_Add_Timer()
 {
-  menu_panel.hidePopover();
   timer_dlg.Show_Modal(null);
 }
 

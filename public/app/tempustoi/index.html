@@ -457,43 +457,6 @@
         border-radius: 100%;
       }
 
-      #menu_panel
-      {
-        width: fit-content;
-
-        form
-        {
-          align-items: center;
-          padding: 20px;
-
-          header
-          {
-            font-size: 3rem;
-            margin-bottom: -16px;
-            position: relative;
-
-            button
-            {
-              position: absolute;
-              top: 0;
-              right: 0;
-            }
-          }
-          header svg
-          {
-            width: 100%;
-            text-shadow: -0.2vw 0.2vw 0 var(--orange);
-          }
-          > button
-          {
-            xwidth: 100%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 4px;
-          }
-        }
-      }
       #bk
       {
         position: absolute;
@@ -588,6 +551,7 @@
         -webkit-mask-image: url("/images/task.svg");
         mask-image: url("/images/task.svg");
       }
+      nav de-toolbar-menu,
       de-task de-toolbar-menu,
       de-event de-toolbar-menu,
       de-timer-item de-toolbar-menu
@@ -596,6 +560,9 @@
         justify-content: flex-end;
         flex-shrink: 0;
       }
+      nav de-toolbar-menu button,
+      nav de-toolbar-menu de-btn-check button.check-btn,
+      nav de-toolbar-menu de-btn-check button.check-btn.has-label,
       de-event [cid="quiet_btn"] button,
       de-timer-item [cid="quiet_btn"] button,
       de-task de-toolbar-menu button,
@@ -621,6 +588,8 @@
       {
         padding: 10px 20px;
       }
+      nav de-toolbar-menu button:hover:not(:disabled),
+      nav de-toolbar-menu de-btn-check button.check-btn:hover:not(:disabled),
       de-event [cid="quiet_btn"] button:hover:not(:disabled),
       de-timer-item [cid="quiet_btn"] button:hover:not(:disabled),
       de-task de-toolbar-menu button:hover:not(:disabled),
@@ -633,6 +602,8 @@
         background-color: var(--orange);
         border-color: var(--white);
       }
+      nav de-toolbar-menu button img,
+      nav de-toolbar-menu de-btn-check button.check-btn img,
       de-task de-toolbar-menu button img,
       de-task de-toolbar-menu de-btn-check button.check-btn img,
       de-event de-toolbar-menu button img,
@@ -644,6 +615,7 @@
         height: 24px;
         filter: none;
       }
+      nav de-toolbar-menu dialog[popover],
       de-task de-toolbar-menu dialog[popover],
       de-event de-toolbar-menu dialog[popover],
       de-timer-item de-toolbar-menu dialog[popover]
@@ -656,6 +628,7 @@
         background: var(--green);
         color: var(--white);
       }
+      nav de-toolbar-menu dialog[popover] main,
       de-task de-toolbar-menu dialog[popover] main,
       de-event de-toolbar-menu dialog[popover] main,
       de-timer-item de-toolbar-menu dialog[popover] main
@@ -663,6 +636,10 @@
         gap: 8px;
         padding: 0;
       }
+      nav de-toolbar-menu dialog[popover] button,
+      nav de-toolbar-menu dialog[popover] button.img,
+      nav de-toolbar-menu dialog[popover] de-btn-check button.check-btn,
+      nav de-toolbar-menu dialog[popover] de-btn-check button.check-btn.has-label,
       de-task de-toolbar-menu dialog[popover] button,
       de-task de-toolbar-menu dialog[popover] button.img,
       de-task de-toolbar-menu dialog[popover] de-btn-check button.check-btn,
@@ -682,6 +659,8 @@
         padding: 10px 16px;
         font-size: 0.9rem;
       }
+      nav de-toolbar-menu dialog[popover] button:hover:not(:disabled),
+      nav de-toolbar-menu dialog[popover] de-btn-check button.check-btn:hover:not(:disabled),
       de-task de-toolbar-menu dialog[popover] button:hover:not(:disabled),
       de-task de-toolbar-menu dialog[popover] de-btn-check button.check-btn:hover:not(:disabled),
       de-event de-toolbar-menu dialog[popover] button:hover:not(:disabled),
@@ -692,6 +671,7 @@
         background-color: var(--orange);
         border-color: var(--white);
       }
+      nav de-toolbar-menu dialog[popover] main > [cid="close_btn"],
       de-task de-toolbar-menu dialog[popover] main > [cid="close_btn"],
       de-event de-toolbar-menu dialog[popover] main > [cid="close_btn"],
       de-timer-item de-toolbar-menu dialog[popover] main > [cid="close_btn"]
@@ -700,6 +680,7 @@
         padding: 8px;
         font-size: 0;
       }
+      nav de-toolbar-menu:not([compact]) button:has(img) .label,
       de-task de-toolbar-menu:not([compact]) button:has(img) .label,
       de-event de-toolbar-menu:not([compact]) button:has(img) .label,
       de-timer-item de-toolbar-menu:not([compact]) button:has(img) .label
@@ -1473,13 +1454,13 @@
     </style>
 
     <!-- page code -->
-    <link rel="stylesheet" href="/component/de-feedback/style.css">
+    <link rel="stylesheet" href="/component/de-feedback/style.css?v=2">
     <link rel="stylesheet" href="/component/de-btn-check/style.css?v=2">
-    <link rel="stylesheet" href="/component/de-toolbar-menu/style.css?v=2">
+    <link rel="stylesheet" href="/component/de-toolbar-menu/style.css?v=3">
     <link rel="stylesheet" href="/component/de-input-int/style.css?v=1">
     <link rel="stylesheet" href="/component/de-input-period/style.css?v=6">
     <link rel="stylesheet" href="/component/de-input-repeat/style.css?v=6">
-    <script id="main" type="module" src="./lib/index.js?v=19"></script>
+    <script id="main" type="module" src="./lib/index.js?v=21"></script>
   </head>
 
   <body>
@@ -1515,25 +1496,24 @@
     <nav>
       <de-clock auto-start></de-clock>
       <div class="btns">
-        <button id="add_btn" class="img">
-          <img src="/images/plus.svg" alt="Add">
-        </button>
-        <button id="menu_btn" class="img" popovertarget="menu_panel">
-          <img src="/images/menu.svg" alt="Menu">
-        </button>
-        <de-btn-check
-          id="sound_btn"
-          label="Sound"
-          label-unchecked="Enable Sound"
-          label-checked="Disable Sound"
-        ></de-btn-check>
-        <de-feedback
-          id="feedback_elem"
-          app="tempustoi"
-          version="5"
-          label="Feedback"
-          btn-title="Send Feedback"
-        ></de-feedback>
+        <de-toolbar-menu id="nav_menu" compact img-base="/images">
+          <de-btn-check
+            id="sound_btn"
+            event-id="sound"
+            label="Sound"
+            label-unchecked="Enable Sound"
+            label-checked="Disable Sound"
+          ></de-btn-check>
+          <de-toolbar-btn id="add_timer_btn" event-id="add_timer" btn-label="Add Timer" btn-img="/images/timer.svg"></de-toolbar-btn>
+          <de-toolbar-btn id="add_event_btn" event-id="add_event" btn-label="Add Event" btn-img="/images/event.svg"></de-toolbar-btn>
+          <de-toolbar-btn id="add_task_btn" event-id="add_task" btn-label="Add Task" btn-img="/images/task.svg"></de-toolbar-btn>
+          <de-toolbar-btn id="load_btn" event-id="load" btn-label="Load" btn-img="/images/upload.svg"></de-toolbar-btn>
+          <de-toolbar-btn id="save_btn" event-id="save" btn-label="Save" btn-img="/images/download.svg"></de-toolbar-btn>
+          <de-toolbar-btn id="download_ics_btn" event-id="download_ics" btn-label="Export as ICS" btn-img="/images/event.svg"></de-toolbar-btn>
+          <de-toolbar-btn id="del_all_btn" event-id="del_all" btn-label="Delete All" btn-img="/images/bin.svg"></de-toolbar-btn>
+          <de-toolbar-btn id="feedback_btn" event-id="feedback" btn-label="Feedback" btn-img="/images/mail.svg"></de-toolbar-btn>
+          <de-toolbar-btn id="about_btn" event-id="about" btn-label="About" btn-img="/images/about.svg"></de-toolbar-btn>
+        </de-toolbar-menu>
         <a 
           id="kofi_btn"
           title="Support me on ko-fi.com" 
@@ -1546,56 +1526,6 @@
       </div>
       <de-sun-moon></de-sun-moon>
     </nav>
-
-    <div popover id="menu_panel" class="dialog">
-      <form method="dialog">
-        <header>
-          <svg viewBox="0 0 320 80">
-            <path id="arcPath" d="M 0 70 A 250 100 0 0 1 320 70" fill="none" stroke="none"/>
-            <text>
-              <textPath href="#arcPath" startOffset="50%" text-anchor="middle">
-                Menu
-              </textPath>
-            </text>
-          </svg>
-          <button id="menu_close_btn" class="img">
-            <img src="/images/close.svg" alt="Menu">
-          </button>
-        </header>
-        <button id="about_btn">
-          <img src="/images/about.svg" alt="about">
-          About
-        </button>
-        <button id="load_btn">
-          <img src="/images/upload.svg" alt="load">
-          Load
-        </button>
-        <button id="save_btn">
-          <img src="/images/download.svg" alt="save">
-          Save
-        </button>
-        <button id="download_ics_btn">
-          <img src="/images/event.svg" alt="download ics">
-          Export as ICS
-        </button>
-        <button id="add_timer_btn">
-          <img src="/images/timer.svg" alt="add timer">
-          Add Timer
-        </button>
-        <button id="add_event_btn">
-          <img src="/images/event.svg" alt="add event">
-          Add Event
-        </button>
-        <button id="add_task_btn">
-          <img src="/images/task.svg" alt="add task">
-          Add Task
-        </button>
-        <button id="del_all_btn">
-          <img src="/images/bin.svg" alt="delete all">
-          Delete All
-        </button>
-      </form>
-    </div>
 
     <div popover id="about_panel">
       <p>
@@ -1744,6 +1674,13 @@
     <de-task-dlg id="task_edit_dlg"></de-task-dlg>
 
     <de-timer-dlg id="timer_dlg"></de-timer-dlg>
+
+    <de-feedback
+      id="feedback_elem"
+      app="tempustoi"
+      version="5"
+      hide-trigger
+    ></de-feedback>
 
     <de-dialog-form id="timer_view_dlg" hide-clr hide-cancel>
       <span slot="header">View Timer</span>

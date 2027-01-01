@@ -15,6 +15,7 @@ const DEFAULT_SERVER_HOST = "/api/dashboard";
  * @attribute {string} [version=""] - Source application version string.
  * @attribute {string} [label="Feedback"] - Text or icon rendered on the trigger button.
  * @attribute {string} [btn-title="Send Feedback"] - Tooltip / `aria-label` for the trigger button.
+ * @attribute {boolean} [hide-trigger] - When present, hides the built-in trigger button so the dialog can be opened programmatically via `Open()` (e.g., from a `<de-toolbar-menu>` item).
  * @attribute {string} [api-client-url="/api/dashboard/rpc-client"] - Override for RPC_Buddy client URL.
  * @attribute {string} [api-server-host="/api/dashboard"] - Override for RPC_Buddy server host prefix.
  * @property {HTMLButtonElement} open_btn - Trigger button that opens the feedback dialog.
@@ -63,9 +64,10 @@ class DeFeedback extends HTMLElement
     const label = this.getAttribute("label") || "Feedback";
     const btn_title = this.getAttribute("btn-title") || "Send Feedback";
     const app_name = this.getAttribute("app") || "this app";
+    const hide_trigger = this.hasAttribute("hide-trigger") ? " hidden" : "";
 
     const html = `
-      <button cid="open_btn" class="de-fb-trigger" type="button" title="${btn_title}" aria-label="${btn_title}">
+      <button cid="open_btn" class="de-fb-trigger" type="button" title="${btn_title}" aria-label="${btn_title}"${hide_trigger}>
         ${label}
       </button>
 
@@ -137,6 +139,26 @@ class DeFeedback extends HTMLElement
     this.close_btn.addEventListener("click", this.On_Click_Cancel);
     this.cancel_btn.addEventListener("click", this.On_Click_Cancel);
     this.form_elem.addEventListener("submit", this.On_Submit);
+  }
+
+  /**
+   * Programmatically opens the modal feedback dialog.
+   *
+   * @returns {void}
+   */
+  Open()
+  {
+    this.On_Click_Open();
+  }
+
+  /**
+   * Programmatically closes the modal feedback dialog.
+   *
+   * @returns {void}
+   */
+  Close()
+  {
+    this.On_Click_Cancel();
   }
 
   /**

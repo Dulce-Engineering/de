@@ -1,4 +1,4 @@
-const CACHE_NAME = "tempustoi-v23";
+const CACHE_NAME = "tempustoi-v25";
 
 const PRECACHE_URLS =
 [
@@ -9,7 +9,7 @@ const PRECACHE_URLS =
   "/component/de-btn-check/index.js",
   "/component/de-btn-check/style.css?v=2",
   "/component/de-toolbar-menu/index.js",
-  "/component/de-toolbar-menu/style.css?v=2",
+  "/component/de-toolbar-menu/style.css?v=3",
   "/component/de-input-int/index.js",
   "/component/de-input-int/style.css?v=1",
   "/component/de-input-period/index.js?v=6",
@@ -17,7 +17,7 @@ const PRECACHE_URLS =
   "/component/de-input-repeat/index.js?v=6",
   "/component/de-input-repeat/style.css?v=6",
   "/component/de-feedback/index.js",
-  "/component/de-feedback/style.css",
+  "/component/de-feedback/style.css?v=2",
   "/audio/alarm-1.wav",
   "https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Roboto+Slab:wght@100..900&family=Rye&family=Slabo+27px&display=swap",
 ];

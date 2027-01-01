@@ -173,3 +173,9 @@ de-toolbar-menu dialog[popover] de-btn-check
   display: block;
   width: 100%;
 }
+
+de-toolbar-menu dialog[popover] de-toolbar-btn[hidden],
+de-toolbar-menu dialog[popover] de-btn-check[hidden]
+{
+  display: none;
+}

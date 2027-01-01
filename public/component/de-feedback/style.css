@@ -8,6 +8,11 @@ de-feedback
   align-items: center;
 }
 
+de-feedback[hide-trigger] .de-fb-trigger
+{
+  display: none;
+}
+
 dialog.de-fb-dialog:not([open])
 {
   display: none;
