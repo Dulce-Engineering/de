@@ -10,7 +10,7 @@
 | **Live Analytics Dashboard** | `https://dulceeng.com.au/app/dashboard/tempustoi.html` *(first-party, zero-cookie)* |
 | **Live Feedback Inbox** | `https://dulceeng.com.au/app/dashboard/` *(filter by `tempustoi`)* |
 | **Google Drive Launch Folder** | `Projects / TempusToi` *(create & sync when Day-1 visuals are approved)* |
-| **Last Reviewed** | **2026-12-30** |
+| **Last Reviewed** | **2027-01-01** |
 
 ---
 
@@ -56,6 +56,16 @@ When asked to review this document and determine next steps:
 - [ ] **Paid Boost Review (Day 10):** Evaluate top organic Week-1 performer (`POST-01`, `POST-03`, or `POST-04`) and decide whether to test a small `$5–$10/day` 5-day boost.
 - [ ] **IG / `POST-07` — Community Feedback Recap** *(Target: Day 13)*
 - [ ] **LinkedIn / `LI-POST-03` — "One Cat, Two PWAs: Shared Zero-Cookie Analytics & Mascot Branding"** *(Target: Week 3)*
+
+### App Store & Web Directory Listings *(Free / $0 — Excludes Android & Apple Store)*
+- [ ] **Prepare Store & Directory Submission Kit + PWABuilder Audit:**
+  - Audit `public/app/tempustoi/manifest.json` on [pwabuilder.com](https://www.pwabuilder.com) (192/512/maskable icons, `screenshots`, `categories`, `description`).
+  - Assemble reusable submission kit: 50-char tagline, 1-sentence & 1-paragraph descriptions, 512×512 icon, 3–5 clean screenshots, and zero-data privacy summary.
+- [ ] **Microsoft Store (Windows PWA — $0):** Generate `.msixbundle` via PWABuilder and publish through Microsoft Partner Center (Firebase Hosting updates roll out automatically).
+- [ ] **Evergreen "Alternative To" Directories (Free SEO):**
+  - Submit to **AlternativeTo** (`alternativeto.net`) positioned as a free, zero-login, local-first web alternative to Structured, Tiimo, TickTick, and Things 3.
+  - Submit to **SaaSHub** (`saashub.com`) and **Alternative.me** (`alternative.me`).
+- [ ] **Indie Directories (Free Launch Queues):** Submit to **Uneed** (`uneed.best`), **Microlaunch**, and **BetaList**.
 
 ### Backlog / Future Growth Channels
 - [ ] **Product Hunt / Indie Hackers / Hacker News ("Show HN") Launch:** Once Week 1–2 feedback from `/app/dashboard/` is incorporated.

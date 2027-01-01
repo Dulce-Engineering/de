@@ -9,7 +9,7 @@
 | **Live Analytics Dashboard** | `https://dulceeng.com.au/app/dashboard/porottoz.html` *(first-party, zero-cookie)* |
 | **Live Feedback Inbox** | `https://dulceeng.com.au/app/dashboard/` |
 | **Google Drive Launch Folder** | [Projects / Porottoz](https://drive.google.com/drive/folders/18aEjvkX4K3NZR_sGFmo01Ec7wveskxSD) · [Day 1 Launch Kit Doc](https://docs.google.com/document/d/1RjkNKyIPczVWgXNNbk26QmnyWxJoy7EmIeCOz__zjgs/edit?usp=drivesdk) |
-| **Last Reviewed** | **2026-12-30** |
+| **Last Reviewed** | **2027-01-01** |
 
 ---
 
@@ -49,10 +49,19 @@ When asked to review this document and determine next steps:
 - [ ] **IG / `POST-07` — Community Feedback & Feature Vote Recap** *(Target: Day 13 — Blush Skirt Suit Carina)*
 - [ ] **LinkedIn / `LI-POST-03` — Contractor / Holiday Cashflow Privacy Comparison** *(Target: Week 3)*
 
+### App Store & Web Directory Listings *(Free / $0 — Excludes Android & Apple Store)*
+- [ ] **Prepare Store & Directory Submission Kit + PWABuilder Audit:**
+  - Audit `public/app/porottoz/manifest.json` on [pwabuilder.com](https://www.pwabuilder.com) (192/512/maskable icons, `screenshots`, `categories`, `description`).
+  - Assemble reusable submission kit: 50-char tagline, 1-sentence & 1-paragraph descriptions, 512×512 icon, 3–5 clean screenshots, and zero-data privacy summary.
+- [ ] **Microsoft Store (Windows PWA — $0):** Generate `.msixbundle` via PWABuilder and publish through Microsoft Partner Center (Firebase Hosting updates roll out automatically).
+- [ ] **Evergreen "Alternative To" Directories (Free SEO):**
+  - Submit to **AlternativeTo** (`alternativeto.net`) positioned as a free, zero-login, local-first web alternative to YNAB, PocketGuard, and Mint.
+  - Submit to **SaaSHub** (`saashub.com`) and **Alternative.me** (`alternative.me`).
+- [ ] **Indie Directories (Free Launch Queues):** Submit to **Uneed** (`uneed.best`), **Microlaunch**, and **BetaList**.
+
 ### Backlog / Future Growth Channels
 - [ ] **Product Hunt / Indie Hackers / Hacker News ("Show HN") Launch:** Once Week 1–2 feedback is incorporated and top requested feature from `/app/dashboard/` is shipped.
 - [ ] **Reddit Organic Shares** (`r/AusFinance`, `r/budgetfood`, `r/SideProject`, `r/webdev` — obeying each sub's self-promo rules).
-- [ ] **App Store / Play Store TWA Wrapper** *(optional future step if mobile install demand grows)*.
 
 ---
 
