@@ -160,6 +160,11 @@ de-toolbar-btn
   display: inline-flex;
 }
 
+de-toolbar-btn[hidden]
+{
+  display: none;
+}
+
 de-toolbar-menu dialog[popover] de-toolbar-btn,
 de-toolbar-menu dialog[popover] de-btn-check
 {

@@ -63,7 +63,9 @@ None.
 | :--- | :--- | :--- | :--- |
 | `checked` | `boolean` | `false` | When present (unless `"false"`), renders the button in the checked state. |
 | `disabled` | `boolean` | `false` | When present (unless `"false"`), disables user clicks. |
-| `label` | `string` | `""` | Optional visible text label rendered inside the button before the check icon (e.g., `"Sound"`). Inside `<de-toolbar-menu>`, the icon aligns to the left of the label. |
+| `label` | `string` | `""` | Optional static visible text label rendered inside the button before the check icon (e.g., `"Sound"`). Inside `<de-toolbar-menu>`, the icon aligns to the left of the label. |
+| `show-label` | `boolean` | `false` | When present (and no static `label` is set), renders `label-unchecked` / `label-checked` as a dynamic visible label that switches with the checked state (e.g., `"Pause"` ↔ `"Resume"`). Also automatically enabled inside `<de-toolbar-menu compact>`. |
+| `close-menu` | `boolean` | `false` | When present, clicking closes any enclosing compact `<de-toolbar-menu>` popover (otherwise the popover stays open on toggle). |
 | `event-id` | `string` | `""` | Optional CustomEvent name also dispatched on click (in addition to `change`), carrying `{ checked, value, data }` where `data` inherits an enclosing `<de-toolbar-menu>`'s `event_data`. |
 | `label-unchecked` | `string` | `"Complete"` | Tooltip `title` and icon `alt` used while unchecked. |
 | `label-checked` | `string` | `"Mark incomplete"` | Tooltip `title` and icon `alt` used while checked. |
@@ -88,7 +90,9 @@ None.
 | `checked` | Read / Write | `boolean` | Gets or sets the checked state and refreshes the icon/accessibility attributes. |
 | `value` | Read / Write | `boolean` | Alias for `checked`. |
 | `disabled` | Read / Write | `boolean` | Gets or sets the disabled state. |
-| `label` | Read / Write | `string` | Gets or sets the optional visible label rendered before the check icon. |
+| `label` | Read / Write | `string` | Gets or sets the optional static visible label rendered before the check icon. |
+| `show_label` | Read / Write | `boolean` | Gets or sets whether dynamic `label-unchecked`/`label-checked` text is visibly rendered. |
+| `close_menu` | Read / Write | `boolean` | Gets or sets whether clicking closes an enclosing compact `<de-toolbar-menu>` popover. |
 | `rendered` | Read | `boolean` | `true` once `Render()` has completed. |
 | `btn_elem` | Read | `HTMLButtonElement` | Inner `<button>` element (`cid="btn_elem"`). |
 | `label_elem` | Read | `HTMLSpanElement` | Optional text label span (`cid="label_elem"`). |

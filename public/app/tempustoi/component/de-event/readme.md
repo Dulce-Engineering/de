@@ -2,9 +2,11 @@
 
 ![de-event preview](./preview.png)
 
+> Interactive preview: [preview.html](./preview.html)
+
 `de-event` is a Web Component (`DeEvent`) that encapsulates the display, countdown control, and user interactions for a single timer event in the Tempustoi PWA.
 
-It renders a header section with the event title, scheduled date and time, overdue indicator badge, and action controls (Silence, View, Edit, Pause/Toggle, Delete), along with the child `<de-timer>` countdown dials.
+It renders a header section with the event title, scheduled date and time, overdue indicator badge, and a `<de-toolbar-menu>` action bar containing `<de-toolbar-btn>` controls (Silence, View, Edit, Delete) and a `<de-btn-check>` Pause/Resume toggle, along with the child `<de-timer>` countdown dials.
 
 ---
 
@@ -13,6 +15,8 @@ It renders a header section with the event title, scheduled date and time, overd
 ### HTML
 
 ```html
+<link rel="stylesheet" href="/component/de-btn-check/style.css">
+<link rel="stylesheet" href="/component/de-toolbar-menu/style.css">
 <link rel="stylesheet" href="./component/de-event/style.css">
 <script type="module" src="./component/de-event/index.js"></script>
 
@@ -77,11 +81,9 @@ eventElem.addEventListener("completed", (e) => {
 | `time_elem` | `HTMLElement` | Shortcut reference (`cid="time_elem"`) to the element displaying formatted date and time. |
 | `overdue_elem` | `HTMLElement` | Shortcut reference (`cid="overdue_elem"`) to the "(overdue)" badge. |
 | `title_text_elem` | `HTMLElement` | Shortcut reference (`cid="title_text_elem"`) to the element displaying the title string. |
-| `quiet_btn` | `HTMLButtonElement` | Shortcut reference (`cid="quiet_btn"`) to the "Silence!" alarm button. |
-| `view_btn` | `HTMLButtonElement` | Shortcut reference (`cid="view_btn"`) to the zoom/view button. |
-| `edit_btn` | `HTMLButtonElement` | Shortcut reference (`cid="edit_btn"`) to the edit pencil button. |
-| `stop_btn` | `HTMLButtonElement` | Shortcut reference (`cid="stop_btn"`) to the pause/toggle countdown button. |
-| `del_btn` | `HTMLButtonElement` | Shortcut reference (`cid="del_btn"`) to the delete bin button. |
+| `menu_elem` | `DeToolbarMenu` | Shortcut reference (`cid="menu_elem"`) to the `<de-toolbar-menu>` action bar holding silence, view, edit, pause/resume, and delete controls. |
+| `quiet_btn` | `DeToolbarBtn` | Shortcut reference (`cid="quiet_btn"`) to the "Silence!" alarm `<de-toolbar-btn>`. |
+| `stop_btn` | `DeBtnCheck` | Shortcut reference (`cid="stop_btn"`) to the Pause/Resume `<de-btn-check>` toggle component. |
 | `timer_elem` | `HTMLElement` | Shortcut reference (`cid="timer_elem"`) to the child `<de-timer>` countdown component. |
 
 ### `Timer` Data Model

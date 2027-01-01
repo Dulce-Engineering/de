@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>de-event — Component Preview</title>
+  <link rel="stylesheet" href="/component/de-btn-check/style.css">
+  <link rel="stylesheet" href="/component/de-toolbar-menu/style.css">
+  <link rel="stylesheet" href="./style.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@400;600;700&display=swap');
+
+    :root
+    {
+      --white: #EBD5B8;
+      --orange: #E39828;
+      --green: #0B3F30;
+      --overdue: #BF211E;
+    }
+
+    *
+    {
+      box-sizing: border-box;
+    }
+
+    body
+    {
+      margin: 0;
+      padding: 24px 28px;
+      background: var(--green);
+      color: var(--white);
+      font-family: "Roboto Slab", serif;
+      display: grid;
+      gap: 16px;
+      max-width: 820px;
+    }
+
+    h1
+    {
+      margin: 0;
+      font-size: 1.25rem;
+      color: var(--orange);
+    }
+
+    .events-card
+    {
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(227, 152, 40, 0.45);
+      border-radius: 12px;
+      padding: 12px 20px;
+    }
+
+    de-timer
+    {
+      display: flex;
+      justify-content: center;
+      font-size: 0;
+      margin-top: 8px;
+    }
+
+    de-timer .counter
+    {
+      display: block;
+      width: 25%;
+      position: relative;
+    }
+
+    de-timer .label
+    {
+      color: #fff;
+      font-size: 28px;
+      line-height: 28px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      position: absolute;
+      inset: 0;
+    }
+
+    de-timer .label-sub
+    {
+      font-size: 13px;
+      line-height: 15px;
+    }
+
+    de-timer .anim-border
+    {
+      stroke-width: 8px;
+      stroke: #f008;
+      fill: none;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+    }
+
+    de-timer.overdue .anim-border
+    {
+      stroke: #0f08;
+    }
+
+    de-timer .ticks
+    {
+      stroke-width: 15px;
+      stroke: #fff8;
+      fill: none;
+      display: block;
+      width: 100%;
+      padding: 16px;
+      box-sizing: border-box;
+    }
+
+    de-timer .dial
+    {
+      rotate: -91deg;
+    }
+
+    #event_log
+    {
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(227, 152, 40, 0.35);
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.82rem;
+      color: var(--white);
+    }
+  </style>
+  <script type="module" src="/component/DeDial/dedial.js"></script>
+  <script type="module" src="./index.js"></script>
+</head>
+<body>
+  <h1>&lt;de-event&gt; with &lt;de-toolbar-menu&gt; &amp; &lt;de-btn-check&gt;</h1>
+
+  <section class="events-card">
+    <de-event id="event_running"></de-event>
+    <de-event id="event_alarm"></de-event>
+  </section>
+
+  <output id="event_log">Click any toolbar action button to inspect dispatched events...</output>
+
+  <script type="module">
+    event_running.value = {
+      id: "ev-1",
+      title: "Product Launch Countdown",
+      description: "Live milestone timer with Pause/Resume toggle.",
+      time: Date.now() + (3 * 86400000) + (5 * 3600000) + (24 * 60000)
+    };
+
+    event_alarm.value = {
+      id: "ev-2",
+      title: "Sprint Retrospective",
+      description: "Triggered alarm showing Silence! button and paused state.",
+      time: Date.now() - 120000
+    };
+    event_alarm.Set_Alarm(true);
+    event_alarm.Stop();
+
+    function Log_Event(e)
+    {
+      const timer = e.detail?.timer;
+      event_log.textContent = `Event "${e.type}" | timer: "${timer?.title}"`;
+    }
+
+    for (const evt of ["view", "edit", "stop", "delete", "quiet"])
+    {
+      document.body.addEventListener(evt, Log_Event);
+    }
+  </script>
+</body>
+</html>

@@ -26,16 +26,20 @@ const DEFAULT_LABEL_CHECKED = "Mark incomplete";
  * @extends HTMLElement
  * @attribute {boolean} [checked] - When present, initializes/sets the button in the checked state.
  * @attribute {boolean} [disabled] - When present, disables clicking the button.
- * @attribute {string} [label] - Optional visible text label rendered inside the button before the check icon.
+ * @attribute {string} [label] - Optional static visible text label rendered inside the button before the check icon.
+ * @attribute {boolean} [show-label] - When present (and no static `label` is set), displays `label-unchecked` / `label-checked` as a dynamic visible label that switches with checked state.
+ * @attribute {boolean} [close-menu] - When present, closes any enclosing compact `<de-toolbar-menu>` popover on click (otherwise the popover stays open).
  * @attribute {string} [event-id] - Optional CustomEvent name also dispatched on toggle (in addition to `change`), carrying `{ checked, value, data }` where `data` inherits an enclosing `<de-toolbar-menu>`'s `event_data`.
- * @attribute {string} [label-unchecked="Complete"] - Tooltip `title` and icon `alt` when unchecked.
- * @attribute {string} [label-checked="Mark incomplete"] - Tooltip `title` and icon `alt` when checked.
+ * @attribute {string} [label-unchecked="Complete"] - Tooltip `title`, icon `alt`, and dynamic label (when `show-label` is enabled) while unchecked.
+ * @attribute {string} [label-checked="Mark incomplete"] - Tooltip `title`, icon `alt`, and dynamic label (when `show-label` is enabled) while checked.
  * @attribute {string} [src-unchecked="/images/checkbox-unchecked.svg"] - Icon URL when unchecked.
  * @attribute {string} [src-checked="/images/checkbox-checked.svg"] - Icon URL when checked.
  * @property {boolean} checked - Gets or sets the boolean checked state.
  * @property {boolean} value - Alias for `checked` for consistent component data binding.
  * @property {boolean} disabled - Gets or sets the disabled state.
- * @property {string} label - Gets or sets the optional visible label rendered before the check icon.
+ * @property {string} label - Gets or sets the optional static visible label rendered before the check icon.
+ * @property {boolean} show_label - Gets or sets whether state-specific `label-unchecked`/`label-checked` text is visibly rendered.
+ * @property {boolean} close_menu - Gets or sets whether clicking closes an enclosing compact `<de-toolbar-menu>` popover.
  * @property {boolean} rendered - Whether `Render()` has completed.
  * @property {HTMLButtonElement} btn_elem - Inner `<button>` element (`cid="btn_elem"`).
  * @property {HTMLSpanElement} label_elem - Optional text label span (`cid="label_elem"`).
@@ -72,6 +76,8 @@ class DeBtnCheck extends HTMLElement
     "checked",
     "disabled",
     "label",
+    "show-label",
+    "close-menu",
     "label-unchecked",
     "label-checked",
     "src-unchecked",
@@ -89,6 +95,8 @@ class DeBtnCheck extends HTMLElement
     this.rendered = false;
     this.is_checked = false;
     this.is_disabled = false;
+    this.is_show_label = false;
+    this.is_close_menu = false;
     this.label_text = "";
     this.has_pending_label = false;
     this.has_pending_value = false;
@@ -215,6 +223,51 @@ class DeBtnCheck extends HTMLElement
     return res;
   }
 
+  /**
+   * Sets whether dynamic state-specific labels (`label-unchecked` / `label-checked`)
+   * are displayed visibly when no static `label` is configured.
+   *
+   * @param {boolean} v - Whether to display state labels.
+   */
+  set show_label(v)
+  {
+    this.is_show_label = Boolean(v);
+    if (this.rendered)
+    {
+      this.Update_Display();
+    }
+  }
+
+  /**
+   * Gets whether dynamic state-specific visible labels are enabled.
+   *
+   * @returns {boolean} `true` when dynamic state labels are shown.
+   */
+  get show_label()
+  {
+    return this.is_show_label;
+  }
+
+  /**
+   * Sets whether clicking closes an enclosing compact `<de-toolbar-menu>` popover.
+   *
+   * @param {boolean} v - Whether to close the parent popover on click.
+   */
+  set close_menu(v)
+  {
+    this.is_close_menu = Boolean(v);
+  }
+
+  /**
+   * Gets whether clicking closes an enclosing compact `<de-toolbar-menu>` popover.
+   *
+   * @returns {boolean} `true` when parent popover closes on click.
+   */
+  get close_menu()
+  {
+    return this.is_close_menu;
+  }
+
   // attributes ===============================================================
 
   /**
@@ -240,6 +293,14 @@ class DeBtnCheck extends HTMLElement
       else if (name === "label")
       {
         this.label = new_value;
+      }
+      else if (name === "show-label")
+      {
+        this.show_label = new_value !== null && new_value !== "false";
+      }
+      else if (name === "close-menu")
+      {
+        this.close_menu = new_value !== null && new_value !== "false";
       }
       else if (this.rendered)
       {
@@ -291,7 +352,19 @@ class DeBtnCheck extends HTMLElement
   Update_Display()
   {
     const checked = this.is_checked;
-    const visible_label = this.label;
+    const tooltip = checked
+      ? this.Get_Attr("label-checked", DEFAULT_LABEL_CHECKED)
+      : this.Get_Attr("label-unchecked", DEFAULT_LABEL_UNCHECKED);
+    const src = checked
+      ? this.Get_Attr("src-checked", DEFAULT_SRC_CHECKED)
+      : this.Get_Attr("src-unchecked", DEFAULT_SRC_UNCHECKED);
+
+    const static_label = this.label;
+    const in_compact_menu = typeof this.closest === "function"
+      && Boolean(this.closest("de-toolbar-menu[compact]"));
+    const visible_label = static_label.length > 0
+      ? static_label
+      : ((this.is_show_label || in_compact_menu) ? tooltip : "");
     const has_label = visible_label.length > 0;
 
     if (this.classList)
@@ -299,13 +372,6 @@ class DeBtnCheck extends HTMLElement
       this.classList.toggle("checked", checked);
       this.classList.toggle("disabled", this.is_disabled);
     }
-
-    const tooltip = checked
-      ? this.Get_Attr("label-checked", DEFAULT_LABEL_CHECKED)
-      : this.Get_Attr("label-unchecked", DEFAULT_LABEL_UNCHECKED);
-    const src = checked
-      ? this.Get_Attr("src-checked", DEFAULT_SRC_CHECKED)
-      : this.Get_Attr("src-unchecked", DEFAULT_SRC_UNCHECKED);
 
     if (this.btn_elem)
     {
@@ -328,7 +394,7 @@ class DeBtnCheck extends HTMLElement
     if (this.img_elem)
     {
       this.img_elem.src = src;
-      this.img_elem.alt = tooltip;
+      this.img_elem.alt = has_label ? "" : tooltip;
     }
   }
 
@@ -338,7 +404,7 @@ class DeBtnCheck extends HTMLElement
    * Handles clicks on `btn_elem`, toggling the checked state and dispatching a
    * bubbling `change` event (and an optional `<event-id>` custom event carrying
    * any enclosing `<de-toolbar-menu>`'s `event_data`). Leaves any enclosing
-   * compact toolbar popover open so users can see and toggle options directly.
+   * compact toolbar popover open by default unless `close-menu` is enabled.
    *
    * @param {MouseEvent} [e] - Click event.
    * @returns {void}
@@ -349,6 +415,15 @@ class DeBtnCheck extends HTMLElement
     if (!this.is_disabled)
     {
       this.Toggle();
+
+      const parent_menu = typeof this.closest === "function"
+        ? this.closest("de-toolbar-menu")
+        : null;
+      if (this.is_close_menu && parent_menu && typeof parent_menu.Close === "function")
+      {
+        parent_menu.Close();
+      }
+
       this.dispatchEvent(new CustomEvent("change", {
         detail: { checked: this.is_checked, value: this.is_checked },
         bubbles: true,
@@ -358,9 +433,6 @@ class DeBtnCheck extends HTMLElement
       const event_id = this.Get_Attr("event-id", "");
       if (event_id && event_id !== "change")
       {
-        const parent_menu = typeof this.closest === "function"
-          ? this.closest("de-toolbar-menu")
-          : null;
         const data = parent_menu ? parent_menu.event_data : null;
         this.dispatchEvent(new CustomEvent(event_id, {
           detail: { checked: this.is_checked, value: this.is_checked, data },
@@ -416,6 +488,14 @@ class DeBtnCheck extends HTMLElement
       if (this.hasAttribute("disabled"))
       {
         this.is_disabled = this.getAttribute("disabled") !== "false";
+      }
+      if (this.hasAttribute("show-label"))
+      {
+        this.is_show_label = this.getAttribute("show-label") !== "false";
+      }
+      if (this.hasAttribute("close-menu"))
+      {
+        this.is_close_menu = this.getAttribute("close-menu") !== "false";
       }
     }
 

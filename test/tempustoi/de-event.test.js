@@ -1,0 +1,240 @@
+import "../jopr/component/dom-mock.js";
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import DeEvent from "../../public/app/tempustoi/component/de-event/index.js";
+
+test("DeEvent.Update()", Test_Update);
+test("DeEvent.Set_Alarm()", Test_Set_Alarm);
+test("DeEvent.Update_Paused_State()", Test_Update_Paused_State);
+test("DeEvent.Stop()", Test_Stop);
+test("DeEvent.Toggle()", Test_Toggle);
+test("DeEvent.On_Click_View()", Test_On_Click_View);
+test("DeEvent.On_Click_Edit()", Test_On_Click_Edit);
+test("DeEvent.On_Click_Stop()", Test_On_Click_Stop);
+test("DeEvent.On_Click_Delete()", Test_On_Click_Delete);
+test("DeEvent.On_Click_Quiet()", Test_On_Click_Quiet);
+test("DeEvent.Layout_HTML()", Test_Layout_HTML);
+
+/**
+ * Wires lightweight mock elements onto a `DeEvent` instance for isolated tests.
+ *
+ * @returns {DeEvent} Configured event component instance.
+ */
+function Create_Wired_Event()
+{
+  const classes = new Set();
+  const timer_classes = new Set();
+  const comp = new DeEvent();
+  comp.rendered = true;
+  comp.title_elem = { style: {} };
+  comp.time_elem = { textContent: "" };
+  comp.overdue_elem = { style: {} };
+  comp.title_text_elem = { textContent: "" };
+  comp.menu_elem = { event_data: null };
+  comp.quiet_btn = { hidden: true };
+  comp.stop_btn = { checked: false };
+  comp.timer_elem =
+  {
+    timer: null,
+    time: null,
+    interval_id: null,
+    classList:
+    {
+      add(c) { timer_classes.add(c); },
+      remove(c) { timer_classes.delete(c); },
+      contains(c) { return timer_classes.has(c); }
+    },
+    start() { this.interval_id = 1; },
+    stop() { this.interval_id = null; },
+    toggle() { this.interval_id = this.interval_id ? null : 1; }
+  };
+  comp.classList =
+  {
+    add(c) { classes.add(c); },
+    remove(c) { classes.delete(c); },
+    toggle(c, force)
+    {
+      if (force) classes.add(c);
+      else classes.delete(c);
+    },
+    contains(c) { return classes.has(c); }
+  };
+  comp.Set_Animations = () => {};
+
+  return comp;
+}
+
+function Test_Update()
+{
+  const comp = Create_Wired_Event();
+  const timer = { id: "e1", title: "Release", time: Date.now() + 60000 };
+  comp.value = timer;
+
+  assert.strictEqual(comp.title_text_elem.textContent, "Release");
+  assert.strictEqual(comp.menu_elem.event_data, timer);
+  assert.strictEqual(comp.is_paused, false);
+  assert.strictEqual(comp.stop_btn.checked, false);
+  assert.strictEqual(comp.classList.contains("paused"), false);
+}
+
+function Test_Set_Alarm()
+{
+  const comp = Create_Wired_Event();
+
+  comp.Set_Alarm(true);
+  assert.strictEqual(comp.quiet_btn.hidden, false);
+  assert.strictEqual(comp.classList.contains("alarm"), true);
+
+  comp.Set_Alarm(false);
+  assert.strictEqual(comp.quiet_btn.hidden, true);
+  assert.strictEqual(comp.classList.contains("alarm"), false);
+}
+
+function Test_Update_Paused_State()
+{
+  const comp = Create_Wired_Event();
+
+  comp.is_paused = true;
+  comp.Update_Paused_State();
+  assert.strictEqual(comp.classList.contains("paused"), true);
+  assert.strictEqual(comp.stop_btn.checked, true);
+
+  comp.is_paused = false;
+  comp.Update_Paused_State();
+  assert.strictEqual(comp.classList.contains("paused"), false);
+  assert.strictEqual(comp.stop_btn.checked, false);
+}
+
+function Test_Stop()
+{
+  const comp = Create_Wired_Event();
+  comp.value = { id: "e2", title: "Timer", time: Date.now() + 60000 };
+
+  comp.Stop();
+  assert.strictEqual(comp.timer_elem.interval_id, null);
+  assert.strictEqual(comp.is_paused, true);
+  assert.strictEqual(comp.stop_btn.checked, true);
+}
+
+function Test_Toggle()
+{
+  const comp = Create_Wired_Event();
+  comp.value = { id: "e3", title: "Focus", time: Date.now() + 60000 };
+
+  comp.Toggle();
+  assert.strictEqual(comp.is_paused, true);
+  assert.strictEqual(comp.stop_btn.checked, true);
+
+  comp.Toggle();
+  assert.strictEqual(comp.is_paused, false);
+  assert.strictEqual(comp.stop_btn.checked, false);
+}
+
+function Test_On_Click_View()
+{
+  const comp = Create_Wired_Event();
+  const timer = { id: "e-view", title: "View me", time: Date.now() + 60000 };
+  comp.value = timer;
+
+  let stopped = false;
+  const dispatched = [];
+  comp.dispatchEvent = (evt) => { dispatched.push({ type: evt.type, detail: evt.detail }); };
+
+  comp.On_Click_View({ stopPropagation() { stopped = true; } });
+  assert.strictEqual(stopped, true);
+  assert.strictEqual(dispatched.length, 1);
+  assert.strictEqual(dispatched[0].type, "view");
+  assert.deepStrictEqual(dispatched[0].detail, { timer });
+}
+
+function Test_On_Click_Edit()
+{
+  const comp = Create_Wired_Event();
+  const timer = { id: "e-edit", title: "Edit me", time: Date.now() + 60000 };
+  comp.value = timer;
+
+  let stopped = false;
+  const dispatched = [];
+  comp.dispatchEvent = (evt) => { dispatched.push({ type: evt.type, detail: evt.detail }); };
+
+  comp.On_Click_Edit({ stopPropagation() { stopped = true; } });
+  assert.strictEqual(stopped, true);
+  assert.strictEqual(dispatched.length, 1);
+  assert.strictEqual(dispatched[0].type, "edit");
+  assert.deepStrictEqual(dispatched[0].detail, { timer });
+}
+
+function Test_On_Click_Stop()
+{
+  const comp = Create_Wired_Event();
+  const timer = { id: "e-stop", title: "Pause me", time: Date.now() + 60000 };
+  comp.value = timer;
+
+  let stopped = false;
+  const dispatched = [];
+  comp.dispatchEvent = (evt) => { dispatched.push({ type: evt.type, detail: evt.detail }); };
+
+  comp.On_Click_Stop({ stopPropagation() { stopped = true; } });
+  assert.strictEqual(stopped, true);
+  assert.strictEqual(comp.is_paused, true);
+  assert.strictEqual(comp.stop_btn.checked, true);
+  assert.strictEqual(dispatched.length, 1);
+  assert.strictEqual(dispatched[0].type, "stop");
+  assert.deepStrictEqual(dispatched[0].detail, { timer });
+}
+
+function Test_On_Click_Delete()
+{
+  const comp = Create_Wired_Event();
+  const timer = { id: "e-del", title: "Delete me", time: Date.now() + 60000 };
+  comp.value = timer;
+
+  let stopped = false;
+  const dispatched = [];
+  comp.dispatchEvent = (evt) => { dispatched.push({ type: evt.type, detail: evt.detail }); };
+
+  comp.On_Click_Delete({ stopPropagation() { stopped = true; } });
+  assert.strictEqual(stopped, true);
+  assert.strictEqual(dispatched.length, 1);
+  assert.strictEqual(dispatched[0].type, "delete");
+  assert.deepStrictEqual(dispatched[0].detail, { timer });
+}
+
+function Test_On_Click_Quiet()
+{
+  const comp = Create_Wired_Event();
+  const timer = { id: "e-quiet", title: "Alarm", time: Date.now() - 1000 };
+  comp.value = timer;
+  comp.Set_Alarm(true);
+
+  let stopped = false;
+  const dispatched = [];
+  comp.dispatchEvent = (evt) => { dispatched.push({ type: evt.type, detail: evt.detail }); };
+
+  comp.On_Click_Quiet({ stopPropagation() { stopped = true; } });
+  assert.strictEqual(stopped, true);
+  assert.strictEqual(comp.quiet_btn.hidden, true);
+  assert.strictEqual(comp.classList.contains("alarm"), false);
+  assert.strictEqual(dispatched.length, 1);
+  assert.strictEqual(dispatched[0].type, "quiet");
+  assert.deepStrictEqual(dispatched[0].detail, { timer });
+}
+
+function Test_Layout_HTML()
+{
+  const comp = new DeEvent();
+  const html = comp.Layout_HTML();
+
+  assert.strictEqual(html.includes('class="btns"'), false);
+  assert.ok(html.includes('<de-toolbar-menu cid="menu_elem">'));
+  assert.ok(html.includes('<de-toolbar-btn cid="quiet_btn" event-id="quiet" btn-label="Silence!" hidden>'));
+  assert.ok(html.includes('<de-toolbar-btn event-id="view"'));
+  assert.ok(html.includes('<de-toolbar-btn event-id="edit"'));
+  assert.ok(html.includes('<de-toolbar-btn event-id="delete"'));
+  assert.ok(html.includes("<de-btn-check"));
+  assert.ok(html.includes('cid="stop_btn"'));
+  assert.ok(html.includes('event-id="stop"'));
+  assert.ok(html.includes('src-unchecked="/images/pause.svg"'));
+  assert.ok(html.includes('src-checked="/images/play.svg"'));
+  assert.ok(html.includes("close-menu"));
+}

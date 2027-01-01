@@ -551,14 +551,17 @@
         text-decoration: line-through;
         opacity: 0.7;
       }
-      de-task de-toolbar-menu
+      de-task de-toolbar-menu,
+      de-event de-toolbar-menu
       {
         gap: 5px;
         justify-content: flex-end;
         flex-shrink: 0;
       }
       de-task de-toolbar-menu button,
-      de-task de-toolbar-menu de-btn-check button.check-btn
+      de-task de-toolbar-menu de-btn-check button.check-btn,
+      de-event de-toolbar-menu button,
+      de-event de-toolbar-menu de-btn-check button.check-btn
       {
         background-color: var(--orange);
         color: var(--green);
@@ -566,20 +569,31 @@
         border-radius: 100px;
         padding: 10px;
       }
+      de-event de-toolbar-menu [cid="quiet_btn"] button
+      {
+        padding: 10px 20px;
+        font-size: 0.9rem;
+        font-weight: 600;
+      }
       de-task de-toolbar-menu button:hover:not(:disabled),
-      de-task de-toolbar-menu de-btn-check button.check-btn:hover:not(:disabled)
+      de-task de-toolbar-menu de-btn-check button.check-btn:hover:not(:disabled),
+      de-event de-toolbar-menu button:hover:not(:disabled),
+      de-event de-toolbar-menu de-btn-check button.check-btn:hover:not(:disabled)
       {
         background-color: var(--orange);
         border-color: var(--white);
       }
       de-task de-toolbar-menu button img,
-      de-task de-toolbar-menu de-btn-check button.check-btn img
+      de-task de-toolbar-menu de-btn-check button.check-btn img,
+      de-event de-toolbar-menu button img,
+      de-event de-toolbar-menu de-btn-check button.check-btn img
       {
         width: 24px;
         height: 24px;
         filter: none;
       }
-      de-task de-toolbar-menu:not([compact]) button .label
+      de-task de-toolbar-menu:not([compact]) button:has(img) .label,
+      de-event de-toolbar-menu:not([compact]) button:has(img) .label
       {
         display: none;
       }
@@ -1352,7 +1366,7 @@
     <link rel="stylesheet" href="/component/de-input-int/style.css?v=1">
     <link rel="stylesheet" href="/component/de-input-period/style.css?v=6">
     <link rel="stylesheet" href="/component/de-input-repeat/style.css?v=6">
-    <script id="main" type="module" src="./lib/index.js?v=14"></script>
+    <script id="main" type="module" src="./lib/index.js?v=15"></script>
   </head>
 
   <body>

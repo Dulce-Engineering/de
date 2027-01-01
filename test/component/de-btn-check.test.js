@@ -9,6 +9,8 @@ test("DeBtnCheck.checked", Test_Checked);
 test("DeBtnCheck.value", Test_Value);
 test("DeBtnCheck.disabled", Test_Disabled);
 test("DeBtnCheck.label", Test_Label);
+test("DeBtnCheck.show_label", Test_Show_Label);
+test("DeBtnCheck.close_menu", Test_Close_Menu);
 test("DeBtnCheck.Toggle()", Test_Toggle);
 test("DeBtnCheck.Update_Display()", Test_Update_Display);
 test("DeBtnCheck.attributeChangedCallback()", Test_Attribute_Changed_Callback);
@@ -172,6 +174,67 @@ function Test_Label()
   assert.strictEqual(from_attr.label_elem.hidden, false);
 }
 
+function Test_Show_Label()
+{
+  const comp = Create_Wired_Btn_Check({
+    "label-unchecked": "Pause",
+    "label-checked": "Resume",
+    "src-unchecked": "/images/pause.svg",
+    "src-checked": "/images/play.svg"
+  });
+  assert.strictEqual(comp.show_label, false);
+  assert.strictEqual(comp.label_elem.hidden, true);
+
+  comp.show_label = true;
+  assert.strictEqual(comp.show_label, true);
+  assert.strictEqual(comp.label_elem.hidden, false);
+  assert.strictEqual(comp.label_elem.textContent, "Pause");
+  assert.strictEqual(comp.img_elem.alt, "");
+
+  comp.checked = true;
+  assert.strictEqual(comp.label_elem.textContent, "Resume");
+  assert.strictEqual(comp.btn_elem.title, "Resume");
+
+  // Static label still takes precedence over dynamic state label
+  comp.label = "Custom";
+  assert.strictEqual(comp.label_elem.textContent, "Custom");
+
+  // Inside compact de-toolbar-menu, state label displays automatically without show-label
+  const compact_item = Create_Wired_Btn_Check({
+    "label-unchecked": "Pause",
+    "label-checked": "Resume"
+  });
+  compact_item.closest = (sel) => (sel === "de-toolbar-menu[compact]" ? {} : null);
+  compact_item.Update_Display();
+  assert.strictEqual(compact_item.label_elem.hidden, false);
+  assert.strictEqual(compact_item.label_elem.textContent, "Pause");
+}
+
+function Test_Close_Menu()
+{
+  let closed = 0;
+  const parent_menu =
+  {
+    event_data: { id: "ev-1" },
+    Close() { closed += 1; }
+  };
+
+  const comp = Create_Wired_Btn_Check({ "event-id": "stop" });
+  comp.closest = (sel) => (sel === "de-toolbar-menu" ? parent_menu : null);
+  comp.dispatchEvent = () => {};
+
+  // Default: popover stays open
+  assert.strictEqual(comp.close_menu, false);
+  comp.On_Click_Btn();
+  assert.strictEqual(closed, 0);
+
+  // With close_menu enabled: popover closes on click
+  comp.close_menu = true;
+  assert.strictEqual(comp.close_menu, true);
+  comp.On_Click_Btn();
+  assert.strictEqual(closed, 1);
+}
+
 function Test_Toggle()
 {
   const comp = Create_Wired_Btn_Check();
@@ -217,6 +280,18 @@ function Test_Attribute_Changed_Callback()
 
   comp.attributeChangedCallback("disabled", "", "false");
   assert.strictEqual(comp.disabled, false);
+
+  comp.attributeChangedCallback("show-label", null, "");
+  assert.strictEqual(comp.show_label, true);
+
+  comp.attributeChangedCallback("show-label", "", null);
+  assert.strictEqual(comp.show_label, false);
+
+  comp.attributeChangedCallback("close-menu", null, "");
+  assert.strictEqual(comp.close_menu, true);
+
+  comp.attributeChangedCallback("close-menu", "", "false");
+  assert.strictEqual(comp.close_menu, false);
 }
 
 function Test_On_Click_Btn()

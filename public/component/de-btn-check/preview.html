@@ -53,8 +53,8 @@
       .state-grid
       {
         display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 14px;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 12px;
       }
 
       .state-card
@@ -92,12 +92,14 @@
         unchecked_readout.textContent = `checked: ${btn_unchecked.checked}`;
         checked_readout.textContent = `checked: ${btn_checked.checked}`;
         labeled_readout.textContent = `checked: ${btn_labeled.checked}`;
+        dynamic_readout.textContent = `checked: ${btn_dynamic.checked}`;
         disabled_readout.textContent = `disabled: ${btn_disabled.disabled}`;
       }
 
       btn_unchecked.addEventListener("change", Update_Readouts);
       btn_checked.addEventListener("change", Update_Readouts);
       btn_labeled.addEventListener("change", Update_Readouts);
+      btn_dynamic.addEventListener("change", Update_Readouts);
       Update_Readouts();
     </script>
   </head>
@@ -123,6 +125,19 @@
           <div class="state-title">With Label</div>
           <de-btn-check id="btn_labeled" label="Sound" label-unchecked="Enable Sound" label-checked="Disable Sound"></de-btn-check>
           <div id="labeled_readout" class="state-readout">checked: false</div>
+        </section>
+
+        <section class="state-card">
+          <div class="state-title">Dynamic State</div>
+          <de-btn-check
+            id="btn_dynamic"
+            show-label
+            src-unchecked="/images/pause.svg"
+            src-checked="/images/play.svg"
+            label-unchecked="Pause"
+            label-checked="Resume"
+          ></de-btn-check>
+          <div id="dynamic_readout" class="state-readout">checked: false</div>
         </section>
 
         <section class="state-card">

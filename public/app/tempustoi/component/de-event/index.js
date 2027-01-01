@@ -1,4 +1,6 @@
 import Utils from "../../../../lib/Utils.js";
+import "../../../../component/de-btn-check/index.js";
+import "../../../../component/de-toolbar-menu/index.js";
 import Recurrence from "../../lib/Recurrence.js";
 
 /**
@@ -38,11 +40,9 @@ import Recurrence from "../../lib/Recurrence.js";
  * @property {HTMLElement} time_elem - Element displaying the formatted event time.
  * @property {HTMLElement} overdue_elem - Badge element displayed when the timer timestamp is past due.
  * @property {HTMLElement} title_text_elem - Element displaying the timer title text.
- * @property {HTMLButtonElement} quiet_btn - Button to silence/dismiss an active alarm.
- * @property {HTMLButtonElement} view_btn - Button to view detailed timer information.
- * @property {HTMLButtonElement} edit_btn - Button to trigger timer editing dialog.
- * @property {HTMLButtonElement} stop_btn - Button to pause or resume countdown.
- * @property {HTMLButtonElement} del_btn - Button to trigger timer deletion confirmation.
+ * @property {HTMLElement} menu_elem - `<de-toolbar-menu>` action bar containing silence, view, edit, pause/resume, and delete controls.
+ * @property {HTMLElement} quiet_btn - `<de-toolbar-btn>` to silence/dismiss an active alarm.
+ * @property {HTMLElement} stop_btn - `<de-btn-check>` component toggling pause/resume state.
  * @property {HTMLElement} timer_elem - The child `<de-timer>` countdown component instance.
  * @property {Timer|null} timer - The current timer data object.
  * 
@@ -259,6 +259,10 @@ class DeEvent extends HTMLElement
     if (this.timer)
     {
       this.Render_Title();
+      if (this.menu_elem)
+      {
+        this.menu_elem.event_data = this.timer;
+      }
 
       if (this.timer_elem)
       {
@@ -282,7 +286,7 @@ class DeEvent extends HTMLElement
   }
 
   /**
-   * Synchronizes the `.paused` class and pause/resume button icon and labels
+   * Synchronizes the `.paused` class and `<de-btn-check>` pause/resume checked state
    * with `this.is_paused`.
    */
   Update_Paused_State()
@@ -290,14 +294,7 @@ class DeEvent extends HTMLElement
     this.classList.toggle("paused", this.is_paused);
     if (this.stop_btn)
     {
-      const label = this.is_paused ? "Resume" : "Pause";
-      this.stop_btn.title = label;
-      this.stop_btn.setAttribute("aria-pressed", String(this.is_paused));
-    }
-    if (this.stop_btn_img)
-    {
-      this.stop_btn_img.src = this.is_paused ? "/images/play.svg" : "/images/pause.svg";
-      this.stop_btn_img.alt = this.is_paused ? "Resume" : "Pause";
+      this.stop_btn.checked = this.is_paused;
     }
   }
 
@@ -445,21 +442,21 @@ class DeEvent extends HTMLElement
           <span cid="overdue_elem" class="time overdue" style="display:none;">(overdue)</span>
           <div cid="title_text_elem"></div>
         </label>
-        <div class="btns">
-          <button cid="quiet_btn" hidden>Silence!</button>
-          <button cid="view_btn" class="view-btn img">
-            <img src="/app/tempustoi/image/zoom.svg" alt="View">
-          </button>
-          <button cid="edit_btn" class="edit-btn img">
-            <img src="/app/tempustoi/image/edit.svg" alt="Edit">
-          </button>
-          <button cid="stop_btn" class="stop-btn img" title="Pause" aria-pressed="false">
-            <img cid="stop_btn_img" src="/images/pause.svg" alt="Pause">
-          </button>
-          <button cid="del_btn" class="del-btn img">
-            <img src="/images/bin.svg" alt="Delete">
-          </button>
-        </div>
+        <de-toolbar-menu cid="menu_elem">
+          <de-toolbar-btn cid="quiet_btn" event-id="quiet" btn-label="Silence!" hidden></de-toolbar-btn>
+          <de-toolbar-btn event-id="view" btn-label="View" btn-img="/app/tempustoi/image/zoom.svg"></de-toolbar-btn>
+          <de-toolbar-btn event-id="edit" btn-label="Edit" btn-img="/app/tempustoi/image/edit.svg"></de-toolbar-btn>
+          <de-btn-check
+            cid="stop_btn"
+            event-id="stop"
+            src-unchecked="/images/pause.svg"
+            src-checked="/images/play.svg"
+            label-unchecked="Pause"
+            label-checked="Resume"
+            close-menu
+          ></de-btn-check>
+          <de-toolbar-btn event-id="delete" btn-label="Delete" btn-img="/images/bin.svg"></de-toolbar-btn>
+        </de-toolbar-menu>
       </header>
       <de-timer cid="timer_elem" show-labels></de-timer>
     `;
@@ -469,7 +466,7 @@ class DeEvent extends HTMLElement
 
   /**
    * Renders the inline layout template into the component, binds `cid` shortcuts,
-   * attaches event listeners, and applies any pending value or alarm state.
+   * attaches toolbar and timer event listeners, and applies any pending value or alarm state.
    */
   Render()
   {
@@ -478,11 +475,11 @@ class DeEvent extends HTMLElement
     Utils.Set_Id_Shortcuts(html_elements, this, "cid");
     this.replaceChildren(html_elements);
 
-    this.view_btn.addEventListener("click", this.On_Click_View);
-    this.edit_btn.addEventListener("click", this.On_Click_Edit);
-    this.del_btn.addEventListener("click", this.On_Click_Delete);
-    this.stop_btn.addEventListener("click", this.On_Click_Stop);
-    this.quiet_btn.addEventListener("click", this.On_Click_Quiet);
+    this.menu_elem.addEventListener("quiet", this.On_Click_Quiet);
+    this.menu_elem.addEventListener("view", this.On_Click_View);
+    this.menu_elem.addEventListener("edit", this.On_Click_Edit);
+    this.menu_elem.addEventListener("stop", this.On_Click_Stop);
+    this.menu_elem.addEventListener("delete", this.On_Click_Delete);
 
     this.timer_elem.addEventListener("click", this.On_Timer_Click);
     this.timer_elem.addEventListener("completed", this.On_Timer_Completed);
