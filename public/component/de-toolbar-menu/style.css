@@ -130,3 +130,66 @@ de-toolbar-menu dialog[popover] de-toolbar-btn
   display: block;
   width: 100%;
 }
+
+de-toolbar-menu de-btn-check
+{
+  display: inline-flex;
+  align-items: center;
+}
+
+de-toolbar-menu de-btn-check button.check-btn,
+de-toolbar-menu de-btn-check button.check-btn.has-label
+{
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  gap: var(--toolbar-menu-btn-gap, 8px);
+  padding: var(--toolbar-menu-btn-padding, 6px 8px);
+  border: 1px solid var(--toolbar-menu-btn-border, rgba(255, 255, 255, 0.16));
+  border-radius: var(--toolbar-menu-btn-radius, 6px);
+  background: var(--toolbar-menu-btn-bg, #1e293b);
+  color: var(--toolbar-menu-btn-color, #f1f5f9);
+  font: inherit;
+  font-size: var(--toolbar-menu-font-size, 0.875rem);
+  font-weight: inherit;
+  line-height: 1.2;
+}
+
+de-toolbar-menu de-btn-check button.check-btn:hover:not(:disabled)
+{
+  background: var(--toolbar-menu-btn-bg-hover, #334155);
+  border-color: var(--toolbar-menu-btn-border-hover, rgba(255, 255, 255, 0.35));
+  transform: none;
+}
+
+de-toolbar-menu de-btn-check button.check-btn:active:not(:disabled)
+{
+  transform: scale(0.97);
+}
+
+de-toolbar-menu de-btn-check button.check-btn img
+{
+  width: var(--toolbar-menu-icon-size, 20px);
+  height: var(--toolbar-menu-icon-size, 20px);
+  filter: var(--toolbar-menu-check-icon-filter, brightness(0) invert(0.9));
+}
+
+de-toolbar-menu dialog[popover] de-btn-check
+{
+  display: block;
+  width: 100%;
+}
+
+de-toolbar-menu dialog[popover] de-btn-check button.check-btn,
+de-toolbar-menu dialog[popover] de-btn-check button.check-btn.has-label
+{
+  width: 100%;
+  border-color: transparent;
+  background: transparent;
+  padding: 7px 10px;
+}
+
+de-toolbar-menu dialog[popover] de-btn-check button.check-btn:hover:not(:disabled)
+{
+  background: var(--toolbar-menu-btn-bg-hover, rgba(255, 255, 255, 0.1));
+  border-color: transparent;
+}

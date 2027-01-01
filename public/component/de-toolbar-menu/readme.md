@@ -37,17 +37,28 @@ Enable built-in actions via `show-<id>` attributes and optionally add text label
 ></de-toolbar-menu>
 ```
 
-### 3. Compact Popover Menu with Custom `<de-toolbar-btn>` Items
+### 3. Compact Popover Menu with `<de-toolbar-btn>` and `<de-btn-check>` Items
 
-Add the `compact` attribute to collapse actions behind a menu trigger button and native `<dialog popover>`. Pre-existing child nodes (such as `<de-toolbar-btn>` elements or filters) are moved into the popover `<main>` container automatically:
+Add the `compact` attribute to collapse actions behind a menu trigger button and native `<dialog popover>`. Pre-existing child nodes (such as `<de-toolbar-btn>` or `<de-btn-check>` elements) are moved into the popover `<main>` container automatically:
 
 ```html
+<link rel="stylesheet" href="/component/de-btn-check/style.css">
+<link rel="stylesheet" href="/component/de-toolbar-menu/style.css">
+<script type="module" src="/component/de-btn-check/index.js"></script>
+<script type="module" src="/component/de-toolbar-menu/index.js"></script>
+
 <de-toolbar-menu id="row_menu" compact>
+  <de-btn-check cid="sound_btn" event-id="sound" label="Sound Alerts" checked></de-btn-check>
   <de-toolbar-btn event-id="status" btn-label="Update Status" btn-img="/component/de-toolbar-menu/image/note-add.svg"></de-toolbar-btn>
   <de-toolbar-btn event-id="edit" btn-label="Edit Entry" btn-img="/component/de-toolbar-menu/image/edit.svg"></de-toolbar-btn>
   <de-toolbar-btn event-id="delete" btn-label="Delete Entry" btn-img="/component/de-toolbar-menu/image/delete.svg"></de-toolbar-btn>
 </de-toolbar-menu>
 ```
+
+When placed inside `<de-toolbar-menu>`, `<de-btn-check>` items:
+- Align their checkbox icon on the **left** to line up cleanly with sibling toolbar buttons.
+- **Keep the `compact` popover open** when toggled so users can see the checkbox flip and toggle multiple options in one visit.
+- Dispatch both `change` (`{ checked, value }`) and, if `event-id` is set, a bubbling `<event-id>` event carrying `{ checked, value, data: menu.event_data }`.
 
 ### 4. Handling Events & `event_data`
 
@@ -146,7 +157,8 @@ item_menu.addEventListener("delete", (e) => {
 | Event | Detail | Bubbles / Composed | Trigger |
 |---|---|---|---|
 | `<action-id>` | `menu.event_data` | Yes / Yes | Fired when any built-in button (e.g. `add`, `edit`, `delete`) is clicked. |
-| `<event-id>` | Enclosing `menu.event_data` or `null` | Yes / Yes | Fired when a `<de-toolbar-btn>` is clicked. |
+| `<event-id>` | Enclosing `menu.event_data` or `null` | Yes / Yes | Fired when a `<de-toolbar-btn>` is clicked (closes compact popover). |
+| `change` / `<event-id>` | `{ checked, value }` / `{ checked, value, data }` | Yes / Yes | Fired when a child `<de-btn-check>` is toggled (keeps compact popover open). |
 
 ---
 
@@ -166,6 +178,7 @@ item_menu.addEventListener("delete", (e) => {
 | `--toolbar-menu-font-size` | `0.875rem` | Button font size. |
 | `--toolbar-menu-icon-size` | `20px` | Width and height of icon images. |
 | `--toolbar-menu-icon-filter` | `none` | Optional CSS filter for recoloring light SVG icons (e.g., `brightness(0)` for light themes). |
+| `--toolbar-menu-check-icon-filter` | `brightness(0) invert(0.9)` | CSS filter applied to `<de-btn-check>` SVG icons inside toolbars so dark checkbox icons stay visible on dark toolbar surfaces (set `none` on light themes). |
 | `--toolbar-menu-dialog-min-width` | `190px` | Minimum width of compact popover dialog. |
 | `--toolbar-menu-dialog-padding` | `10px` | Padding inside compact popover dialog. |
 | `--toolbar-menu-dialog-border` | `rgba(255, 255, 255, 0.2)` | Compact popover border color. |

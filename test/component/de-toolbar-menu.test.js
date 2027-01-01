@@ -6,6 +6,7 @@ import DeToolbarMenu, {
   BUILTIN_ACTIONS,
   DEFAULT_IMG_BASE
 } from "../../public/component/de-toolbar-menu/index.js";
+import DeBtnCheck from "../../public/component/de-btn-check/index.js";
 
 test("DeToolbarMenu.constructor()", Test_Constructor);
 test("DeToolbarMenu.Get_Img_Url()", Test_Get_Img_Url);
@@ -205,7 +206,11 @@ function Test_Render()
   });
   const custom_child = document.createElement("de-toolbar-btn");
   custom_child.setAttribute("event-id", "custom");
-  compact_menu.childNodes = [custom_child];
+  const check_child = new DeBtnCheck();
+  check_child.setAttribute("event-id", "sound");
+  check_child.setAttribute("label", "Sound");
+  check_child.rendered = true;
+  compact_menu.childNodes = [custom_child, check_child];
 
   const orig_create = document.createElement;
   const captured_htmls = [];
@@ -260,9 +265,10 @@ function Test_Render()
     assert.ok(dlg_html.includes('popovertargetaction="hide"'), "Close button uses standard popovertargetaction='hide'");
     assert.ok(dlg_html.includes(`${DEFAULT_IMG_BASE}/menu.svg`), "Trigger icon uses global default base path");
     assert.ok(dlg_html.includes(`${DEFAULT_IMG_BASE}/close.svg`), "Close icon uses global default base path");
-    assert.strictEqual(mock_main.children.length, 2, "Moves pre-existing child node and appends built-in delete button");
+    assert.strictEqual(mock_main.children.length, 3, "Moves pre-existing child nodes (toolbar-btn + btn-check) and appends built-in delete button");
     assert.strictEqual(mock_main.children[0], custom_child);
-    assert.strictEqual(mock_main.children[1].getAttribute("cid"), "delete_btn");
+    assert.strictEqual(mock_main.children[1], check_child);
+    assert.strictEqual(mock_main.children[2].getAttribute("cid"), "delete_btn");
   }
   finally
   {

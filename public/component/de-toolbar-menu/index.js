@@ -44,13 +44,16 @@ export const BUILTIN_ACTIONS =
 /**
  * `DeToolbarMenu` is a reusable action toolbar and popover menu Web Component.
  * It renders configurable built-in icon action buttons (controlled via `show-<id>`
- * and optional `label-<id>` attributes) alongside any custom `<de-toolbar-btn>`
- * or slotted child elements, either inline or inside a native HTML Popover
- * `<dialog popover>` when the `compact` attribute is present.
+ * and optional `label-<id>` attributes) alongside any custom `<de-toolbar-btn>`,
+ * `<de-btn-check>`, or slotted child elements, either inline or inside a native
+ * HTML Popover `<dialog popover>` when the `compact` attribute is present.
  *
- * Clicking any built-in action button closes the popover (if in `compact` mode)
- * and dispatches a bubbling `CustomEvent` named after the action ID (e.g., `"add"`,
- * `"edit"`, `"delete"`) with `event.detail` set to `this.event_data`.
+ * Clicking any built-in action button or `<de-toolbar-btn>` closes the popover
+ * (if in `compact` mode) and dispatches a bubbling `CustomEvent` named after the
+ * action ID (e.g., `"add"`, `"edit"`, `"delete"`) with `event.detail` set to
+ * `this.event_data`. Toggling a child `<de-btn-check>` keeps the popover open
+ * and dispatches `change` plus any optional `event-id` event carrying
+ * `{ checked, value, data: this.event_data }`.
  *
  * @customElement de-toolbar-menu
  * @extends HTMLElement

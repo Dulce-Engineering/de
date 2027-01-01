@@ -63,7 +63,8 @@ None.
 | :--- | :--- | :--- | :--- |
 | `checked` | `boolean` | `false` | When present (unless `"false"`), renders the button in the checked state. |
 | `disabled` | `boolean` | `false` | When present (unless `"false"`), disables user clicks. |
-| `label` | `string` | `""` | Optional visible text label rendered inside the button before the check icon (e.g., `"Sound"`). |
+| `label` | `string` | `""` | Optional visible text label rendered inside the button before the check icon (e.g., `"Sound"`). Inside `<de-toolbar-menu>`, the icon aligns to the left of the label. |
+| `event-id` | `string` | `""` | Optional CustomEvent name also dispatched on click (in addition to `change`), carrying `{ checked, value, data }` where `data` inherits an enclosing `<de-toolbar-menu>`'s `event_data`. |
 | `label-unchecked` | `string` | `"Complete"` | Tooltip `title` and icon `alt` used while unchecked. |
 | `label-checked` | `string` | `"Mark incomplete"` | Tooltip `title` and icon `alt` used while checked. |
 | `src-unchecked` | `string` | `"/images/checkbox-unchecked.svg"` | Icon image URL shown while unchecked. |
@@ -98,6 +99,7 @@ None.
 | Event | Type | Detail | Description |
 | :--- | :--- | :--- | :--- |
 | `change` | `CustomEvent` (`bubbles: true, composed: true`) | `{ checked: boolean, value: boolean }` | Dispatched when the user clicks the button to toggle state. |
+| `<event-id>` | `CustomEvent` (`bubbles: true, composed: true`) | `{ checked: boolean, value: boolean, data: * }` | Dispatched when `event-id` is set (and differs from `"change"`); `data` is the enclosing `<de-toolbar-menu>`'s `event_data` or `null`. |
 
 ## Methods
 

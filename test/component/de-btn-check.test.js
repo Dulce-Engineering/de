@@ -4,6 +4,7 @@ import { test } from "node:test";
 import DeBtnCheck from "../../public/component/de-btn-check/index.js";
 
 test("DeBtnCheck.constructor()", Test_Constructor);
+test("DeBtnCheck.connectedCallback()", Test_Connected_Callback);
 test("DeBtnCheck.checked", Test_Checked);
 test("DeBtnCheck.value", Test_Value);
 test("DeBtnCheck.disabled", Test_Disabled);
@@ -76,6 +77,24 @@ function Test_Constructor()
   comp.checked = true;
   assert.strictEqual(comp.checked, true);
   assert.strictEqual(comp.has_pending_value, true);
+}
+
+function Test_Connected_Callback()
+{
+  const comp = Create_Wired_Btn_Check();
+  let render_calls = 0;
+  comp.Render = () => { render_calls += 1; comp.rendered = true; };
+
+  // Already rendered (e.g. moved into compact de-toolbar-menu popover) — does not re-render
+  comp.connectedCallback();
+  assert.strictEqual(render_calls, 0);
+
+  // Unrendered instance renders once on connect
+  comp.rendered = false;
+  comp.connectedCallback();
+  assert.strictEqual(render_calls, 1);
+  comp.connectedCallback();
+  assert.strictEqual(render_calls, 1);
 }
 
 function Test_Checked()
@@ -220,6 +239,40 @@ function Test_On_Click_Btn()
   comp.On_Click_Btn();
   assert.strictEqual(comp.checked, true);
   assert.strictEqual(dispatched.length, 1);
+
+  // Inside a compact de-toolbar-menu with event-id: dispatches both change and event-id,
+  // propagates parent event_data, and keeps the parent popover open
+  let closed = 0;
+  const parent_menu =
+  {
+    event_data: { source: "toolbar", id: 55 },
+    Close() { closed += 1; }
+  };
+  const menu_check = Create_Wired_Btn_Check({ "event-id": "sound", label: "Sound" });
+  menu_check.closest = (sel) => (sel === "de-toolbar-menu" ? parent_menu : null);
+
+  const menu_events = [];
+  menu_check.dispatchEvent = (evt) => { menu_events.push({ type: evt.type, detail: evt.detail, bubbles: evt.bubbles }); };
+
+  menu_check.On_Click_Btn();
+  assert.strictEqual(closed, 0, "Compact toolbar popover stays open on check button click");
+  assert.strictEqual(menu_events.length, 2);
+  assert.strictEqual(menu_events[0].type, "change");
+  assert.deepStrictEqual(menu_events[0].detail, { checked: true, value: true });
+  assert.strictEqual(menu_events[1].type, "sound");
+  assert.deepStrictEqual(menu_events[1].detail, {
+    checked: true,
+    value: true,
+    data: { source: "toolbar", id: 55 }
+  });
+  assert.strictEqual(menu_events[1].bubbles, true);
+
+  // event-id="change" does not dispatch duplicate change events
+  const dup_check = Create_Wired_Btn_Check({ "event-id": "change" });
+  const dup_events = [];
+  dup_check.dispatchEvent = (evt) => { dup_events.push(evt.type); };
+  dup_check.On_Click_Btn();
+  assert.deepStrictEqual(dup_events, ["change"]);
 }
 
 function Test_Layout_HTML()

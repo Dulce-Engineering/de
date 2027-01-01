@@ -27,6 +27,7 @@ const DEFAULT_LABEL_CHECKED = "Mark incomplete";
  * @attribute {boolean} [checked] - When present, initializes/sets the button in the checked state.
  * @attribute {boolean} [disabled] - When present, disables clicking the button.
  * @attribute {string} [label] - Optional visible text label rendered inside the button before the check icon.
+ * @attribute {string} [event-id] - Optional CustomEvent name also dispatched on toggle (in addition to `change`), carrying `{ checked, value, data }` where `data` inherits an enclosing `<de-toolbar-menu>`'s `event_data`.
  * @attribute {string} [label-unchecked="Complete"] - Tooltip `title` and icon `alt` when unchecked.
  * @attribute {string} [label-checked="Mark incomplete"] - Tooltip `title` and icon `alt` when checked.
  * @attribute {string} [src-unchecked="/images/checkbox-unchecked.svg"] - Icon URL when unchecked.
@@ -40,6 +41,7 @@ const DEFAULT_LABEL_CHECKED = "Mark incomplete";
  * @property {HTMLSpanElement} label_elem - Optional text label span (`cid="label_elem"`).
  * @property {HTMLImageElement} img_elem - Inner `<img>` icon element (`cid="img_elem"`).
  * @fires CustomEvent#change - Dispatched (bubbling, composed) when toggled via user click; `event.detail` is `{ checked, value }`.
+ * @fires CustomEvent#<event-id> - Dispatched (bubbling, composed) when `event-id` is set (and differs from `"change"`); `event.detail` is `{ checked, value, data }`.
  *
  * @example
  * <link rel="stylesheet" href="/component/de-btn-check/style.css">
@@ -95,12 +97,17 @@ class DeBtnCheck extends HTMLElement
 
   /**
    * Lifecycle callback invoked when the element is connected to the DOM.
+   * Renders once per element instance so moving into a compact `<de-toolbar-menu>`
+   * popover preserves state and event listeners.
    *
    * @returns {void}
    */
   connectedCallback()
   {
-    this.Render();
+    if (!this.rendered)
+    {
+      this.Render();
+    }
   }
 
   // properties ===============================================================
@@ -328,7 +335,10 @@ class DeBtnCheck extends HTMLElement
   // events ===================================================================
 
   /**
-   * Handles clicks on `btn_elem`, toggling the checked state and dispatching a `change` event.
+   * Handles clicks on `btn_elem`, toggling the checked state and dispatching a
+   * bubbling `change` event (and an optional `<event-id>` custom event carrying
+   * any enclosing `<de-toolbar-menu>`'s `event_data`). Leaves any enclosing
+   * compact toolbar popover open so users can see and toggle options directly.
    *
    * @param {MouseEvent} [e] - Click event.
    * @returns {void}
@@ -344,6 +354,20 @@ class DeBtnCheck extends HTMLElement
         bubbles: true,
         composed: true
       }));
+
+      const event_id = this.Get_Attr("event-id", "");
+      if (event_id && event_id !== "change")
+      {
+        const parent_menu = typeof this.closest === "function"
+          ? this.closest("de-toolbar-menu")
+          : null;
+        const data = parent_menu ? parent_menu.event_data : null;
+        this.dispatchEvent(new CustomEvent(event_id, {
+          detail: { checked: this.is_checked, value: this.is_checked, data },
+          bubbles: true,
+          composed: true
+        }));
+      }
     }
   }
 
