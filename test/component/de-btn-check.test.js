@@ -85,11 +85,14 @@ function Test_Connected_Callback()
 {
   const comp = Create_Wired_Btn_Check();
   let render_calls = 0;
+  let update_calls = 0;
   comp.Render = () => { render_calls += 1; comp.rendered = true; };
+  comp.Update_Display = () => { update_calls += 1; };
 
-  // Already rendered (e.g. moved into compact de-toolbar-menu popover) — does not re-render
+  // Already rendered (e.g. moved into compact de-toolbar-menu popover) — refreshes display without re-rendering
   comp.connectedCallback();
   assert.strictEqual(render_calls, 0);
+  assert.strictEqual(update_calls, 1);
 
   // Unrendered instance renders once on connect
   comp.rendered = false;
@@ -97,6 +100,7 @@ function Test_Connected_Callback()
   assert.strictEqual(render_calls, 1);
   comp.connectedCallback();
   assert.strictEqual(render_calls, 1);
+  assert.strictEqual(update_calls, 2);
 }
 
 function Test_Checked()
@@ -199,15 +203,25 @@ function Test_Show_Label()
   comp.label = "Custom";
   assert.strictEqual(comp.label_elem.textContent, "Custom");
 
-  // Inside compact de-toolbar-menu, state label displays automatically without show-label
+  // Inside compact de-toolbar-menu popover, state label displays automatically without show-label
   const compact_item = Create_Wired_Btn_Check({
     "label-unchecked": "Pause",
     "label-checked": "Resume"
   });
-  compact_item.closest = (sel) => (sel === "de-toolbar-menu[compact]" ? {} : null);
+  compact_item.closest = (sel) => (sel === "de-toolbar-menu[compact] dialog[popover]" ? {} : null);
   compact_item.Update_Display();
   assert.strictEqual(compact_item.label_elem.hidden, false);
   assert.strictEqual(compact_item.label_elem.textContent, "Pause");
+
+  // Pinned outside the popover on a compact toolbar bar stays icon-only by default
+  const pinned_item = Create_Wired_Btn_Check({
+    "label-unchecked": "Pause",
+    "label-checked": "Resume"
+  });
+  pinned_item.closest = (sel) => (sel === "de-toolbar-menu[compact]" ? {} : null);
+  pinned_item.Update_Display();
+  assert.strictEqual(pinned_item.label_elem.hidden, true);
+  assert.strictEqual(pinned_item.label_elem.textContent, "");
 }
 
 function Test_Close_Menu()

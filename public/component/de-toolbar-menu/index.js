@@ -57,9 +57,10 @@ export const BUILTIN_ACTIONS =
  *
  * @customElement de-toolbar-menu
  * @extends HTMLElement
- * @attribute {boolean} [compact] - When present, renders a menu trigger button and places actions inside a `<dialog popover>`.
+ * @attribute {boolean} [compact] - When present, renders a menu trigger button and places unpinned actions inside a `<dialog popover>`. Child elements with `pin` (and built-in actions with `pin-<id>`) stay visible on the toolbar bar before the menu button.
  * @attribute {string} [img-base="/component/de-toolbar-menu/image"] - Base URL path used to resolve built-in SVG icon files.
  * @attribute {boolean} [show-list] - Renders the `list` action button.
+ * @attribute {boolean} [pin-*] - Keeps the matching built-in action button pinned on the toolbar bar even in `compact` mode (e.g., `pin-add`, `pin-edit`).
  * @attribute {boolean} [show-status] - Renders the `status` action button.
  * @attribute {boolean} [show-download] - Renders the `download` action button.
  * @attribute {boolean} [show-upload] - Renders the `upload` action button.
@@ -245,26 +246,30 @@ class DeToolbarMenu extends HTMLElement
 
   /**
    * Renders a single built-in action button into `dst_elem` when the host
-   * carries the corresponding `show-<id>` attribute.
+   * carries the corresponding `show-<id>` or `pin-<id>` attribute.
    *
    * @param {string} id - Built-in action identifier (e.g. `"edit"`, `"delete"`).
    * @param {string} img_src - Image URL for the button icon.
    * @param {HTMLElement} dst_elem - Destination container element.
+   * @param {Node|null} [before_elem=null] - Optional reference child to insert before.
    * @returns {HTMLButtonElement|null} The appended button element, or `null` when hidden.
    */
-  Render_Btn(id, img_src, dst_elem)
+  Render_Btn(id, img_src, dst_elem, before_elem = null)
   {
     let res = null;
-    const show = this.hasAttribute("show-" + id);
+    const is_pinned = this.hasAttribute("pin-" + id);
+    const show = this.hasAttribute("show-" + id) || is_pinned;
     if (show)
     {
       const has_label = this.hasAttribute("label-" + id);
       const label = has_label ? (this.getAttribute("label-" + id) || "") : "";
       const title_attr = has_label ? ` title="${label}"` : "";
+      const pin_attr = is_pinned ? ` data-pinned=""` : "";
+      const show_label_attr = this.hasAttribute("show-label-" + id) ? ` show-label=""` : "";
       const alt_text = has_label ? "" : id;
 
       const html = `
-        <button cid="${id}_btn" data-action="${id}" class="img" type="button"${title_attr}>
+        <button cid="${id}_btn" data-action="${id}" class="img" type="button"${title_attr}${pin_attr}${show_label_attr}>
           <img src="${img_src}" alt="${alt_text}">
           <span class="label">${label}</span>
         </button>
@@ -272,7 +277,14 @@ class DeToolbarMenu extends HTMLElement
       const btn_elem = Utils.To_Element(html);
       btn_elem.addEventListener("click", this.On_Click_Btn);
 
-      dst_elem.append(btn_elem);
+      if (before_elem && typeof dst_elem.insertBefore === "function")
+      {
+        dst_elem.insertBefore(btn_elem, before_elem);
+      }
+      else
+      {
+        dst_elem.append(btn_elem);
+      }
       res = btn_elem;
     }
     return res;
@@ -280,14 +292,17 @@ class DeToolbarMenu extends HTMLElement
 
   /**
    * Builds and renders the compact popover scaffold (trigger button + `<dialog popover>`)
-   * or returns the host element directly for inline rendering, then renders all enabled
-   * built-in action buttons and binds `cid` shortcuts.
+   * or returns the host element directly for inline rendering, keeping pinned items
+   * (`pin` on child elements or `pin-<id>` on built-in actions) on the outer toolbar bar
+   * before `menu_btn`, then binds `cid` shortcuts.
    *
    * @returns {void}
    */
   Render()
   {
     let dst_elem = this;
+    let menu_btn_ref = null;
+    let overflow_count = 0;
 
     const render_compact = this.hasAttribute("compact");
     if (render_compact)
@@ -309,13 +324,30 @@ class DeToolbarMenu extends HTMLElement
         </dialog>
       `;
       const dlg_frag = Utils.To_Document(dlg_html);
+      menu_btn_ref = dlg_frag.querySelector('[cid="menu_btn"]');
       const main_elem = dlg_frag.querySelector("#" + menu_id + "_main");
       if (main_elem)
       {
         dst_elem = main_elem;
         if (this.childNodes && this.childNodes.length > 0)
         {
-          dst_elem.append(...Array.from(this.childNodes));
+          const unpinned_nodes = [];
+          for (const node of Array.from(this.childNodes))
+          {
+            const is_pinned = typeof node.hasAttribute === "function" && node.hasAttribute("pin");
+            if (!is_pinned)
+            {
+              unpinned_nodes.push(node);
+              if (node.nodeType === 1 || node.tagName)
+              {
+                overflow_count += 1;
+              }
+            }
+          }
+          if (unpinned_nodes.length > 0)
+          {
+            dst_elem.append(...unpinned_nodes);
+          }
         }
       }
       this.append(dlg_frag);
@@ -323,10 +355,21 @@ class DeToolbarMenu extends HTMLElement
 
     for (const action of BUILTIN_ACTIONS)
     {
-      this.Render_Btn(action.id, this.Get_Img_Url(action.img), dst_elem);
+      const is_pinned = render_compact && this.hasAttribute("pin-" + action.id);
+      const target = is_pinned ? this : dst_elem;
+      const before = is_pinned ? menu_btn_ref : null;
+      const rendered_btn = this.Render_Btn(action.id, this.Get_Img_Url(action.img), target, before);
+      if (render_compact && rendered_btn && !is_pinned)
+      {
+        overflow_count += 1;
+      }
     }
 
     Utils.Set_Id_Shortcuts(this, this, "cid");
+    if (render_compact && this.menu_btn && overflow_count === 0)
+    {
+      this.menu_btn.hidden = true;
+    }
     this.rendered = true;
   }
 }
@@ -347,6 +390,8 @@ export default DeToolbarMenu;
  * @attribute {string} event-id - CustomEvent name dispatched on click and prefix for the button's `cid` shortcut (`<event-id>_btn`).
  * @attribute {string} [btn-label] - Visible label text and tooltip `title`.
  * @attribute {string} [btn-img] - Optional URL for the button's icon `<img>`.
+ * @attribute {boolean} [pin] - When inside `<de-toolbar-menu compact>`, keeps this button visible on the outer toolbar bar (icon-only by default when `btn-img` is set).
+ * @attribute {boolean} [show-label] - When pinned with `btn-img`, displays `btn-label` next to the icon on the outer toolbar bar.
  * @fires CustomEvent#<event-id> - Dispatched (bubbling, composed) on click; `event.detail` is the enclosing menu's `event_data` or `null`.
  *
  * @example

@@ -6,7 +6,8 @@ de-toolbar-menu
   gap: 6px;
 }
 
-de-toolbar-menu[hidden]
+de-toolbar-menu[hidden],
+de-toolbar-menu button[hidden]
 {
   display: none;
 }
@@ -152,9 +153,21 @@ de-toolbar-menu dialog[popover] de-btn-check button.check-btn:hover:not(:disable
   border-color: transparent;
 }
 
-de-toolbar-menu[compact] button .label
+de-toolbar-menu[compact] dialog[popover] button .label
 {
   display: inline-block;
+}
+
+de-toolbar-menu[compact] > de-toolbar-btn[pin]:not([show-label]) button:has(img) .label,
+de-toolbar-menu[compact] > button[data-pinned]:not([show-label]):has(img) .label
+{
+  display: none;
+}
+
+de-toolbar-menu[compact] > de-toolbar-btn[pin][show-label] button.img,
+de-toolbar-menu[compact] > button[data-pinned][show-label].img
+{
+  font-size: 0.875rem;
 }
 
 de-toolbar-btn

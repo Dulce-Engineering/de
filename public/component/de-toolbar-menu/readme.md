@@ -48,9 +48,13 @@ Add the `compact` attribute to collapse actions behind a menu trigger button and
 <script type="module" src="/component/de-toolbar-menu/index.js"></script>
 
 <de-toolbar-menu id="row_menu" compact>
+  <!-- Pinned items stay on the toolbar bar (icon-only by default; add show-label to display text) -->
+  <de-btn-check cid="check_btn" event-id="check" label-unchecked="Complete" label-checked="Reopen" pin></de-btn-check>
+  <de-toolbar-btn event-id="edit" btn-label="Edit Entry" btn-img="/component/de-toolbar-menu/image/edit.svg" pin></de-toolbar-btn>
+
+  <!-- Unpinned items live inside the compact popover menu -->
   <de-btn-check cid="sound_btn" event-id="sound" label="Sound Alerts" checked></de-btn-check>
   <de-toolbar-btn event-id="status" btn-label="Update Status" btn-img="/component/de-toolbar-menu/image/note-add.svg"></de-toolbar-btn>
-  <de-toolbar-btn event-id="edit" btn-label="Edit Entry" btn-img="/component/de-toolbar-menu/image/edit.svg"></de-toolbar-btn>
   <de-toolbar-btn event-id="delete" btn-label="Delete Entry" btn-img="/component/de-toolbar-menu/image/delete.svg"></de-toolbar-btn>
 </de-toolbar-menu>
 ```
@@ -87,6 +91,7 @@ item_menu.addEventListener("delete", (e) => {
 | `compact` | boolean | `false` | Renders a menu icon trigger button and places children + built-in buttons inside a `<dialog popover>`. |
 | `img-base` | string | `"/component/de-toolbar-menu/image"` | Base URL path used to resolve built-in SVG icon filenames (trailing slashes trimmed). |
 | `show-<id>` | boolean | `false` | Enables the matching built-in action button (see table below). |
+| `pin-<id>` | boolean | `false` | Keeps the matching built-in action button pinned on the toolbar bar even in `compact` mode (icon-only by default; add `show-label-<id>` to show `label-<id>` on the bar). |
 | `label-<id>` | string | `""` | Sets both the button's `title` tooltip and visible `<span class="label">` text for the matching action. |
 
 #### Built-in Action IDs
@@ -117,6 +122,8 @@ item_menu.addEventListener("delete", (e) => {
 | `event-id` | string | `"action"` | CustomEvent name dispatched on click; also names the inner button shortcut (`<event-id>_btn`). |
 | `btn-label` | string | `""` | Visible button label text and `title` tooltip. |
 | `btn-img` | string | `""` | Optional icon URL rendered inside the button before the label. |
+| `pin` | boolean | `false` | Keeps this button visible on the outer toolbar bar even when the parent `<de-toolbar-menu>` is in `compact` mode (icon-only by default when `btn-img` is set). |
+| `show-label` | boolean | `false` | When pinned with `btn-img`, displays `btn-label` alongside the icon on the outer toolbar bar. |
 
 ---
 

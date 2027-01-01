@@ -92,7 +92,7 @@
     {
       inset: auto;
       right: 28px;
-      bottom: 24px;
+      top: 412px;
       margin: 0;
     }
 
@@ -150,18 +150,18 @@
   </section>
 
   <section class="card">
-    <h2>Compact Popover Menu with Custom &lt;de-toolbar-btn&gt; &amp; &lt;de-btn-check&gt;</h2>
+    <h2>Compact Popover Menu with Pinned Toolbar Items</h2>
     <div class="row">
       <div>
         <div class="item-title">Senior Frontend Engineer — Acme Corp</div>
-        <div class="item-meta">Toggling check items keeps the popover open; action buttons close it</div>
+        <div class="item-meta">Pinned items stay on the bar (icon-only default, or opt-in `show-label`)</div>
       </div>
       <de-toolbar-menu id="compact_menu" compact>
+        <de-btn-check id="compact_pin_btn" event-id="pin" label-unchecked="Pin Entry" label-checked="Unpin Entry" pin></de-btn-check>
+        <de-toolbar-btn event-id="edit" btn-label="Edit Entry" btn-img="./image/edit.svg" pin></de-toolbar-btn>
         <de-btn-check id="compact_sound_btn" event-id="sound" label="Sound Alerts" checked></de-btn-check>
-        <de-btn-check id="compact_pin_btn" event-id="pin" label="Pin to Top"></de-btn-check>
         <de-toolbar-btn event-id="status" btn-label="Update Status" btn-img="./image/note-add.svg"></de-toolbar-btn>
         <de-toolbar-btn event-id="attach" btn-label="Attach Files" btn-img="./image/attach.svg"></de-toolbar-btn>
-        <de-toolbar-btn event-id="edit" btn-label="Edit Entry" btn-img="./image/edit.svg"></de-toolbar-btn>
         <de-toolbar-btn event-id="delete" btn-label="Delete Entry" btn-img="./image/delete.svg"></de-toolbar-btn>
       </de-toolbar-menu>
     </div>

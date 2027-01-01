@@ -64,7 +64,7 @@ None.
 | `checked` | `boolean` | `false` | When present (unless `"false"`), renders the button in the checked state. |
 | `disabled` | `boolean` | `false` | When present (unless `"false"`), disables user clicks. |
 | `label` | `string` | `""` | Optional static visible text label rendered inside the button before the check icon (e.g., `"Sound"`). Inside `<de-toolbar-menu>`, the icon aligns to the left of the label. |
-| `show-label` | `boolean` | `false` | When present (and no static `label` is set), renders `label-unchecked` / `label-checked` as a dynamic visible label that switches with the checked state (e.g., `"Pause"` ↔ `"Resume"`). Also automatically enabled inside `<de-toolbar-menu compact>`. |
+| `show-label` | `boolean` | `false` | When present (and no static `label` is set), renders `label-unchecked` / `label-checked` as a dynamic visible label that switches with the checked state (e.g., `"Pause"` ↔ `"Resume"`). Automatically enabled when unpinned inside `<de-toolbar-menu compact>`'s popover, while pinned `<de-btn-check pin>` items stay icon-only by default. |
 | `close-menu` | `boolean` | `false` | When present, clicking closes any enclosing compact `<de-toolbar-menu>` popover (otherwise the popover stays open on toggle). |
 | `event-id` | `string` | `""` | Optional CustomEvent name also dispatched on click (in addition to `change`), carrying `{ checked, value, data }` where `data` inherits an enclosing `<de-toolbar-menu>`'s `event_data`. |
 | `label-unchecked` | `string` | `"Complete"` | Tooltip `title` and icon `alt` used while unchecked. |

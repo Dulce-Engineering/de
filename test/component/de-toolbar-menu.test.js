@@ -199,22 +199,36 @@ function Test_Render()
   inline_menu.connectedCallback();
   assert.strictEqual(inline_menu.children.length, 2);
 
-  // Compact mode builds popover scaffold and moves existing childNodes into <main>
+  // Compact mode builds popover scaffold, keeps pinned items on host bar, and moves unpinned childNodes into <main>
   const compact_menu = Create_Menu({
     "compact": "",
+    "pin-edit": "",
     "show-delete": ""
   });
+  const pinned_child = document.createElement("de-toolbar-btn");
+  pinned_child.setAttribute("event-id", "pin_custom");
+  pinned_child.setAttribute("pin", "");
   const custom_child = document.createElement("de-toolbar-btn");
   custom_child.setAttribute("event-id", "custom");
   const check_child = new DeBtnCheck();
   check_child.setAttribute("event-id", "sound");
   check_child.setAttribute("label", "Sound");
   check_child.rendered = true;
-  compact_menu.childNodes = [custom_child, check_child];
+  compact_menu.childNodes = [pinned_child, custom_child, check_child];
 
   const orig_create = document.createElement;
   const captured_htmls = [];
   const mock_main = orig_create("main");
+  const mock_menu_btn = orig_create("button");
+  mock_menu_btn.setAttribute("cid", "menu_btn");
+  const inserted_before = [];
+  compact_menu.insertBefore = (node, ref) =>
+  {
+    inserted_before.push({ node, ref });
+    compact_menu.children.push(node);
+    return node;
+  };
+
   document.createElement = function Mock_Template_Create(tag)
   {
     let elem = null;
@@ -228,7 +242,10 @@ function Test_Render()
           firstChild: orig_create("button"),
           querySelector(sel)
           {
-            return sel.endsWith("_main") ? mock_main : null;
+            let found = null;
+            if (sel.endsWith("_main")) found = mock_main;
+            else if (sel === '[cid="menu_btn"]') found = mock_menu_btn;
+            return found;
           },
           querySelectorAll()
           {
@@ -245,6 +262,14 @@ function Test_Render()
             const btn = orig_create("button");
             btn.setAttribute("cid", "delete_btn");
             btn.setAttribute("data-action", "delete");
+            this.content.firstChild = btn;
+          }
+          else if (html.includes('cid="edit_btn"'))
+          {
+            const btn = orig_create("button");
+            btn.setAttribute("cid", "edit_btn");
+            btn.setAttribute("data-action", "edit");
+            btn.setAttribute("data-pinned", "");
             this.content.firstChild = btn;
           }
         }
@@ -265,10 +290,21 @@ function Test_Render()
     assert.ok(dlg_html.includes('popovertargetaction="hide"'), "Close button uses standard popovertargetaction='hide'");
     assert.ok(dlg_html.includes(`${DEFAULT_IMG_BASE}/menu.svg`), "Trigger icon uses global default base path");
     assert.ok(dlg_html.includes(`${DEFAULT_IMG_BASE}/close.svg`), "Close icon uses global default base path");
-    assert.strictEqual(mock_main.children.length, 3, "Moves pre-existing child nodes (toolbar-btn + btn-check) and appends built-in delete button");
+    assert.strictEqual(mock_main.children.length, 3, "Moves unpinned child nodes and unpinned delete button into popover <main>");
     assert.strictEqual(mock_main.children[0], custom_child);
     assert.strictEqual(mock_main.children[1], check_child);
     assert.strictEqual(mock_main.children[2].getAttribute("cid"), "delete_btn");
+    assert.strictEqual(inserted_before.length, 1, "Built-in pin-edit button is inserted on host bar before menu_btn");
+    assert.strictEqual(inserted_before[0].node.getAttribute("cid"), "edit_btn");
+    assert.strictEqual(inserted_before[0].ref, mock_menu_btn);
+
+    // When all items are pinned (0 overflow items), menu_btn is hidden
+    const all_pinned = Create_Menu({ "compact": "", "pin-edit": "" });
+    all_pinned.childNodes = [pinned_child];
+    all_pinned.querySelectorAll = (sel) => (sel === "[cid]" ? [mock_menu_btn] : []);
+    mock_menu_btn.hidden = false;
+    all_pinned.Render();
+    assert.strictEqual(mock_menu_btn.hidden, true, "Hides menu_btn when no unpinned overflow items exist");
   }
   finally
   {

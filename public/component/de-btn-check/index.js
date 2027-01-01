@@ -105,8 +105,8 @@ class DeBtnCheck extends HTMLElement
 
   /**
    * Lifecycle callback invoked when the element is connected to the DOM.
-   * Renders once per element instance so moving into a compact `<de-toolbar-menu>`
-   * popover preserves state and event listeners.
+   * Renders once per element instance; when moved into or out of a compact
+   * `<de-toolbar-menu>` popover, refreshes display state without rebuilding DOM.
    *
    * @returns {void}
    */
@@ -115,6 +115,10 @@ class DeBtnCheck extends HTMLElement
     if (!this.rendered)
     {
       this.Render();
+    }
+    else
+    {
+      this.Update_Display();
     }
   }
 
@@ -361,13 +365,13 @@ class DeBtnCheck extends HTMLElement
 
     const static_label = this.label;
     const in_compact_menu = typeof this.closest === "function"
-      && Boolean(this.closest("de-toolbar-menu[compact]"));
+      && Boolean(this.closest("de-toolbar-menu[compact] dialog[popover]"));
     const visible_label = static_label.length > 0
       ? static_label
       : ((this.is_show_label || in_compact_menu) ? tooltip : "");
     const has_label = visible_label.length > 0;
 
-    if (this.classList)
+    if (typeof this.classList?.toggle === "function")
     {
       this.classList.toggle("checked", checked);
       this.classList.toggle("disabled", this.is_disabled);
@@ -378,7 +382,7 @@ class DeBtnCheck extends HTMLElement
       this.btn_elem.title = tooltip;
       this.btn_elem.disabled = this.is_disabled;
       this.btn_elem.setAttribute("aria-pressed", String(checked));
-      if (this.btn_elem.classList)
+      if (typeof this.btn_elem.classList?.toggle === "function")
       {
         this.btn_elem.classList.toggle("has-label", has_label);
         this.btn_elem.classList.toggle("img", !has_label);
