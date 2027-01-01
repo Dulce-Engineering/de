@@ -48,6 +48,9 @@ Add the `compact` attribute to collapse actions behind a menu trigger button and
 <script type="module" src="/component/de-toolbar-menu/index.js"></script>
 
 <de-toolbar-menu id="row_menu" compact>
+  <!-- Optional header rendered beside the close button inside the compact popover -->
+  <h3 slot="header">Actions</h3>
+
   <!-- Pinned items stay on the toolbar bar (icon-only by default; add show-label to display text) -->
   <de-btn-check cid="check_btn" event-id="check" label-unchecked="Complete" label-checked="Reopen" pin></de-btn-check>
   <de-toolbar-btn event-id="edit" btn-label="Edit Entry" btn-img="/component/de-toolbar-menu/image/edit.svg" pin></de-toolbar-btn>
@@ -140,6 +143,7 @@ item_menu.addEventListener("delete", (e) => {
 | `<id>_btn` | `HTMLButtonElement` | `cid` shortcut for each rendered built-in button (e.g., `menu.edit_btn`, `menu.delete_btn`). |
 | `menu_btn` | `HTMLButtonElement` | Compact-mode popover trigger button (`cid="menu_btn"`). |
 | `menu_elem` | `HTMLDialogElement` | Compact-mode `<dialog popover>` element (`cid="menu_elem"`). |
+| `menu_header_elem` | `HTMLElement` | Compact-mode `<header class="menu-header">` holding optional `slot="header"` content and `close_btn`. |
 | `menu_main_elem` | `HTMLElement` | Compact-mode `<main>` button container (`cid="menu_main_elem"`). |
 | `close_btn` | `HTMLButtonElement` | Compact-mode close popover button (`cid="close_btn"`). |
 

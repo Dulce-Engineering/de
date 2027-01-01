@@ -208,17 +208,29 @@ function Test_Render()
   const pinned_child = document.createElement("de-toolbar-btn");
   pinned_child.setAttribute("event-id", "pin_custom");
   pinned_child.setAttribute("pin", "");
+  const header_child = document.createElement("span");
+  header_child.setAttribute("slot", "header");
   const custom_child = document.createElement("de-toolbar-btn");
   custom_child.setAttribute("event-id", "custom");
   const check_child = new DeBtnCheck();
   check_child.setAttribute("event-id", "sound");
   check_child.setAttribute("label", "Sound");
   check_child.rendered = true;
-  compact_menu.childNodes = [pinned_child, custom_child, check_child];
+  compact_menu.childNodes = [header_child, pinned_child, custom_child, check_child];
 
   const orig_create = document.createElement;
   const captured_htmls = [];
   const mock_main = orig_create("main");
+  const mock_header = orig_create("header");
+  const mock_close_btn = orig_create("button");
+  mock_close_btn.setAttribute("cid", "close_btn");
+  const header_inserted_before = [];
+  mock_header.insertBefore = (node, ref) =>
+  {
+    header_inserted_before.push({ node, ref });
+    mock_header.children.push(node);
+    return node;
+  };
   const mock_menu_btn = orig_create("button");
   mock_menu_btn.setAttribute("cid", "menu_btn");
   const inserted_before = [];
@@ -245,6 +257,8 @@ function Test_Render()
             let found = null;
             if (sel.endsWith("_main")) found = mock_main;
             else if (sel === '[cid="menu_btn"]') found = mock_menu_btn;
+            else if (sel === '[cid="menu_header_elem"]') found = mock_header;
+            else if (sel === '[cid="close_btn"]') found = mock_close_btn;
             return found;
           },
           querySelectorAll()
@@ -290,6 +304,9 @@ function Test_Render()
     assert.ok(dlg_html.includes('popovertargetaction="hide"'), "Close button uses standard popovertargetaction='hide'");
     assert.ok(dlg_html.includes(`${DEFAULT_IMG_BASE}/menu.svg`), "Trigger icon uses global default base path");
     assert.ok(dlg_html.includes(`${DEFAULT_IMG_BASE}/close.svg`), "Close icon uses global default base path");
+    assert.strictEqual(header_inserted_before.length, 1, "Moves slot='header' child into menu header before close_btn");
+    assert.strictEqual(header_inserted_before[0].node, header_child);
+    assert.strictEqual(header_inserted_before[0].ref, mock_close_btn);
     assert.strictEqual(mock_main.children.length, 3, "Moves unpinned child nodes and unpinned delete button into popover <main>");
     assert.strictEqual(mock_main.children[0], custom_child);
     assert.strictEqual(mock_main.children[1], check_child);

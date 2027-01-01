@@ -437,6 +437,7 @@ class DeTimerItem extends HTMLElement
    */
   Layout_HTML()
   {
+    const arc_id = "arc_" + crypto.randomUUID();
     const html = `
       <header class="timer">
         <span class="type-icon" role="img" aria-label="Timer" title="Timer"></span>
@@ -447,6 +448,14 @@ class DeTimerItem extends HTMLElement
         </label>
         <de-toolbar-btn cid="quiet_btn" event-id="quiet" btn-label="Silence!" hidden></de-toolbar-btn>
         <de-toolbar-menu cid="menu_elem" compact img-base="/images">
+          <svg slot="header" class="menu-title-svg" viewBox="0 0 320 75" aria-hidden="true">
+            <path id="${arc_id}" d="M 10 68 A 260 110 0 0 1 310 68" fill="none" stroke="none"/>
+            <text>
+              <textPath href="#${arc_id}" startOffset="50%" text-anchor="middle">
+                Timer Menu
+              </textPath>
+            </text>
+          </svg>
           <de-toolbar-btn event-id="view" btn-label="View Timer" btn-img="/app/tempustoi/image/zoom.svg"></de-toolbar-btn>
           <de-toolbar-btn event-id="edit" btn-label="Edit Timer" btn-img="/app/tempustoi/image/edit.svg"></de-toolbar-btn>
           <de-btn-check

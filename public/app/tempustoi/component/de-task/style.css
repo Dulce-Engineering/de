@@ -109,18 +109,43 @@ de-task de-toolbar-menu de-btn-check button.check-btn img
 de-task de-toolbar-menu dialog[popover]
 {
   width: fit-content;
-  min-width: 210px;
-  padding: 14px;
-  border: 6px double var(--orange, #E39828);
-  border-radius: 10px;
-  background: var(--green, #0B3F30);
+  min-width: 290px;
+  padding: 16px;
+  border: 2px solid #000;
+  border-radius: 0;
+  background:
+    radial-gradient(circle farthest-corner at 50% 10%, var(--green, #0B3F30) 10%, rgb(from var(--green, #0B3F30) calc(r / 2) calc(g / 2) calc(b / 2))) no-repeat;
   color: var(--white, #EBD5B8);
 }
 
 de-task de-toolbar-menu dialog[popover] main
 {
+  border: 10px double var(--orange, #E39828);
+  padding: 12px 20px 20px 20px;
+  gap: 10px;
+}
+
+de-task de-toolbar-menu dialog[popover] header.menu-header
+{
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   gap: 8px;
-  padding: 0;
+  width: 100%;
+  margin: 0 0 4px 0;
+}
+
+de-task de-toolbar-menu dialog[popover] header.menu-header svg.menu-title-svg
+{
+  display: block;
+  width: 230px;
+  max-width: 100%;
+  height: auto;
+  font-family: "Rye", serif;
+  font-size: 42px;
+  fill: var(--red, #EA572A);
+  text-shadow: -2px 2px 0 var(--orange, #E39828);
 }
 
 de-task de-toolbar-menu dialog[popover] button,
@@ -142,11 +167,14 @@ de-task de-toolbar-menu dialog[popover] de-btn-check button.check-btn:hover:not(
   border-color: var(--white, #EBD5B8);
 }
 
-de-task de-toolbar-menu dialog[popover] main > [cid="close_btn"]
+de-task de-toolbar-menu dialog[popover] [cid="close_btn"],
+de-task de-toolbar-menu dialog[popover] button.img[cid="close_btn"]
 {
   width: auto;
   padding: 8px;
   font-size: 0;
+  background-color: var(--orange, #E39828);
+  align-self: flex-start;
 }
 
 de-task de-toolbar-menu:not([compact]) button:has(img) .label

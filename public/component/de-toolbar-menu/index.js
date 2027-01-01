@@ -83,6 +83,7 @@ export const BUILTIN_ACTIONS =
  * @property {boolean} rendered - Whether `Render()` has already completed for this element instance.
  * @property {HTMLButtonElement} [menu_btn] - Compact mode trigger button (`cid="menu_btn"`).
  * @property {HTMLDialogElement} [menu_elem] - Compact mode popover `<dialog>` container (`cid="menu_elem"`).
+ * @property {HTMLElement} [menu_header_elem] - Compact mode `<header>` holding optional `slot="header"` content and `close_btn`.
  * @property {HTMLButtonElement} [close_btn] - Compact mode close button (`cid="close_btn"`).
  * @fires CustomEvent#<action-id> - Dispatched (bubbling, composed) when a built-in button is clicked; `event.detail` is `this.event_data`.
  *
@@ -317,30 +318,54 @@ class DeToolbarMenu extends HTMLElement
         </button>
         <dialog popover cid="menu_elem" id="${menu_id}">
           <main cid="menu_main_elem" id="${menu_id}_main">
-            <button cid="close_btn" type="button" popovertarget="${menu_id}" popovertargetaction="hide" class="img" title="Close Menu">
-              <img src="${close_img}" alt="Close Menu">
-            </button>
+            <header cid="menu_header_elem" class="menu-header">
+              <button cid="close_btn" type="button" popovertarget="${menu_id}" popovertargetaction="hide" class="img" title="Close Menu">
+                <img src="${close_img}" alt="Close Menu">
+              </button>
+            </header>
           </main>
         </dialog>
       `;
       const dlg_frag = Utils.To_Document(dlg_html);
       menu_btn_ref = dlg_frag.querySelector('[cid="menu_btn"]');
       const main_elem = dlg_frag.querySelector("#" + menu_id + "_main");
+      const header_elem = dlg_frag.querySelector('[cid="menu_header_elem"]');
+      const close_btn_ref = dlg_frag.querySelector('[cid="close_btn"]');
       if (main_elem)
       {
         dst_elem = main_elem;
         if (this.childNodes && this.childNodes.length > 0)
         {
+          const header_nodes = [];
           const unpinned_nodes = [];
           for (const node of Array.from(this.childNodes))
           {
             const is_pinned = typeof node.hasAttribute === "function" && node.hasAttribute("pin");
-            if (!is_pinned)
+            const is_header = typeof node.getAttribute === "function" && node.getAttribute("slot") === "header";
+            if (is_header)
+            {
+              header_nodes.push(node);
+            }
+            else if (!is_pinned)
             {
               unpinned_nodes.push(node);
               if (node.nodeType === 1 || node.tagName)
               {
                 overflow_count += 1;
+              }
+            }
+          }
+          if (header_elem && header_nodes.length > 0)
+          {
+            for (const hnode of header_nodes)
+            {
+              if (close_btn_ref && typeof header_elem.insertBefore === "function")
+              {
+                header_elem.insertBefore(hnode, close_btn_ref);
+              }
+              else
+              {
+                header_elem.append(hnode);
               }
             }
           }

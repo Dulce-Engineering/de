@@ -289,6 +289,7 @@ class DeTask extends HTMLElement
    */
   Layout_HTML()
   {
+    const arc_id = "arc_" + crypto.randomUUID();
     const html = `
       <header class="task">
         <span class="type-icon" role="img" aria-label="Task" title="Task"></span>
@@ -297,6 +298,14 @@ class DeTask extends HTMLElement
           <div cid="title_text_elem"></div>
         </label>
         <de-toolbar-menu cid="menu_elem" compact img-base="/images">
+          <svg slot="header" class="menu-title-svg" viewBox="0 0 320 75" aria-hidden="true">
+            <path id="${arc_id}" d="M 10 68 A 260 110 0 0 1 310 68" fill="none" stroke="none"/>
+            <text>
+              <textPath href="#${arc_id}" startOffset="50%" text-anchor="middle">
+                Task Menu
+              </textPath>
+            </text>
+          </svg>
           <de-toolbar-btn event-id="view" btn-label="View Task" btn-img="/app/tempustoi/image/zoom.svg"></de-toolbar-btn>
           <de-toolbar-btn event-id="edit" btn-label="Edit Task" btn-img="/app/tempustoi/image/edit.svg"></de-toolbar-btn>
           <de-btn-check

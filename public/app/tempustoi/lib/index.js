@@ -1,8 +1,8 @@
 import DE from "/component/DeDial/dedial.js?v=5";
 import "../component/de-sun-moon/index.js?v=6";
-import "../component/de-event/index.js?v=11";
-import "../component/de-timer-item/index.js?v=5";
-import "../component/de-task/index.js?v=13";
+import "../component/de-event/index.js?v=12";
+import "../component/de-timer-item/index.js?v=6";
+import "../component/de-task/index.js?v=14";
 import "../component/de-event-dlg/index.js?v=9";
 import "../component/de-task-dlg/index.js?v=6";
 import "../component/de-timer-dlg/index.js?v=2";

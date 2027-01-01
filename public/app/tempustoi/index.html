@@ -422,7 +422,7 @@
         background-color: var(--orange);
         width: 50%;
         padding: 20px;
-        position: relative;
+        position: fixed;
 
         .close
         {
@@ -621,11 +621,12 @@
       de-timer-item de-toolbar-menu dialog[popover]
       {
         width: fit-content;
-        min-width: 210px;
-        padding: 14px;
-        border: 6px double var(--orange);
-        border-radius: 10px;
-        background: var(--green);
+        min-width: 290px;
+        padding: 16px;
+        border: 2px solid #000;
+        border-radius: 0;
+        background:
+          radial-gradient(circle farthest-corner at 50% 10%, var(--green) 10%, rgb(from var(--green) calc(r / 2) calc(g / 2) calc(b / 2))) no-repeat;
         color: var(--white);
       }
       nav de-toolbar-menu dialog[popover] main,
@@ -633,8 +634,36 @@
       de-event de-toolbar-menu dialog[popover] main,
       de-timer-item de-toolbar-menu dialog[popover] main
       {
+        border: 10px double var(--orange);
+        padding: 12px 20px 20px 20px;
+        gap: 10px;
+      }
+      nav de-toolbar-menu dialog[popover] header.menu-header,
+      de-task de-toolbar-menu dialog[popover] header.menu-header,
+      de-event de-toolbar-menu dialog[popover] header.menu-header,
+      de-timer-item de-toolbar-menu dialog[popover] header.menu-header
+      {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
         gap: 8px;
-        padding: 0;
+        width: 100%;
+        margin: 0 0 4px 0;
+      }
+      nav de-toolbar-menu dialog[popover] header.menu-header svg.menu-title-svg,
+      de-task de-toolbar-menu dialog[popover] header.menu-header svg.menu-title-svg,
+      de-event de-toolbar-menu dialog[popover] header.menu-header svg.menu-title-svg,
+      de-timer-item de-toolbar-menu dialog[popover] header.menu-header svg.menu-title-svg
+      {
+        display: block;
+        width: 230px;
+        max-width: 100%;
+        height: auto;
+        font-family: "Rye", serif;
+        font-size: 42px;
+        fill: var(--red);
+        text-shadow: -2px 2px 0 var(--orange);
       }
       nav de-toolbar-menu dialog[popover] button,
       nav de-toolbar-menu dialog[popover] button.img,
@@ -671,14 +700,20 @@
         background-color: var(--orange);
         border-color: var(--white);
       }
-      nav de-toolbar-menu dialog[popover] main > [cid="close_btn"],
-      de-task de-toolbar-menu dialog[popover] main > [cid="close_btn"],
-      de-event de-toolbar-menu dialog[popover] main > [cid="close_btn"],
-      de-timer-item de-toolbar-menu dialog[popover] main > [cid="close_btn"]
+      nav de-toolbar-menu dialog[popover] [cid="close_btn"],
+      nav de-toolbar-menu dialog[popover] button.img[cid="close_btn"],
+      de-task de-toolbar-menu dialog[popover] [cid="close_btn"],
+      de-task de-toolbar-menu dialog[popover] button.img[cid="close_btn"],
+      de-event de-toolbar-menu dialog[popover] [cid="close_btn"],
+      de-event de-toolbar-menu dialog[popover] button.img[cid="close_btn"],
+      de-timer-item de-toolbar-menu dialog[popover] [cid="close_btn"],
+      de-timer-item de-toolbar-menu dialog[popover] button.img[cid="close_btn"]
       {
         width: auto;
         padding: 8px;
         font-size: 0;
+        background-color: var(--orange);
+        align-self: flex-start;
       }
       nav de-toolbar-menu:not([compact]) button:has(img) .label,
       de-task de-toolbar-menu:not([compact]) button:has(img) .label,
@@ -1475,11 +1510,11 @@
     <!-- page code -->
     <link rel="stylesheet" href="/component/de-feedback/style.css?v=2">
     <link rel="stylesheet" href="/component/de-btn-check/style.css?v=2">
-    <link rel="stylesheet" href="/component/de-toolbar-menu/style.css?v=3">
+    <link rel="stylesheet" href="/component/de-toolbar-menu/style.css?v=5">
     <link rel="stylesheet" href="/component/de-input-int/style.css?v=1">
     <link rel="stylesheet" href="/component/de-input-period/style.css?v=6">
     <link rel="stylesheet" href="/component/de-input-repeat/style.css?v=6">
-    <script id="main" type="module" src="./lib/index.js?v=21"></script>
+    <script id="main" type="module" src="./lib/index.js?v=22"></script>
   </head>
 
   <body>
@@ -1516,6 +1551,14 @@
       <de-clock auto-start></de-clock>
       <div class="btns">
         <de-toolbar-menu id="nav_menu" compact img-base="/images">
+          <svg slot="header" class="menu-title-svg" viewBox="0 0 320 75" aria-hidden="true">
+            <path id="arc_main_menu" d="M 10 68 A 260 110 0 0 1 310 68" fill="none" stroke="none"/>
+            <text>
+              <textPath href="#arc_main_menu" startOffset="50%" text-anchor="middle">
+                Main Menu
+              </textPath>
+            </text>
+          </svg>
           <de-btn-check
             id="sound_btn"
             event-id="sound"

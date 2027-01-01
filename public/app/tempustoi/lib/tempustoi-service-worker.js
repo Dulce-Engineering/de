@@ -1,4 +1,4 @@
-const CACHE_NAME = "tempustoi-v26";
+const CACHE_NAME = "tempustoi-v29";
 
 const PRECACHE_URLS =
 [
@@ -9,7 +9,7 @@ const PRECACHE_URLS =
   "/component/de-btn-check/index.js",
   "/component/de-btn-check/style.css?v=2",
   "/component/de-toolbar-menu/index.js",
-  "/component/de-toolbar-menu/style.css?v=3",
+  "/component/de-toolbar-menu/style.css?v=5",
   "/component/de-input-int/index.js",
   "/component/de-input-int/style.css?v=1",
   "/component/de-input-period/index.js?v=6",

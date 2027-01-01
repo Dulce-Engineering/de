@@ -239,6 +239,8 @@ function Test_Layout_HTML()
   assert.ok(html.includes('<span class="type-icon" role="img" aria-label="Timer" title="Timer"></span>'));
   assert.ok(html.indexOf('class="type-icon"') < html.indexOf('cid="title_elem"'));
   assert.ok(html.includes('<de-toolbar-menu cid="menu_elem" compact img-base="/images">'));
+  assert.ok(html.includes('slot="header"'));
+  assert.ok(html.includes("Timer Menu"));
   assert.ok(html.includes('<de-toolbar-btn cid="quiet_btn" event-id="quiet" btn-label="Silence!" hidden>'));
   assert.ok(html.includes('<de-toolbar-btn event-id="view" btn-label="View Timer"'));
   assert.ok(html.includes('<de-toolbar-btn event-id="edit" btn-label="Edit Timer"'));

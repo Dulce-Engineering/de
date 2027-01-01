@@ -155,6 +155,8 @@ function Test_Layout_HTML()
   assert.ok(html.includes('<span class="type-icon" role="img" aria-label="Task" title="Task"></span>'));
   assert.ok(html.indexOf('class="type-icon"') < html.indexOf('cid="title_elem"'));
   assert.ok(html.includes('<de-toolbar-menu cid="menu_elem" compact img-base="/images">'));
+  assert.ok(html.includes('slot="header"'));
+  assert.ok(html.includes("Task Menu"));
   assert.ok(html.includes('<de-toolbar-btn event-id="view" btn-label="View Task"'));
   assert.ok(html.includes('<de-toolbar-btn event-id="edit" btn-label="Edit Task"'));
   assert.ok(html.includes('<de-toolbar-btn event-id="delete" btn-label="Delete Task"'));
