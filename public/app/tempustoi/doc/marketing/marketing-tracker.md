@@ -30,14 +30,14 @@ When asked to review this document and determine next steps:
 - [ ] **Verify Live Analytics & DM Preview:**
   - Open `https://dulceeng.com.au/app/tempustoi/?utm_source=test&utm_medium=check&utm_campaign=qa` → tap `View Live Demo` → confirm events appear on `/app/dashboard/tempustoi.html`.
   - Send `https://dulceeng.com.au/app/tempustoi/` in a test DM and confirm `screenshot-1.png` preview card renders cleanly.
-- [ ] **Generate Final Story Frame (`story-03.jpg`):** Once Nano Banana image quota resets (~5 hrs), generate `doc/marketing/instagram/assets/post-02/story-03.jpg` (Direct Link Sticker CTA) to complete `POST-02` (Frames 1–2 already built & verified).
+- [x] **Generate Final Story Frame (`story-03.jpg`):** Generated & QA-verified [story-03.jpg](file:///c:/projects/company/public/app/tempustoi/doc/marketing/instagram/assets/post-02/story-03.jpg) (Direct Link Sticker CTA) to complete `POST-02` (3/3 frames ready — 2027-01-01).
 
 ### Next Up — Week 1 Launch Kit (Instagram + LinkedIn)
 - [ ] **IG / `POST-01` — Review & Publish 5-Slide Launch Carousel** *(5/5 slides built — In Review)*
   - Review `slide-01.jpg`–`slide-05.jpg`, add TempusToi bio link to personal Instagram profile, publish live.
   - Spec: [instagram/post-01-deadline-carousel.md](file:///c:/projects/company/public/app/tempustoi/doc/marketing/instagram/post-01-deadline-carousel.md)
-- [ ] **IG / `POST-02` — Finish Frame 3 & Publish 3-Frame Launch Stories** *(2/3 frames built)*
-  - Generate `story-03.jpg`, upload `story-01.jpg`–`story-03.jpg` with Poll Sticker + tracked Link Sticker, pin to `TempusToi` Highlight.
+- [ ] **IG / `POST-02` — Review & Publish 3-Frame Launch Stories** *(3/3 frames built — In Review)*
+  - Review `story-01.jpg`–`story-03.jpg`, upload with Poll Sticker + tracked Link Sticker, pin to `TempusToi` Highlight.
   - Spec: [instagram/post-02-launch-stories.md](file:///c:/projects/company/public/app/tempustoi/doc/marketing/instagram/post-02-launch-stories.md)
 - [ ] **LinkedIn / `LI-POST-01` — Review & Publish 5-Page PDF Carousel** *(PDF Ready — In Review)*
   - Upload [tempustoi-countdown-carousel.pdf](file:///c:/projects/company/public/app/tempustoi/doc/marketing/linkedin/assets/li-post-01/tempustoi-countdown-carousel.pdf) + copy to Google Drive (`Projects / TempusToi`), publish on personal LinkedIn profile (Tue–Thu morning) with tracked First Comment link.
@@ -106,4 +106,5 @@ Run once per week to keep momentum without burning out:
 | **2026-12-30** | **Strategy & Brand** | Created full TempusToi marketing hub under `doc/marketing/`: Marketing Brief, Victorian Steampunk Brand Guide, Steampunk Carina Mascot Bible (unifying Dulce Engineering's mascot with Porottoz), Instagram Campaign Plan, LinkedIn Plan, Day-1 briefs (`POST-01`, `POST-02`, `LI-POST-01`), and this Master Tracker. |
 | **2026-12-30** | **SEO & Landing** | Audited and cleaned up `public/app/tempustoi/index.html`: keyword-optimized `<title>`, canonical URL (`https://dulceeng.com.au/app/tempustoi/`), fixed `og:image` (`screenshot-1.png`), Twitter Card & mobile PWA meta tags, unified `WebApplication` + `FAQPage` JSON-LD (removed duplicate `Website` block), and updated `public/sitemap.xml`. |
 | **2026-12-30** | **Analytics** | Removed Google Analytics (GA4) from TempusToi completely; wired zero-cookie first-party Firestore analytics capturing all TempusToi activation & retention events + UTM attribution on `/app/dashboard/tempustoi.html`. |
-| **2026-12-30** | **Mascot & Day-1 Visuals** | Generated Steampunk Carina reference sheets (`carina-steampunk-sheet.jpg`, `carina-inventor-sheet.jpg`), `1:1` profile avatar (`profile-avatar.jpg`), all 5 `POST-01` Instagram carousel slides (`slide-01.jpg`–`slide-05.jpg`), LinkedIn `LI-POST-01` Slide 5 + 5-page PDF (`tempustoi-countdown-carousel.pdf`), and `POST-02` Story Frames 1–2 (`story-01.jpg`, `story-02.jpg`). *(Only `story-03.jpg` remains pending image quota reset.)* |
+| **2026-12-30** | **Mascot & Day-1 Visuals** | Generated Steampunk Carina reference sheets (`carina-steampunk-sheet.jpg`, `carina-inventor-sheet.jpg`), `1:1` profile avatar (`profile-avatar.jpg`), all 5 `POST-01` Instagram carousel slides (`slide-01.jpg`–`slide-05.jpg`), LinkedIn `LI-POST-01` Slide 5 + 5-page PDF (`tempustoi-countdown-carousel.pdf`), and `POST-02` Story Frames 1–2 (`story-01.jpg`, `story-02.jpg`). |
+| **2027-01-01** | **Instagram (`POST-02`)** | Generated & verified final Story Frame 3 ([story-03.jpg](file:///c:/projects/company/public/app/tempustoi/doc/marketing/instagram/assets/post-02/story-03.jpg)) — all 3 `POST-02` launch Story frames are now ready for sign-off and publishing. |

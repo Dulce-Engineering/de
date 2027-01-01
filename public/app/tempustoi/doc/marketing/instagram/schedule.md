@@ -8,7 +8,7 @@
 | **Mascot** | Carina — Victorian Steampunk Edition ([mascot-guide.md](file:///c:/projects/company/public/app/tempustoi/doc/marketing/mascot-guide.md)) |
 | **Strategy & Brand Docs** | [marketing-brief.md](file:///c:/projects/company/public/app/tempustoi/doc/marketing/marketing-brief.md) · [brand-guide.md](file:///c:/projects/company/public/app/tempustoi/doc/marketing/brand-guide.md) · [instagram-campaign.md](file:///c:/projects/company/public/app/tempustoi/doc/marketing/instagram-campaign.md) |
 | **Status Legend** | `Planned` → `Brief Ready` → `Assets In Progress` → `In Review` → `Ready to Post` → `Scheduled` → `Published` → `Boosted` |
-| **Last Updated** | December 30, 2026 |
+| **Last Updated** | January 1, 2027 |
 
 ---
 
@@ -32,7 +32,7 @@ Posts are listed in **build and publish order** across a focused 2-week launch s
 | Order | Post ID | Title / Angle | Format | Carina Outfit | Target Publish | Build Status | Deploy Status | Post Spec |
 | :---: | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **1** | `POST-01` | Why Deadlines Sneak Up on You (Even When They're in Your Calendar) | `3:4` / `4:5` Carousel (5 slides) | Victorian Timekeeper | **Week 1 — Day 1** *(Launch)* | `In Review` | `Not Deployed` | [post-01-deadline-carousel.md](file:///c:/projects/company/public/app/tempustoi/doc/marketing/instagram/post-01-deadline-carousel.md) |
-| **2** | `POST-02` | Launch Day Poll, Live Dials Demo & Link Sticker | `9:16` Stories (3 frames) | Victorian Timekeeper | **Week 1 — Day 1** *(+1 hr after Post 01)* | `Assets In Progress` *(2/3 ready)* | `Not Deployed` | [post-02-launch-stories.md](file:///c:/projects/company/public/app/tempustoi/doc/marketing/instagram/post-02-launch-stories.md) |
+| **2** | `POST-02` | Launch Day Poll, Live Dials Demo & Link Sticker | `9:16` Stories (3 frames) | Victorian Timekeeper | **Week 1 — Day 1** *(+1 hr after Post 01)* | `In Review` *(3/3 ready)* | `Not Deployed` | [post-02-launch-stories.md](file:///c:/projects/company/public/app/tempustoi/doc/marketing/instagram/post-02-launch-stories.md) |
 | **3** | `POST-03` | Watch Time Move — 15s Mechanical Dial Demo | `9:16` Reel (15 sec) | Victorian Timekeeper | **Week 1 — Day 3** | `Planned` | `Not Deployed` | `post-03-demo-reel.md` *(TBD)* |
 | **4** | `POST-04` | Cloud Calendar Apps vs. TempusToi (Privacy & `.ics` Portability) | `4:5` Carousel (4 slides) | Chronometer Inventor | **Week 1 — Day 5** | `Planned` | `Not Deployed` | `post-04-privacy-ics-comparison.md` *(TBD)* |
 | **5** | `POST-05` | 25-Minute Focus Sprint + Built-In Tasks (Zero-Login Timeboxing) | `4:5` Mini Carousel (3 slides) | Victorian Timekeeper | **Week 2 — Day 8** | `Planned` | `Not Deployed` | `post-05-focus-sprint.md` *(TBD)* |
@@ -55,7 +55,7 @@ Posts are listed in **build and publish order** across a focused 2-week launch s
   - [ ] Published on Instagram Feed (Date: `____-__-__`)
 - [ ] **POST-02** — [Launch Day Interactive Stories](file:///c:/projects/company/public/app/tempustoi/doc/marketing/instagram/post-02-launch-stories.md) (3 frames + Poll + Link Sticker)
   - [x] Creative brief & 3-frame copy finalized
-  - [ ] Generate 3 Story frames (`story-01.jpg` & `story-02.jpg` done; `story-03.jpg` queued after image quota reset)
+  - [x] Generate 3 Story frames (`story-01.jpg`, `story-02.jpg`, `story-03.jpg`)
   - [ ] Visual QA & user sign-off
   - [ ] Published on Instagram Stories + pinned to `TempusToi` Highlight (Date: `____-__-__`)
 

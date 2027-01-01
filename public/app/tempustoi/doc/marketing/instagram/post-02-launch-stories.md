@@ -10,7 +10,7 @@
 | **Target Publish** | **Week 1 — Day 1** *(~1 hour after `POST-01`, right after sharing `POST-01` to Stories)* |
 | **Carina Reference Sheet** | [carina-steampunk-sheet.jpg](file:///c:/projects/company/public/app/tempustoi/doc/marketing/assets/carina-steampunk-sheet.jpg) *(Victorian Timekeeper)* |
 | **Tracked Link Sticker URL** | `https://dulceeng.com.au/app/tempustoi/?utm_source=instagram&utm_medium=story&utm_campaign=launch&utm_content=post-02` |
-| **Build Status** | `Assets In Progress` *(Frames 1–2 ready; Frame 3 queued for image quota reset)* |
+| **Build Status** | `In Review` *(3/3 frames ready)* |
 | **Deploy Status** | `Not Deployed` |
 
 ---
@@ -18,10 +18,10 @@
 ## 1. Story Production & Deployment Checklist
 
 - [x] **Step 1 — Creative Brief Finalized:** 3-frame sequence with native Instagram Poll & Link Sticker safe zones
-- [ ] **Step 2 — Generate 3 Story Frames (`9:16`):** Save under `doc/marketing/instagram/assets/post-02/`
+- [x] **Step 2 — Generate 3 Story Frames (`9:16`):** Save under `doc/marketing/instagram/assets/post-02/`
   - [x] [story-01.jpg](file:///c:/projects/company/public/app/tempustoi/doc/marketing/instagram/assets/post-02/story-01.jpg) (Poll Hook)
   - [x] [story-02.jpg](file:///c:/projects/company/public/app/tempustoi/doc/marketing/instagram/assets/post-02/story-02.jpg) (2-Second Visual Demo)
-  - [ ] `story-03.jpg` (Direct Link Sticker CTA — queued once Nano Banana image quota resets)
+  - [x] [story-03.jpg](file:///c:/projects/company/public/app/tempustoi/doc/marketing/instagram/assets/post-02/story-03.jpg) (Direct Link Sticker CTA)
 - [ ] **Step 3 — Visual QA & User Sign-Off:** Verify exact spelling, top `250 px` / bottom `420 px` safe zones, open sticker areas, and Carina likeness + bright white tail tip
 - [ ] **Step 4 — Deploy to Instagram Stories:**
   - [ ] Upload `story-01.jpg` + place native Instagram **Poll Sticker** (`Way too often` / `Never, I'm a robot`) in the open lower zone
