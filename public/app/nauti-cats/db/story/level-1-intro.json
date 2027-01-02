@@ -1,26 +1,32 @@
 [
   {
     "speaker": "Generalissimo Bernie",
-    "image": "image/character/small/generalissimo-bernie.jpg",
+    "image": "image/character/alternate/generalissimo-bernie.jpg",
     "side": "right",
-    "text": "Captain Carina, soon, as the winter floods begin, it will be time to start our northward migration. We've decided to appoint you the task of chief navigator so you will be in charge of firing our launch systems."
+    "text": "Attention, Captain Carina! Winter flood season approaches San Felinas, and the Naval Republic of Catuba must launch its grand northward migration. The General Council and I have chosen you, top graduate of the Naval Academy, to command the launch fleet. A proud post, and usually smooth sailing."
   },
   {
     "speaker": "Captain Carina",
-    "image": "image/character/small/captain-carina.jpg",
+    "image": "image/character/alternate/captain-carina.jpg",
     "side": "left",
-    "text": "Thank you Generalissimo! I wont let you down! I'm no dropout-instagram-bimbo-with-daddy-issues!"
+    "text": "Thank you, Generalissimo! Finally, a real mission! I won't let Catuba down! I'm no dropout-instagram-bimbo-with-daddy-issues!"
   },
   {
     "speaker": "Generalissimo Bernie",
-    "image": "image/character/small/generalissimo-bernie.jpg",
+    "image": "image/character/alternate/generalissimo-bernie.jpg",
     "side": "right",
-    "text": "With Ceiling Cat's blessing I'm sure you'll succeed but first you'll need some additional training. In your first training session we'll get your targeting skills perfected. Good luck Captain."
+    "text": "*Puffs catnip pipe.* Easy, Captain. Nobody said you were! Still, with Ceiling Cat's blessing, even an academy prodigy needs live harbor drills first."
   },
   {
     "speaker": "Captain Carina",
-    "image": "image/character/small/captain-carina.jpg",
+    "image": "image/character/alternate/captain-carina.jpg",
     "side": "left",
-    "text": "Thank you Generalissimo."
+    "text": "Harbor drills? Ha! Just point me at the cannon, I've memorized every hydrodynamic equation in the Naval Academy manual!"
+  },
+  {
+    "speaker": "Generalissimo Bernie",
+    "image": "image/character/alternate/generalissimo-bernie.jpg",
+    "side": "right",
+    "text": "Splendid spirit! First drill: fire when the launcher lines up with the portal tower and send our Nauti-Cats safely home. Good luck, Captain!"
   }
 ]
