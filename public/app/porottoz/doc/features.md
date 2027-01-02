@@ -4,7 +4,7 @@
 | :---- | :---- |
 | **App** | Porottoz (`public/app/porottoz`) |
 | **Status** | Backlog |
-| **Date** | December 29, 2026 |
+| **Date** | January 1, 2027 |
 
 ---
 
@@ -35,3 +35,25 @@
 * transaction categories
 * import/export to spreadsheet
 * bank api updates
+
+---
+
+## 4. For Review
+Candidate features to evaluate and prioritize for upcoming releases:
+
+### High-Impact / Low-Effort Wins
+* **Live "What-If" Impact Preview (`💸` Purchase Dialog):** Show a live preview line while typing a purchase amount (e.g., *"Drops daily allowance from `$45.00/day` → `$35.00/day`"*) before confirming, acting as an instant impulse-spend check.
+* **1-Tap Quick-Spend Chips:** Add 3–4 quick preset buttons inside `💸` (`$5`, `$10`, `$20`, or recent amounts) so logging everyday spending takes a single tap on mobile.
+* **Privacy Blur Toggle (`👁️`):** One tap in the header masks all dollar figures (`$•••`) for discreet checking in public or when demoing the app.
+
+### Core Budgeting Upgrades
+* **Named Reserve Checklist (Auto-Summed Bills):** Optional list of named bills under Reserve (e.g. `Rent $350`, `Power $80`) that auto-sums into `Reserve $` and can be ticked off once paid.
+* **"Left for Today" Readout:** Once Per-Budget Transaction History is added, show *"Spent today / Left today"* alongside the rolling daily allowance.
+* **Pace Delta Indicator (`Ahead` / `On Track` / `Tight`):** Compare current daily allowance against the starting daily allowance (e.g. `+$4.20/day ahead of pace`) to reinforce *"Skip today → spend more tomorrow."*
+
+### Retention, Delight & Multi-Budget Polish
+* **Archive Completed Budgets & End-of-Cycle Summary:** Archive finished payday/trip budgets instead of permanently deleting them, with a summary card celebrating leftover savings.
+* **No-Spend Day Streak & Carina Micro-Reactions:** Track consecutive under-budget or zero-spend days with optional cute Carina celebration badges (also shareable on Instagram Stories).
+* **Pin / Reorder Budgets:** Keep a primary *"Next Payday"* budget pinned above secondary holiday or event budgets.
+* **Dark Mode / Soft Night Theme:** Dark-pastel palette for comfortable nighttime logging.
+* **Native "Add to Home Screen" Install Prompt:** Subtle `beforeinstallprompt` button (paired with the existing `pwa_installed` first-party analytics event) for 1-tap offline PWA installation.
